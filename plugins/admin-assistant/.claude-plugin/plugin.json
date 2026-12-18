@@ -1,0 +1,10 @@
+{
+  "name": "admin-assistant",
+  "version": "0.0.1",
+  "description": "Personal admin assistant: mail, letters, scans, signatures, faxes. Every outbound action asks first.",
+  "author": {
+    "name": "Eugen Martin"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/olgen/admin-assistant"
+}

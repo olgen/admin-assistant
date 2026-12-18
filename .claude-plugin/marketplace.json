@@ -1,0 +1,16 @@
+{
+  "name": "admin-assistant",
+  "owner": {
+    "name": "Eugen Martin"
+  },
+  "metadata": {
+    "description": "A personal admin assistant for Claude: mail, letters, scans, signatures and the relationships behind them."
+  },
+  "plugins": [
+    {
+      "name": "admin-assistant",
+      "source": "./plugins/admin-assistant",
+      "description": "Personal admin assistant: mail, letters, scans, signatures, faxes. Every outbound action asks first."
+    }
+  ]
+}
