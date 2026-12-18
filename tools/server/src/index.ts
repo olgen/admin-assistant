@@ -136,7 +136,8 @@ server.registerTool(
 
 const NOTES_HELP =
   `Notes are the assistant's long-term memory: markdown files in the user's Drive folder "${drive.ASSISTANT_FOLDER}". ` +
-  "Paths are relative to it, e.g. 'profile.md', 'Matters/AOK/notes.md'.";
+  "Paths are relative to it, e.g. 'profile.md', 'Matters/AOK/notes.md'. " +
+  "If Google Drive for desktop has this folder on the computer, notes are read and written there (and synced); otherwise through the Drive connector.";
 
 server.registerTool(
   "notes_list",
@@ -334,6 +335,7 @@ server.registerTool(
     title: "Rename or file Drive files",
     description:
       `Rename Drive files and/or move them into folders inside "${drive.ASSISTANT_FOLDER}", e.g. scans into 'Matters/AOK'. Missing folders are created. ` +
+      "Scans that are on this computer (seen by an earlier scans_list) are moved locally and synced by the Drive app; others go through Drive. " +
       "Pass all files of a batch in one call. Good names start with the letter's date: '2026-12-18 AOK Beitragsbescheid.pdf'.",
     inputSchema: {
       items: z.array(fileItem).min(1).max(100).describe("One entry per file: id, new title, target folder (either or both)."),
@@ -352,7 +354,9 @@ server.registerTool(
   "drive_upload",
   {
     title: "Upload a file to Drive",
-    description: `Upload a file from this computer into a folder inside "${drive.ASSISTANT_FOLDER}", e.g. a signed letter into 'Matters/Heimstaden'.`,
+    description:
+      `Put a file from this computer into a folder inside "${drive.ASSISTANT_FOLDER}", e.g. a signed letter into 'Matters/Heimstaden'. ` +
+      "With Google Drive for desktop it is copied into the synced folder (any size, never overwrites); otherwise uploaded through the Drive connector (up to about 8 MB).",
     inputSchema: {
       localPath: z.string().describe("Absolute path of the local file."),
       folderPath: z.string().describe("Folder inside the assistant folder, e.g. 'Matters/Heimstaden'."),

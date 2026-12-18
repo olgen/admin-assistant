@@ -2,9 +2,10 @@
 // scan inbox, and moving files between them. Everything goes through Google's
 // Drive MCP server.
 
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { call, driveMedia } from "./google.ts";
+import * as local from "./local.ts";
 import { FILES_DIR, readConfig, updateConfig } from "./store.ts";
 
 export const ASSISTANT_FOLDER = "Admin Assistant";
@@ -147,6 +148,11 @@ export async function resolveFolder(path: string, create: boolean): Promise<stri
 // ---- Notes (the assistant's memory): plain markdown files in Drive ----
 
 export async function notesList(path = "") {
+  const ld = local.localDrive();
+  if (ld) {
+    const dir = path ? local.inside(ld.assistant, ...segments(path)) : ld.assistant;
+    if (existsSync(dir)) return local.listDir(dir).map((f) => ({ ...f, source: "local" }));
+  }
   const folderId = await resolveFolder(path, false);
   const files = await listFolder(folderId);
   return files
@@ -162,12 +168,22 @@ async function noteFile(path: string, createFolders: boolean) {
 }
 
 export async function notesRead(path: string) {
+  const ld = local.localDrive();
+  if (ld) {
+    const p = local.inside(ld.assistant, ...segments(path));
+    if (existsSync(p)) return { path, ...local.readText(p), source: "local" };
+  }
   const { file } = await noteFile(path, false);
   if (!file) throw new Error(`No note at ${path}.`);
   return { path, modified: file.modifiedTime, content: await downloadText(file.id) };
 }
 
 export async function notesWrite(path: string, content: string) {
+  const ld = local.localDrive();
+  if (ld) {
+    const status = local.writeText(local.inside(ld.assistant, ...segments(path)), content);
+    return { path, status, source: "local (Google Drive for desktop syncs it)" };
+  }
   const { folderId, name, file } = await noteFile(path, true);
   if (file) {
     await call("drive", "upload_file_revision", { fileId: file.id, textContent: content, contentMimeType: "text/markdown" });
@@ -197,6 +213,15 @@ async function downloadText(fileId: string): Promise<string> {
 
 /** Save a Drive file to the local files folder and return its path. */
 export async function downloadFile(fileId: string) {
+  const known = local.localPathOf(fileId);
+  if (known) {
+    const name = basename(known.abs).replace(/[/\\:]/g, "-");
+    const dir = join(FILES_DIR, "drive");
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const path = join(dir, `${fileId.slice(0, 8)}-${name}`);
+    copyFileSync(known.abs, path);
+    return { path, title: name, mimeType: mimeFor(name), bytes: statSync(path).size, source: "local" };
+  }
   const meta = await call("drive", "get_file_metadata", { fileId });
   const mimeType: string = meta?.mimeType ?? "application/octet-stream";
   let bytes: Buffer;
@@ -239,6 +264,8 @@ export async function scansList(opts: { limit?: number; textContains?: string; o
   const all = await search(query, 2000);
   all.sort((a, b) => String(a.createdTime).localeCompare(String(b.createdTime)));
   if (opts.order !== "oldest") all.reverse();
+  const scanName = readConfig().scanFolderName;
+  if (scanName && local.localDrive()) local.rememberLocation(all.map((f) => ({ id: f.id, rel: `${scanName}/${f.title}` })));
   return {
     totalMatches: all.length,
     order: opts.order ?? "newest",
@@ -272,6 +299,38 @@ export type FileItem = { fileId: string; newTitle?: string; folderPath?: string 
 
 /** File several Drive items in one go. Each item succeeds or fails on its own. */
 export async function fileDriveItems(items: FileItem[]) {
+  // Scans that are on this computer are moved there; the Drive app syncs it.
+  const localResults: any[] = [];
+  const remaining: FileItem[] = [];
+  for (const it of items) {
+    try {
+      const r = fileLocally(it);
+      if (r) localResults.push({ ok: true as const, ...r });
+      else remaining.push(it);
+    } catch (e) {
+      localResults.push({ ok: false as const, id: it.fileId, error: (e as Error).message });
+    }
+  }
+  const rest = remaining.length ? await fileDriveItemsRemote(remaining) : { filed: 0, failed: 0, results: [] as any[] };
+  const results = [...localResults, ...rest.results];
+  return { filed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results };
+}
+
+/** Rename/move a known scan on disk. Returns null if it isn't there (then Drive does it). */
+function fileLocally(it: FileItem) {
+  const ld = local.localDrive();
+  const known = local.localPathOf(it.fileId);
+  if (!ld || !known) return null;
+  if (!it.newTitle && !it.folderPath) throw new Error("Nothing to change: give a new title, a folder, or both.");
+  const title = (it.newTitle ?? basename(known.abs)).replace(/\//g, "-");
+  const destDir = it.folderPath ? local.inside(ld.assistant, ...segments(it.folderPath)) : join(known.abs, "..");
+  const dest = join(destDir, title);
+  if (dest !== known.abs) local.moveNew(known.abs, dest);
+  local.forgetOrMove(it.fileId, dest.slice(ld.myDrive.length + 1));
+  return { id: it.fileId, title, folder: it.folderPath, source: "local" };
+}
+
+async function fileDriveItemsRemote(items: FileItem[]) {
   const folderCache = new Map<string, Promise<string>>();
   // Create each target folder once, before moving files in parallel.
   for (const p of new Set(items.map((i) => i.folderPath).filter(Boolean) as string[])) {
@@ -297,7 +356,14 @@ export async function fileDriveItems(items: FileItem[]) {
 /** Upload a local file into a folder inside the assistant folder. */
 export async function uploadFile(localPath: string, folderPath: string, title?: string) {
   const size = statSync(localPath).size;
-  if (size > 20 * 1024 * 1024) throw new Error("File is larger than 20 MB; upload it with the Drive app instead.");
+  const ld = local.localDrive();
+  if (ld) {
+    const name = (title ?? basename(localPath)).replace(/\//g, "-");
+    const dest = local.inside(ld.assistant, ...segments(folderPath), name);
+    local.copyNew(localPath, dest);
+    return { title: name, folder: folderPath, path: dest, bytes: size, source: "local (Google Drive for desktop syncs it)" };
+  }
+  if (size > 8 * 1024 * 1024) throw new Error("File is larger than about 8 MB, which the Drive connector rejects; copy it into the synced Drive folder instead.");
   const parentId = await resolveFolder(folderPath, true);
   const res = await call("drive", "create_file", {
     title: title ?? basename(localPath),

@@ -54,15 +54,15 @@ ls -d ~/Library/CloudStorage/GoogleDrive-*/"My Drive"/"Admin Assistant"
 
 (The path contains the account address, so look it up; don't write it into the repository.) Anything written there appears in Drive after the app has synced it, and anything in Drive appears there.
 
-**Use the local folder for file work**: copying, moving or renaming files, whole folders, many files, files over a few MB, and editing `notes.md` or other text files. Use ordinary shell and file tools there (`cp`, `mv`, `rsync --ignore-existing`, Read/Edit/Write). It has no request quota and no file-size limit.
+**The tools are local-first.** When this folder exists, `notes_list`, `notes_read` and `notes_write` read and write it, `drive_upload` copies a file into it (any size, never overwrites) and `drive_file` renames and moves scans that `scans_list` has listed and that are on disk. The tool results say `source: "local"`. If the folder is missing, or a scan isn't on disk yet, they use the Drive connector as before. Everything else works on the local folder with ordinary shell and file tools (`cp`, `mv`, `rsync --ignore-existing`, Read/Edit/Write): whole folders, many files, large files.
 
-**Keep using the admin-assistant tools** for what only they do: `scans_list` and `drive_read_text` (recognised text of scans), mail, signing, and `notes_*` for small notes when the local folder is not at hand.
+**Still the Drive connector:** `scans_list` and `drive_read_text` (Google's recognised text of scans), mail, signing.
 
-Why: the Drive connector behind the tools has a daily request quota (it ran out on 2026-12-18 after about 420 uploads, which also blocks `notes_*` and scan intake for the rest of the day) and rejects uploads of roughly 10 MB and more (HTTP 413) although `drive_upload` says 20 MB. After a quota error, don't retry in a loop: switch to the local folder.
+Why: the connector has a daily request quota (it ran out on 2026-12-18 after about 420 uploads, which also blocked scan listing and reading for the rest of the day) and rejects uploads of roughly 10 MB and more (HTTP 413). After a quota error, don't retry in a loop; file work still goes through the local folder.
 
 Rules for the local folder:
 - Same ground rules as above. Nothing is deleted there (it would go to the Drive trash, but still: move and rename instead). Don't create `.DS_Store` or other junk files; when copying a folder, exclude them.
-- Syncing takes seconds to minutes. Before relying on the connector to see a new file, check that the Drive app says it is up to date. Don't edit the same note through `notes_write` and locally in one task.
+- Syncing takes seconds to minutes. Before relying on the connector to see a new file (e.g. `scans_list`, `drive_read_text`), check that the Drive app says it is up to date.
 - Stream mode keeps files online only: opening a file downloads it. Don't read or `grep` through thousands of files; use `scans_list` / `drive_read_text` or `find` on names and sizes (metadata only).
 - Credentials never go in this folder: ELSTER certificates (`.pfx`), passwords, tokens, bank logins. They belong in the user's password manager. Personal IDs of other people (ID scans, payslips of third parties) only if the user says so.
 - Large raw material (a mail export, thousands of files) stays outside the Drive folder (e.g. `~/workspace-export-…`) until it has been sorted; copy only what belongs to a matter.

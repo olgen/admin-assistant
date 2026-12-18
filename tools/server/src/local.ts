@@ -1,0 +1,138 @@
+// The user's Drive is also synced to this computer by Google Drive for desktop.
+// When the "Admin Assistant" folder is there, notes and filing work on it
+// directly (no Drive request quota, no size limit) and the Drive app syncs the
+// result. If it isn't there, callers fall back to the Drive connector.
+//
+// ADMIN_ASSISTANT_LOCAL_DRIVE=<path of "My Drive"> picks a folder (e.g. for tests),
+// ADMIN_ASSISTANT_LOCAL_DRIVE=off disables local-first completely.
+
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join, resolve, sep } from "node:path";
+import { STATE_DIR } from "./store.ts";
+
+const ASSISTANT = "Admin Assistant";
+
+export type LocalDrive = { myDrive: string; assistant: string };
+let cached: LocalDrive | null | undefined;
+
+/** Find the synced "My Drive" that holds the assistant folder, or null. */
+export function localDrive(): LocalDrive | null {
+  if (cached !== undefined) return cached;
+  cached = findLocalDrive();
+  return cached;
+}
+
+/** For tests: forget the remembered location. */
+export function resetLocalDrive() {
+  cached = undefined;
+}
+
+function findLocalDrive(): LocalDrive | null {
+  const env = process.env.ADMIN_ASSISTANT_LOCAL_DRIVE;
+  if (env === "off") return null;
+  const candidates: string[] = [];
+  if (env) candidates.push(env);
+  else {
+    const base = join(homedir(), "Library", "CloudStorage");
+    if (existsSync(base)) {
+      for (const acct of readdirSync(base).filter((n) => n.startsWith("GoogleDrive-"))) {
+        // The drive folder is called "My Drive" (or "Meine Ablage" etc. in other languages).
+        for (const child of readdirSync(join(base, acct))) candidates.push(join(base, acct, child));
+      }
+    }
+  }
+  for (const myDrive of candidates) {
+    const assistant = join(myDrive, ASSISTANT);
+    if (existsSync(assistant) && statSync(assistant).isDirectory()) return { myDrive, assistant };
+  }
+  return null;
+}
+
+/** Path below `base` for the given "a/b/c" segments; refuses anything that leaves `base`. */
+export function inside(base: string, ...parts: string[]): string {
+  const p = resolve(base, ...parts);
+  if (p !== resolve(base) && !p.startsWith(resolve(base) + sep)) throw new Error(`Path leaves the folder: ${parts.join("/")}`);
+  return p;
+}
+
+function isJunk(name: string) {
+  return name.startsWith(".") || name.endsWith(".tmp") || name === "Icon\r";
+}
+
+export function listDir(dir: string) {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => !isJunk(e.name))
+    .map((e) => ({ name: e.name, kind: e.isDirectory() ? "folder" : "file", modified: statSync(join(dir, e.name)).mtime.toISOString() }))
+    .sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "folder" ? -1 : 1));
+}
+
+export function readText(path: string) {
+  return { content: readFileSync(path, "utf8"), modified: statSync(path).mtime.toISOString() };
+}
+
+/** Write a text file in place (same file identity, so Drive records a new version). */
+export function writeText(path: string, content: string): "created" | "updated" {
+  const existed = existsSync(path);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, content);
+  return existed ? "updated" : "created";
+}
+
+/** Copy a file; never overwrites. */
+export function copyNew(from: string, to: string) {
+  if (existsSync(to)) throw new Error(`There is already a file at ${to}.`);
+  mkdirSync(dirname(to), { recursive: true });
+  copyFileSync(from, to);
+}
+
+/** Move or rename a file; never overwrites. */
+export function moveNew(from: string, to: string) {
+  if (existsSync(to)) throw new Error(`There is already a file at ${to}.`);
+  mkdirSync(dirname(to), { recursive: true });
+  renameSync(from, to);
+}
+
+// ---- Where known Drive files are on disk ----
+// scans_list remembers where each scan is (path below "My Drive"), so that
+// renaming, filing and downloading a scan can use the local copy.
+
+const INDEX_FILE = join(STATE_DIR, "local-index.json");
+type Index = Record<string, { rel: string }>;
+
+function readIndex(): Index {
+  try {
+    return JSON.parse(readFileSync(INDEX_FILE, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function writeIndex(idx: Index) {
+  mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
+  writeFileSync(INDEX_FILE, JSON.stringify(idx), { mode: 0o600 });
+}
+
+export function rememberLocation(entries: { id: string; rel: string }[]) {
+  if (!entries.length) return;
+  const idx = readIndex();
+  for (const e of entries) idx[e.id] = { rel: e.rel };
+  writeIndex(idx);
+}
+
+export function forgetOrMove(id: string, rel?: string) {
+  const idx = readIndex();
+  if (rel) idx[id] = { rel };
+  else delete idx[id];
+  writeIndex(idx);
+}
+
+/** Absolute local path of a known Drive file if it is present on disk. */
+export function localPathOf(id: string): { abs: string; rel: string } | null {
+  const ld = localDrive();
+  if (!ld) return null;
+  const rel = readIndex()[id]?.rel;
+  if (!rel) return null;
+  const abs = inside(ld.myDrive, rel);
+  return existsSync(abs) ? { abs, rel } : null;
+}
