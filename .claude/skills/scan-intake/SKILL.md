@@ -27,7 +27,7 @@ Without a worker (e.g. the app can't start one): call `drive_read_text` with `ma
 ## 3. Propose
 
 1. Read `Matters/` with `notes_list` to reuse existing matter folders and their exact names.
-2. Show the user one table: current name → new name → target folder (`Matters/<Organisation>`), with one line per scan about what it is. Flag:
+2. Show the user one table, introduced as a proposal ("I propose filing these as follows; nothing has been moved yet"): current name → new name → target folder (`Matters/<Organisation>`), with one line per scan about what it is. Flag:
    - scans that only mention the organisation but come from someone else (suggest their own matter);
    - scans that contain several letters;
    - anything with an open deadline or a requested action.
