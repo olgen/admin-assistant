@@ -19,7 +19,7 @@ import { FILES_DIR, LOG_FILE, SIGNATURE_FILE, STATE_DIR, logAction, readConfig }
 import * as drive from "./drive.js";
 import * as mail from "./mail.js";
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const OUTBOX_DIR = join(STATE_DIR, "outbox");
 
 function ensureDirs() {
@@ -371,24 +371,28 @@ server.registerTool(
   async ({ fileId }) => run(() => drive.downloadFile(fileId)),
 );
 
+const fileItem = z.object({
+  fileId: z.string(),
+  newTitle: z.string().optional(),
+  folderPath: z.string().optional().describe("Folder inside the assistant folder, e.g. 'Matters/AOK'."),
+});
+
 server.registerTool(
   "drive_file",
   {
-    title: "Rename or file a Drive file",
+    title: "Rename or file Drive files",
     description:
-      `Rename a Drive file and/or move it into a folder inside "${drive.ASSISTANT_FOLDER}", e.g. a scan into 'Matters/AOK'. Missing folders are created. ` +
-      "Good names start with the letter's date: '2026-12-18 AOK Beitragsbescheid.pdf'.",
+      `Rename Drive files and/or move them into folders inside "${drive.ASSISTANT_FOLDER}", e.g. scans into 'Matters/AOK'. Missing folders are created. ` +
+      "Pass all files of a batch in one call. Good names start with the letter's date: '2026-12-18 AOK Beitragsbescheid.pdf'.",
     inputSchema: {
-      fileId: z.string(),
-      newTitle: z.string().optional(),
-      folderPath: z.string().optional().describe("Folder inside the assistant folder, e.g. 'Matters/AOK'."),
+      items: z.array(fileItem).min(1).max(100).describe("One entry per file: id, new title, target folder (either or both)."),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   },
-  async ({ fileId, newTitle, folderPath }) =>
+  async ({ items }) =>
     run(async () => {
-      const res = await drive.fileDriveItem(fileId, { newTitle, folderPath });
-      logAction({ action: "drive_file", ...res });
+      const res = await drive.fileDriveItems(items);
+      for (const r of res.results) logAction({ action: r.ok ? "drive_file" : "drive_file_failed", ...r });
       return res;
     }),
 );

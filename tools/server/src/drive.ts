@@ -247,13 +247,51 @@ export async function scansList(opts: { limit?: number; textContains?: string; o
 }
 
 /** Rename and/or move a Drive file. Folder paths are inside the assistant folder. */
-export async function fileDriveItem(fileId: string, opts: { newTitle?: string; folderPath?: string }) {
+export async function fileDriveItem(
+  fileId: string,
+  opts: { newTitle?: string; folderPath?: string },
+  folderCache?: Map<string, Promise<string>>,
+) {
   const args: Record<string, unknown> = { fileId };
   if (opts.newTitle) args.title = opts.newTitle;
-  if (opts.folderPath) args.parentId = await resolveFolder(opts.folderPath, true);
+  if (opts.folderPath) {
+    const path = opts.folderPath;
+    let id = folderCache?.get(path);
+    if (!id) {
+      id = resolveFolder(path, true);
+      folderCache?.set(path, id);
+    }
+    args.parentId = await id;
+  }
   if (Object.keys(args).length === 1) throw new Error("Nothing to change: give a new title, a folder, or both.");
   const res = await call("drive", "update_file", args);
   return { id: fileId, title: res?.title ?? opts.newTitle, folder: opts.folderPath, viewUrl: res?.viewUrl };
+}
+
+export type FileItem = { fileId: string; newTitle?: string; folderPath?: string };
+
+/** File several Drive items in one go. Each item succeeds or fails on its own. */
+export async function fileDriveItems(items: FileItem[]) {
+  const folderCache = new Map<string, Promise<string>>();
+  // Create each target folder once, before moving files in parallel.
+  for (const p of new Set(items.map((i) => i.folderPath).filter(Boolean) as string[])) {
+    folderCache.set(p, Promise.resolve(await resolveFolder(p, true)));
+  }
+  const results = [];
+  for (let i = 0; i < items.length; i += 5) {
+    const chunk = items.slice(i, i + 5);
+    results.push(
+      ...(await Promise.all(
+        chunk.map((it) =>
+          fileDriveItem(it.fileId, it, folderCache).then(
+            (r) => ({ ok: true as const, ...r }),
+            (e) => ({ ok: false as const, id: it.fileId, error: (e as Error).message }),
+          ),
+        ),
+      )),
+    );
+  }
+  return { filed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results };
 }
 
 /** Upload a local file into a folder inside the assistant folder. */
