@@ -1,0 +1,246 @@
+// Google Drive side of the assistant: its own folder (notes and matters), the
+// scan inbox, and moving files between them. Everything goes through Google's
+// Drive MCP server.
+
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { basename, extname, join } from "node:path";
+import { call, driveMedia } from "./google.js";
+import { FILES_DIR, readConfig, updateConfig } from "./store.js";
+
+export const ASSISTANT_FOLDER = "Admin Assistant";
+export const MATTERS_FOLDER = "Matters";
+export const DEFAULT_SCAN_FOLDER = "Document Scans";
+const FOLDER_MIME = "application/vnd.google-apps.folder";
+
+export type DriveFile = {
+  id: string;
+  title: string;
+  mimeType: string;
+  createdTime?: string;
+  modifiedTime?: string;
+  fileSize?: string;
+  viewUrl?: string;
+  parentId?: string;
+};
+
+const MIME_BY_EXT: Record<string, string> = {
+  ".pdf": "application/pdf",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".txt": "text/plain",
+  ".md": "text/markdown",
+  ".html": "text/html",
+  ".csv": "text/csv",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".zip": "application/zip",
+  ".ics": "text/calendar",
+};
+
+export function mimeFor(path: string): string {
+  return MIME_BY_EXT[extname(path).toLowerCase()] ?? "application/octet-stream";
+}
+
+function q(s: string) {
+  return `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
+}
+
+function slim(f: any): DriveFile {
+  return {
+    id: f.id,
+    title: f.title,
+    mimeType: f.mimeType,
+    createdTime: f.createdTime,
+    modifiedTime: f.modifiedTime,
+    fileSize: f.fileSize,
+    viewUrl: f.viewUrl,
+    parentId: f.parentId ?? f.parents?.[0],
+  };
+}
+
+export async function search(query: string, pageSize = 50, orderBy?: string): Promise<DriveFile[]> {
+  const res = await call("drive", "search_files", { query, pageSize, excludeContentSnippets: true, ...(orderBy ? { orderBy } : {}) });
+  return ((res?.files ?? []) as any[]).map(slim);
+}
+
+export async function listFolder(folderId: string, pageSize = 100): Promise<DriveFile[]> {
+  return search(`parentId = ${q(folderId)}`, pageSize);
+}
+
+async function findChild(parentId: string, title: string, folder?: boolean): Promise<DriveFile | undefined> {
+  const mime = folder === undefined ? "" : folder ? ` and mimeType = ${q(FOLDER_MIME)}` : ` and mimeType != ${q(FOLDER_MIME)}`;
+  const hits = await search(`parentId = ${q(parentId)} and title = ${q(title)}${mime}`, 10);
+  return hits.find((f) => f.title === title);
+}
+
+async function ensureFolder(parentId: string, title: string): Promise<DriveFile> {
+  const existing = await findChild(parentId, title, true);
+  if (existing) return existing;
+  return slim(await call("drive", "create_file", { title, mimeType: FOLDER_MIME, parentId }));
+}
+
+/** Find or create the assistant's folder and find the scan folder; remembers their ids. */
+export async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
+  const root = await ensureFolder("root", ASSISTANT_FOLDER);
+  const matters = await ensureFolder(root.id, MATTERS_FOLDER);
+  const scanHits = (await search(`title = ${q(scanFolderName)} and mimeType = ${q(FOLDER_MIME)}`, 10)).filter(
+    (f) => f.title === scanFolderName,
+  );
+  const scan = scanHits[0];
+  const config = updateConfig({
+    assistantFolderId: root.id,
+    mattersFolderId: matters.id,
+    scanFolderId: scan?.id,
+    scanFolderName: scan ? scanFolderName : undefined,
+  });
+  return {
+    assistantFolder: { id: root.id, title: root.title, viewUrl: root.viewUrl },
+    mattersFolder: { id: matters.id },
+    scanFolder: scan ? { id: scan.id, title: scan.title, viewUrl: scan.viewUrl } : null,
+    scanFolderCandidates: scanHits.length > 1 ? scanHits.map((f) => ({ id: f.id, title: f.title })) : undefined,
+    config,
+  };
+}
+
+function assistantRoot(): string {
+  const id = readConfig().assistantFolderId;
+  if (!id) throw new Error("The assistant's Drive folder isn't set up yet. Call assistant_setup first.");
+  return id;
+}
+
+/** Split "Matters/AOK/notes.md" into safe path segments. */
+function segments(path: string): string[] {
+  const parts = path.split("/").map((s) => s.trim()).filter(Boolean);
+  if (!parts.length || parts.some((p) => p === "." || p === "..")) throw new Error(`Invalid path: ${path}`);
+  return parts;
+}
+
+/** Resolve a folder path under the assistant folder, creating folders if asked. */
+export async function resolveFolder(path: string, create: boolean): Promise<string> {
+  let id = assistantRoot();
+  if (!path || path === "/") return id;
+  for (const s of segments(path)) {
+    const next = create ? await ensureFolder(id, s) : await findChild(id, s, true);
+    if (!next) throw new Error(`Folder not found in the assistant folder: ${path}`);
+    id = next.id;
+  }
+  return id;
+}
+
+// ---- Notes (the assistant's memory): plain markdown files in Drive ----
+
+export async function notesList(path = "") {
+  const folderId = await resolveFolder(path, false);
+  const files = await listFolder(folderId);
+  return files
+    .map((f) => ({ name: f.title, kind: f.mimeType === FOLDER_MIME ? "folder" : "file", modified: f.modifiedTime, id: f.id }))
+    .sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "folder" ? -1 : 1));
+}
+
+async function noteFile(path: string, createFolders: boolean) {
+  const parts = segments(path);
+  const name = parts.pop()!;
+  const folderId = await resolveFolder(parts.join("/"), createFolders);
+  return { folderId, name, file: await findChild(folderId, name, false) };
+}
+
+export async function notesRead(path: string) {
+  const { file } = await noteFile(path, false);
+  if (!file) throw new Error(`No note at ${path}.`);
+  return { path, modified: file.modifiedTime, content: await downloadText(file.id) };
+}
+
+export async function notesWrite(path: string, content: string) {
+  const { folderId, name, file } = await noteFile(path, true);
+  if (file) {
+    await call("drive", "upload_file_revision", { fileId: file.id, textContent: content, contentMimeType: "text/markdown" });
+    return { path, status: "updated", id: file.id };
+  }
+  const created = await call("drive", "create_file", {
+    title: name,
+    parentId: folderId,
+    textContent: content,
+    contentMimeType: "text/markdown",
+    disableConversionToGoogleType: true,
+  });
+  return { path, status: "created", id: created.id };
+}
+
+// ---- Files ----
+
+async function downloadBytes(fileId: string): Promise<{ bytes: Buffer; title: string; mimeType: string }> {
+  const res = await call("drive", "download_file_content", { fileId });
+  if (!res?.content) throw new Error(`Drive returned no content for ${fileId}.`);
+  return { bytes: Buffer.from(res.content, "base64"), title: res.title ?? fileId, mimeType: res.mimeType };
+}
+
+async function downloadText(fileId: string): Promise<string> {
+  return (await downloadBytes(fileId)).bytes.toString("utf8");
+}
+
+/** Save a Drive file to the local files folder and return its path. */
+export async function downloadFile(fileId: string) {
+  const meta = await call("drive", "get_file_metadata", { fileId });
+  const mimeType: string = meta?.mimeType ?? "application/octet-stream";
+  let bytes: Buffer;
+  if (Number(meta?.fileSize ?? 0) > 9.5 * 1024 * 1024) {
+    bytes = await driveMedia(fileId); // over the Drive MCP server's 10 MB limit
+  } else {
+    bytes = (await downloadBytes(fileId)).bytes;
+  }
+  let name = String(meta?.title ?? fileId).replace(/[/\\:]/g, "-");
+  if (!extname(name) && mimeType === "application/pdf") name += ".pdf";
+  const dir = join(FILES_DIR, "drive");
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const path = join(dir, `${fileId.slice(0, 8)}-${name}`);
+  writeFileSync(path, bytes, { mode: 0o600 });
+  return { path, title: meta?.title, mimeType, bytes: bytes.length };
+}
+
+/** Text of a Drive file (Google's own text extraction, including OCR for scans). */
+export async function readFileText(fileId: string, maxChars = 20000) {
+  const res = await call("drive", "read_file_content", { fileId });
+  const text = String(res?.fileContent ?? res ?? "");
+  return {
+    fileId,
+    chars: text.length,
+    truncated: text.length > maxChars,
+    text: text.length > maxChars ? text.slice(0, maxChars) : text,
+  };
+}
+
+export async function scansList(limit = 20) {
+  const id = readConfig().scanFolderId;
+  if (!id) throw new Error("No scan folder set up. Call assistant_setup (optionally with the scan folder's name).");
+  // Drive can only sort by modifiedTime; re-sort by when the scan was made.
+  const files = (await search(`parentId = ${q(id)}`, 100, "modifiedTime desc"))
+    .sort((a, b) => String(b.createdTime).localeCompare(String(a.createdTime)))
+    .slice(0, limit);
+  return files.map((f) => ({ id: f.id, title: f.title, created: f.createdTime, size: f.fileSize, viewUrl: f.viewUrl }));
+}
+
+/** Rename and/or move a Drive file. Folder paths are inside the assistant folder. */
+export async function fileDriveItem(fileId: string, opts: { newTitle?: string; folderPath?: string }) {
+  const args: Record<string, unknown> = { fileId };
+  if (opts.newTitle) args.title = opts.newTitle;
+  if (opts.folderPath) args.parentId = await resolveFolder(opts.folderPath, true);
+  if (Object.keys(args).length === 1) throw new Error("Nothing to change: give a new title, a folder, or both.");
+  const res = await call("drive", "update_file", args);
+  return { id: fileId, title: res?.title ?? opts.newTitle, folder: opts.folderPath, viewUrl: res?.viewUrl };
+}
+
+/** Upload a local file into a folder inside the assistant folder. */
+export async function uploadFile(localPath: string, folderPath: string, title?: string) {
+  const size = statSync(localPath).size;
+  if (size > 20 * 1024 * 1024) throw new Error("File is larger than 20 MB; upload it with the Drive app instead.");
+  const parentId = await resolveFolder(folderPath, true);
+  const res = await call("drive", "create_file", {
+    title: title ?? basename(localPath),
+    parentId,
+    base64Content: readFileSync(localPath).toString("base64"),
+    contentMimeType: mimeFor(localPath),
+    disableConversionToGoogleType: true,
+  });
+  return { id: res.id, title: res.title, folder: folderPath, viewUrl: res.viewUrl, bytes: size };
+}
