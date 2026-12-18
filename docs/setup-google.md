@@ -117,10 +117,32 @@ page to enable it.
 
 _Will become a guided setup step; for now these are the manual commands._
 
+1. Move the downloaded file to `~/.admin-assistant/google/oauth-client.json`
+   (a folder only your user can read).
+2. Sign in: `node tools/google-login.mjs`
+   - It prints a sign-in link. Copy it into the browser where the right
+     Google account is signed in; any browser on the same computer works.
+   - "Google hasn't verified this app": expected for your own app in testing
+     mode. Click **Continue**.
+   - Tick **Select all**, then **Continue**. This grants full access to
+     Gmail, Drive and Calendar.
+   - The browser shows "admin-assistant is signed in" and the terminal prints
+     the granted permissions. The token is saved in
+     `~/.admin-assistant/google/token.json`, readable only by your user.
+
+> **Why full Drive access:** the narrower permission ("only files you use
+> with this app") lets the assistant read your scans but not move or rename
+> them, because the Drive scanning app created them, not the assistant.
+
+### Optional: Google's Workspace CLI for development
+
+The `gwscli` command line tool is handy for trying things by hand. It keeps
+its own sign-in, separate from the assistant's:
+
 1. Register the downloaded client file with Google's Workspace CLI:
    `gwscli auth setup --oauth_client_file=<path to client_secret_….json>`
    (answer `Y` when it asks to log out existing tokens).
-2. Sign in: `gwscli auth login gmail drive calendar`
+2. Sign in: `gwscli auth login gmail drive calendar` (asks only for limited Drive access)
    - The command prints a sign-in link in the terminal. It may also try to
      open your default browser, which might be signed in to a different
      Google account. Copy the link into the browser where the right account
