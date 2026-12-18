@@ -1,8 +1,8 @@
 # admin-assistant
 
-A personal admin assistant for Claude (Claude Code and Cowork): it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), produces and signs PDFs, and later posts letters and sends faxes.
+A personal admin assistant for Claude Code: it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), produces and signs PDFs, and later posts letters and sends faxes.
 
-**Status: early prototype.** Mail, Drive scans, notes and signing work. Letters and faxes come later.
+**Status: early prototype, used from a repository checkout.** Mail, Drive scans, notes and signing work. Letters and faxes come later.
 
 ## What it can do
 
@@ -31,33 +31,36 @@ Google asks for your confirmation on some actions (for example trashing a file).
 ## Layout
 
 ```
-.claude-plugin/marketplace.json   makes this repo installable as a plugin marketplace
-plugins/admin-assistant/          the plugin: skills, hooks, bundled tool server
-tools/server/src/                 TypeScript source of the tool server
-tools/google-login.mjs            one-time Google sign-in
-tools/extract-signature.py        turns a signed blank PDF into the signature image
-docs/                             setup guides
+.mcp.json                   starts the tool server (from source) in sessions opened in this folder
+.claude/skills/             how the assistant works: admin-assistant, scan-intake, setup-check
+.claude/agents/             workers on smaller models: scan-reader (Haiku), scan-filer (Sonnet)
+.claude/hooks/, .claude/settings.json
+                            approval for send/sign, guard for the signature image
+tools/server/src/           TypeScript source of the tool server (Node runs it directly)
+tools/google-login.mjs      one-time Google sign-in
+tools/extract-signature.py  turns a signed blank PDF into the signature image
+tools/usage-report.mjs      token use of a session, per model and worker
+docs/                       setup guides
 ```
 
-## Install (developer preview)
+## Use (development phase)
 
-In Claude Code:
+The assistant runs from a checkout of this repository; there is no plugin to install while it changes often.
 
-```
-/plugin marketplace add olgen/admin-assistant
-/plugin install admin-assistant@admin-assistant
-```
+1. `git clone` the repository, then `npm install` in it. Needs Node 22.18 or newer.
+2. Set up Google once: `docs/setup-google.md`.
+3. Open a Claude Code session in this folder (Code tab in the Claude app, or `claude` in a terminal). Approve the `admin-assistant` tool server when asked.
+4. Ask: "run the admin assistant setup check".
 
-Then ask Claude: "run the admin assistant setup check".
+Every new session picks up the current code, skills and workers. Packaging it as a plugin for others comes later.
 
 ## Development
 
 ```
-npm install
-npm run build     # bundles the tool server into plugins/admin-assistant/server/index.mjs
+npm run typecheck   # check types
+npm run inspect     # try the tools in the MCP inspector
+npm run usage -- ~/.claude/projects/<folder>/<session>.jsonl   # token use of a session
 ```
-
-The bundled server is committed, so installing the plugin needs no build step.
 
 ## License
 

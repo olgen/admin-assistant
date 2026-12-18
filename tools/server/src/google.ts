@@ -8,7 +8,7 @@
 
 import type { ElicitRequestFormParams, ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { OAUTH_CLIENT_FILE, TOKEN_FILE } from "./store.js";
+import { OAUTH_CLIENT_FILE, TOKEN_FILE } from "./store.ts";
 
 export type Service = "gmail" | "drive" | "calendar";
 

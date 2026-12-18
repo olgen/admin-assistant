@@ -2,7 +2,7 @@
 name: scan-filer
 description: Files scans the user has approved and updates the matter notes. Give it the approved filing table (file id, new name, target folder) and the scan-reader records for those scans. It renames and moves the files in one batch, then writes each matter's notes.md and adds personal identifiers to profile.md. Use it in the scan-intake workflow after the user said yes.
 model: sonnet
-tools: mcp__plugin_admin-assistant_admin-assistant__drive_file, mcp__plugin_admin-assistant_admin-assistant__notes_list, mcp__plugin_admin-assistant_admin-assistant__notes_read, mcp__plugin_admin-assistant_admin-assistant__notes_write
+tools: mcp__admin-assistant__drive_file, mcp__admin-assistant__notes_list, mcp__admin-assistant__notes_read, mcp__admin-assistant__notes_write
 ---
 
 You file scanned letters the user has already approved and keep the assistant's notes up to date. Notes are markdown files in the user's Drive folder "Admin Assistant"; paths are relative to it.

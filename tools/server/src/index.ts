@@ -9,22 +9,16 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir, hostname, platform, release, userInfo } from "node:os";
 import { join } from "node:path";
-import { signPdf } from "./signing.js";
-import { googleStatus, setElicitHandler } from "./google.js";
-import { FILES_DIR, LOG_FILE, SIGNATURE_FILE, STATE_DIR, logAction, readConfig } from "./store.js";
-import * as drive from "./drive.js";
-import * as mail from "./mail.js";
+import { signPdf } from "./signing.ts";
+import { googleStatus, setElicitHandler } from "./google.ts";
+import { FILES_DIR, LOG_FILE, SIGNATURE_FILE, STATE_DIR, logAction, readConfig } from "./store.ts";
+import * as drive from "./drive.ts";
+import * as mail from "./mail.ts";
 
 const VERSION = "0.4.0";
-const OUTBOX_DIR = join(STATE_DIR, "outbox");
-
-function ensureDirs() {
-  mkdirSync(OUTBOX_DIR, { recursive: true });
-}
 
 function text(value: unknown) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
@@ -85,49 +79,6 @@ server.registerTool(
         ? readdirSync(cloudStorage).filter((d) => d.startsWith("GoogleDrive-"))
         : canRead(cloudStorage),
     });
-  },
-);
-
-server.registerTool(
-  "outbox_prepare_test",
-  {
-    title: "Prepare a test outbound message",
-    description:
-      "TEST ONLY. Save a draft outbound message to the local outbox and return its id and a preview. Nothing is sent.",
-    inputSchema: {
-      to: z.string().describe("Recipient, free text for the test."),
-      subject: z.string(),
-      body: z.string(),
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
-  },
-  async ({ to, subject, body }) => {
-    ensureDirs();
-    const id = randomUUID().slice(0, 8);
-    const draft = { id, to, subject, body, createdAt: new Date().toISOString() };
-    writeFileSync(join(OUTBOX_DIR, `${id}.json`), JSON.stringify(draft, null, 2));
-    return text({ status: "draft saved, not sent", draft });
-  },
-);
-
-server.registerTool(
-  "outbox_send_test",
-  {
-    title: "Send a prepared test message (simulated)",
-    description:
-      "TEST ONLY. 'Send' a draft from the outbox by id. Nothing leaves the machine: it only marks the draft as sent in the local action log. Exists to check that send-type tools ask the user for approval first.",
-    inputSchema: {
-      draftId: z.string().describe("Id returned by outbox_prepare_test."),
-    },
-    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
-  },
-  async ({ draftId }) => {
-    const path = join(OUTBOX_DIR, `${draftId}.json`);
-    if (!existsSync(path)) return text(`No draft with id ${draftId}.`);
-    const draft = JSON.parse(readFileSync(path, "utf8"));
-    const entry = { action: "send_test", draftId, to: draft.to, subject: draft.subject };
-    logAction(entry);
-    return text({ status: "simulated send logged", entry, log: LOG_FILE });
   },
 );
 

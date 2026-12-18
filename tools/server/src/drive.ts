@@ -4,8 +4,8 @@
 
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
-import { call, driveMedia } from "./google.js";
-import { FILES_DIR, readConfig, updateConfig } from "./store.js";
+import { call, driveMedia } from "./google.ts";
+import { FILES_DIR, readConfig, updateConfig } from "./store.ts";
 
 export const ASSISTANT_FOLDER = "Admin Assistant";
 export const MATTERS_FOLDER = "Matters";

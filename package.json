@@ -2,16 +2,17 @@
   "name": "admin-assistant",
   "version": "0.0.1",
   "private": true,
-  "description": "Development workspace for the admin-assistant Claude plugin.",
+  "description": "Personal admin assistant for Claude Code: tools, skills and workers, run from this folder.",
   "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "esbuild tools/server/src/index.ts --bundle --platform=node --target=node20 --format=esm --minify --outfile=plugins/admin-assistant/server/index.mjs --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
     "typecheck": "tsc --noEmit",
-    "inspect": "npx @modelcontextprotocol/inspector node plugins/admin-assistant/server/index.mjs"
+    "server": "node tools/server/src/index.ts",
+    "inspect": "npx @modelcontextprotocol/inspector node tools/server/src/index.ts",
+    "usage": "node tools/usage-report.mjs"
   },
   "devDependencies": {
     "@googleworkspace/gwscli": "^1.0.0",

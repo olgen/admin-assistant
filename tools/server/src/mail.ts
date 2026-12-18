@@ -4,9 +4,9 @@
 
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
-import { call, gmailAttachment } from "./google.js";
-import { mimeFor } from "./drive.js";
-import { FILES_DIR } from "./store.js";
+import { call, gmailAttachment } from "./google.ts";
+import { mimeFor } from "./drive.ts";
+import { FILES_DIR } from "./store.ts";
 
 const MAX_ATTACH_TOTAL = 24 * 1024 * 1024;
 
