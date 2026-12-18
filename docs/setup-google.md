@@ -120,11 +120,21 @@ the assistant stops working until you sign in again. Publishing it stops that.
 It does not make the app public: nobody can use it without your client file,
 and Google keeps showing its "hasn't verified this app" warning at sign-in.
 
-1. In Google Auth Platform, click **Audience**.
-2. Under **Publishing status** ("Testing"), click **Publish app**, then
-   **Confirm**.
-3. The status changes to **In production**. A note that the app needs
-   verification can be ignored for personal use.
+1. Google only lets you publish once the **Branding** page has links. Click
+   **Branding** in the left menu and fill in **App domain**:
+   - **Application home page:** `https://github.com/olgen/admin-assistant`
+   - **Application privacy policy link:**
+     `https://github.com/olgen/admin-assistant/blob/main/PRIVACY.md`
+   - **Application terms of service link:**
+     `https://github.com/olgen/admin-assistant/blob/main/LICENSE`
+   - **Authorized domains → Add domain:** `github.com`
+
+   Leave **App logo** empty: a logo makes Google require a formal review.
+   Click **Save**.
+2. Click **Audience**. Under **Publishing status** ("Testing"), click
+   **Publish app**, then **Confirm**.
+3. The status changes to **In production**, with a user cap of 100. That's
+   fine for personal use; no review is needed.
 
 If you published after signing in, sign in once more (step 8): sign-ins made
 during testing keep their 7-day limit.
