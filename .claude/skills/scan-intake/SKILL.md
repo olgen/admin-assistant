@@ -39,6 +39,8 @@ File names: `YYYY-MM-DD Organisation Subject.pdf` with the letter's own date. If
 
 After the user's yes, start the `scan-filer` agent once. Give it the approved table (file id, new name, target folder) and the scan-reader records of those scans, unchanged. It files everything with one `drive_file` call, writes `notes.md` for each matter (contacts, references, status with deadlines, dated history) and adds personal identifiers to `profile.md`.
 
+If the Drive tools report a quota error ("Requests per day"), don't retry. Scans are also in the local Drive folder (see the `admin-assistant` skill), so filing can be done there with `mv` and notes edited as local files; the recognised text still needs `drive_read_text`, so reading waits until the quota resets.
+
 Without a worker: call `drive_file` once with all items, then update each matter's `notes.md` and `profile.md` yourself in the same way.
 
 ## 5. Report

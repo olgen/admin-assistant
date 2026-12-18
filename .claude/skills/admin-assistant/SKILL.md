@@ -42,7 +42,31 @@ The assistant's memory is a set of markdown notes in the user's Drive folder "Ad
 - Mail attachments are saved with `mail_save_attachments`; Drive files with `drive_download`. Both return a local path you can read, sign or attach.
 - Drive has the recognised text of every scan: `drive_read_text` reads it (`maxChars: 1500` is enough for letterhead, date and subject), and `scans_list` with `textContains` searches it. Download and look at a file only when the layout matters (forms, signature lines).
 - Reading many letters in full is the expensive part. Leave it to the `scan-reader` worker, which runs on a smaller model and returns short records.
-- File documents into `Matters/<Organisation>` with `drive_file` or `drive_upload`. Name them `YYYY-MM-DD Organisation Subject.pdf`, using the document's own date, e.g. `2026-12-12 AOK Beitragsbescheid.pdf`.
+- File documents into `Matters/<Organisation>` with `drive_file` (move or rename a file already in Drive) or, for files from this Mac, by copying into the local Drive folder (see below); `drive_upload` only for a single small file. Name them `YYYY-MM-DD Organisation Subject.pdf`, using the document's own date, e.g. `2026-12-12 AOK Beitragsbescheid.pdf`.
+
+## Local Drive folder (Google Drive for desktop)
+
+The user's Drive is also synced to this Mac by the Google Drive app (personal account, stream mode). The assistant folder is at:
+
+```
+ls -d ~/Library/CloudStorage/GoogleDrive-*/"My Drive"/"Admin Assistant"
+```
+
+(The path contains the account address, so look it up; don't write it into the repository.) Anything written there appears in Drive after the app has synced it, and anything in Drive appears there.
+
+**Use the local folder for file work**: copying, moving or renaming files, whole folders, many files, files over a few MB, and editing `notes.md` or other text files. Use ordinary shell and file tools there (`cp`, `mv`, `rsync --ignore-existing`, Read/Edit/Write). It has no request quota and no file-size limit.
+
+**Keep using the admin-assistant tools** for what only they do: `scans_list` and `drive_read_text` (recognised text of scans), mail, signing, and `notes_*` for small notes when the local folder is not at hand.
+
+Why: the Drive connector behind the tools has a daily request quota (it ran out on 2026-12-18 after about 420 uploads, which also blocks `notes_*` and scan intake for the rest of the day) and rejects uploads of roughly 10 MB and more (HTTP 413) although `drive_upload` says 20 MB. After a quota error, don't retry in a loop: switch to the local folder.
+
+Rules for the local folder:
+- Same ground rules as above. Nothing is deleted there (it would go to the Drive trash, but still: move and rename instead). Don't create `.DS_Store` or other junk files; when copying a folder, exclude them.
+- Syncing takes seconds to minutes. Before relying on the connector to see a new file, check that the Drive app says it is up to date. Don't edit the same note through `notes_write` and locally in one task.
+- Stream mode keeps files online only: opening a file downloads it. Don't read or `grep` through thousands of files; use `scans_list` / `drive_read_text` or `find` on names and sizes (metadata only).
+- Credentials never go in this folder: ELSTER certificates (`.pfx`), passwords, tokens, bank logins. They belong in the user's password manager. Personal IDs of other people (ID scans, payslips of third parties) only if the user says so.
+- Large raw material (a mail export, thousands of files) stays outside the Drive folder (e.g. `~/workspace-export-…`) until it has been sorted; copy only what belongs to a matter.
+- Matter folder layout for the two companies (and a model for others): `01 Legal`, `02 Finance`/`02 Bookkeeping & Annual accounts`, `03 Bank`, `05 Tax`, `Correspondence`, `Analyses`. Match what is already there before adding folders.
 
 ## Typical tasks
 

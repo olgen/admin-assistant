@@ -13,6 +13,7 @@ Go through these steps in order. Report each in one plain line (✓ or ✗ and w
 4. **Reading works.** Call `scans_list` with limit 3 and `mail_search` with `newer_than:7d` and pageSize 3. Report only counts and dates, not content.
 5. **Profile.** `notes_read` `profile.md`. If it doesn't exist, ask the user for name, postal address and preferred sign-off, and write it.
 6. **Signature.** `signatureSetUp` in the diagnostics. If false, the signature can be set up later: the user signs a blank PDF in Preview, then `tools/extract-signature.py` turns it into the stored image. It's optional.
-7. **Approval prompts.** Tell the user: whenever the assistant sends, signs or posts something, the app will ask them first, and Google may ask its own "Allow once / Don't allow" question too. Both are expected. No test is needed.
+7. **Local Drive folder (optional).** `ls -d ~/Library/CloudStorage/GoogleDrive-*/"My Drive"/"Admin Assistant"`. If it exists, file work can happen locally (see the `admin-assistant` skill). Check that the Drive app is signed in with the personal account, not a work account. If missing, suggest `brew install --cask google-drive` and signing in; it is not required.
+8. **Approval prompts.** Tell the user: whenever the assistant sends, signs or posts something, the app will ask them first, and Google may ask its own "Allow once / Don't allow" question too. Both are expected. No test is needed.
 
 Finish with a short summary: what works, what's missing, and the next step.
