@@ -126,7 +126,7 @@ export async function mailCreateDraft(d: DraftInput) {
   };
 }
 
-/** What a draft will send, for the approval summary and the log. */
+/** Recipients and subject of a draft, for the log. (Google's draft lookup doesn't list attachments.) */
 export async function mailDraftSummary(draftId: string) {
   const res = await call("gmail", "get_draft", { draftId });
   const m = res?.message ?? res ?? {};
@@ -135,11 +135,23 @@ export async function mailDraftSummary(draftId: string) {
     cc: m.ccRecipients,
     bcc: m.bccRecipients,
     subject: m.subject,
-    attachments: (m.attachments ?? []).map((a: Attachment) => a.filename),
   };
 }
 
+/** Send a draft, then read back the sent message to report what actually went out. */
 export async function mailSendDraft(draftId: string) {
   const res = await call("gmail", "send_message", { draftId });
-  return { messageId: res.id, threadId: res.threadId, viewUrl: res.viewUrl };
+  const sent = await call("gmail", "get_message", { messageId: res.id }).catch(() => null);
+  return {
+    messageId: res.id,
+    threadId: res.threadId,
+    viewUrl: res.viewUrl,
+    ...(sent
+      ? {
+          sentTo: sent.toRecipients,
+          sentCc: sent.ccRecipients,
+          sentAttachments: (sent.attachments ?? []).map((a: Attachment) => a.filename),
+        }
+      : {}),
+  };
 }

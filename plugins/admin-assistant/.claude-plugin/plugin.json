@@ -1,6 +1,6 @@
 {
   "name": "admin-assistant",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Personal admin assistant: mail, letters, scans, signatures, faxes. Every outbound action asks first.",
   "author": {
     "name": "Eugen Martin"

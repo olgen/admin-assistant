@@ -19,7 +19,7 @@ import { FILES_DIR, LOG_FILE, SIGNATURE_FILE, STATE_DIR, logAction, readConfig }
 import * as drive from "./drive.js";
 import * as mail from "./mail.js";
 
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 const OUTBOX_DIR = join(STATE_DIR, "outbox");
 
 function ensureDirs() {
