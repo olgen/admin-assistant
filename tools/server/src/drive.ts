@@ -59,13 +59,29 @@ function slim(f: any): DriveFile {
   };
 }
 
-export async function search(query: string, pageSize = 50, orderBy?: string): Promise<DriveFile[]> {
-  const res = await call("drive", "search_files", { query, pageSize, excludeContentSnippets: true, ...(orderBy ? { orderBy } : {}) });
-  return ((res?.files ?? []) as any[]).map(slim);
+/**
+ * Search Drive. Drive answers in pages (about 50 files, whatever pageSize asks
+ * for), so this follows nextPageToken until `max` files are collected.
+ */
+export async function search(query: string, max = 50, orderBy?: string): Promise<DriveFile[]> {
+  const files: DriveFile[] = [];
+  let pageToken: string | undefined;
+  do {
+    const res = await call("drive", "search_files", {
+      query,
+      pageSize: Math.min(100, max - files.length),
+      excludeContentSnippets: true,
+      ...(orderBy ? { orderBy } : {}),
+      ...(pageToken ? { pageToken } : {}),
+    });
+    files.push(...((res?.files ?? []) as any[]).map(slim));
+    pageToken = res?.nextPageToken;
+  } while (pageToken && files.length < max);
+  return files.slice(0, max);
 }
 
-export async function listFolder(folderId: string, pageSize = 100): Promise<DriveFile[]> {
-  return search(`parentId = ${q(folderId)}`, pageSize);
+export async function listFolder(folderId: string, max = 500): Promise<DriveFile[]> {
+  return search(`parentId = ${q(folderId)}`, max);
 }
 
 async function findChild(parentId: string, title: string, folder?: boolean): Promise<DriveFile | undefined> {
@@ -199,25 +215,35 @@ export async function downloadFile(fileId: string) {
 }
 
 /** Text of a Drive file (Google's own text extraction, including OCR for scans). */
-export async function readFileText(fileId: string, maxChars = 20000) {
+export async function readFileText(fileId: string, maxChars = 20000, fromChar = 0) {
   const res = await call("drive", "read_file_content", { fileId });
   const text = String(res?.fileContent ?? res ?? "");
+  const part = text.slice(fromChar, fromChar + maxChars);
   return {
     fileId,
     chars: text.length,
-    truncated: text.length > maxChars,
-    text: text.length > maxChars ? text.slice(0, maxChars) : text,
+    fromChar,
+    ...(fromChar + maxChars < text.length ? { truncated: true, nextFromChar: fromChar + maxChars } : {}),
+    text: part,
   };
 }
 
-export async function scansList(limit = 20) {
+export async function scansList(opts: { limit?: number; textContains?: string; order?: "newest" | "oldest" } = {}) {
   const id = readConfig().scanFolderId;
   if (!id) throw new Error("No scan folder set up. Call assistant_setup (optionally with the scan folder's name).");
-  // Drive can only sort by modifiedTime; re-sort by when the scan was made.
-  const files = (await search(`parentId = ${q(id)}`, 100, "modifiedTime desc"))
-    .sort((a, b) => String(b.createdTime).localeCompare(String(a.createdTime)))
-    .slice(0, limit);
-  return files.map((f) => ({ id: f.id, title: f.title, created: f.createdTime, size: f.fileSize, viewUrl: f.viewUrl }));
+  const limit = opts.limit ?? 20;
+  let query = `parentId = ${q(id)}`;
+  if (opts.textContains) query += ` and fullText contains ${q(opts.textContains)}`;
+  // Drive can only sort by modifiedTime, so collect all matches and sort by
+  // when the scan was made.
+  const all = await search(query, 2000);
+  all.sort((a, b) => String(a.createdTime).localeCompare(String(b.createdTime)));
+  if (opts.order !== "oldest") all.reverse();
+  return {
+    totalMatches: all.length,
+    order: opts.order ?? "newest",
+    scans: all.slice(0, limit).map((f) => ({ id: f.id, title: f.title, created: f.createdTime, size: f.fileSize })),
+  };
 }
 
 /** Rename and/or move a Drive file. Folder paths are inside the assistant folder. */

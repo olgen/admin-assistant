@@ -40,12 +40,13 @@ The assistant's memory is a set of markdown notes in the user's Drive folder "Ad
 ## Files
 
 - Mail attachments are saved with `mail_save_attachments`; Drive files with `drive_download`. Both return a local path you can read, sign or attach.
-- To understand a scan, use `drive_read_text` first (recognised text). Look at the downloaded file when the layout matters (forms, signature lines).
+- Drive has the recognised text of every scan: `drive_read_text` reads it (`maxChars: 1500` is enough for letterhead, date and subject), and `scans_list` with `textContains` searches it. Download and look at a file only when the layout matters (forms, signature lines).
+- Reading many letters in full is the expensive part. Leave it to the `scan-reader` worker, which runs on a smaller model and returns short records.
 - File documents into `Matters/<Organisation>` with `drive_file` or `drive_upload`. Name them `YYYY-MM-DD Organisation Subject.pdf`, using the document's own date, e.g. `2026-12-12 AOK Beitragsbescheid.pdf`.
 
 ## Typical tasks
 
-**New post (scans).** `scans_list`, then for each new scan: `drive_read_text`, say in one or two sentences who it's from, what it wants and any deadline, propose a file name and matter folder, and file it once the user agrees (or right away if they said to file new scans automatically). Update the matter note.
+**New post (scans).** Follow the `scan-intake` skill: find scans with `scans_list` (also by text, e.g. `textContains: "AOK"`), let the `scan-reader` worker read them, propose names and folders in one table, file after the user's yes, update the matter notes.
 
 **Mail.** Search with Gmail syntax (`mail_search`), read with `mail_read_thread`. To answer: draft with `mail_create_draft` (as a reply with `replyToMessageId`), show the draft in full, and send with `send_mail_draft` only after the user's yes.
 

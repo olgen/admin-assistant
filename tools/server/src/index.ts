@@ -19,7 +19,7 @@ import { FILES_DIR, LOG_FILE, SIGNATURE_FILE, STATE_DIR, logAction, readConfig }
 import * as drive from "./drive.js";
 import * as mail from "./mail.js";
 
-const VERSION = "0.2.1";
+const VERSION = "0.3.0";
 const OUTBOX_DIR = join(STATE_DIR, "outbox");
 
 function ensureDirs() {
@@ -330,11 +330,17 @@ server.registerTool(
   "scans_list",
   {
     title: "List scanned letters",
-    description: "List the newest files in the user's scan inbox folder in Drive (where incoming letters arrive), newest first.",
-    inputSchema: { limit: z.number().int().min(1).max(100).optional().describe("Default 20.") },
+    description:
+      "List files in the user's scan inbox folder in Drive (where incoming letters arrive). Optionally only scans whose recognised text contains a word, " +
+      "e.g. 'AOK' or a customer number: Drive searches the text of every scan, so no file needs to be opened. Returns the total number of matches.",
+    inputSchema: {
+      limit: z.number().int().min(1).max(200).optional().describe("Default 20."),
+      textContains: z.string().optional().describe("Only scans whose text contains this, e.g. 'AOK'."),
+      order: z.enum(["newest", "oldest"]).optional().describe("By scan date. Default newest first."),
+    },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
-  async ({ limit }) => run(() => drive.scansList(limit ?? 20)),
+  async (opts) => run(() => drive.scansList(opts)),
 );
 
 server.registerTool(
@@ -344,10 +350,14 @@ server.registerTool(
     description:
       "Get the text of a Drive file, including recognised text of scanned PDFs. Use it to understand a scan or document. " +
       "For the exact layout (forms, signature lines) download the file and look at it instead.",
-    inputSchema: { fileId: z.string() },
+    inputSchema: {
+      fileId: z.string(),
+      maxChars: z.number().int().min(200).max(50000).optional().describe("Default 20000. About 1500 is enough for letterhead, date and subject."),
+      fromChar: z.number().int().min(0).optional().describe("Continue a long text from nextFromChar of an earlier call."),
+    },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
-  async ({ fileId }) => run(() => drive.readFileText(fileId)),
+  async ({ fileId, maxChars, fromChar }) => run(() => drive.readFileText(fileId, maxChars ?? 20000, fromChar ?? 0)),
 );
 
 server.registerTool(
