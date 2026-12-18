@@ -1,0 +1,18 @@
+# Privacy
+
+admin-assistant is software you run on your own computer, with your own Google
+Cloud project and your own sign-in. There is no admin-assistant server.
+
+- **Your Google data** (mail, Drive files, calendar) is read and changed only
+  on your computer, by the assistant's tool server, at your request, through
+  Google's own servers. It is not sent to the authors of this software or to
+  anyone else.
+- **Your sign-in** is stored on your computer, in `~/.admin-assistant/google/`,
+  readable only by your user account. You can revoke it at any time at
+  https://myaccount.google.com/permissions.
+- **The assistant's notes** are stored in your own Google Drive, in the folder
+  "Admin Assistant".
+- **The AI model** (Claude) sees the content the assistant reads for a task, as
+  in any conversation with it. Anthropic's privacy policy applies to that.
+
+Questions: open an issue in this repository.

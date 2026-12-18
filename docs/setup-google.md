@@ -111,9 +111,25 @@ page to enable it.
 > again.
 >
 > Treat the downloaded file like a password: don't email it or put it in a
-> shared folder. The setup in step 7 moves it to a private place.
+> shared folder. The setup in step 8 moves it to a private place.
 
-## 7. Connect it to the assistant
+## 7. Publish the app (or the sign-in ends after 7 days)
+
+While the app is in **Testing**, Google ends every sign-in after 7 days and
+the assistant stops working until you sign in again. Publishing it stops that.
+It does not make the app public: nobody can use it without your client file,
+and Google keeps showing its "hasn't verified this app" warning at sign-in.
+
+1. In Google Auth Platform, click **Audience**.
+2. Under **Publishing status** ("Testing"), click **Publish app**, then
+   **Confirm**.
+3. The status changes to **In production**. A note that the app needs
+   verification can be ignored for personal use.
+
+If you published after signing in, sign in once more (step 8): sign-ins made
+during testing keep their 7-day limit.
+
+## 8. Connect it to the assistant
 
 _Will become a guided setup step; for now these are the manual commands._
 
@@ -122,8 +138,8 @@ _Will become a guided setup step; for now these are the manual commands._
 2. Sign in: `node tools/google-login.mjs`
    - It prints a sign-in link. Copy it into the browser where the right
      Google account is signed in; any browser on the same computer works.
-   - "Google hasn't verified this app": expected for your own app in testing
-     mode. Click **Continue**.
+   - "Google hasn't verified this app": expected for your own, unverified
+     app. Click **Continue**.
    - Tick **Select all**, then **Continue**. This grants full access to
      Gmail, Drive and Calendar.
    - The browser shows "admin-assistant is signed in" and the terminal prints
@@ -147,8 +163,8 @@ its own sign-in, separate from the assistant's:
      open your default browser, which might be signed in to a different
      Google account. Copy the link into the browser where the right account
      is signed in; any browser on the same computer works.
-   - "Google hasn't verified this app": expected for your own app in testing
-     mode. Click **Continue**.
+   - "Google hasn't verified this app": expected for your own, unverified
+     app. Click **Continue**.
    - "admin-assistant wants access to your Google Account": tick **Select
      all**, then **Continue**.
    - The browser shows a success page and the command finishes.
