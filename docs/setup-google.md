@@ -149,7 +149,12 @@ _Will become a guided setup step; for now these are the manual commands._
    - It prints a sign-in link. Copy it into the browser where the right
      Google account is signed in; any browser on the same computer works.
    - "Google hasn't verified this app": expected for your own, unverified
-     app. Click **Continue**.
+     app; the developer it names is you. Once the app is published (step 7)
+     this is a full-page warning: click **Go to admin-assistant (unsafe)** in
+     the red box. Before publishing it's a smaller notice: click **Continue**.
+   - On "admin-assistant wants access to your Google Account", click
+     **Continue**. The note that unverified apps may lose access can be
+     ignored for personal use.
    - Tick **Select all**, then **Continue**. This grants full access to
      Gmail, Drive and Calendar.
    - The browser shows "admin-assistant is signed in" and the terminal prints
