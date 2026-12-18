@@ -1,6 +1,6 @@
 ---
 name: setup-check
-description: Check and finish the admin-assistant setup on this computer (Google connection, Drive folders, signature, approval prompts). Use when the user asks to set up, test, check or diagnose the admin assistant, or when its tools report that something isn't set up.
+description: Check and finish the admin-assistant setup on this computer (Google connection, Drive folders, profile, signature). Use when the user asks to set up, test, check or diagnose the admin assistant, or when its tools report that something isn't set up.
 ---
 
 # Admin assistant setup check
@@ -13,6 +13,6 @@ Go through these steps in order. Report each in one plain line (✓ or ✗ and w
 4. **Reading works.** Call `scans_list` with limit 3 and `mail_search` with `newer_than:7d` and pageSize 3. Report only counts and dates, not content.
 5. **Profile.** `notes_read` `profile.md`. If it doesn't exist, ask the user for name, postal address and preferred sign-off, and write it.
 6. **Signature.** `signatureSetUp` in the diagnostics. If false, the signature can be set up later: the user signs a blank PDF in Preview, then `tools/extract-signature.py` turns it into the stored image. It's optional.
-7. **Approval prompt.** Call `outbox_prepare_test` (recipient "test@example.invalid", subject "admin-assistant test", one-line body), then `outbox_send_test` with the draft id. This is a simulated send; nothing leaves the computer. The app should show the user an approval prompt first. You cannot see that prompt: a successful result means the user approved, a refusal means they declined. Ask: "Did an approval prompt appear before the simulated send?"
+7. **Approval prompts.** Tell the user: whenever the assistant sends, signs or posts something, the app will ask them first, and Google may ask its own "Allow once / Don't allow" question too. Both are expected. No test is needed.
 
 Finish with a short summary: what works, what's missing, and the next step.
