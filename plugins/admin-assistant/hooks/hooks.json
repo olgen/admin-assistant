@@ -1,5 +1,5 @@
 {
-  "description": "Outbound actions (send, sign, post, fax) always stop for the user's approval, even if the tool was allowed before.",
+  "description": "Outbound actions (send, sign, post, fax) always stop for the user's approval, even if the tool was allowed before. The signature image is only reachable through sign_pdf.",
   "hooks": {
     "PreToolUse": [
       {
@@ -8,6 +8,15 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/require-approval.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Read|Write|Edit|MultiEdit|NotebookEdit|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-signature.mjs\""
           }
         ]
       }

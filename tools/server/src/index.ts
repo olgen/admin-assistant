@@ -11,14 +11,21 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, appendFileSync, writeFileSync } from "node:fs";
 import { homedir, hostname, platform, release, userInfo } from "node:os";
 import { join } from "node:path";
+import { signPdf } from "./signing.js";
 
-const VERSION = "0.0.1";
+const VERSION = "0.1.0";
 
 // Where the assistant keeps runtime state on this machine (not the user's
 // documents, which will live in Google Drive). Overridable for tests.
 const STATE_DIR = process.env.ADMIN_ASSISTANT_STATE_DIR ?? join(homedir(), ".admin-assistant");
 const OUTBOX_DIR = join(STATE_DIR, "outbox");
 const LOG_FILE = join(STATE_DIR, "actions.log");
+const SIGNATURE_FILE = join(STATE_DIR, "signature", "signature.png");
+
+function logAction(entry: Record<string, unknown>) {
+  mkdirSync(STATE_DIR, { recursive: true });
+  appendFileSync(LOG_FILE, JSON.stringify({ at: new Date().toISOString(), ...entry }) + "\n");
+}
 
 function ensureDirs() {
   mkdirSync(OUTBOX_DIR, { recursive: true });
@@ -110,6 +117,40 @@ server.registerTool(
     const entry = { at: new Date().toISOString(), action: "send_test", draftId, to: draft.to, subject: draft.subject };
     appendFileSync(LOG_FILE, JSON.stringify(entry) + "\n");
     return text({ status: "simulated send logged", entry, log: LOG_FILE });
+  },
+);
+
+server.registerTool(
+  "sign_pdf",
+  {
+    title: "Sign a PDF with the user's signature",
+    description:
+      "Stamp the user's handwritten signature (a stored image) onto a PDF and save a signed copy; the original is never changed. " +
+      "This acts on the user's behalf, so the app always asks the user to approve it. Only sign documents the user asked you to sign. " +
+      "This tool is the only allowed way to use the signature: never read, copy or embed the signature image file yourself. " +
+      "Position in millimetres from the page's top-left corner (A4 is 210 x 297 mm): xMm is where the signature starts on the left, lineYMm is the height of the signature line; the signature is placed sitting on that line. " +
+      "Look at the page first to find the signature line (or the space between the closing phrase and the printed name). " +
+      "Afterwards, look at the signed page to check the placement.",
+    inputSchema: {
+      inputPath: z.string().describe("Absolute path of the PDF to sign."),
+      outputPath: z.string().optional().describe("Absolute path for the signed copy. Default: '<name>-signed.pdf' next to the original."),
+      page: z.number().int().min(1).optional().describe("1-based page number. Default: last page."),
+      xMm: z.number().min(0).describe("Left edge of the signature in mm from the page's left edge."),
+      lineYMm: z.number().min(0).describe("Signature line position in mm from the page's top edge; the signature sits on it."),
+      widthMm: z.number().min(15).max(120).optional().describe("Signature width in mm (height follows proportions). Default 50."),
+      reason: z.string().describe("What is being signed and why, in a few words, e.g. 'Kündigung Fitnessstudio'. Written to the action log."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  async ({ reason, ...req }) => {
+    try {
+      const result = await signPdf(SIGNATURE_FILE, req);
+      logAction({ action: "sign_pdf", reason, input: req.inputPath, ...result });
+      return text({ status: "signed copy saved", ...result });
+    } catch (err) {
+      logAction({ action: "sign_pdf_failed", reason, input: req.inputPath, error: (err as Error).message });
+      return { ...text(`Signing failed: ${(err as Error).message}`), isError: true };
+    }
   },
 );
 
