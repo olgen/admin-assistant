@@ -15,8 +15,8 @@ Check the current state first: `bank_accounts` (or `bank` in `assistant_diagnost
 
 Give the user one step at a time and wait for "done".
 
-1. **Account.** Open `https://enablebanking.com/cp/` and sign up with their own email (or sign in). Confirm the email if asked.
-2. **Application.** In the control panel: **Applications** → **Add a new application**.
+1. **Account.** Open `https://enablebanking.com/cp/` and sign up with their own email (or sign in). Confirm the email if asked. The control panel has the tabs **API applications**, ASPSP status (banks), Data insights, Mock ASPSP (a test bank), Billing and **User profile**. Recommend turning on two-factor sign-in: **User profile → Multi-factor authentication → Authenticator app → Enable**. This account controls who can read the bank accounts.
+2. **Application.** Tab **API applications** → add a new application.
    - Environment: **Production** (Sandbox has only test banks).
    - Name: anything, e.g. `admin-assistant`.
    - Allowed redirect URL: **`http://127.0.0.1:47123/bank-callback`** (exactly; the assistant listens there while the bank sign-in runs).
