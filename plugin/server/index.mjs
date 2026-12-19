@@ -260417,8 +260417,9 @@ var LAYOUT = {
   infoY: 50.8,
   subjectY: 98.5,
   // first page: subject starts here
-  signatureGap: 17,
-  // space between closing and typed name
+  signatureGap: 22,
+  // space between closing and typed name; the signature must fit in it
+  signatureMaxWidth: 50,
   maxAddressLines: 6,
   maxAddressChars: 45,
   // about 80 mm at 10 pt
@@ -260545,7 +260546,20 @@ function getPrinter() {
 function attachmentList(meta3) {
   return (meta3.attachments ?? []).map((a) => typeof a === "string" ? { label: a, file: void 0 } : a);
 }
-async function renderLetter(src, folder) {
+function pngAspect(path) {
+  if (!path || !existsSync7(path)) return void 0;
+  const head = readFileSync7(path).subarray(0, 24);
+  if (head.toString("latin1", 12, 16) !== "IHDR") return void 0;
+  const w = head.readUInt32BE(16);
+  const h = head.readUInt32BE(20);
+  return w > 0 && h > 0 ? w / h : void 0;
+}
+function signatureWidthMm(aspect) {
+  const maxHeight = LAYOUT.signatureGap - 2;
+  const w = aspect ? maxHeight * aspect : 45;
+  return Math.round(Math.min(LAYOUT.signatureMaxWidth, w) * 10) / 10;
+}
+async function renderLetter(src, folder, signatureAspect) {
   const { meta: meta3 } = src;
   const lang = meta3.lang ?? "de";
   const L = LABELS[lang];
@@ -260631,7 +260645,7 @@ async function renderLetter(src, folder) {
     letterPages,
     totalPages: letterPages + appended.reduce((n, a) => n + a.pages, 0),
     // The signature sits on a line just above the typed name.
-    signature: { page: s.page, xMm: LAYOUT.left, lineYMm: r1(s.top / MM - 0.5), widthMm: 45 },
+    signature: { page: s.page, xMm: LAYOUT.left, lineYMm: r1(s.top / MM - 0.5), widthMm: signatureWidthMm(signatureAspect) },
     appended
   };
 }
@@ -260717,7 +260731,7 @@ function readLetterSource(paths) {
   if (!existsSync7(paths.source)) throw new Error(`Letter source not found: ${paths.source}`);
   return parseLetter(readFileSync7(paths.source, "utf8"));
 }
-async function renderToFiles(path, content) {
+async function renderToFiles(path, content, signaturePath) {
   const paths = letterPaths(path);
   if (existsSync7(paths.source)) {
     const old = parseLetterLoose(readFileSync7(paths.source, "utf8"));
@@ -260732,7 +260746,7 @@ async function renderToFiles(path, content) {
   const src = readLetterSource(paths);
   const findings = checkSource(src, paths.folder);
   if (findings.some((f3) => f3.level === "error")) return { paths, rendered: false, findings };
-  const res = await renderLetter(src, paths.folder);
+  const res = await renderLetter(src, paths.folder, pngAspect(signaturePath));
   writeFileSync8(paths.pdf, res.pdf);
   const staleSigned = existsSync7(paths.signedPdf);
   return {
@@ -261015,7 +261029,7 @@ server.registerTool(
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
   },
   async ({ path, content }) => run(async () => {
-    const r = await renderToFiles(path, content);
+    const r = await renderToFiles(path, content, SIGNATURE_FILE);
     logAction({ action: "letter_render", source: r.paths.source, rendered: r.rendered });
     if (!r.rendered) return { status: "not rendered: fix the errors in the source", source: r.paths.source, findings: r.findings };
     return {

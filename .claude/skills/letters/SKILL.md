@@ -61,7 +61,7 @@ Bitte bestätigen Sie mir den Eingang.
 1. **Write.** Read `profile.md` and the matter's `notes.md`. Draft the text and show it to the user in the conversation (recipient, subject, text, attachments). Change it until they're happy.
 2. **Render.** `letter_render` with `path` and `content` (the full source). It writes the `.md` and the `.pdf`. If it reports errors, fix the source and render again.
 3. **Check.** `letter_check` with the path. Show the user the preview picture and mention every warning in plain words. Fix and render again if needed.
-4. **Sign** (only if the user wants it signed, and only after their yes). `sign_pdf` with `inputPath` = the PDF, and `page`, `xMm`, `lineYMm`, `widthMm` from `letter_render`'s `signature`. Then `letter_check` the path again (it checks the signed copy) and look at the preview. If the text changes later, render and sign again.
+4. **Sign** (only if the user wants it signed, and only after their yes). `sign_pdf` with `inputPath` = the PDF, and `page`, `xMm`, `lineYMm`, `widthMm` from `letter_render`'s `signature` (the width is sized so the signature fits between closing and name; use it as given). Then `letter_check` the path again (it checks the signed copy) and look at the preview. If the text changes later, render and sign again.
 5. **Post** (only after the user's yes to posting this letter).
    - First `post_letter` with `simulate: true`: emailbrief.de checks the PDF and returns the price and the address it read from the window. Show both to the user.
    - On their yes, `post_letter` with `simulate: false`. It posts the signed copy. Black and white unless the user asks for colour.

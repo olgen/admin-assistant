@@ -150,7 +150,7 @@ server.registerTool(
   },
   async ({ path, content }) =>
     run(async () => {
-      const r = await letters.renderToFiles(path, content);
+      const r = await letters.renderToFiles(path, content, SIGNATURE_FILE);
       logAction({ action: "letter_render", source: r.paths.source, rendered: r.rendered });
       if (!r.rendered) return { status: "not rendered: fix the errors in the source", source: r.paths.source, findings: r.findings };
       return {

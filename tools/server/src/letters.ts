@@ -41,7 +41,8 @@ export const LAYOUT = {
   infoX: 125,
   infoY: 50.8,
   subjectY: 98.5, // first page: subject starts here
-  signatureGap: 17, // space between closing and typed name
+  signatureGap: 22, // space between closing and typed name; the signature must fit in it
+  signatureMaxWidth: 50,
   maxAddressLines: 6,
   maxAddressChars: 45, // about 80 mm at 10 pt
   maxPdfBytes: 15 * 1024 * 1024, // emailbrief.de limit
@@ -211,7 +212,24 @@ function attachmentList(meta: FrontMatter) {
   return (meta.attachments ?? []).map((a) => (typeof a === "string" ? { label: a, file: undefined } : a));
 }
 
-export async function renderLetter(src: LetterSource, folder: string): Promise<RenderResult> {
+/** Width/height of a PNG (from its header), or undefined. Only the size is read, never the image. */
+export function pngAspect(path: string | undefined): number | undefined {
+  if (!path || !existsSync(path)) return undefined;
+  const head = readFileSync(path).subarray(0, 24);
+  if (head.toString("latin1", 12, 16) !== "IHDR") return undefined;
+  const w = head.readUInt32BE(16);
+  const h = head.readUInt32BE(20);
+  return w > 0 && h > 0 ? w / h : undefined;
+}
+
+/** Signature width so that the image fits between closing and name. */
+export function signatureWidthMm(aspect: number | undefined): number {
+  const maxHeight = LAYOUT.signatureGap - 2;
+  const w = aspect ? maxHeight * aspect : 45;
+  return Math.round(Math.min(LAYOUT.signatureMaxWidth, w) * 10) / 10;
+}
+
+export async function renderLetter(src: LetterSource, folder: string, signatureAspect?: number): Promise<RenderResult> {
   const { meta } = src;
   const lang = meta.lang ?? "de";
   const L = LABELS[lang];
@@ -309,7 +327,7 @@ export async function renderLetter(src: LetterSource, folder: string): Promise<R
     letterPages,
     totalPages: letterPages + appended.reduce((n, a) => n + a.pages, 0),
     // The signature sits on a line just above the typed name.
-    signature: { page: s.page, xMm: LAYOUT.left, lineYMm: r1(s.top / MM - 0.5), widthMm: 45 },
+    signature: { page: s.page, xMm: LAYOUT.left, lineYMm: r1(s.top / MM - 0.5), widthMm: signatureWidthMm(signatureAspect) },
     appended,
   };
 }
@@ -416,7 +434,7 @@ export function readLetterSource(paths: LetterPaths): LetterSource {
   return parseLetter(readFileSync(paths.source, "utf8"));
 }
 
-export async function renderToFiles(path: string, content?: string) {
+export async function renderToFiles(path: string, content?: string, signaturePath?: string) {
   const paths = letterPaths(path);
   if (existsSync(paths.source)) {
     const old = parseLetterLoose(readFileSync(paths.source, "utf8"));
@@ -431,7 +449,7 @@ export async function renderToFiles(path: string, content?: string) {
   const src = readLetterSource(paths);
   const findings = checkSource(src, paths.folder);
   if (findings.some((f) => f.level === "error")) return { paths, rendered: false, findings };
-  const res = await renderLetter(src, paths.folder);
+  const res = await renderLetter(src, paths.folder, pngAspect(signaturePath));
   writeFileSync(paths.pdf, res.pdf);
   const staleSigned = existsSync(paths.signedPdf);
   return {
