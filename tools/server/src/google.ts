@@ -8,7 +8,7 @@
 
 import type { ElicitRequestFormParams, ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { OAUTH_CLIENT_FILE, TOKEN_FILE } from "./store.ts";
+import { OAUTH_CLIENT_FILE, accountFile, listAccounts, mainAccount, resolveAccount } from "./store.ts";
 import { SHARED_OAUTH_CLIENT } from "./oauth-client.ts";
 
 /** The OAuth client: the user's own if they set one up, else the shared one. */
@@ -32,24 +32,26 @@ type Token = {
 
 export class GoogleError extends Error {}
 
-const NOT_SIGNED_IN =
-  "Google isn't connected yet. Sign in with the google_sign_in tool (the setup-check skill walks through it).";
+export type AccountStatus = { email: string; main: boolean; scopes?: string[]; expiry?: string };
 
-export function googleStatus(): { signedIn: boolean; email?: string; scopes?: string[]; expiry?: string } {
-  if (!existsSync(TOKEN_FILE)) return { signedIn: false };
-  const t = readToken();
-  return { signedIn: true, email: t.email, scopes: t.scope?.split(" "), expiry: t.expiry };
+/** Sign-in state: the main account (`email`) and all accounts. */
+export function googleStatus(): { signedIn: boolean; email?: string; accounts: AccountStatus[] } {
+  const main = mainAccount();
+  const accounts = listAccounts().map((email) => {
+    const t = readToken(email);
+    return { email, main: email === main, scopes: t.scope?.split(" "), expiry: t.expiry };
+  });
+  return { signedIn: accounts.length > 0, email: main, accounts };
 }
 
-function readToken(): Token {
-  if (!existsSync(TOKEN_FILE)) throw new GoogleError(NOT_SIGNED_IN);
-  return JSON.parse(readFileSync(TOKEN_FILE, "utf8"));
+function readToken(email: string): Token {
+  return JSON.parse(readFileSync(accountFile(email), "utf8"));
 }
 
-let refreshing: Promise<Token> | null = null;
+const refreshing = new Map<string, Promise<Token>>();
 
-async function refresh(token: Token): Promise<Token> {
-  if (!token.refresh_token) throw new GoogleError("The Google sign-in has no refresh token. Sign in again.");
+async function refresh(email: string, token: Token): Promise<Token> {
+  if (!token.refresh_token) throw new GoogleError(`The Google sign-in of ${email} has no refresh token. Sign in again with google_sign_in.`);
   const { client_id, client_secret } = oauthClient();
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -60,20 +62,22 @@ async function refresh(token: Token): Promise<Token> {
   if (!r.ok || !body.access_token) {
     const hint =
       body.error === "invalid_grant"
-        ? " The sign-in has expired or was revoked (apps in Google's testing mode expire after about 7 days). Sign in again with the google_sign_in tool."
+        ? ` The sign-in of ${email} has expired or was revoked. Sign in again with the google_sign_in tool (restart: true) and choose that account.`
         : "";
-    throw new GoogleError(`Refreshing the Google sign-in failed: ${body.error ?? r.status}.${hint}`);
+    throw new GoogleError(`Refreshing the Google sign-in of ${email} failed: ${body.error ?? r.status}.${hint}`);
   }
   const next: Token = { ...token, access_token: body.access_token, expiry: new Date(Date.now() + (body.expires_in ?? 3600) * 1000).toISOString() };
-  writeFileSync(TOKEN_FILE, JSON.stringify(next, null, 2), { mode: 0o600 });
+  writeFileSync(accountFile(email), JSON.stringify(next, null, 2), { mode: 0o600 });
   return next;
 }
 
-async function accessToken(force = false): Promise<string> {
-  const t = readToken();
+/** An access token for `account` (an address; default: the main account). */
+async function accessToken(account: string | undefined, force = false): Promise<string> {
+  const email = resolveAccount(account);
+  const t = readToken(email);
   if (!force && new Date(t.expiry).getTime() - Date.now() > 60_000) return t.access_token;
-  refreshing ??= refresh(t).finally(() => (refreshing = null));
-  return (await refreshing).access_token;
+  if (!refreshing.has(email)) refreshing.set(email, refresh(email, t).finally(() => refreshing.delete(email)));
+  return (await refreshing.get(email)!).access_token;
 }
 
 // Google's servers are stateless and speak a newer MCP revision than the SDK's
@@ -103,7 +107,7 @@ async function ask(params: ElicitRequestFormParams): Promise<ElicitResult> {
 
 let rpcId = 0;
 
-async function rpc(service: Service, tool: string, params: Record<string, unknown>, withElicitation: boolean): Promise<any> {
+async function rpc(service: Service, tool: string, params: Record<string, unknown>, withElicitation: boolean, account?: string): Promise<any> {
   const meta = {
     "io.modelcontextprotocol/protocolVersion": PROTOCOL_VERSION,
     "io.modelcontextprotocol/clientCapabilities": withElicitation ? { elicitation: { form: {} } } : {},
@@ -122,8 +126,8 @@ async function rpc(service: Service, tool: string, params: Record<string, unknow
       },
       body,
     });
-  let r = await send(await accessToken());
-  if (r.status === 401) r = await send(await accessToken(true));
+  let r = await send(await accessToken(account));
+  if (r.status === 401) r = await send(await accessToken(account, true));
   const raw = await r.text();
   // Answers come as JSON, or as a server-sent-events stream with JSON in its data lines.
   const jsonText = raw.trimStart().startsWith("{")
@@ -145,10 +149,10 @@ const needsElicitation = (msg: any) => msg?.error?.data?.requiredCapabilities?.e
  * but has no download tool, so this one call uses the Gmail API directly with
  * the same token. Returns the raw bytes.
  */
-export async function gmailAttachment(messageId: string, attachmentId: string): Promise<Buffer> {
+export async function gmailAttachment(messageId: string, attachmentId: string, account?: string): Promise<Buffer> {
   const url = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attachmentId)}`;
-  let r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken()}` } });
-  if (r.status === 401) r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken(true)}` } });
+  let r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken(account)}` } });
+  if (r.status === 401) r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken(account, true)}` } });
   if (!r.ok) throw new GoogleError(`Downloading the attachment failed: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   const body = (await r.json()) as { data: string };
   return Buffer.from(body.data, "base64url");
@@ -161,18 +165,21 @@ export async function gmailAttachment(messageId: string, attachmentId: string): 
  */
 export async function driveMedia(fileId: string): Promise<Buffer> {
   const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`;
-  let r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken()}` } });
-  if (r.status === 401) r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken(true)}` } });
+  let r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken(undefined)}` } });
+  if (r.status === 401) r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken(undefined, true)}` } });
   if (!r.ok) throw new GoogleError(`Downloading the Drive file failed: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   return Buffer.from(await r.arrayBuffer());
 }
 
-/** Call a Google MCP tool and return its parsed JSON result. */
-export async function call<T = any>(service: Service, tool: string, args: Record<string, unknown>): Promise<T> {
+/**
+ * Call a Google MCP tool and return its parsed JSON result. `account` picks the
+ * Google account (an address); default: the main account.
+ */
+export async function call<T = any>(service: Service, tool: string, args: Record<string, unknown>, account?: string): Promise<T> {
   // Only offer confirmations when Google insists, so actions it allows anyway
   // don't get an extra question.
-  let msg = await rpc(service, tool, { arguments: args }, false);
-  if (needsElicitation(msg)) msg = await rpc(service, tool, { arguments: args }, true);
+  let msg = await rpc(service, tool, { arguments: args }, false, account);
+  if (needsElicitation(msg)) msg = await rpc(service, tool, { arguments: args }, true, account);
 
   for (let round = 0; round < 3 && msg?.result?.inputRequests; round++) {
     const inputResponses: Record<string, ElicitResult> = {};
@@ -180,7 +187,7 @@ export async function call<T = any>(service: Service, tool: string, args: Record
       if (req.method !== "elicitation/create") throw new GoogleError(`Google ${service}.${tool} asked for unsupported input: ${req.method}`);
       inputResponses[key] = await ask(req.params);
     }
-    msg = await rpc(service, tool, { arguments: args, inputResponses, requestState: msg.result.requestState }, true);
+    msg = await rpc(service, tool, { arguments: args, inputResponses, requestState: msg.result.requestState }, true, account);
   }
 
   if (msg?.error) throw new GoogleError(`Google ${service}.${tool} failed: ${msg.error.message ?? JSON.stringify(msg.error)}`.slice(0, 600));

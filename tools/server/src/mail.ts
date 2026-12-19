@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { call, gmailAttachment } from "./google.ts";
+import { listAccounts, resolveAccount } from "./store.ts";
 import { mimeFor } from "./drive.ts";
 import { FILES_DIR } from "./store.ts";
 
@@ -16,11 +17,23 @@ function shortAttachments(atts: Attachment[] | undefined) {
   return (atts ?? []).map((a, i) => ({ index: i + 1, filename: a.filename, mimeType: a.mimeType }));
 }
 
-export async function mailSearch(query: string, pageSize = 20, pageToken?: string) {
-  const res = await call("gmail", "search_threads", { query, pageSize, ...(pageToken ? { pageToken } : {}) });
-  const threads = (res?.threads ?? []).map((t: any) => {
+type ThreadSummary = {
+  account: string;
+  threadId: string;
+  subject?: string;
+  from?: string;
+  date?: string;
+  messages?: number;
+  snippet?: string;
+  labels?: string[];
+};
+
+async function searchOne(account: string, query: string, pageSize: number, pageToken?: string) {
+  const res = await call("gmail", "search_threads", { query, pageSize, ...(pageToken ? { pageToken } : {}) }, account);
+  const threads: ThreadSummary[] = (res?.threads ?? []).map((t: any) => {
     const last = t.messages?.[t.messages.length - 1] ?? {};
     return {
+      account,
       threadId: t.id,
       subject: t.subject ?? last.subject,
       from: last.sender,
@@ -30,8 +43,37 @@ export async function mailSearch(query: string, pageSize = 20, pageToken?: strin
       labels: last.labelIds,
     };
   });
-  const omitted = omittedNote(res);
-  return { threads, nextPageToken: res?.nextPageToken, estimate: res?.resultCountEstimate, ...(omitted ? { omitted } : {}) };
+  return { threads, nextPageToken: res?.nextPageToken as string | undefined, estimate: res?.resultCountEstimate, omitted: omittedNote(res) };
+}
+
+/**
+ * Search one account (`account`), or all signed-in accounts and merge the hits,
+ * newest first. Each hit names its account: read and reply with that account.
+ */
+export async function mailSearch(query: string, pageSize = 20, pageToken?: string, account?: string) {
+  const accounts = account ? [resolveAccount(account)] : listAccounts();
+  if (!accounts.length) resolveAccount(); // throws "not signed in"
+  if (pageToken && accounts.length > 1) throw new Error("A pageToken belongs to one account: pass that account too (each account's nextPageToken is in perAccount).");
+  const results = await Promise.all(
+    accounts.map((a) =>
+      searchOne(a, query, pageSize, pageToken).then(
+        (r) => ({ account: a, ...r, error: undefined as string | undefined }),
+        (err) => ({ account: a, threads: [] as ThreadSummary[], nextPageToken: undefined, estimate: undefined, omitted: undefined, error: (err as Error).message }),
+      ),
+    ),
+  );
+  const time = (d?: string) => (d ? Date.parse(d) || 0 : 0);
+  const threads = results.flatMap((r) => r.threads).sort((a, b) => time(b.date) - time(a.date));
+  const perAccount = results.map((r) => ({
+    account: r.account,
+    found: r.threads.length,
+    ...(r.estimate !== undefined ? { estimate: r.estimate } : {}),
+    ...(r.nextPageToken ? { nextPageToken: r.nextPageToken } : {}),
+    ...(r.omitted ? { omitted: r.omitted } : {}),
+    ...(r.error ? { error: r.error } : {}),
+  }));
+  const omitted = results.filter((r) => r.omitted).map((r) => `${r.account}: ${r.omitted}`).join(" ");
+  return { threads, perAccount, ...(omitted ? { omitted } : {}) };
 }
 
 /** Google leaves out content its policies protect (e.g. a Workspace admin's data protection rules) and says why. */
@@ -45,12 +87,13 @@ function omittedNote(res: any): string | undefined {
   return `Google left out results: ${list}.${policy}`;
 }
 
-export async function mailReadThread(threadId: string, maxBodyChars = 6000) {
-  const res = await call("gmail", "get_thread", { threadId });
+export async function mailReadThread(threadId: string, account?: string, maxBodyChars = 6000) {
+  account = resolveAccount(account);
+  const res = await call("gmail", "get_thread", { threadId }, account);
   const messages = await Promise.all(
     (res?.messages ?? []).map(async (m: any) => {
       // get_thread doesn't always include attachment metadata; get_message does.
-      const full = m.attachments ? m : await call("gmail", "get_message", { messageId: m.id }).catch(() => m);
+      const full = m.attachments ? m : await call("gmail", "get_message", { messageId: m.id }, account).catch(() => m);
       const body = String(full.plaintextBody ?? m.plaintextBody ?? m.snippet ?? "");
       return {
         messageId: m.id,
@@ -64,7 +107,7 @@ export async function mailReadThread(threadId: string, maxBodyChars = 6000) {
       };
     }),
   );
-  return { threadId, viewUrl: res?.viewUrl, messages };
+  return { account, threadId, viewUrl: res?.viewUrl, messages };
 }
 
 function safeName(name: string) {
@@ -72,8 +115,9 @@ function safeName(name: string) {
 }
 
 /** Save attachments of one message to the local files folder. */
-export async function mailSaveAttachments(messageId: string, which?: Array<number | string>) {
-  const msg = await call("gmail", "get_message", { messageId });
+export async function mailSaveAttachments(messageId: string, which?: Array<number | string>, account?: string) {
+  account = resolveAccount(account);
+  const msg = await call("gmail", "get_message", { messageId }, account);
   const atts: Attachment[] = msg?.attachments ?? [];
   if (!atts.length) throw new Error("This message has no attachments.");
   const picked = which?.length
@@ -88,7 +132,7 @@ export async function mailSaveAttachments(messageId: string, which?: Array<numbe
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const saved = [];
   for (const a of picked) {
-    const bytes = await gmailAttachment(messageId, a.id);
+    const bytes = await gmailAttachment(messageId, a.id, account);
     let path = join(dir, safeName(a.filename));
     for (let n = 2; existsSync(path); n++) {
       const ext = extname(a.filename);
@@ -108,6 +152,8 @@ export type DraftInput = {
   body: string;
   attachments?: string[];
   replyToMessageId?: string;
+  /** Sending account (an address); default: the main account. */
+  account?: string;
 };
 
 export async function mailCreateDraft(d: DraftInput) {
@@ -118,6 +164,7 @@ export async function mailCreateDraft(d: DraftInput) {
     return { filename: basename(p), mimeType: mimeFor(p), content: readFileSync(p).toString("base64") };
   });
   if (total > MAX_ATTACH_TOTAL) throw new Error("Attachments exceed Gmail's 25 MB limit; share large files as a Drive link instead.");
+  const account = resolveAccount(d.account);
   const res = await call("gmail", "create_draft", {
     to: d.to,
     ...(d.cc?.length ? { cc: d.cc } : {}),
@@ -126,8 +173,9 @@ export async function mailCreateDraft(d: DraftInput) {
     body: d.body,
     ...(attachments.length ? { attachments } : {}),
     ...(d.replyToMessageId ? { replyToMessageId: d.replyToMessageId } : {}),
-  });
+  }, account);
   return {
+    from: account,
     draftId: res.id,
     threadId: res.threadId,
     viewUrl: res.viewUrl,
@@ -139,10 +187,12 @@ export async function mailCreateDraft(d: DraftInput) {
 }
 
 /** Recipients and subject of a draft, for the log. (Google's draft lookup doesn't list attachments.) */
-export async function mailDraftSummary(draftId: string) {
-  const res = await call("gmail", "get_draft", { draftId });
+export async function mailDraftSummary(draftId: string, account?: string) {
+  account = resolveAccount(account);
+  const res = await call("gmail", "get_draft", { draftId }, account);
   const m = res?.message ?? res ?? {};
   return {
+    from: account,
     to: m.toRecipients,
     cc: m.ccRecipients,
     bcc: m.bccRecipients,
@@ -151,10 +201,12 @@ export async function mailDraftSummary(draftId: string) {
 }
 
 /** Send a draft, then read back the sent message to report what actually went out. */
-export async function mailSendDraft(draftId: string) {
-  const res = await call("gmail", "send_message", { draftId });
-  const sent = await call("gmail", "get_message", { messageId: res.id }).catch(() => null);
+export async function mailSendDraft(draftId: string, account?: string) {
+  account = resolveAccount(account);
+  const res = await call("gmail", "send_message", { draftId }, account);
+  const sent = await call("gmail", "get_message", { messageId: res.id }, account).catch(() => null);
   return {
+    from: account,
     messageId: res.id,
     threadId: res.threadId,
     viewUrl: res.viewUrl,

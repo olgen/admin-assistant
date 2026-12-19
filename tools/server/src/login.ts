@@ -1,7 +1,8 @@
 // Google sign-in for admin-assistant: the loopback flow for desktop apps, with
 // PKCE. startSignIn() opens a one-time local web server, returns the link to
-// Google's consent page, and saves the token to ~/.admin-assistant/google/
-// token.json (mode 600) when Google redirects back.
+// Google's consent page, and saves the account's sign-in to
+// ~/.admin-assistant/google/accounts/<address>.json (mode 600) when Google
+// redirects back. Signing in with another account adds it.
 //
 // Asks for full Gmail, Drive and Calendar access: the assistant must be able to
 // move and rename existing files (for example scans), which the narrower
@@ -11,7 +12,7 @@
 import { createServer, type Server } from "node:http";
 import { randomBytes, createHash } from "node:crypto";
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
-import { GOOGLE_DIR, TOKEN_FILE } from "./store.ts";
+import { ACCOUNTS_DIR, accountFile, listAccounts, setMainAccount } from "./store.ts";
 import { oauthClient } from "./google.ts";
 
 export const SCOPES = [
@@ -73,9 +74,14 @@ export async function startSignIn(): Promise<{ url: string; done: Promise<SignIn
       const email: string | null = tok.id_token
         ? JSON.parse(Buffer.from(String(tok.id_token).split(".")[1], "base64url").toString()).email
         : null;
-      mkdirSync(GOOGLE_DIR, { recursive: true, mode: 0o700 });
+      if (!email) throw new Error("Google didn't say which account signed in.");
+      // Adds the account, or renews its sign-in; other accounts stay signed in.
+      // The first account becomes the main account.
+      const first = listAccounts().length === 0;
+      mkdirSync(ACCOUNTS_DIR, { recursive: true, mode: 0o700 });
+      const file = accountFile(email);
       writeFileSync(
-        TOKEN_FILE,
+        file,
         JSON.stringify(
           {
             email,
@@ -88,7 +94,8 @@ export async function startSignIn(): Promise<{ url: string; done: Promise<SignIn
           2,
         ),
       );
-      chmodSync(TOKEN_FILE, 0o600);
+      chmodSync(file, 0o600);
+      if (first) setMainAccount(email);
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       res.end("<h2>admin-assistant is signed in.</h2><p>You can close this window and go back to Claude.</p>");
       finish({ ok: true, email, scopes: tok.scope });
