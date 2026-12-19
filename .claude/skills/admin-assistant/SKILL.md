@@ -48,7 +48,9 @@ Entities/<Entity>/01 Legal, 02 Finance, …     a company's own records (compani
 
 ## Sessions: default session tree layout
 
-Work is organised as a tree of sessions. This is the **default session tree layout**; keep to it:
+Work is organised as a tree of sessions. **Guiding principle:** the tree can always be rebuilt from two things: the storage structure (`entities.md`, `Entities/<Entity>/Matters/<Matter>/`) and the user's layout preference, `session-layout.md` at the top of the assistant folder. Sessions hold no knowledge of their own that isn't in the notes.
+
+**Layout preference.** Read `session-layout.md` before starting or rebuilding sessions; it may change titles, levels or which branches exist. If it is missing, use the default below and, at setup, write it there as a starting point for the user to edit. This is the **default session tree layout**:
 
 ```
 Admin Assistant                              top: setup, overview, routing; does little work itself
@@ -76,6 +78,18 @@ Titles: `Admin Assistant`, `Inboxes`, `Scans (gdrive)`, `Gmail:<address>`, `Enti
 **Handing over:** when work for a matter turns up elsewhere (an inbox, another matter), message the matter session. If it doesn't exist, message its entity session to start it. A session can't start other sessions in a turn that another session's message started; then it offers a card and the user clicks it. Say so when you hand over a new matter.
 
 Each session's brief names its folder (`Entities/<Entity>` or `Entities/<Entity>/Matters/<Matter>`) and tells it to read `entities.md`, the entity's `profile.md` and the matter's `notes.md` first. **Notes, not session history, are the memory:** write findings, open questions for the user (under Status, "Questions for the user") and decisions into the notes before a session ends its turn, so any session can be replaced by a new one.
+
+### Replacing sessions (standard procedure)
+
+Used when the layout changes, when a session ended up under the wrong parent (sessions can't be moved), or when sessions are rebuilt from storage. **It needs the user's approval** for the specific set of sessions before any step.
+
+1. **Hand off.** Ask each old session to write its context into the notes: findings, dated Status, decisions, drafts it made, and "Questions for the user". Wait for each to confirm.
+2. **Start the new sessions** from the right parents, per `session-layout.md`. Each brief says it replaces an earlier session and must read the notes first.
+3. **Hand over.** Message each new session that its predecessor has been archived and what changed in the notes since it started, if anything.
+4. **Archive the old sessions** (reversible; they stay in the Archived list). Never delete them.
+5. Report which sessions were replaced by which.
+
+A session can't start sessions in a turn that another session's message started, so step 2 runs from a session the user is talking to. Below that level, the new parent offers cards for the user to click.
 
 ## Files
 
