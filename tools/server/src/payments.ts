@@ -7,7 +7,8 @@
 // security step. That confirmation is the approval; the model never has it.
 
 import QRCode from "qrcode";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { FILES_DIR } from "./store.ts";
 import type { Tx } from "./bank.ts";
@@ -239,4 +240,89 @@ export function payeeHistory(iban: string, payee: string, txs: Tx[]) {
     lastPaymentToThisIban: toIban[0] ? { date: toIban[0].date, amount: toIban[0].amount, name: toIban[0].counterparty } : undefined,
     otherIbansForThisName: [...new Set(sameNameOtherIban.map((t) => formatIban(t.counterpartyIban!)))],
   };
+}
+
+// ---------------------------------------------------------------- prepared payments (ledger)
+//
+// Every GiroCode the assistant makes is recorded here, so that when the user
+// says "I paid it", payment_check can look for the transfer in the bank and
+// mark the bill as paid. Kept on this computer only (mode 600).
+
+export const LEDGER_FILE = join(PAYMENTS_DIR, "payments.json");
+
+export type PaymentRecord = {
+  id: string;
+  preparedAt: string;
+  payee: string;
+  iban: string;
+  amount: number;
+  reference: string;
+  references: string[];
+  invoiceDate?: string;
+  dueDate?: string;
+  bill?: string;
+  matter?: string;
+  status: "open" | "paid" | "cancelled";
+  paid?: { date: string; amount?: number; account?: string; transactionId?: string; how: "bank" | "user"; confirmedAt: string };
+  note?: string;
+};
+
+export function readLedger(): PaymentRecord[] {
+  if (!existsSync(LEDGER_FILE)) return [];
+  return JSON.parse(readFileSync(LEDGER_FILE, "utf8"));
+}
+
+function writeLedger(list: PaymentRecord[]) {
+  mkdirSync(PAYMENTS_DIR, { recursive: true, mode: 0o700 });
+  writeFileSync(LEDGER_FILE, JSON.stringify(list, null, 2), { mode: 0o600 });
+  chmodSync(LEDGER_FILE, 0o600);
+}
+
+/** Record a prepared payment; the same open payment (IBAN, amount, reference) is reused, not doubled. */
+export function recordPayment(p: Omit<PaymentRecord, "id" | "preparedAt" | "status">): PaymentRecord {
+  const list = readLedger();
+  const same = list.find(
+    (x) => x.status === "open" && normIban(x.iban) === normIban(p.iban) && Math.abs(x.amount - p.amount) < 0.005 && normRef(x.reference) === normRef(p.reference),
+  );
+  if (same) {
+    Object.assign(same, { ...p, iban: normIban(p.iban) });
+    writeLedger(list);
+    return same;
+  }
+  const rec: PaymentRecord = {
+    ...p,
+    iban: normIban(p.iban),
+    id: `${new Date().toISOString().slice(0, 10)}-${randomBytes(2).toString("hex")}`,
+    preparedAt: new Date().toISOString(),
+    status: "open",
+  };
+  writeLedger([...list, rec]);
+  return rec;
+}
+
+export function updatePayment(id: string, patch: Partial<PaymentRecord>): PaymentRecord {
+  const list = readLedger();
+  const rec = list.find((x) => x.id === id);
+  if (!rec) throw new Error(`No prepared payment ${id}.`);
+  Object.assign(rec, patch);
+  writeLedger(list);
+  return rec;
+}
+
+/** The bill as matchBill sees it; only transactions from the day the code was made count. */
+export function billOf(rec: PaymentRecord): Bill {
+  return {
+    payee: rec.payee,
+    iban: rec.iban,
+    amount: rec.amount,
+    references: [...rec.references, rec.reference],
+    invoiceDate: rec.invoiceDate,
+    dueDate: rec.dueDate,
+  };
+}
+
+export function noteLine(rec: PaymentRecord): string {
+  const amt = rec.amount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const how = rec.paid?.how === "bank" ? `transfer seen in the bank${rec.paid.account ? ` (${rec.paid.account})` : ""}` : "user says paid; not yet seen in the bank";
+  return `- ${rec.paid?.date ?? new Date().toISOString().slice(0, 10)} Paid ${amt} EUR to ${rec.payee}, "${rec.reference}"${rec.bill ? ` (${rec.bill})` : ""}: ${how}.`;
 }

@@ -16,6 +16,7 @@ import { createHash, createSign, randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { networkInterfaces } from "node:os";
 import { STATE_DIR } from "./store.ts";
 
 export const BANK_DIR = join(STATE_DIR, "bank");
@@ -93,12 +94,12 @@ function token(cfg: BankConfig): string {
   return `${head}.${body}.${b64url(sig)}`;
 }
 
-async function api<T = any>(method: string, path: string, body?: unknown): Promise<T> {
+async function api<T = any>(method: string, path: string, body?: unknown, extraHeaders: Record<string, string> = {}): Promise<T> {
   const cfg = readBankConfig();
   if (!cfg) throw new Error("The bank connection isn't set up. The setup-check skill explains how (Enable Banking application, then bank_sign_in).");
   const res = await fetch(API + path, {
     method,
-    headers: { authorization: `Bearer ${token(cfg)}`, "content-type": "application/json", accept: "application/json" },
+    headers: { authorization: `Bearer ${token(cfg)}`, "content-type": "application/json", accept: "application/json", ...extraHeaders },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
@@ -398,6 +399,19 @@ function normalize(t: any, acc: { uid: string; iban?: string }): Tx {
   };
 }
 
+/**
+ * PSU headers tell the bank the user is present (they asked in the conversation). Without them a
+ * read counts as a background fetch, and many banks allow only 4 of those a day per account
+ * (ASPSP_RATE_LIMIT_EXCEEDED). Every tool call here is made at the user's request.
+ */
+function psuHeaders(): Record<string, string> {
+  const ip =
+    Object.values(networkInterfaces())
+      .flat()
+      .find((i) => i && i.family === "IPv4" && !i.internal)?.address ?? "127.0.0.1";
+  return { "psu-ip-address": ip, "psu-user-agent": "admin-assistant (Claude)" };
+}
+
 async function fetchAccount(acc: { uid: string; iban?: string }, from: string): Promise<Tx[]> {
   const out: Tx[] = [];
   let key: string | undefined;
@@ -406,11 +420,12 @@ async function fetchAccount(acc: { uid: string; iban?: string }, from: string): 
     if (key) q.set("continuation_key", key);
     let res: any;
     try {
-      res = await api("GET", `/accounts/${encodeURIComponent(acc.uid)}/transactions?${q}`);
+      res = await api("GET", `/accounts/${encodeURIComponent(acc.uid)}/transactions?${q}`, undefined, psuHeaders());
     } catch (err) {
       const code = (err as any).code;
       if (code === "EXPIRED_SESSION" || code === "REVOKED_SESSION" || code === "CLOSED_SESSION")
         throw new Error("The bank consent has expired or was revoked. Renew it with bank_sign_in.");
+      if (code === "ASPSP_RATE_LIMIT_EXCEEDED" || code === "429") (err as any).rateLimited = true;
       throw err;
     }
     for (const t of res.transactions ?? []) out.push(normalize(t, acc));
@@ -438,13 +453,20 @@ export async function transactions(opts: { account?: string; from: string; to?: 
       txs = cache!.transactions;
       sources[acc.iban ?? acc.uid] = `cache from ${cache!.fetchedAt}`;
     } else {
+      // Fetch only the asked range; older cached transactions stay as they are.
       const from = cache && cache.from < opts.from ? cache.from : opts.from;
-      txs = await fetchAccount(acc, from);
-      // Keep older cached transactions the bank no longer returns.
-      const seen = new Set(txs.map((t) => t.id));
-      for (const t of cache?.transactions ?? []) if (t.date < from && !seen.has(t.id)) txs.push(t);
-      writePrivate(file, JSON.stringify({ fetchedAt: new Date().toISOString(), from, transactions: txs } satisfies TxCache));
-      sources[acc.iban ?? acc.uid] = "bank";
+      try {
+        txs = await fetchAccount(acc, opts.from);
+        const seen = new Set(txs.map((t) => t.id));
+        for (const t of cache?.transactions ?? []) if (t.date < opts.from && !seen.has(t.id)) txs.push(t);
+        writePrivate(file, JSON.stringify({ fetchedAt: new Date().toISOString(), from, transactions: txs } satisfies TxCache));
+        sources[acc.iban ?? acc.uid] = "bank";
+      } catch (err) {
+        if (!(err as any).rateLimited) throw err;
+        if (!cache) throw new Error("The bank allows no more reads right now (rate limit). Try again in a few hours.");
+        txs = cache.transactions;
+        sources[acc.iban ?? acc.uid] = `cache from ${cache.fetchedAt}: the bank allows no more reads right now (rate limit), try again in a few hours`;
+      }
     }
     all.push(...txs.filter((t) => t.date >= opts.from && (!opts.to || t.date <= opts.to)));
   }

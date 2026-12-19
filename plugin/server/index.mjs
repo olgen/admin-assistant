@@ -234867,7 +234867,7 @@ var StdioServerTransport = class {
 };
 
 // tools/server/src/index.ts
-import { existsSync as existsSync11, readFileSync as readFileSync11, readdirSync as readdirSync3, unlinkSync } from "node:fs";
+import { existsSync as existsSync12, readFileSync as readFileSync12, readdirSync as readdirSync3, unlinkSync } from "node:fs";
 import { homedir as homedir3, hostname as hostname3, platform, release, userInfo } from "node:os";
 import { join as join11 } from "node:path";
 
@@ -265572,6 +265572,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.12.0 (2026-12-19)
+
+- New: when you say you paid a bill, the assistant looks for the transfer in your bank account and marks the bill as paid in the matter's notes. If the bank hasn't booked it yet, it tells you and checks again later.
+- Fixed: reading your bank account while you use the assistant no longer runs into the bank's limit of a few reads a day.
+
 ## 0.11.0 (2026-12-19)
 
 - New: the assistant can read your bank transactions (read-only, through Enable Banking; you set it up once and confirm in your bank's app, for example N26). Say "connect my bank" and the assistant walks you through it.
@@ -265637,6 +265642,11 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.12.0 (2026-12-19)
+
+- New: when you say you paid a bill, the assistant looks for the transfer in your bank account and marks the bill as paid in the matter's notes. If the bank hasn't booked it yet, it tells you and checks again later.
+- Fixed: reading your bank account while you use the assistant no longer runs into the bank's limit of a few reads a day.
 
 ## 0.11.0 (2026-12-19)
 
@@ -265742,6 +265752,7 @@ import { createHash as createHash3, createSign, randomBytes as randomBytes2 } fr
 import { createServer as createServer2 } from "node:http";
 import { chmodSync as chmodSync2, existsSync as existsSync10, mkdirSync as mkdirSync8, readFileSync as readFileSync10, rmSync, writeFileSync as writeFileSync10 } from "node:fs";
 import { join as join9 } from "node:path";
+import { networkInterfaces } from "node:os";
 var BANK_DIR = join9(STATE_DIR, "bank");
 var CONFIG_FILE2 = join9(BANK_DIR, "enablebanking.json");
 var KEY_FILE = join9(BANK_DIR, "enablebanking.pem");
@@ -265776,12 +265787,12 @@ function token(cfg) {
   const sig = createSign("RSA-SHA256").update(`${head}.${body}`).sign(readFileSync10(KEY_FILE, "utf8"));
   return `${head}.${body}.${b64url(sig)}`;
 }
-async function api(method, path, body) {
+async function api(method, path, body, extraHeaders = {}) {
   const cfg = readBankConfig();
   if (!cfg) throw new Error("The bank connection isn't set up. The setup-check skill explains how (Enable Banking application, then bank_sign_in).");
   const res = await fetch(API2 + path, {
     method,
-    headers: { authorization: `Bearer ${token(cfg)}`, "content-type": "application/json", accept: "application/json" },
+    headers: { authorization: `Bearer ${token(cfg)}`, "content-type": "application/json", accept: "application/json", ...extraHeaders },
     body: body === void 0 ? void 0 : JSON.stringify(body)
   });
   const text2 = await res.text();
@@ -266017,6 +266028,10 @@ function normalize(t, acc) {
     text: text2
   };
 }
+function psuHeaders() {
+  const ip = Object.values(networkInterfaces()).flat().find((i2) => i2 && i2.family === "IPv4" && !i2.internal)?.address ?? "127.0.0.1";
+  return { "psu-ip-address": ip, "psu-user-agent": "admin-assistant (Claude)" };
+}
 async function fetchAccount(acc, from) {
   const out = [];
   let key;
@@ -266025,11 +266040,12 @@ async function fetchAccount(acc, from) {
     if (key) q2.set("continuation_key", key);
     let res;
     try {
-      res = await api("GET", `/accounts/${encodeURIComponent(acc.uid)}/transactions?${q2}`);
+      res = await api("GET", `/accounts/${encodeURIComponent(acc.uid)}/transactions?${q2}`, void 0, psuHeaders());
     } catch (err2) {
       const code = err2.code;
       if (code === "EXPIRED_SESSION" || code === "REVOKED_SESSION" || code === "CLOSED_SESSION")
         throw new Error("The bank consent has expired or was revoked. Renew it with bank_sign_in.");
+      if (code === "ASPSP_RATE_LIMIT_EXCEEDED" || code === "429") err2.rateLimited = true;
       throw err2;
     }
     for (const t of res.transactions ?? []) out.push(normalize(t, acc));
@@ -266053,11 +266069,18 @@ async function transactions(opts) {
       sources[acc.iban ?? acc.uid] = `cache from ${cache.fetchedAt}`;
     } else {
       const from = cache && cache.from < opts.from ? cache.from : opts.from;
-      txs = await fetchAccount(acc, from);
-      const seen = new Set(txs.map((t) => t.id));
-      for (const t of cache?.transactions ?? []) if (t.date < from && !seen.has(t.id)) txs.push(t);
-      writePrivate(file2, JSON.stringify({ fetchedAt: (/* @__PURE__ */ new Date()).toISOString(), from, transactions: txs }));
-      sources[acc.iban ?? acc.uid] = "bank";
+      try {
+        txs = await fetchAccount(acc, opts.from);
+        const seen = new Set(txs.map((t) => t.id));
+        for (const t of cache?.transactions ?? []) if (t.date < opts.from && !seen.has(t.id)) txs.push(t);
+        writePrivate(file2, JSON.stringify({ fetchedAt: (/* @__PURE__ */ new Date()).toISOString(), from, transactions: txs }));
+        sources[acc.iban ?? acc.uid] = "bank";
+      } catch (err2) {
+        if (!err2.rateLimited) throw err2;
+        if (!cache) throw new Error("The bank allows no more reads right now (rate limit). Try again in a few hours.");
+        txs = cache.transactions;
+        sources[acc.iban ?? acc.uid] = `cache from ${cache.fetchedAt}: the bank allows no more reads right now (rate limit), try again in a few hours`;
+      }
     }
     all.push(...txs.filter((t) => t.date >= opts.from && (!opts.to || t.date <= opts.to)));
   }
@@ -266070,7 +266093,8 @@ function daysAgo(n) {
 
 // tools/server/src/payments.ts
 var import_qrcode = __toESM(require_lib3(), 1);
-import { mkdirSync as mkdirSync9, writeFileSync as writeFileSync11 } from "node:fs";
+import { chmodSync as chmodSync3, existsSync as existsSync11, mkdirSync as mkdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync11 } from "node:fs";
+import { randomBytes as randomBytes3 } from "node:crypto";
 import { join as join10 } from "node:path";
 var PAYMENTS_DIR = join10(FILES_DIR, "payments");
 function normIban(iban3) {
@@ -266234,9 +266258,62 @@ function payeeHistory(iban3, payee, txs) {
     otherIbansForThisName: [...new Set(sameNameOtherIban.map((t) => formatIban(t.counterpartyIban)))]
   };
 }
+var LEDGER_FILE = join10(PAYMENTS_DIR, "payments.json");
+function readLedger() {
+  if (!existsSync11(LEDGER_FILE)) return [];
+  return JSON.parse(readFileSync11(LEDGER_FILE, "utf8"));
+}
+function writeLedger(list) {
+  mkdirSync9(PAYMENTS_DIR, { recursive: true, mode: 448 });
+  writeFileSync11(LEDGER_FILE, JSON.stringify(list, null, 2), { mode: 384 });
+  chmodSync3(LEDGER_FILE, 384);
+}
+function recordPayment(p4) {
+  const list = readLedger();
+  const same = list.find(
+    (x2) => x2.status === "open" && normIban(x2.iban) === normIban(p4.iban) && Math.abs(x2.amount - p4.amount) < 5e-3 && normRef(x2.reference) === normRef(p4.reference)
+  );
+  if (same) {
+    Object.assign(same, { ...p4, iban: normIban(p4.iban) });
+    writeLedger(list);
+    return same;
+  }
+  const rec = {
+    ...p4,
+    iban: normIban(p4.iban),
+    id: `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}-${randomBytes3(2).toString("hex")}`,
+    preparedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    status: "open"
+  };
+  writeLedger([...list, rec]);
+  return rec;
+}
+function updatePayment(id, patch) {
+  const list = readLedger();
+  const rec = list.find((x2) => x2.id === id);
+  if (!rec) throw new Error(`No prepared payment ${id}.`);
+  Object.assign(rec, patch);
+  writeLedger(list);
+  return rec;
+}
+function billOf(rec) {
+  return {
+    payee: rec.payee,
+    iban: rec.iban,
+    amount: rec.amount,
+    references: [...rec.references, rec.reference],
+    invoiceDate: rec.invoiceDate,
+    dueDate: rec.dueDate
+  };
+}
+function noteLine(rec) {
+  const amt = rec.amount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const how = rec.paid?.how === "bank" ? `transfer seen in the bank${rec.paid.account ? ` (${rec.paid.account})` : ""}` : "user says paid; not yet seen in the bank";
+  return `- ${rec.paid?.date ?? (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} Paid ${amt} EUR to ${rec.payee}, "${rec.reference}"${rec.bill ? ` (${rec.bill})` : ""}: ${how}.`;
+}
 
 // tools/server/src/index.ts
-var VERSION = "0.11.0";
+var VERSION = "0.12.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -266286,11 +266363,11 @@ server.registerTool(
       canReadHome: canRead(homedir3()),
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
       config: readConfig(),
-      signatureSetUp: existsSync11(SIGNATURE_FILE),
+      signatureSetUp: existsSync12(SIGNATURE_FILE),
       letterPosting: isConfigured() ? "emailbrief.de set up" : `emailbrief.de not set up (${CREDENTIALS_FILE})`,
       bank: status(),
       filesDir: FILES_DIR,
-      googleDriveFolders: existsSync11(cloudStorage) ? readdirSync3(cloudStorage).filter((d) => d.startsWith("GoogleDrive-")) : canRead(cloudStorage)
+      googleDriveFolders: existsSync12(cloudStorage) ? readdirSync3(cloudStorage).filter((d) => d.startsWith("GoogleDrive-")) : canRead(cloudStorage)
     });
   }
 );
@@ -266399,7 +266476,7 @@ server.registerTool(
     if (!check2.signed && !allowUnsigned) return { status: "not posted: the PDF isn't signed", pdf: check2.pdf, note: "Sign it with sign_pdf, or pass allowUnsigned: true if it needs no signature." };
     const prior = check2.posted;
     if (prior?.token && !postAgain) return { status: "not posted: already posted", posted: prior, note: "Check it with letter_status. Pass postAgain: true only if the user wants a second copy sent." };
-    const pdf = readFileSync11(check2.pdf);
+    const pdf = readFileSync12(check2.pdf);
     const filename = jobFilename(check2.pdf);
     const pre = await precheck(pdf, filename);
     const problems = precheckProblems(pre, check2.pages ?? 0);
@@ -266866,19 +266943,20 @@ server.registerTool(
       invoiceDate: external_exports.string().optional().describe("YYYY-MM-DD."),
       dueDate: external_exports.string().optional().describe("YYYY-MM-DD."),
       bill: external_exports.string().optional().describe("The bill's file name or Drive path, shown on the page."),
+      matter: external_exports.string().optional().describe("The matter folder the bill belongs to, e.g. 'Entities/Anna Muster/Matters/Vattenfall'."),
       evenIfPaid: external_exports.boolean().optional().describe("Make the code although a matching payment was found (the user said it wasn't this bill)."),
       open: external_exports.boolean().optional().describe("Open the page on screen. Default true.")
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
   },
-  async ({ payee, iban: iban3, bic, amount, reference, references, invoiceDate, dueDate, bill: billName, evenIfPaid, open: open2 }) => run(async () => {
+  async ({ payee, iban: iban3, bic, amount, reference, references, invoiceDate, dueDate, bill: billName, matter, evenIfPaid, open: open2 }) => run(async () => {
     epcPayload({ name: payee, iban: iban3, bic, amount, reference });
+    const refs = references ?? reference.split(/[\s,;:]+/).filter((w) => /\d/.test(w) && w.length >= 4);
     const warnings = [];
     let paidCheck = "no bank account connected: not checked";
     if (accounts().some((a) => !a.expired)) {
       try {
         const { transactions: transactions2 } = await billTransactions(invoiceDate);
-        const refs = references ?? reference.split(/[\s,;:]+/).filter((w) => /\d/.test(w) && w.length >= 4);
         const r = matchBill({ payee, iban: iban3, amount, references: refs, invoiceDate, dueDate }, transactions2);
         paidCheck = { status: r.status, candidates: r.candidates.map((c2) => ({ ...c2.tx, score: c2.score, reasons: c2.reasons })) };
         if (r.status === "paid" && !evenIfPaid)
@@ -266898,15 +266976,81 @@ server.registerTool(
     const out = await renderGiroCode({ name: payee, iban: iban3, bic, amount, reference }, { dueDate, bill: billName, warnings });
     if (open2 !== false) spawn("open", [out.page], { stdio: "ignore", detached: true }).on("error", () => {
     }).unref();
-    logAction({ action: "payment_prepared", payee, iban: normIban(iban3), amount, reference: out.remittance, bill: billName, page: out.page });
+    const rec = recordPayment({ payee, iban: iban3, amount, reference: out.remittance, references: refs, invoiceDate, dueDate, bill: billName, matter });
+    logAction({ action: "payment_prepared", paymentId: rec.id, payee, iban: normIban(iban3), amount, reference: out.remittance, bill: billName, page: out.page });
     return {
       status: "code ready",
+      paymentId: rec.id,
       transfer: { payee, iban: formatIban(iban3), bic, amount, reference: out.remittance, dueDate },
       warnings,
       paidCheck,
       page: out.page,
       png: out.png,
-      next: "Show the user payee, IBAN, amount and reference and any warnings. They scan the code in their banking app and confirm there. Afterwards, bill_status (with refresh: true once the bank has booked it) confirms the payment; note it in the matter."
+      next: "Show the user payee, IBAN, amount and reference and any warnings. They scan the code in their banking app and confirm there. When they say they paid, call payment_check with this paymentId: it looks for the transfer in the bank and marks the bill as paid."
+    };
+  })
+);
+server.registerTool(
+  "payment_check",
+  {
+    title: "Check a payment the user made",
+    description: "When the user says they paid a bill (from a GiroCode made with payment_prepare), look for the transfer in the bank (fresh read) and mark the bill as paid. Without paymentId it checks every open payment and lists them. Returns per payment: paid (with the transaction and a line for the matter's notes), not_booked_yet, or candidates to confirm. If the bank doesn't show it yet, say so and check again later (instant transfers book within minutes, standard ones by the next working day). Only on the user's word: confirm a candidate with transactionId, mark paid without proof with markPaidWithoutProof, or cancel (not paid with this code).",
+    inputSchema: {
+      paymentId: external_exports.string().optional().describe("From payment_prepare. Default: all open payments."),
+      transactionId: external_exports.string().optional().describe("The user confirmed this candidate transaction is the payment."),
+      markPaidWithoutProof: external_exports.boolean().optional().describe("The user says it's paid (e.g. from another account) though the bank doesn't show it."),
+      cancel: external_exports.boolean().optional().describe("The user won't pay with this code (paid otherwise, or not at all)."),
+      refresh: external_exports.boolean().optional().describe("Read the bank afresh. Default true.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+  },
+  async ({ paymentId, transactionId, markPaidWithoutProof, cancel, refresh: refresh2 }) => run(async () => {
+    const ledger = readLedger();
+    const list = paymentId ? ledger.filter((p4) => p4.id === paymentId) : ledger.filter((p4) => p4.status === "open");
+    if (paymentId && !list.length) throw new Error(`No prepared payment ${paymentId}. Open ones: ${ledger.filter((p4) => p4.status === "open").map((p4) => p4.id).join(", ") || "none"}.`);
+    if (!list.length) return { status: "no open payments", note: "No GiroCode is waiting for payment. To check any bill, use bill_status." };
+    const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    if (paymentId && (cancel || markPaidWithoutProof)) {
+      const rec = cancel ? updatePayment(paymentId, { status: "cancelled", note: `cancelled ${today}` }) : updatePayment(paymentId, { status: "paid", paid: { date: today, how: "user", confirmedAt: now } });
+      logAction({ action: cancel ? "payment_cancelled" : "payment_marked_paid", paymentId, payee: rec.payee, amount: rec.amount });
+      return { paymentId, status: rec.status, payee: rec.payee, amount: rec.amount, matter: rec.matter, noteLine: cancel ? void 0 : noteLine(rec) };
+    }
+    const from = list.map((p4) => p4.preparedAt.slice(0, 10)).sort()[0];
+    const { transactions: transactions2, sources } = await transactions({ from, refresh: refresh2 !== false });
+    const results = [];
+    for (const rec of list) {
+      if (rec.status !== "open") {
+        results.push({ paymentId: rec.id, status: rec.status, payee: rec.payee, amount: rec.amount, paid: rec.paid });
+        continue;
+      }
+      const since = transactions2.filter((t) => t.date >= rec.preparedAt.slice(0, 10));
+      let tx = transactionId ? since.find((t) => t.id === transactionId) : void 0;
+      if (transactionId && !tx) throw new Error(`Transaction ${transactionId} isn't among the transactions since ${rec.preparedAt.slice(0, 10)}.`);
+      const r = tx ? void 0 : matchBill(billOf(rec), since);
+      if (r?.status === "paid") tx = r.match.tx;
+      if (tx) {
+        const done = updatePayment(rec.id, {
+          status: "paid",
+          paid: { date: tx.date, amount: -tx.amount, account: tx.accountIban ? `\u2026${tx.accountIban.slice(-4)}` : void 0, transactionId: tx.id, how: "bank", confirmedAt: now }
+        });
+        logAction({ action: "payment_confirmed", paymentId: rec.id, payee: rec.payee, amount: rec.amount, date: tx.date });
+        results.push({ paymentId: rec.id, status: "paid", payee: rec.payee, amount: rec.amount, bill: rec.bill, matter: rec.matter, transaction: { date: tx.date, amount: tx.amount, counterparty: tx.counterparty, text: tx.text }, reasons: r?.match?.reasons ?? ["confirmed by the user"], noteLine: noteLine(done) });
+      } else {
+        results.push({
+          paymentId: rec.id,
+          status: r && r.candidates.length ? "candidates" : "not_booked_yet",
+          payee: rec.payee,
+          amount: rec.amount,
+          preparedAt: rec.preparedAt,
+          candidates: r?.candidates.map((c2) => ({ transactionId: c2.tx.id, date: c2.tx.date, amount: c2.tx.amount, counterparty: c2.tx.counterparty, text: c2.tx.text, reasons: c2.reasons }))
+        });
+      }
+    }
+    return {
+      results,
+      bank: sources,
+      next: "If bank says a cache was used because of a rate limit, tell the user the bank can't be read again right now. For each paid one: tell the user, and add its noteLine to the History of the matter's notes.md (in the matter's own session; from elsewhere, send it to that session). For not_booked_yet: say it isn't in the bank yet and offer to check again later. For candidates: ask the user which transaction it is."
     };
   })
 );

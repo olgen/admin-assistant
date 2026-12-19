@@ -819,20 +819,21 @@ server.registerTool(
       invoiceDate: z.string().optional().describe("YYYY-MM-DD."),
       dueDate: z.string().optional().describe("YYYY-MM-DD."),
       bill: z.string().optional().describe("The bill's file name or Drive path, shown on the page."),
+      matter: z.string().optional().describe("The matter folder the bill belongs to, e.g. 'Entities/Anna Muster/Matters/Vattenfall'."),
       evenIfPaid: z.boolean().optional().describe("Make the code although a matching payment was found (the user said it wasn't this bill)."),
       open: z.boolean().optional().describe("Open the page on screen. Default true."),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
-  async ({ payee, iban, bic, amount, reference, references, invoiceDate, dueDate, bill: billName, evenIfPaid, open }) =>
+  async ({ payee, iban, bic, amount, reference, references, invoiceDate, dueDate, bill: billName, matter, evenIfPaid, open }) =>
     run(async () => {
       payments.epcPayload({ name: payee, iban, bic, amount, reference }); // validate first
+      const refs = references ?? reference.split(/[\s,;:]+/).filter((w) => /\d/.test(w) && w.length >= 4);
       const warnings: string[] = [];
       let paidCheck: unknown = "no bank account connected: not checked";
       if (bank.accounts().some((a) => !a.expired)) {
         try {
           const { transactions } = await billTransactions(invoiceDate);
-          const refs = references ?? reference.split(/[\s,;:]+/).filter((w) => /\d/.test(w) && w.length >= 4);
           const r = payments.matchBill({ payee, iban, amount, references: refs, invoiceDate, dueDate }, transactions);
           paidCheck = { status: r.status, candidates: r.candidates.map((c) => ({ ...c.tx, score: c.score, reasons: c.reasons })) };
           if (r.status === "paid" && !evenIfPaid)
@@ -852,15 +853,93 @@ server.registerTool(
       if (dueDate && dueDate < new Date().toISOString().slice(0, 10)) warnings.push(`The due date ${dueDate} has passed.`);
       const out = await payments.renderGiroCode({ name: payee, iban, bic, amount, reference }, { dueDate, bill: billName, warnings });
       if (open !== false) spawn("open", [out.page], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
-      logAction({ action: "payment_prepared", payee, iban: payments.normIban(iban), amount, reference: out.remittance, bill: billName, page: out.page });
+      const rec = payments.recordPayment({ payee, iban, amount, reference: out.remittance, references: refs, invoiceDate, dueDate, bill: billName, matter });
+      logAction({ action: "payment_prepared", paymentId: rec.id, payee, iban: payments.normIban(iban), amount, reference: out.remittance, bill: billName, page: out.page });
       return {
         status: "code ready",
+        paymentId: rec.id,
         transfer: { payee, iban: payments.formatIban(iban), bic, amount, reference: out.remittance, dueDate },
         warnings,
         paidCheck,
         page: out.page,
         png: out.png,
-        next: "Show the user payee, IBAN, amount and reference and any warnings. They scan the code in their banking app and confirm there. Afterwards, bill_status (with refresh: true once the bank has booked it) confirms the payment; note it in the matter.",
+        next:
+          "Show the user payee, IBAN, amount and reference and any warnings. They scan the code in their banking app and confirm there. " +
+          "When they say they paid, call payment_check with this paymentId: it looks for the transfer in the bank and marks the bill as paid.",
+      };
+    }),
+);
+
+server.registerTool(
+  "payment_check",
+  {
+    title: "Check a payment the user made",
+    description:
+      "When the user says they paid a bill (from a GiroCode made with payment_prepare), look for the transfer in the bank (fresh read) and mark the bill as paid. " +
+      "Without paymentId it checks every open payment and lists them. Returns per payment: paid (with the transaction and a line for the matter's notes), not_booked_yet, or candidates to confirm. " +
+      "If the bank doesn't show it yet, say so and check again later (instant transfers book within minutes, standard ones by the next working day). " +
+      "Only on the user's word: confirm a candidate with transactionId, mark paid without proof with markPaidWithoutProof, or cancel (not paid with this code).",
+    inputSchema: {
+      paymentId: z.string().optional().describe("From payment_prepare. Default: all open payments."),
+      transactionId: z.string().optional().describe("The user confirmed this candidate transaction is the payment."),
+      markPaidWithoutProof: z.boolean().optional().describe("The user says it's paid (e.g. from another account) though the bank doesn't show it."),
+      cancel: z.boolean().optional().describe("The user won't pay with this code (paid otherwise, or not at all)."),
+      refresh: z.boolean().optional().describe("Read the bank afresh. Default true."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  },
+  async ({ paymentId, transactionId, markPaidWithoutProof, cancel, refresh }) =>
+    run(async () => {
+      const ledger = payments.readLedger();
+      const list = paymentId ? ledger.filter((p) => p.id === paymentId) : ledger.filter((p) => p.status === "open");
+      if (paymentId && !list.length) throw new Error(`No prepared payment ${paymentId}. Open ones: ${ledger.filter((p) => p.status === "open").map((p) => p.id).join(", ") || "none"}.`);
+      if (!list.length) return { status: "no open payments", note: "No GiroCode is waiting for payment. To check any bill, use bill_status." };
+      const today = new Date().toISOString().slice(0, 10);
+      const now = new Date().toISOString();
+      if (paymentId && (cancel || markPaidWithoutProof)) {
+        const rec = cancel
+          ? payments.updatePayment(paymentId, { status: "cancelled", note: `cancelled ${today}` })
+          : payments.updatePayment(paymentId, { status: "paid", paid: { date: today, how: "user", confirmedAt: now } });
+        logAction({ action: cancel ? "payment_cancelled" : "payment_marked_paid", paymentId, payee: rec.payee, amount: rec.amount });
+        return { paymentId, status: rec.status, payee: rec.payee, amount: rec.amount, matter: rec.matter, noteLine: cancel ? undefined : payments.noteLine(rec) };
+      }
+      const from = list.map((p) => p.preparedAt.slice(0, 10)).sort()[0];
+      const { transactions, sources } = await bank.transactions({ from, refresh: refresh !== false });
+      const results = [];
+      for (const rec of list) {
+        if (rec.status !== "open") {
+          results.push({ paymentId: rec.id, status: rec.status, payee: rec.payee, amount: rec.amount, paid: rec.paid });
+          continue;
+        }
+        const since = transactions.filter((t) => t.date >= rec.preparedAt.slice(0, 10));
+        let tx = transactionId ? since.find((t) => t.id === transactionId) : undefined;
+        if (transactionId && !tx) throw new Error(`Transaction ${transactionId} isn't among the transactions since ${rec.preparedAt.slice(0, 10)}.`);
+        const r = tx ? undefined : payments.matchBill(payments.billOf(rec), since);
+        if (r?.status === "paid") tx = r.match!.tx;
+        if (tx) {
+          const done = payments.updatePayment(rec.id, {
+            status: "paid",
+            paid: { date: tx.date, amount: -tx.amount, account: tx.accountIban ? `…${tx.accountIban.slice(-4)}` : undefined, transactionId: tx.id, how: "bank", confirmedAt: now },
+          });
+          logAction({ action: "payment_confirmed", paymentId: rec.id, payee: rec.payee, amount: rec.amount, date: tx.date });
+          results.push({ paymentId: rec.id, status: "paid", payee: rec.payee, amount: rec.amount, bill: rec.bill, matter: rec.matter, transaction: { date: tx.date, amount: tx.amount, counterparty: tx.counterparty, text: tx.text }, reasons: r?.match?.reasons ?? ["confirmed by the user"], noteLine: payments.noteLine(done) });
+        } else {
+          results.push({
+            paymentId: rec.id,
+            status: r && r.candidates.length ? "candidates" : "not_booked_yet",
+            payee: rec.payee,
+            amount: rec.amount,
+            preparedAt: rec.preparedAt,
+            candidates: r?.candidates.map((c) => ({ transactionId: c.tx.id, date: c.tx.date, amount: c.tx.amount, counterparty: c.tx.counterparty, text: c.tx.text, reasons: c.reasons })),
+          });
+        }
+      }
+      return {
+        results,
+        bank: sources,
+        next:
+          "If bank says a cache was used because of a rate limit, tell the user the bank can't be read again right now. For each paid one: tell the user, and add its noteLine to the History of the matter's notes.md (in the matter's own session; from elsewhere, send it to that session). " +
+          "For not_booked_yet: say it isn't in the bank yet and offer to check again later. For candidates: ask the user which transaction it is.",
       };
     }),
 );

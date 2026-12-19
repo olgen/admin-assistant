@@ -4,6 +4,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.12.0 (2026-12-19)
+
+- New: when you say you paid a bill, the assistant looks for the transfer in your bank account and marks the bill as paid in the matter's notes. If the bank hasn't booked it yet, it tells you and checks again later.
+- Fixed: reading your bank account while you use the assistant no longer runs into the bank's limit of a few reads a day.
+
 ## 0.11.0 (2026-12-19)
 
 - New: the assistant can read your bank transactions (read-only, through Enable Banking; you set it up once and confirm in your bank's app, for example N26). Say "connect my bank" and the assistant walks you through it.
