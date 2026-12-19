@@ -1,0 +1,60 @@
+# Changelog
+
+What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
+
+## Unreleased
+
+## 0.10.0 (2026-12-19)
+
+- New: this changelog. The setup check now tells you which version you have and what is new since you last asked.
+
+## 0.9.2 (2026-12-19)
+
+- Fixed: two conversations writing the same matter's notes at once could lose part of them. Now only the matter's own conversation writes its notes; the others hand their news to it.
+
+## 0.9.1 (2026-12-19)
+
+- Your conversation tree can always be rebuilt from your Drive folder. How you like it laid out is kept in `session-layout.md` in your "Admin Assistant" folder, which you can edit.
+- The assistant can replace old conversations with fresh ones (for example when one has become long). It asks you first, and nothing is lost: open questions go into the notes before the switch.
+
+## 0.9.0 (2026-12-19)
+
+- New layout for your conversations: "Admin Assistant" at the top, with "Inboxes" (your scans and each mail account) and "Entities" (each person or company, with one conversation per matter) underneath, plus "Improvements".
+- New: the assistant goes through one mail inbox, newest first, picks out what matters and passes each mail to the conversation for its matter.
+
+## 0.8.2 (2026-12-19)
+
+- Matter conversations are named after the matter alone (for example "AOK"); you find them under their person or company.
+
+## 0.8.1 (2026-12-19)
+
+- A standard set of conversations: one for the scan inbox and one for improvements to the assistant, both under "Admin Assistant".
+
+## 0.8.0 (2026-12-19)
+
+- Scanned post is handled differently: the assistant goes through your scan inbox newest first, works out whose letter it is and what it belongs to, and files it as "Date Sender Subject.pdf" in the right folder. It only asks when it isn't sure.
+- Related scans (same reference number) are found and filed together. Scans that fit nowhere are set aside instead of asked about again and again.
+
+## 0.7.0 (2026-12-19)
+
+- Everything is now sorted by entity: you, and each company or person you act for, get a folder under "Entities" with a profile and their matters. Letters go out in the name of the right entity, and scans are filed by who they are addressed to.
+- If you already have notes from an earlier version, the setup check offers to move them into your own entity folder.
+
+## 0.6.0 (2026-12-19)
+
+- New: letters on paper. The assistant writes letters in the German standard layout (DIN 5008, for window envelopes), checks the layout, signs them and posts them through emailbrief.de. It asks you before every letter goes out.
+- Several Google accounts: the assistant reads and answers mail from all of them. The first one stays the main account for Drive and notes.
+- When Google wants your confirmation for something, the question now appears in the Claude app.
+- The setup check explains common problems when installing in Cowork, and how to keep the plugin up to date.
+- Your Claude app now offers updates of the plugin (before, it never noticed new versions).
+
+## 0.5.0 (2026-12-19)
+
+The first version shared with others.
+
+- Mail: search, read and answer mail in your Google account, and save attachments. Sending always asks you first.
+- Scans: reads the letters your scanning app puts into Google Drive, and files them into folders by matter (health insurance, landlord, …).
+- Notes: keeps a short dossier per matter in your Google Drive, so the assistant remembers what happened.
+- Signing: puts your signature on a PDF, after asking you.
+- Easy Google sign-in from within the app; the browser opens only once. The setup check walks you through it and explains Google's warning screens.
+- If your Google account is a company (Workspace) account whose admin keeps your mail from the assistant, it now says so instead of showing an empty inbox.

@@ -50,6 +50,7 @@ tools/plugin-files/         plugin-only files: .mcp.json, hooks.json, server sta
 tools/extract-signature.py  turns a signed blank PDF into the signature image
 tools/usage-report.mjs      token use of a session, per model and worker
 docs/                       using your own Google OAuth app
+CHANGELOG.md                what changed in each version (shipped in the plugin)
 ```
 
 ## Install (Mac)
@@ -72,7 +73,7 @@ Turn on auto-update for the marketplace under `/plugin` → Marketplaces (or `"a
 
 **Then**, in a new task or session (outside a project, running on your Mac): "set up the admin assistant". The `setup-check` skill signs you in to Google, creates the Drive folders and your profile. Use a personal Google account: a Google Workspace (company) account may block the assistant's access to mail through its data protection settings. Optional: Google Drive for desktop (`brew install --cask google-drive`) for the local folder, and a signature.
 
-Updates arrive with every commit to `main`.
+Updates arrive with every commit to `main`. What each version brought is in [CHANGELOG.md](CHANGELOG.md); ask the assistant "what's new?" to hear it.
 
 ## Run from a checkout (development)
 

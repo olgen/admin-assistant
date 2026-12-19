@@ -35,6 +35,7 @@ import * as drive from "./drive.ts";
 import * as mail from "./mail.ts";
 import * as letters from "./letters.ts";
 import * as emailbrief from "./emailbrief.ts";
+import { whatsNew } from "./changelog.ts";
 
 // The version lives in package.json. The plugin build writes it into the bundle
 // (and into plugin.json); run from source, it is read from package.json.
@@ -78,7 +79,7 @@ server.registerTool(
   {
     title: "Assistant diagnostics",
     description:
-      "Report the assistant's setup: where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, and whether letter posting (emailbrief.de) is set up. Read-only; use it to check the setup or when something fails.",
+      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, and whether letter posting (emailbrief.de) is set up. Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -86,6 +87,7 @@ server.registerTool(
     const cloudStorage = join(homedir(), "Library", "CloudStorage");
     return text({
       server: { name: "admin-assistant", version: VERSION },
+      whatsNew: whatsNew(VERSION),
       host: hostname(),
       platform: platform(),
       osRelease: release(),

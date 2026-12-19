@@ -3,7 +3,8 @@
 // - the tool server, bundled with esbuild into one file (no npm install needed
 //   where the plugin runs, e.g. in Cowork);
 // - skills, workers and hooks, copied from .claude/;
-// - hooks.json and .mcp.json with plugin-relative paths.
+// - hooks.json and .mcp.json with plugin-relative paths;
+// - CHANGELOG.md.
 //
 // Usage: node tools/build-plugin.mjs   (or: npm run build:plugin)
 
@@ -18,6 +19,12 @@ const OUT = "plugin";
 // only offer an update when plugin.json's version changes, so bump
 // package.json's version for every release.
 const VERSION = JSON.parse(readFileSync("package.json", "utf8")).version;
+// What's new, for users: shipped as plugin/CHANGELOG.md and inside the server,
+// which reports the changes since the version the user last saw.
+const CHANGELOG = readFileSync("CHANGELOG.md", "utf8");
+if (!new RegExp(`^## ${VERSION.replace(/\./g, "\\.")} `, "m").test(CHANGELOG)) {
+  console.warn(`Warning: CHANGELOG.md has no section for ${VERSION}. Add one ("## ${VERSION} (date)") with what users get.`);
+}
 
 // pdfmake's PDF engine (pdfkit, fontkit, linebreak) reads data files next to its
 // own code at startup: readFileSync(__dirname + "/data.trie") and the like. A
@@ -53,7 +60,10 @@ await build({
   banner: { js: "import{createRequire as __cr}from'module';const require=__cr(import.meta.url);" },
   logLevel: "warning",
   plugins: [inlineDataFiles],
-  define: { "process.env.ADMIN_ASSISTANT_VERSION": JSON.stringify(VERSION) },
+  define: {
+    "process.env.ADMIN_ASSISTANT_VERSION": JSON.stringify(VERSION),
+    "process.env.ADMIN_ASSISTANT_CHANGELOG": JSON.stringify(CHANGELOG),
+  },
 });
 
 // Every data file must have been inlined; a leftover read would crash the server.
@@ -64,6 +74,7 @@ cpSync(".claude/skills", join(OUT, "skills"), { recursive: true });
 cpSync(".claude/agents", join(OUT, "agents"), { recursive: true });
 cpSync(".claude/hooks", join(OUT, "hooks"), { recursive: true });
 cpSync("tools/plugin-files", OUT, { recursive: true });
+cpSync("CHANGELOG.md", join(OUT, "CHANGELOG.md"));
 
 // Workers: drop the `tools:` allowlist. A plugin's tool names differ by client
 // (mcp__plugin_admin-assistant_admin-assistant__x in Claude Code, with an extra
