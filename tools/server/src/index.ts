@@ -64,7 +64,10 @@ function canRead(path: string): boolean | string {
 const server = new McpServer({ name: "admin-assistant", version: VERSION });
 
 // Pass Google's confirmation requests on to the app, which asks the user.
-setElicitHandler((params) => server.server.elicitInput(params));
+setElicitHandler(
+  (params) => server.server.elicitInput(params),
+  () => !!server.server.getClientCapabilities()?.elicitation,
+);
 
 server.registerTool(
   "assistant_diagnostics",

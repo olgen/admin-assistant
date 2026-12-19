@@ -82,7 +82,9 @@ function omittedNote(res: any): string | undefined {
   if (!counts.length) return undefined;
   const list = counts.map((c) => `${c.omittedCount ?? "?"} × ${c.reason ?? "unknown"}`).join(", ");
   const policy = counts.some((c) => c.reason === "DATA_PROTECTION_POLICY")
-    ? " DATA_PROTECTION_POLICY means a Google Workspace admin's data protection settings keep this account's mail from this app; only that admin can change it. Personal Gmail accounts don't have this."
+    ? " DATA_PROTECTION_POLICY: Google wants the user's approval before this app reads that mail (in Workspace accounts, usually mail from outside senders). " +
+      "If the user just declined Google's question, that's why; otherwise this app (e.g. Cowork) can't show Google's question: use Claude Code, " +
+      "or a Workspace admin can allow it under AI and agents > Agent access controls."
     : "";
   return `Google left out results: ${list}.${policy}`;
 }

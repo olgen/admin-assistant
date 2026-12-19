@@ -259724,8 +259724,14 @@ async function accessToken(account, force = false) {
 }
 var PROTOCOL_VERSION = "2026-07-28";
 var elicitHandler = null;
-function setElicitHandler(fn5) {
+var canElicit = () => false;
+function setElicitHandler(fn5, supported = () => true) {
   elicitHandler = fn5;
+  canElicit = supported;
+}
+function withheldForApproval(res) {
+  const counts = [res?.omittedContent, res?.structuredContent?.omittedContent].flatMap((o) => o?.omittedReasonCounts ?? []);
+  return counts.some((c2) => c2?.reason === "DATA_PROTECTION_POLICY");
 }
 async function ask(params) {
   if (!elicitHandler) return { action: "decline" };
@@ -259786,7 +259792,8 @@ async function driveMedia(fileId) {
 }
 async function call(service, tool, args, account) {
   let msg = await rpc(service, tool, { arguments: args }, false, account);
-  if (needsElicitation(msg)) msg = await rpc(service, tool, { arguments: args }, true, account);
+  if (needsElicitation(msg) || withheldForApproval(msg?.result) && canElicit())
+    msg = await rpc(service, tool, { arguments: args }, true, account);
   for (let round = 0; round < 3 && msg?.result?.inputRequests; round++) {
     const inputResponses = {};
     for (const [key, req] of Object.entries(msg.result.inputRequests)) {
@@ -260370,7 +260377,7 @@ function omittedNote(res) {
   const counts = res?.omittedContent?.omittedReasonCounts ?? [];
   if (!counts.length) return void 0;
   const list = counts.map((c2) => `${c2.omittedCount ?? "?"} \xD7 ${c2.reason ?? "unknown"}`).join(", ");
-  const policy = counts.some((c2) => c2.reason === "DATA_PROTECTION_POLICY") ? " DATA_PROTECTION_POLICY means a Google Workspace admin's data protection settings keep this account's mail from this app; only that admin can change it. Personal Gmail accounts don't have this." : "";
+  const policy = counts.some((c2) => c2.reason === "DATA_PROTECTION_POLICY") ? " DATA_PROTECTION_POLICY: Google wants the user's approval before this app reads that mail (in Workspace accounts, usually mail from outside senders). If the user just declined Google's question, that's why; otherwise this app (e.g. Cowork) can't show Google's question: use Claude Code, or a Workspace admin can allow it under AI and agents > Agent access controls." : "";
   return `Google left out results: ${list}.${policy}`;
 }
 async function mailReadThread(threadId, account, maxBodyChars = 6e3) {
@@ -261043,7 +261050,10 @@ function canRead(path) {
   }
 }
 var server = new McpServer({ name: "admin-assistant", version: VERSION });
-setElicitHandler((params) => server.server.elicitInput(params));
+setElicitHandler(
+  (params) => server.server.elicitInput(params),
+  () => !!server.server.getClientCapabilities()?.elicitation
+);
 server.registerTool(
   "assistant_diagnostics",
   {

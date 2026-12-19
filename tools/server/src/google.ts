@@ -89,8 +89,18 @@ const PROTOCOL_VERSION = "2026-07-28";
 
 type ElicitHandler = (params: ElicitRequestFormParams) => Promise<ElicitResult>;
 let elicitHandler: ElicitHandler | null = null;
-export function setElicitHandler(fn: ElicitHandler) {
+let canElicit: () => boolean = () => false;
+/** How to ask the user (through the app), and whether the app can show such a question. */
+export function setElicitHandler(fn: ElicitHandler, supported: () => boolean = () => true) {
   elicitHandler = fn;
+  canElicit = supported;
+}
+
+/** Whether Google left content out because it wants the user's approval first. */
+function withheldForApproval(res: any): boolean {
+  const counts = [res?.omittedContent, res?.structuredContent?.omittedContent]
+    .flatMap((o) => o?.omittedReasonCounts ?? []);
+  return counts.some((c: any) => c?.reason === "DATA_PROTECTION_POLICY");
 }
 
 async function ask(params: ElicitRequestFormParams): Promise<ElicitResult> {
@@ -179,7 +189,12 @@ export async function call<T = any>(service: Service, tool: string, args: Record
   // Only offer confirmations when Google insists, so actions it allows anyway
   // don't get an extra question.
   let msg = await rpc(service, tool, { arguments: args }, false, account);
-  if (needsElicitation(msg)) msg = await rpc(service, tool, { arguments: args }, true, account);
+  // Google also leaves content out silently (DATA_PROTECTION_POLICY), e.g. mail
+  // from outside senders in a Workspace account, when the caller can't show its
+  // approval question. Ask again, saying we can: Google then asks the user
+  // (allow once / always allow this tool / don't allow) and returns the content.
+  if (needsElicitation(msg) || (withheldForApproval(msg?.result) && canElicit()))
+    msg = await rpc(service, tool, { arguments: args }, true, account);
 
   for (let round = 0; round < 3 && msg?.result?.inputRequests; round++) {
     const inputResponses: Record<string, ElicitResult> = {};
