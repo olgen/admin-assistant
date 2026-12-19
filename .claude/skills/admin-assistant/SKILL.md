@@ -46,26 +46,36 @@ Entities/<Entity>/01 Legal, 02 Finance, …     a company's own records (compani
 - After every meaningful step (letter read, mail sent, document signed or filed), add a dated line to History and update Status. Keep notes short and factual.
 - When the user tells you a lasting preference or fact ("always sign as Dr. …", "my AOK number is …"), write it to the entity's `profile.md` or the matter note.
 
-## Sessions: one tree
+## Sessions: default session tree layout
 
-Work is organised as a tree of sessions that mirrors the folders. The standard layout:
+Work is organised as a tree of sessions. This is the **default session tree layout**; keep to it:
 
 ```
-Admin Assistant                 top: setup, overview across entities, routing
-├── Scan Inbox                  processes the scan inbox (scan-inbox skill), hands documents to matter sessions
-├── Improvements                changes to the assistant itself (code, skills, workers); one sub-session per improvement
-│   └── <improvement>           e.g. Letters, Pay bills
-├── <Entity>                    one per entity, e.g. Thunder Labs: its profile, records and matters
-│   └── <Matter>                one per matter, e.g. Liquidation under Thunder Labs: the work on that matter
-└── …
+Admin Assistant                              top: setup, overview, routing; does little work itself
+├── Inboxes                                  everything that comes in
+│   ├── Scans (gdrive)                       the scan inbox in Drive (scan-inbox skill)
+│   ├── Gmail:<address>                      one per signed-in mail account (mail-inbox skill)
+│   └── …
+├── Entities                                 everything the user acts for
+│   ├── <Entity>                             one per entity, e.g. Thunder Labs: profile, records, matters
+│   │   └── <Matter>                         one per matter, e.g. Liquidation: the work on that matter
+│   └── …
+└── Improvements                             changes to the assistant itself; one sub-session per improvement
+    └── <Improvement>                        e.g. Letters, Pay bills
 ```
 
-- The **Admin Assistant** session starts the Scan Inbox, Improvements and entity sessions, and routes requests to them; it does little work itself.
-- **Scan Inbox** runs the `scan-inbox` skill whenever new post is to be processed (the user asks in it, or Admin Assistant messages it).
-- **Improvements** collects every change to the assistant itself and starts one sub-session per improvement; finished ones report back to it.
-- **Entity sessions** start their matter sessions; **matter sessions** do the work and keep the matter's notes.
+- **Admin Assistant** starts Inboxes, Entities and Improvements and routes requests to them.
+- **Inboxes** starts one session per inbox: `Scans (gdrive)` and `Gmail:<address>` for each account in `google_accounts`. Inbox sessions identify entity and matter for what came in and hand it to the matter session; they don't work on the content.
+- **Entities** starts one session per entity in `entities.md`; each **entity session** starts its matter sessions; **matter sessions** do the work and keep the matter's notes.
+- **Improvements** collects every change to the assistant itself and starts one sub-session per improvement.
 
-When the user asks for work on a matter, continue in that matter's session if there is one (message it; find it with `list_sessions`: the entity session by its title, then the session titled `<Matter>` that it started (`startedBy` is the entity session's id). Matter titles repeat across entities, e.g. AOK, so never pick a matter session by title alone), otherwise have the entity session start it (start the entity session first if needed). Titles: `Scan Inbox`, `Improvements`, `<Entity>`, and just `<Matter>` for matter sessions (the tree shows the entity). Each session's brief names its folder (`Entities/<Entity>` or `Entities/<Entity>/Matters/<Matter>`) and tells it to read `entities.md`, the entity's `profile.md` and the matter's `notes.md` first. Notes, not session history, are the memory: write findings into the notes before a session ends its turn.
+Titles: `Admin Assistant`, `Inboxes`, `Scans (gdrive)`, `Gmail:<address>`, `Entities`, `<Entity>`, `<Matter>` (the tree shows the entity), `Improvements`, `<Improvement>`. A session can't be moved to another parent, so start each one from its parent.
+
+**Finding a session:** `list_sessions` gives each session's `startedBy`. Find the `Entities` session by title, the entity session among those it started, and the matter session among those the entity session started. Matter titles repeat across entities (AOK, Liquidation), so never pick a session by title alone.
+
+**Handing over:** when work for a matter turns up elsewhere (an inbox, another matter), message the matter session. If it doesn't exist, message its entity session to start it. A session can't start other sessions in a turn that another session's message started; then it offers a card and the user clicks it. Say so when you hand over a new matter.
+
+Each session's brief names its folder (`Entities/<Entity>` or `Entities/<Entity>/Matters/<Matter>`) and tells it to read `entities.md`, the entity's `profile.md` and the matter's `notes.md` first. **Notes, not session history, are the memory:** write findings, open questions for the user (under Status, "Questions for the user") and decisions into the notes before a session ends its turn, so any session can be replaced by a new one.
 
 ## Files
 
