@@ -105,6 +105,12 @@ export async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
     (f) => f.title === scanFolderName,
   );
   const scan = scanHits[0];
+  // Not found under that name: offer folders that look like scan folders ("Scan Documents", "Scans", "Scanned").
+  const similar = scan
+    ? []
+    : (await search(`title contains 'scan' and mimeType = ${q(FOLDER_MIME)} and trashed = false`, 20)).filter(
+        (f) => f.id !== root.id,
+      );
   const config = updateConfig({
     assistantFolderId: root.id,
     entitiesFolderId: entities.id,
@@ -116,6 +122,12 @@ export async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
     entitiesFolder: { id: entities.id },
     scanFolder: scan ? { id: scan.id, title: scan.title, viewUrl: scan.viewUrl } : null,
     scanFolderCandidates: scanHits.length > 1 ? scanHits.map((f) => ({ id: f.id, title: f.title })) : undefined,
+    similarScanFolders: similar.length
+      ? {
+          note: `No folder called "${scanFolderName}". These look like scan folders: ask the user which one their scanning app saves to, then call assistant_setup again with that scanFolderName.`,
+          folders: similar.map((f) => ({ id: f.id, title: f.title, viewUrl: f.viewUrl })),
+        }
+      : undefined,
     config,
   };
 }
@@ -151,7 +163,8 @@ export async function notesList(path = "") {
   const ld = local.localDrive();
   if (ld) {
     const dir = path ? local.inside(ld.assistant, ...segments(path)) : ld.assistant;
-    if (existsSync(dir)) return local.listDir(dir).map((f) => ({ ...f, source: "local" }));
+    const hit = local.tryLocal(() => (existsSync(dir) ? local.listDir(dir).map((f) => ({ ...f, source: "local" })) : undefined));
+    if (hit) return hit;
   }
   const folderId = await resolveFolder(path, false);
   const files = await listFolder(folderId);
@@ -171,7 +184,8 @@ export async function notesRead(path: string) {
   const ld = local.localDrive();
   if (ld) {
     const p = local.inside(ld.assistant, ...segments(path));
-    if (existsSync(p)) return { path, ...local.readText(p), source: "local" };
+    const hit = local.tryLocal(() => (existsSync(p) ? { path, ...local.readText(p), source: "local" } : undefined));
+    if (hit) return hit;
   }
   const { file } = await noteFile(path, false);
   if (!file) throw new Error(`No note at ${path}.`);
@@ -181,8 +195,8 @@ export async function notesRead(path: string) {
 export async function notesWrite(path: string, content: string) {
   const ld = local.localDrive();
   if (ld) {
-    const status = local.writeText(local.inside(ld.assistant, ...segments(path)), content);
-    return { path, status, source: "local (Google Drive for desktop syncs it)" };
+    const status = local.tryLocal(() => local.writeText(local.inside(ld.assistant, ...segments(path)), content));
+    if (status) return { path, status, source: "local (Google Drive for desktop syncs it)" };
   }
   const { folderId, name, file } = await noteFile(path, true);
   if (file) {

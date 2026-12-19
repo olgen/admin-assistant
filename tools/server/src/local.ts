@@ -23,13 +23,50 @@ let cached: { email: string | undefined; drive: LocalDrive | null } | undefined;
 export function localDrive(): LocalDrive | null {
   const email = signedInEmail();
   if (cached && cached.email === email) return cached.drive;
-  cached = { email, drive: findLocalDrive(email) };
+  try {
+    blocked = null;
+    cached = { email, drive: findLocalDrive(email) };
+  } catch (e) {
+    if (!isPermissionError(e)) throw e;
+    // Not cached: once the user grants access, the next call finds the folder.
+    blocked = PERMISSION_FIX;
+    return null;
+  }
   return cached.drive;
 }
 
 /** For tests: forget the remembered location. */
 export function resetLocalDrive() {
   cached = undefined;
+}
+
+/** macOS privacy settings (TCC) refuse the app access to ~/Library/CloudStorage. */
+export function isPermissionError(e: unknown): boolean {
+  const code = (e as NodeJS.ErrnoException)?.code;
+  return code === "EPERM" || code === "EACCES";
+}
+
+export const PERMISSION_FIX =
+  "macOS doesn't let this app read the synced Google Drive folder, so Drive is used over the internet instead (slower, with a daily limit). " +
+  "To fix: System Settings → Privacy & Security → Files & Folders → Claude → turn on Google Drive (or allow it when macOS asks), then try again.";
+
+let blocked: string | null = null;
+
+/** Why the local Drive folder can't be used right now, if macOS blocks it. */
+export function localDriveProblem(): string | null {
+  return blocked;
+}
+
+/** Run `fn` on the local folder; on a macOS permission error, note it and return undefined so callers fall back to Drive. */
+export function tryLocal<T>(fn: () => T): T | undefined {
+  try {
+    return fn();
+  } catch (e) {
+    if (!isPermissionError(e)) throw e;
+    blocked = PERMISSION_FIX;
+    cached = undefined;
+    return undefined;
+  }
 }
 
 function findLocalDrive(email: string | undefined): LocalDrive | null {
@@ -50,7 +87,10 @@ function findLocalDrive(email: string | undefined): LocalDrive | null {
   }
   for (const myDrive of candidates) {
     const assistant = join(myDrive, ASSISTANT);
-    if (existsSync(assistant) && statSync(assistant).isDirectory()) return { myDrive, assistant };
+    if (existsSync(assistant) && statSync(assistant).isDirectory()) {
+      readdirSync(assistant); // throws EPERM here if macOS blocks access
+      return { myDrive, assistant };
+    }
   }
   return null;
 }

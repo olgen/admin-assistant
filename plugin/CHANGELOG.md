@@ -4,6 +4,12 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.13.0 (2026-12-19)
+
+- New: the setup check creates your session tree (Admin Assistant, Inboxes, Entities, Improvements and the sessions below them) in the Claude desktop app's Code tab, after showing it to you.
+- Changed: if your scan folder has another name (e.g. "Scan Documents"), setup now offers folders with "scan" in their name to pick from.
+- Fixed: when macOS blocks the app from your synced Google Drive folder, notes now still work (over the internet), and the setup check tells you how to allow access.
+
 ## 0.12.3 (2026-12-19)
 
 - Setup: for company (Google Workspace) accounts, the setup check now explains Google's approval question, and how to approve once in Claude Code when Cowork can't show it, so Cowork can read that mail too.

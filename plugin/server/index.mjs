@@ -234868,6 +234868,227 @@ var StdioServerTransport = class {
 
 // tools/server/src/index.ts
 import { existsSync as existsSync12, readFileSync as readFileSync12, readdirSync as readdirSync3, unlinkSync } from "node:fs";
+
+// tools/server/src/local.ts
+import { copyFileSync as copyFileSync2, existsSync as existsSync2, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync2, renameSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { homedir as homedir2 } from "node:os";
+import { dirname, join as join2, resolve, sep } from "node:path";
+
+// tools/server/src/store.ts
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, copyFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+var STATE_DIR = process.env.ADMIN_ASSISTANT_STATE_DIR ?? join(homedir(), ".admin-assistant");
+var GOOGLE_DIR = join(STATE_DIR, "google");
+var OAUTH_CLIENT_FILE = join(GOOGLE_DIR, "oauth-client.json");
+var TOKEN_FILE = join(GOOGLE_DIR, "token.json");
+var SIGNATURE_FILE = join(STATE_DIR, "signature", "signature.png");
+var FILES_DIR = join(STATE_DIR, "files");
+var LOG_FILE = join(STATE_DIR, "actions.log");
+var CONFIG_FILE = join(STATE_DIR, "config.json");
+var ACCOUNTS_DIR = join(GOOGLE_DIR, "accounts");
+var ACCOUNTS_FILE = join(GOOGLE_DIR, "accounts.json");
+function sameAccount(a, b) {
+  const norm = (e4) => e4.trim().toLowerCase().replace(/@googlemail\.com$/, "@gmail.com");
+  return norm(a) === norm(b);
+}
+function accountFile(email3) {
+  const safe = email3.trim().toLowerCase().replace(/[^a-z0-9@._+-]/g, "_");
+  return join(ACCOUNTS_DIR, `${safe}.json`);
+}
+function migrateLegacyToken() {
+  if (!existsSync(TOKEN_FILE)) return;
+  try {
+    const email3 = JSON.parse(readFileSync(TOKEN_FILE, "utf8")).email;
+    if (!email3) return;
+    mkdirSync(ACCOUNTS_DIR, { recursive: true, mode: 448 });
+    if (!existsSync(accountFile(email3))) copyFileSync(TOKEN_FILE, accountFile(email3));
+    if (!existsSync(ACCOUNTS_FILE)) writeFileSync(ACCOUNTS_FILE, JSON.stringify({ main: email3 }, null, 2), { mode: 384 });
+  } catch {
+  }
+}
+function listAccounts() {
+  migrateLegacyToken();
+  if (!existsSync(ACCOUNTS_DIR)) return [];
+  const emails = [];
+  for (const f3 of readdirSync(ACCOUNTS_DIR).filter((n) => n.endsWith(".json"))) {
+    try {
+      const email3 = JSON.parse(readFileSync(join(ACCOUNTS_DIR, f3), "utf8")).email;
+      if (email3) emails.push(email3);
+    } catch {
+    }
+  }
+  const main = storedMain();
+  return emails.sort((a, b) => Number(!!main && sameAccount(b, main)) - Number(!!main && sameAccount(a, main)) || a.localeCompare(b));
+}
+function storedMain() {
+  if (!existsSync(ACCOUNTS_FILE)) return void 0;
+  try {
+    return JSON.parse(readFileSync(ACCOUNTS_FILE, "utf8")).main;
+  } catch {
+    return void 0;
+  }
+}
+function mainAccount() {
+  const all = listAccounts();
+  const main = storedMain();
+  return all.find((e4) => main && sameAccount(e4, main)) ?? all[0];
+}
+function setMainAccount(email3) {
+  mkdirSync(GOOGLE_DIR, { recursive: true, mode: 448 });
+  writeFileSync(ACCOUNTS_FILE, JSON.stringify({ main: email3 }, null, 2), { mode: 384 });
+}
+function resolveAccount(account) {
+  const all = listAccounts();
+  if (!all.length) throw new Error("Google isn't connected yet. Sign in with the google_sign_in tool (the setup-check skill walks through it).");
+  if (!account) return mainAccount();
+  const hit = all.find((e4) => sameAccount(e4, account));
+  if (!hit) throw new Error(`No signed-in Google account ${account}. Signed in: ${all.join(", ")}. Add one with google_sign_in.`);
+  return hit;
+}
+function signedInEmail() {
+  return mainAccount();
+}
+function readConfig() {
+  if (!existsSync(CONFIG_FILE)) return {};
+  const config2 = JSON.parse(readFileSync(CONFIG_FILE, "utf8"));
+  const email3 = signedInEmail();
+  if (config2.email && email3 && !sameAccount(config2.email, email3)) return {};
+  return config2;
+}
+function updateConfig(patch) {
+  const next = { ...readConfig(), ...patch, email: signedInEmail() };
+  mkdirSync(STATE_DIR, { recursive: true, mode: 448 });
+  writeFileSync(CONFIG_FILE, JSON.stringify(next, null, 2), { mode: 384 });
+  return next;
+}
+function logAction(entry) {
+  mkdirSync(STATE_DIR, { recursive: true, mode: 448 });
+  appendFileSync(LOG_FILE, JSON.stringify({ at: (/* @__PURE__ */ new Date()).toISOString(), ...entry }) + "\n");
+}
+
+// tools/server/src/local.ts
+var ASSISTANT = "Admin Assistant";
+var cached2;
+function localDrive() {
+  const email3 = signedInEmail();
+  if (cached2 && cached2.email === email3) return cached2.drive;
+  try {
+    blocked = null;
+    cached2 = { email: email3, drive: findLocalDrive(email3) };
+  } catch (e4) {
+    if (!isPermissionError(e4)) throw e4;
+    blocked = PERMISSION_FIX;
+    return null;
+  }
+  return cached2.drive;
+}
+function isPermissionError(e4) {
+  const code = e4?.code;
+  return code === "EPERM" || code === "EACCES";
+}
+var PERMISSION_FIX = "macOS doesn't let this app read the synced Google Drive folder, so Drive is used over the internet instead (slower, with a daily limit). To fix: System Settings \u2192 Privacy & Security \u2192 Files & Folders \u2192 Claude \u2192 turn on Google Drive (or allow it when macOS asks), then try again.";
+var blocked = null;
+function localDriveProblem() {
+  return blocked;
+}
+function tryLocal(fn5) {
+  try {
+    return fn5();
+  } catch (e4) {
+    if (!isPermissionError(e4)) throw e4;
+    blocked = PERMISSION_FIX;
+    cached2 = void 0;
+    return void 0;
+  }
+}
+function findLocalDrive(email3) {
+  const env = process.env.ADMIN_ASSISTANT_LOCAL_DRIVE;
+  if (env === "off") return null;
+  const candidates = [];
+  if (env) candidates.push(env);
+  else {
+    const base = join2(homedir2(), "Library", "CloudStorage");
+    if (existsSync2(base)) {
+      const mine = (n) => !!email3 && n.startsWith("GoogleDrive-") && sameAccount(n.slice("GoogleDrive-".length), email3);
+      for (const acct of readdirSync2(base).filter(mine)) {
+        for (const child of readdirSync2(join2(base, acct))) candidates.push(join2(base, acct, child));
+      }
+    }
+  }
+  for (const myDrive of candidates) {
+    const assistant = join2(myDrive, ASSISTANT);
+    if (existsSync2(assistant) && statSync(assistant).isDirectory()) {
+      readdirSync2(assistant);
+      return { myDrive, assistant };
+    }
+  }
+  return null;
+}
+function inside(base, ...parts) {
+  const p4 = resolve(base, ...parts);
+  if (p4 !== resolve(base) && !p4.startsWith(resolve(base) + sep)) throw new Error(`Path leaves the folder: ${parts.join("/")}`);
+  return p4;
+}
+function isJunk(name) {
+  return name.startsWith(".") || name.endsWith(".tmp") || name === "Icon\r";
+}
+function listDir(dir) {
+  return readdirSync2(dir, { withFileTypes: true }).filter((e4) => !isJunk(e4.name)).map((e4) => ({ name: e4.name, kind: e4.isDirectory() ? "folder" : "file", modified: statSync(join2(dir, e4.name)).mtime.toISOString() })).sort((a, b) => a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "folder" ? -1 : 1);
+}
+function readText(path) {
+  return { content: readFileSync2(path, "utf8"), modified: statSync(path).mtime.toISOString() };
+}
+function writeText(path, content) {
+  const existed = existsSync2(path);
+  mkdirSync2(dirname(path), { recursive: true });
+  writeFileSync2(path, content);
+  return existed ? "updated" : "created";
+}
+function copyNew(from, to) {
+  if (existsSync2(to)) throw new Error(`There is already a file at ${to}.`);
+  mkdirSync2(dirname(to), { recursive: true });
+  copyFileSync2(from, to);
+}
+function moveNew(from, to) {
+  if (existsSync2(to)) throw new Error(`There is already a file at ${to}.`);
+  mkdirSync2(dirname(to), { recursive: true });
+  renameSync(from, to);
+}
+var INDEX_FILE = join2(STATE_DIR, "local-index.json");
+function readIndex() {
+  try {
+    return JSON.parse(readFileSync2(INDEX_FILE, "utf8"));
+  } catch {
+    return {};
+  }
+}
+function writeIndex(idx) {
+  mkdirSync2(STATE_DIR, { recursive: true, mode: 448 });
+  writeFileSync2(INDEX_FILE, JSON.stringify(idx), { mode: 384 });
+}
+function rememberLocation(entries) {
+  if (!entries.length) return;
+  const idx = readIndex();
+  for (const e4 of entries) idx[e4.id] = { rel: e4.rel };
+  writeIndex(idx);
+}
+function forgetOrMove(id, rel2) {
+  const idx = readIndex();
+  if (rel2) idx[id] = { rel: rel2 };
+  else delete idx[id];
+  writeIndex(idx);
+}
+function localPathOf(id) {
+  const ld = localDrive();
+  if (!ld) return null;
+  const rel2 = readIndex()[id]?.rel;
+  if (!rel2) return null;
+  const abs2 = inside(ld.myDrive, rel2);
+  return existsSync2(abs2) ? { abs: abs2, rel: rel2 } : null;
+}
+
+// tools/server/src/index.ts
 import { homedir as homedir3, hostname as hostname3, platform, release, userInfo } from "node:os";
 import { join as join11 } from "node:path";
 
@@ -259186,11 +259407,11 @@ var parseConformance = (conformance) => {
 
 // node_modules/@cantoo/pdf-lib/es/api/pdfa/srgbProfile.js
 var sRGBProfileBase64 = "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";
-var cached2;
+var cached3;
 var getDefaultSRGBProfile = () => {
-  if (!cached2)
-    cached2 = decodeFromBase64(sRGBProfileBase64);
-  return cached2;
+  if (!cached3)
+    cached3 = decodeFromBase64(sRGBProfileBase64);
+  return cached3;
 };
 
 // node_modules/@cantoo/pdf-lib/es/api/pdfa/xmp.js
@@ -264065,28 +264286,28 @@ var FACTUR_X_NAMESPACE_URI = "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p
 var FACTUR_X_EXTENSION_SCHEMA = `<rdf:Description rdf:about="" xmlns:pdfaExtension="http://www.aiim.org/pdfa/ns/extension/" xmlns:pdfaSchema="http://www.aiim.org/pdfa/ns/schema#" xmlns:pdfaProperty="http://www.aiim.org/pdfa/ns/property#"><pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType="Resource"><pdfaSchema:schema>Factur-X PDFA Extension Schema</pdfaSchema:schema><pdfaSchema:namespaceURI>${FACTUR_X_NAMESPACE_URI}</pdfaSchema:namespaceURI><pdfaSchema:prefix>fx</pdfaSchema:prefix><pdfaSchema:property><rdf:Seq><rdf:li rdf:parseType="Resource"><pdfaProperty:name>DocumentFileName</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>name of the embedded XML invoice file</pdfaProperty:description></rdf:li><rdf:li rdf:parseType="Resource"><pdfaProperty:name>DocumentType</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>INVOICE</pdfaProperty:description></rdf:li><rdf:li rdf:parseType="Resource"><pdfaProperty:name>Version</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>The actual version of the Factur-X XML schema</pdfaProperty:description></rdf:li><rdf:li rdf:parseType="Resource"><pdfaProperty:name>ConformanceLevel</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>The conformance level of the embedded Factur-X data</pdfaProperty:description></rdf:li></rdf:Seq></pdfaSchema:property></rdf:li></rdf:Bag></pdfaExtension:schemas></rdf:Description>`;
 
 // tools/server/src/signing.ts
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, extname, join } from "node:path";
+import { existsSync as existsSync3, readFileSync as readFileSync3, writeFileSync as writeFileSync3 } from "node:fs";
+import { basename, dirname as dirname2, extname, join as join3 } from "node:path";
 var MM_TO_PT = 72 / 25.4;
 function defaultSignedPath(inputPath) {
   const ext = extname(inputPath);
-  return join(dirname(inputPath), `${basename(inputPath, ext)}-signed${ext || ".pdf"}`);
+  return join3(dirname2(inputPath), `${basename(inputPath, ext)}-signed${ext || ".pdf"}`);
 }
 async function signPdf(signaturePath, req) {
-  if (!existsSync(signaturePath)) {
+  if (!existsSync3(signaturePath)) {
     throw new Error(`No signature image set up yet (expected at ${signaturePath}).`);
   }
-  if (!existsSync(req.inputPath)) throw new Error(`File not found: ${req.inputPath}`);
+  if (!existsSync3(req.inputPath)) throw new Error(`File not found: ${req.inputPath}`);
   const outputPath = req.outputPath ?? defaultSignedPath(req.inputPath);
   if (outputPath === req.inputPath) throw new Error("The signed copy must not overwrite the original.");
-  if (existsSync(outputPath)) throw new Error(`Output already exists: ${outputPath}. Choose another name.`);
-  const pdf = await PDFDocument.load(readFileSync(req.inputPath));
+  if (existsSync3(outputPath)) throw new Error(`Output already exists: ${outputPath}. Choose another name.`);
+  const pdf = await PDFDocument.load(readFileSync3(req.inputPath));
   const pageCount = pdf.getPageCount();
   const pageNo = req.page ?? pageCount;
   if (pageNo < 1 || pageNo > pageCount) throw new Error(`Page ${pageNo} doesn't exist; the PDF has ${pageCount}.`);
   const page = pdf.getPage(pageNo - 1);
   const { width: pageW, height: pageH } = page.getSize();
-  const image = await pdf.embedPng(readFileSync(signaturePath));
+  const image = await pdf.embedPng(readFileSync3(signaturePath));
   const widthPt = (req.widthMm ?? 50) * MM_TO_PT;
   const heightPt = widthPt * (image.height / image.width);
   const xPt = req.xMm * MM_TO_PT;
@@ -264097,7 +264318,7 @@ async function signPdf(signaturePath, req) {
     );
   }
   page.drawImage(image, { x: xPt, y: pageH - topPt - heightPt, width: widthPt, height: heightPt });
-  writeFileSync(outputPath, await pdf.save());
+  writeFileSync3(outputPath, await pdf.save());
   const r = (n) => Math.round(n * 10) / 10;
   return {
     outputPath,
@@ -264108,100 +264329,7 @@ async function signPdf(signaturePath, req) {
 }
 
 // tools/server/src/google.ts
-import { existsSync as existsSync3, readFileSync as readFileSync3, writeFileSync as writeFileSync3 } from "node:fs";
-
-// tools/server/src/store.ts
-import { appendFileSync, existsSync as existsSync2, mkdirSync, readFileSync as readFileSync2, readdirSync, copyFileSync, writeFileSync as writeFileSync2 } from "node:fs";
-import { homedir } from "node:os";
-import { join as join2 } from "node:path";
-var STATE_DIR = process.env.ADMIN_ASSISTANT_STATE_DIR ?? join2(homedir(), ".admin-assistant");
-var GOOGLE_DIR = join2(STATE_DIR, "google");
-var OAUTH_CLIENT_FILE = join2(GOOGLE_DIR, "oauth-client.json");
-var TOKEN_FILE = join2(GOOGLE_DIR, "token.json");
-var SIGNATURE_FILE = join2(STATE_DIR, "signature", "signature.png");
-var FILES_DIR = join2(STATE_DIR, "files");
-var LOG_FILE = join2(STATE_DIR, "actions.log");
-var CONFIG_FILE = join2(STATE_DIR, "config.json");
-var ACCOUNTS_DIR = join2(GOOGLE_DIR, "accounts");
-var ACCOUNTS_FILE = join2(GOOGLE_DIR, "accounts.json");
-function sameAccount(a, b) {
-  const norm = (e4) => e4.trim().toLowerCase().replace(/@googlemail\.com$/, "@gmail.com");
-  return norm(a) === norm(b);
-}
-function accountFile(email3) {
-  const safe = email3.trim().toLowerCase().replace(/[^a-z0-9@._+-]/g, "_");
-  return join2(ACCOUNTS_DIR, `${safe}.json`);
-}
-function migrateLegacyToken() {
-  if (!existsSync2(TOKEN_FILE)) return;
-  try {
-    const email3 = JSON.parse(readFileSync2(TOKEN_FILE, "utf8")).email;
-    if (!email3) return;
-    mkdirSync(ACCOUNTS_DIR, { recursive: true, mode: 448 });
-    if (!existsSync2(accountFile(email3))) copyFileSync(TOKEN_FILE, accountFile(email3));
-    if (!existsSync2(ACCOUNTS_FILE)) writeFileSync2(ACCOUNTS_FILE, JSON.stringify({ main: email3 }, null, 2), { mode: 384 });
-  } catch {
-  }
-}
-function listAccounts() {
-  migrateLegacyToken();
-  if (!existsSync2(ACCOUNTS_DIR)) return [];
-  const emails = [];
-  for (const f3 of readdirSync(ACCOUNTS_DIR).filter((n) => n.endsWith(".json"))) {
-    try {
-      const email3 = JSON.parse(readFileSync2(join2(ACCOUNTS_DIR, f3), "utf8")).email;
-      if (email3) emails.push(email3);
-    } catch {
-    }
-  }
-  const main = storedMain();
-  return emails.sort((a, b) => Number(!!main && sameAccount(b, main)) - Number(!!main && sameAccount(a, main)) || a.localeCompare(b));
-}
-function storedMain() {
-  if (!existsSync2(ACCOUNTS_FILE)) return void 0;
-  try {
-    return JSON.parse(readFileSync2(ACCOUNTS_FILE, "utf8")).main;
-  } catch {
-    return void 0;
-  }
-}
-function mainAccount() {
-  const all = listAccounts();
-  const main = storedMain();
-  return all.find((e4) => main && sameAccount(e4, main)) ?? all[0];
-}
-function setMainAccount(email3) {
-  mkdirSync(GOOGLE_DIR, { recursive: true, mode: 448 });
-  writeFileSync2(ACCOUNTS_FILE, JSON.stringify({ main: email3 }, null, 2), { mode: 384 });
-}
-function resolveAccount(account) {
-  const all = listAccounts();
-  if (!all.length) throw new Error("Google isn't connected yet. Sign in with the google_sign_in tool (the setup-check skill walks through it).");
-  if (!account) return mainAccount();
-  const hit = all.find((e4) => sameAccount(e4, account));
-  if (!hit) throw new Error(`No signed-in Google account ${account}. Signed in: ${all.join(", ")}. Add one with google_sign_in.`);
-  return hit;
-}
-function signedInEmail() {
-  return mainAccount();
-}
-function readConfig() {
-  if (!existsSync2(CONFIG_FILE)) return {};
-  const config2 = JSON.parse(readFileSync2(CONFIG_FILE, "utf8"));
-  const email3 = signedInEmail();
-  if (config2.email && email3 && !sameAccount(config2.email, email3)) return {};
-  return config2;
-}
-function updateConfig(patch) {
-  const next = { ...readConfig(), ...patch, email: signedInEmail() };
-  mkdirSync(STATE_DIR, { recursive: true, mode: 448 });
-  writeFileSync2(CONFIG_FILE, JSON.stringify(next, null, 2), { mode: 384 });
-  return next;
-}
-function logAction(entry) {
-  mkdirSync(STATE_DIR, { recursive: true, mode: 448 });
-  appendFileSync(LOG_FILE, JSON.stringify({ at: (/* @__PURE__ */ new Date()).toISOString(), ...entry }) + "\n");
-}
+import { existsSync as existsSync4, readFileSync as readFileSync4, writeFileSync as writeFileSync4 } from "node:fs";
 
 // tools/server/src/oauth-client.ts
 var SHARED_OAUTH_CLIENT = {
@@ -264211,8 +264339,8 @@ var SHARED_OAUTH_CLIENT = {
 
 // tools/server/src/google.ts
 function oauthClient() {
-  if (existsSync3(OAUTH_CLIENT_FILE)) {
-    const { client_id, client_secret } = JSON.parse(readFileSync3(OAUTH_CLIENT_FILE, "utf8")).installed;
+  if (existsSync4(OAUTH_CLIENT_FILE)) {
+    const { client_id, client_secret } = JSON.parse(readFileSync4(OAUTH_CLIENT_FILE, "utf8")).installed;
     return { client_id, client_secret, own: true };
   }
   return { ...SHARED_OAUTH_CLIENT, own: false };
@@ -264228,7 +264356,7 @@ function googleStatus() {
   return { signedIn: accounts2.length > 0, email: main, accounts: accounts2 };
 }
 function readToken(email3) {
-  return JSON.parse(readFileSync3(accountFile(email3), "utf8"));
+  return JSON.parse(readFileSync4(accountFile(email3), "utf8"));
 }
 var refreshing = /* @__PURE__ */ new Map();
 async function refresh(email3, token2) {
@@ -264245,7 +264373,7 @@ async function refresh(email3, token2) {
     throw new GoogleError(`Refreshing the Google sign-in of ${email3} failed: ${body.error ?? r.status}.${hint}`);
   }
   const next = { ...token2, access_token: body.access_token, expiry: new Date(Date.now() + (body.expires_in ?? 3600) * 1e3).toISOString() };
-  writeFileSync3(accountFile(email3), JSON.stringify(next, null, 2), { mode: 384 });
+  writeFileSync4(accountFile(email3), JSON.stringify(next, null, 2), { mode: 384 });
   return next;
 }
 async function accessToken(account, force = false) {
@@ -264351,7 +264479,7 @@ async function call(service, tool, args, account) {
 // tools/server/src/login.ts
 import { createServer } from "node:http";
 import { randomBytes, createHash } from "node:crypto";
-import { chmodSync, mkdirSync as mkdirSync2, writeFileSync as writeFileSync4 } from "node:fs";
+import { chmodSync, mkdirSync as mkdirSync3, writeFileSync as writeFileSync5 } from "node:fs";
 var SCOPES = [
   "https://mail.google.com/",
   // read, send, label; needed for some MCP tools
@@ -264400,9 +264528,9 @@ async function startSignIn() {
       const email3 = tok.id_token ? JSON.parse(Buffer.from(String(tok.id_token).split(".")[1], "base64url").toString()).email : null;
       if (!email3) throw new Error("Google didn't say which account signed in.");
       const first = listAccounts().length === 0;
-      mkdirSync2(ACCOUNTS_DIR, { recursive: true, mode: 448 });
+      mkdirSync3(ACCOUNTS_DIR, { recursive: true, mode: 448 });
       const file2 = accountFile(email3);
-      writeFileSync4(
+      writeFileSync5(
         file2,
         JSON.stringify(
           {
@@ -264459,103 +264587,6 @@ import { spawn } from "node:child_process";
 // tools/server/src/drive.ts
 import { copyFileSync as copyFileSync3, existsSync as existsSync5, mkdirSync as mkdirSync4, readFileSync as readFileSync5, statSync as statSync2, writeFileSync as writeFileSync6 } from "node:fs";
 import { basename as basename2, extname as extname2, join as join4 } from "node:path";
-
-// tools/server/src/local.ts
-import { copyFileSync as copyFileSync2, existsSync as existsSync4, mkdirSync as mkdirSync3, readdirSync as readdirSync2, readFileSync as readFileSync4, renameSync, statSync, writeFileSync as writeFileSync5 } from "node:fs";
-import { homedir as homedir2 } from "node:os";
-import { dirname as dirname2, join as join3, resolve, sep } from "node:path";
-var ASSISTANT = "Admin Assistant";
-var cached3;
-function localDrive() {
-  const email3 = signedInEmail();
-  if (cached3 && cached3.email === email3) return cached3.drive;
-  cached3 = { email: email3, drive: findLocalDrive(email3) };
-  return cached3.drive;
-}
-function findLocalDrive(email3) {
-  const env = process.env.ADMIN_ASSISTANT_LOCAL_DRIVE;
-  if (env === "off") return null;
-  const candidates = [];
-  if (env) candidates.push(env);
-  else {
-    const base = join3(homedir2(), "Library", "CloudStorage");
-    if (existsSync4(base)) {
-      const mine = (n) => !!email3 && n.startsWith("GoogleDrive-") && sameAccount(n.slice("GoogleDrive-".length), email3);
-      for (const acct of readdirSync2(base).filter(mine)) {
-        for (const child of readdirSync2(join3(base, acct))) candidates.push(join3(base, acct, child));
-      }
-    }
-  }
-  for (const myDrive of candidates) {
-    const assistant = join3(myDrive, ASSISTANT);
-    if (existsSync4(assistant) && statSync(assistant).isDirectory()) return { myDrive, assistant };
-  }
-  return null;
-}
-function inside(base, ...parts) {
-  const p4 = resolve(base, ...parts);
-  if (p4 !== resolve(base) && !p4.startsWith(resolve(base) + sep)) throw new Error(`Path leaves the folder: ${parts.join("/")}`);
-  return p4;
-}
-function isJunk(name) {
-  return name.startsWith(".") || name.endsWith(".tmp") || name === "Icon\r";
-}
-function listDir(dir) {
-  return readdirSync2(dir, { withFileTypes: true }).filter((e4) => !isJunk(e4.name)).map((e4) => ({ name: e4.name, kind: e4.isDirectory() ? "folder" : "file", modified: statSync(join3(dir, e4.name)).mtime.toISOString() })).sort((a, b) => a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "folder" ? -1 : 1);
-}
-function readText(path) {
-  return { content: readFileSync4(path, "utf8"), modified: statSync(path).mtime.toISOString() };
-}
-function writeText(path, content) {
-  const existed = existsSync4(path);
-  mkdirSync3(dirname2(path), { recursive: true });
-  writeFileSync5(path, content);
-  return existed ? "updated" : "created";
-}
-function copyNew(from, to) {
-  if (existsSync4(to)) throw new Error(`There is already a file at ${to}.`);
-  mkdirSync3(dirname2(to), { recursive: true });
-  copyFileSync2(from, to);
-}
-function moveNew(from, to) {
-  if (existsSync4(to)) throw new Error(`There is already a file at ${to}.`);
-  mkdirSync3(dirname2(to), { recursive: true });
-  renameSync(from, to);
-}
-var INDEX_FILE = join3(STATE_DIR, "local-index.json");
-function readIndex() {
-  try {
-    return JSON.parse(readFileSync4(INDEX_FILE, "utf8"));
-  } catch {
-    return {};
-  }
-}
-function writeIndex(idx) {
-  mkdirSync3(STATE_DIR, { recursive: true, mode: 448 });
-  writeFileSync5(INDEX_FILE, JSON.stringify(idx), { mode: 384 });
-}
-function rememberLocation(entries) {
-  if (!entries.length) return;
-  const idx = readIndex();
-  for (const e4 of entries) idx[e4.id] = { rel: e4.rel };
-  writeIndex(idx);
-}
-function forgetOrMove(id, rel2) {
-  const idx = readIndex();
-  if (rel2) idx[id] = { rel: rel2 };
-  else delete idx[id];
-  writeIndex(idx);
-}
-function localPathOf(id) {
-  const ld = localDrive();
-  if (!ld) return null;
-  const rel2 = readIndex()[id]?.rel;
-  if (!rel2) return null;
-  const abs2 = inside(ld.myDrive, rel2);
-  return existsSync4(abs2) ? { abs: abs2, rel: rel2 } : null;
-}
-
-// tools/server/src/drive.ts
 var ASSISTANT_FOLDER = "Admin Assistant";
 var ENTITIES_FOLDER = "Entities";
 var DEFAULT_SCAN_FOLDER = "Document Scans";
@@ -264628,6 +264659,9 @@ async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
     (f3) => f3.title === scanFolderName
   );
   const scan = scanHits[0];
+  const similar = scan ? [] : (await search(`title contains 'scan' and mimeType = ${q(FOLDER_MIME)} and trashed = false`, 20)).filter(
+    (f3) => f3.id !== root.id
+  );
   const config2 = updateConfig({
     assistantFolderId: root.id,
     entitiesFolderId: entities.id,
@@ -264639,6 +264673,10 @@ async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
     entitiesFolder: { id: entities.id },
     scanFolder: scan ? { id: scan.id, title: scan.title, viewUrl: scan.viewUrl } : null,
     scanFolderCandidates: scanHits.length > 1 ? scanHits.map((f3) => ({ id: f3.id, title: f3.title })) : void 0,
+    similarScanFolders: similar.length ? {
+      note: `No folder called "${scanFolderName}". These look like scan folders: ask the user which one their scanning app saves to, then call assistant_setup again with that scanFolderName.`,
+      folders: similar.map((f3) => ({ id: f3.id, title: f3.title, viewUrl: f3.viewUrl }))
+    } : void 0,
     config: config2
   };
 }
@@ -264666,7 +264704,8 @@ async function notesList(path = "") {
   const ld = localDrive();
   if (ld) {
     const dir = path ? inside(ld.assistant, ...segments(path)) : ld.assistant;
-    if (existsSync5(dir)) return listDir(dir).map((f3) => ({ ...f3, source: "local" }));
+    const hit = tryLocal(() => existsSync5(dir) ? listDir(dir).map((f3) => ({ ...f3, source: "local" })) : void 0);
+    if (hit) return hit;
   }
   const folderId = await resolveFolder(path, false);
   const files = await listFolder(folderId);
@@ -264682,7 +264721,8 @@ async function notesRead(path) {
   const ld = localDrive();
   if (ld) {
     const p4 = inside(ld.assistant, ...segments(path));
-    if (existsSync5(p4)) return { path, ...readText(p4), source: "local" };
+    const hit = tryLocal(() => existsSync5(p4) ? { path, ...readText(p4), source: "local" } : void 0);
+    if (hit) return hit;
   }
   const { file: file2 } = await noteFile(path, false);
   if (!file2) throw new Error(`No note at ${path}.`);
@@ -264691,8 +264731,8 @@ async function notesRead(path) {
 async function notesWrite(path, content) {
   const ld = localDrive();
   if (ld) {
-    const status2 = writeText(inside(ld.assistant, ...segments(path)), content);
-    return { path, status: status2, source: "local (Google Drive for desktop syncs it)" };
+    const status2 = tryLocal(() => writeText(inside(ld.assistant, ...segments(path)), content));
+    if (status2) return { path, status: status2, source: "local (Google Drive for desktop syncs it)" };
   }
   const { folderId, name, file: file2 } = await noteFile(path, true);
   if (file2) {
@@ -265572,6 +265612,12 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.13.0 (2026-12-19)
+
+- New: the setup check creates your session tree (Admin Assistant, Inboxes, Entities, Improvements and the sessions below them) in the Claude desktop app's Code tab, after showing it to you.
+- Changed: if your scan folder has another name (e.g. "Scan Documents"), setup now offers folders with "scan" in their name to pick from.
+- Fixed: when macOS blocks the app from your synced Google Drive folder, notes now still work (over the internet), and the setup check tells you how to allow access.
+
 ## 0.12.3 (2026-12-19)
 
 - Setup: for company (Google Workspace) accounts, the setup check now explains Google's approval question, and how to approve once in Claude Code when Cowork can't show it, so Cowork can read that mail too.
@@ -265655,6 +265701,12 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.13.0 (2026-12-19)
+
+- New: the setup check creates your session tree (Admin Assistant, Inboxes, Entities, Improvements and the sessions below them) in the Claude desktop app's Code tab, after showing it to you.
+- Changed: if your scan folder has another name (e.g. "Scan Documents"), setup now offers folders with "scan" in their name to pick from.
+- Fixed: when macOS blocks the app from your synced Google Drive folder, notes now still work (over the internet), and the setup check tells you how to allow access.
 
 ## 0.12.3 (2026-12-19)
 
@@ -266339,7 +266391,7 @@ function noteLine(rec) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.12.3";
+var VERSION = "0.13.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -266393,7 +266445,11 @@ server.registerTool(
       letterPosting: isConfigured() ? "emailbrief.de set up" : `emailbrief.de not set up (${CREDENTIALS_FILE})`,
       bank: status(),
       filesDir: FILES_DIR,
-      googleDriveFolders: existsSync12(cloudStorage) ? readdirSync3(cloudStorage).filter((d) => d.startsWith("GoogleDrive-")) : canRead(cloudStorage)
+      googleDriveFolders: canRead(cloudStorage) === true ? readdirSync3(cloudStorage).filter((d) => d.startsWith("GoogleDrive-")) : canRead(cloudStorage),
+      localDrive: (() => {
+        const ld = localDrive();
+        return { assistantFolder: ld?.assistant ?? null, problem: localDriveProblem() };
+      })()
     });
   }
 );

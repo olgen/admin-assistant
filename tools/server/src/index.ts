@@ -11,6 +11,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { localDrive, localDriveProblem } from "./local.ts";
 import { homedir, hostname, platform, release, userInfo } from "node:os";
 import { join } from "node:path";
 import { signPdf } from "./signing.ts";
@@ -106,9 +107,14 @@ server.registerTool(
       letterPosting: emailbrief.isConfigured() ? "emailbrief.de set up" : `emailbrief.de not set up (${emailbrief.CREDENTIALS_FILE})`,
       bank: bank.status(),
       filesDir: FILES_DIR,
-      googleDriveFolders: existsSync(cloudStorage)
-        ? readdirSync(cloudStorage).filter((d) => d.startsWith("GoogleDrive-"))
-        : canRead(cloudStorage),
+      googleDriveFolders:
+        canRead(cloudStorage) === true
+          ? readdirSync(cloudStorage).filter((d) => d.startsWith("GoogleDrive-"))
+          : canRead(cloudStorage),
+      localDrive: (() => {
+        const ld = localDrive();
+        return { assistantFolder: ld?.assistant ?? null, problem: localDriveProblem() };
+      })(),
     });
   },
 );
