@@ -1,8 +1,8 @@
 # admin-assistant
 
-A personal admin assistant for Claude (Cowork and Claude Code, on a Mac): it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), produces and signs PDFs, and later posts letters and sends faxes.
+A personal admin assistant for Claude (Cowork and Claude Code, on a Mac): it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), writes and signs letters and posts them through emailbrief.de, and later sends faxes.
 
-**Status: early prototype, shared with a few people.** Mail, Drive scans, notes and signing work. Letters and faxes come later.
+**Status: early prototype, shared with a few people.** Mail, Drive scans, notes, signing and letters work; posting letters needs an emailbrief.de account. Faxes come later.
 
 ## What it can do
 
@@ -13,8 +13,11 @@ A personal admin assistant for Claude (Cowork and Claude Code, on a Mac): it rea
 | Mail | `mail_search`, `mail_read_thread`, `mail_save_attachments`, `mail_create_draft`, `send_mail_draft` (asks first) |
 | Scans and files | `scans_list`, `drive_read_text`, `drive_download`, `drive_file` (rename, move into a matter), `drive_upload` |
 | Signing | `sign_pdf` (asks first; the signature image is only reachable through this tool) |
+| Letters | `letter_render` (Markdown → DIN 5008 PDF for a window envelope), `letter_check` (format checks and a preview), `post_letter` (prints and posts through emailbrief.de; asks first), `letter_status` |
 
-The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per matter. `setup-check` walks through the setup.
+The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per matter. `letters` covers writing, signing and posting letters. `setup-check` walks through the setup.
+
+**Posting letters** uses [emailbrief.de](https://www.emailbrief.de) (print and post through Deutsche Post, paid per letter). Create an API key in your emailbrief.de account and save it, readable only by you, in `~/.admin-assistant/emailbrief.json` as `{"username": "…", "apiKey": "…"}`. Letters are rendered with pdfmake and its Roboto font (Apache-2.0); the layout follows the one Kindergeld.Plus posts through emailbrief.de.
 
 ## How it talks to Google
 
@@ -27,7 +30,7 @@ Google asks for your confirmation on some actions (for example trashing a file).
 - **You approve everything that leaves your computer.** Sending mail, signing, posting a letter and sending a fax always stop for your OK.
 - **Your data stays yours.** This repo holds only the tools and skills. Your memory, dossiers and documents live in your own Google Drive.
 - **Works for non-technical people.** Install the plugin, run the setup, talk to it.
-- **Approval works in both apps.** Claude Code: a hook forces the approval prompt for send/sign, even if the tool was allowed before. Cowork runs no plugin hooks, but asks before every call of a tool marked destructive, which all outbound tools are.
+- **Approval works in both apps.** Claude Code: a hook forces the approval prompt for send/sign/post, even if the tool was allowed before. Cowork runs no plugin hooks, but asks before every call of a tool marked destructive, which all outbound tools are.
 
 ## Layout
 
@@ -36,10 +39,10 @@ Google asks for your confirmation on some actions (for example trashing a file).
                             the GitHub marketplace: one plugin, in plugin/
 plugin/                     the built plugin (npm run build:plugin); committed, installed by users
 .mcp.json                   starts the tool server (from source) in sessions opened in this folder
-.claude/skills/             how the assistant works: admin-assistant, scan-intake, setup-check
+.claude/skills/             how the assistant works: admin-assistant, letters, scan-intake, setup-check
 .claude/agents/             workers on smaller models: scan-reader (Haiku), scan-filer (Sonnet)
 .claude/hooks/, .claude/settings.json
-                            approval for send/sign, guard for the signature image
+                            approval for send/sign/post, guard for the signature image
 tools/server/src/           TypeScript source of the tool server (Node runs it directly)
 tools/google-login.ts       Google sign-in from a terminal (development)
 tools/build-plugin.mjs      builds plugin/: bundled server, skills, workers, hooks

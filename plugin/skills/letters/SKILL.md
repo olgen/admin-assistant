@@ -1,0 +1,80 @@
+---
+name: letters
+description: Write, check, sign and post letters on paper (DIN 5008, window envelope) to organisations: objections (Widerspruch), cancellations (Kündigung), applications, replies to official letters. Use when the user wants to write, send or post a letter, or asks whether a posted letter has arrived. Read the admin-assistant skill first.
+---
+
+# Letters
+
+A letter is a Markdown file (the content, which is the source of truth) plus the PDF made from it. The tools render it in DIN 5008 Form B layout for a window envelope, check it, sign it and post it through emailbrief.de, which prints it and hands it to Deutsche Post.
+
+The ground rules of the `admin-assistant` skill apply. Signing and posting each need the user's clear yes, separately. Posting costs money and can't be undone.
+
+## Where letters live
+
+In the matter's folder, one set per letter, named with the letter's date and a short subject:
+
+```
+Matters/<Organisation>/Letters/2026-12-19 Widerspruch Beitragsbescheid.md          source (front matter + text)
+Matters/<Organisation>/Letters/2026-12-19 Widerspruch Beitragsbescheid.pdf         rendered by letter_render
+Matters/<Organisation>/Letters/2026-12-19 Widerspruch Beitragsbescheid-signed.pdf  made by sign_pdf
+```
+
+Give the tools the path relative to the assistant folder. With Google Drive for desktop, the files are written into the synced folder and appear in Drive by themselves. Without it they go to `~/.admin-assistant/files/letters/…` (the result says `inSyncedDrive: false`); then put the finished PDF into the matter folder with `drive_upload`.
+
+## Source format
+
+```markdown
+---
+from: [Vorname Nachname, Straße 1, 10437 Berlin]      # from profile.md
+to: [AOK Nordost, Postfach 12 34 56, 14412 Potsdam]  # at most 6 lines; postcode + city last
+date: 2026-12-19                                     # YYYY-MM-DD, the day it goes out
+subject: Widerspruch gegen den Beitragsbescheid vom 12.12.2026
+references:                                          # optional, shown top right
+  Versichertennummer: A123456789
+  Ihr Zeichen: BB-2026-0815
+contact: [Tel. 030 1234567, name@example.org]        # optional
+attachments:                                         # optional
+  - Kopie des Beitragsbescheids                      # label only (listed under "Anlage")
+  - label: Einkommensnachweis 2026
+    file: ../2026-11-01 Einkommensnachweis.pdf       # PDF appended to the letter, relative to the letter's folder
+# closing: Mit freundlichen Grüßen   (default; "Kind regards" with lang: en)
+# signer: Dr. Vorname Nachname       (default: first line of from)
+# lang: en                           (labels in English)
+# foldMarks: true                    (for printing at home)
+---
+Sehr geehrte Damen und Herren,
+
+hiermit lege ich Widerspruch gegen Ihren Bescheid vom 12.12.2026 ein.
+
+- Lists with "-", **bold** for the one thing that matters.
+
+Bitte bestätigen Sie mir den Eingang.
+```
+
+- Sender, name and sign-off come from `profile.md`; references (customer, case and insurance numbers) and the recipient's postal address from the matter's notes or the letter being answered. Never guess an address or a number: ask.
+- The body starts with the salutation and ends with the last sentence. Don't write the closing or the name; they are added, with space for the signature between them.
+- Write in German to German organisations unless the user says otherwise. Plain, short, factual: what you want, why, by when. Name the letter you are answering (date, reference). For objections and cancellations, state the deadline-relevant facts.
+- Don't edit the `post:` block; the tools write it.
+
+## Flow
+
+1. **Write.** Read `profile.md` and the matter's `notes.md`. Draft the text and show it to the user in the conversation (recipient, subject, text, attachments). Change it until they're happy.
+2. **Render.** `letter_render` with `path` and `content` (the full source). It writes the `.md` and the `.pdf`. If it reports errors, fix the source and render again.
+3. **Check.** `letter_check` with the path. Show the user the preview picture and mention every warning in plain words. Fix and render again if needed.
+4. **Sign** (only if the user wants it signed, and only after their yes). `sign_pdf` with `inputPath` = the PDF, and `page`, `xMm`, `lineYMm`, `widthMm` from `letter_render`'s `signature`. Then `letter_check` the path again (it checks the signed copy) and look at the preview. If the text changes later, render and sign again.
+5. **Post** (only after the user's yes to posting this letter).
+   - First `post_letter` with `simulate: true`: emailbrief.de checks the PDF and returns the price and the address it read from the window. Show both to the user.
+   - On their yes, `post_letter` with `simulate: false`. It posts the signed copy. Black and white unless the user asks for colour.
+   - If emailbrief.de isn't set up, say so and stop: the user saves their emailbrief.de username and API key in `~/.admin-assistant/emailbrief.json` (`{"username": "…", "apiKey": "…"}`). Never ask for the key in the chat and never write it anywhere else. Offer the PDF for printing and posting themselves instead.
+6. **Follow up.** `letter_status` with the path: a few minutes after posting it should say "accepted", after about a working day "handed to Deutsche Post". Tell the user the expected delivery date if there is one. On an error, tell the user; don't post again without their yes (`postAgain: true`).
+7. **Notes.** Add a dated line to the matter's History ("2026-12-19 Widerspruch gegen Beitragsbescheid per Post (emailbrief.de) verschickt, Letters/2026-12-19 Widerspruch Beitragsbescheid.pdf") and any deadline or expected answer to Status.
+
+## Without posting
+
+The user may want to print the letter, send it as a mail attachment or upload it to a portal. The signed PDF is in the matter folder; for mail, attach it to a draft with `mail_create_draft`.
+
+## Good to know
+
+- A stamped signature image is not a handwritten signature. Where the law requires written form (Schriftform, e.g. terminating a flat lease or an employment contract), say so: the user has to sign by hand and post it themselves.
+- emailbrief.de posts letters as ordinary mail (Standardbrief). If proof of delivery matters (deadlines, cancellations), suggest Einschreiben (registered mail) at the post office instead, or keep the `letter_status` result as a record of dispatch.
+- emailbrief.de takes PDFs up to 15 MB. Large scanned attachments may need to be smaller.

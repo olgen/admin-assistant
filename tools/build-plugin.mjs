@@ -9,9 +9,30 @@
 
 import { build } from "esbuild";
 import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync, chmodSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const OUT = "plugin";
+
+// pdfmake's PDF engine (pdfkit, fontkit, linebreak) reads data files next to its
+// own code at startup: readFileSync(__dirname + "/data.trie") and the like. A
+// single bundled file has neither __dirname nor those files, so put each file's
+// contents into the bundle in place of the read (what pdfkit's browser build does).
+const inlineDataFiles = {
+  name: "inline-data-files",
+  setup(b) {
+    b.onLoad({ filter: /node_modules[\/\\]@foliojs-fork[\/\\].*\.js$/ }, (args) => {
+      const dir = dirname(args.path);
+      const contents = readFileSync(args.path, "utf8").replace(
+        /(?:require\(['"]fs['"]\)|_?fs(?:\.default)?)\.readFileSync\(\s*(?:__dirname\s*\+\s*['"]([^'"]+)['"]|`\$\{__dirname\}([^`$]+)`)\s*(?:,\s*['"](utf8|base64)['"])?\)/g,
+        (_m, rel, relTpl, enc) => {
+          const buf = readFileSync(join(dir, rel ?? relTpl));
+          return enc ? JSON.stringify(buf.toString(enc)) : `Buffer.from(${JSON.stringify(buf.toString("base64"))}, "base64")`;
+        },
+      );
+      return { contents, loader: "js" };
+    });
+  },
+};
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, ".claude-plugin"), { recursive: true });
@@ -25,7 +46,12 @@ await build({
   outfile: join(OUT, "server", "index.mjs"),
   banner: { js: "import{createRequire as __cr}from'module';const require=__cr(import.meta.url);" },
   logLevel: "warning",
+  plugins: [inlineDataFiles],
 });
+
+// Every data file must have been inlined; a leftover read would crash the server.
+const bundled = readFileSync(join(OUT, "server", "index.mjs"), "utf8");
+if (/readFileSync\(\s*(__dirname|`\$\{__dirname)/.test(bundled)) throw new Error("Bundle still reads files next to its code (__dirname); extend inlineDataFiles.");
 
 cpSync(".claude/skills", join(OUT, "skills"), { recursive: true });
 cpSync(".claude/agents", join(OUT, "agents"), { recursive: true });

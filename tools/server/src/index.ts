@@ -3,7 +3,7 @@
 // Runs on the user's computer. Talks to the user's own Google account (Gmail,
 // Drive) with a token from the google_sign_in tool, keeps files it downloads in
 // ~/.admin-assistant/files, and logs every outbound action. Tools that act on
-// the user's behalf outside this computer (send_*, sign_*) always stop for the
+// the user's behalf outside this computer (send_*, sign_*, post_*) always stop for the
 // user's approval: Claude Code via the approval hook, Cowork because they are
 // marked destructive (it then asks before every call).
 
@@ -20,6 +20,8 @@ import { spawn } from "node:child_process";
 import { FILES_DIR, LOG_FILE, SIGNATURE_FILE, STATE_DIR, logAction, readConfig } from "./store.ts";
 import * as drive from "./drive.ts";
 import * as mail from "./mail.ts";
+import * as letters from "./letters.ts";
+import * as emailbrief from "./emailbrief.ts";
 
 const VERSION = "0.5.0";
 
@@ -56,7 +58,7 @@ server.registerTool(
   {
     title: "Assistant diagnostics",
     description:
-      "Report the assistant's setup: where this tool server runs, which Google account is connected, the Drive folders in use, and whether a signature is set up. Read-only; use it to check the setup or when something fails.",
+      "Report the assistant's setup: where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, and whether letter posting (emailbrief.de) is set up. Read-only; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -77,6 +79,7 @@ server.registerTool(
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
       config: readConfig(),
       signatureSetUp: existsSync(SIGNATURE_FILE),
+      letterPosting: emailbrief.isConfigured() ? "emailbrief.de set up" : `emailbrief.de not set up (${emailbrief.CREDENTIALS_FILE})`,
       filesDir: FILES_DIR,
       googleDriveFolders: existsSync(cloudStorage)
         ? readdirSync(cloudStorage).filter((d) => d.startsWith("GoogleDrive-"))
@@ -119,6 +122,177 @@ server.registerTool(
       return { ...text(`Signing failed: ${(err as Error).message}`), isError: true };
     }
   },
+);
+
+// ---------------------------------------------------------------- letters
+
+const letterPath = z
+  .string()
+  .describe(
+    "The letter's source (.md) or PDF: absolute, or relative to the assistant folder, e.g. 'Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid.md'.",
+  );
+
+server.registerTool(
+  "letter_render",
+  {
+    title: "Write and render a letter",
+    description:
+      "Render a letter from its Markdown source to a PDF in DIN 5008 Form B layout (window envelope), next to the source: '<name>.md' → '<name>.pdf'. " +
+      "Pass `content` to write (or replace) the source first. The source starts with YAML front matter: from (sender lines), to (recipient lines, max 6), " +
+      "date (YYYY-MM-DD), subject, optional place, references (key: value), contact, closing, signer, attachments (labels, or {label, file} to append a PDF), lang (de|en), foldMarks; " +
+      "then the body in Markdown (salutation first, paragraphs, '-' lists, **bold**; no closing, it is added). " +
+      "Returns the PDF path, pages, problems found, and where the signature goes (page, xMm, lineYMm, widthMm) for sign_pdf. Doesn't send anything.",
+    inputSchema: {
+      path: letterPath,
+      content: z.string().optional().describe("Full Markdown source to write before rendering."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  async ({ path, content }) =>
+    run(async () => {
+      const r = await letters.renderToFiles(path, content);
+      logAction({ action: "letter_render", source: r.paths.source, rendered: r.rendered });
+      if (!r.rendered) return { status: "not rendered: fix the errors in the source", source: r.paths.source, findings: r.findings };
+      return {
+        status: "rendered",
+        source: r.paths.source,
+        pdf: r.paths.pdf,
+        inSyncedDrive: r.paths.inDrive,
+        letterPages: r.letterPages,
+        totalPages: r.totalPages,
+        appended: r.appended,
+        signature: { ...r.signature, signedCopy: r.paths.signedPdf },
+        findings: r.findings,
+        ...(r.staleSigned ? { note: "An older signed copy exists; sign again (choose the same outputPath after renaming the old copy, or a new name)." } : {}),
+        next: "Run letter_check to see the preview and checks.",
+      };
+    }),
+);
+
+server.registerTool(
+  "letter_check",
+  {
+    title: "Check a letter and show a preview",
+    description:
+      "Check a letter against the format before signing or posting: recipient and sender address (window, lines, postcode), date, subject, salutation, placeholders, attachments, " +
+      "A4 pages, embedded fonts, file size, whether the PDF matches the current source, and whether it is signed. Returns the findings and a picture of page 1. " +
+      "Checks only on this computer; nothing is sent.",
+    inputSchema: { path: letterPath },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async ({ path }) => {
+    try {
+      const { preview, ...r } = await letters.checkLetter(path);
+      const content: ({ type: "text"; text: string } | { type: "image"; data: string; mimeType: string })[] = [
+        { type: "text", text: JSON.stringify(r, null, 2) },
+      ];
+      if (preview) content.push({ type: "image", data: preview.toString("base64"), mimeType: "image/png" });
+      return { content };
+    } catch (err) {
+      return { ...text(`Error: ${(err as Error).message}`), isError: true };
+    }
+  },
+);
+
+server.registerTool(
+  "post_letter",
+  {
+    title: "Post a letter (emailbrief.de)",
+    description:
+      "Send a letter's PDF to emailbrief.de, which prints it and posts it with Deutsche Post. Costs money and can't be undone, so the app always asks the user to approve it. " +
+      "Only post letters the user has seen and agreed to post. Runs the local checks and emailbrief.de's format check first. " +
+      "With simulate: true it only checks and returns the price (the PDF is still uploaded to emailbrief.de for the check). " +
+      "Posts the signed copy ('-signed.pdf') when there is one. Record the result in the matter's notes afterwards; check later with letter_status.",
+    inputSchema: {
+      path: letterPath,
+      simulate: z.boolean().describe("true: check and get the price only. false: really post it."),
+      colour: z.boolean().optional().describe("Print in colour. Default false (black and white)."),
+      allowUnsigned: z.boolean().optional().describe("Post a PDF without a signed copy. Default false."),
+      postAgain: z.boolean().optional().describe("Post a letter that was already posted once. Default false."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  },
+  async ({ path, simulate, colour, allowUnsigned, postAgain }) =>
+    run(async () => {
+      const paths = letters.letterPaths(path);
+      const check = await letters.checkLetter(path);
+      const errors = check.findings.filter((f) => f.level === "error");
+      if (errors.length || !check.pdf) return { status: "not posted: the letter has errors", findings: errors };
+      if (!check.signed && !allowUnsigned) return { status: "not posted: the PDF isn't signed", pdf: check.pdf, note: "Sign it with sign_pdf, or pass allowUnsigned: true if it needs no signature." };
+      const prior = check.posted as { token?: string; postedAt?: string } | undefined;
+      if (prior?.token && !postAgain) return { status: "not posted: already posted", posted: prior, note: "Check it with letter_status. Pass postAgain: true only if the user wants a second copy sent." };
+
+      const pdf = readFileSync(check.pdf);
+      const filename = emailbrief.jobFilename(check.pdf);
+      const pre = await emailbrief.precheck(pdf, filename);
+      const problems = emailbrief.precheckProblems(pre, check.pages ?? 0);
+      logAction({ action: "post_letter_precheck", pdf: check.pdf, ok: !problems.length, addressInfo: pre.addressInfo, problems });
+      if (problems.length) return { status: "not posted: emailbrief.de's check failed", problems, precheck: pre };
+
+      const job = await emailbrief.createJob({ filename, numPages: check.pages!, colour: colour ?? false, simulate });
+      if (simulate) {
+        logAction({ action: "post_letter_simulated", pdf: check.pdf, estimatedCost: job.estimatedCost });
+        return {
+          status: "checked, not posted (simulation)",
+          pdf: check.pdf,
+          pages: check.pages,
+          addressSeenByEmailbrief: pre.addressInfo,
+          estimatedCost: job.estimatedCost,
+          currency: job.currency ?? "eur_net",
+        };
+      }
+      if (!job.uploadUrl) throw new Error("emailbrief.de created no upload link for the job.");
+      try {
+        await emailbrief.upload(job.uploadUrl, pdf);
+      } catch (err) {
+        logAction({ action: "post_letter_failed", pdf: check.pdf, token: job.token, error: (err as Error).message });
+        throw err;
+      }
+      const post = {
+        service: "emailbrief.de",
+        token: job.token,
+        file: filename,
+        postedAt: new Date().toISOString(),
+        estimatedCost: job.estimatedCost,
+        currency: job.currency ?? "eur_net",
+        colour: colour ?? false,
+        state: "submitted",
+      };
+      const recorded = letters.recordPost(paths, post);
+      logAction({ action: "post_letter", pdf: check.pdf, recipient: check.recipient, subject: check.subject, ...post });
+      return { status: "submitted to emailbrief.de", ...post, recordedInSource: recorded, next: "Check with letter_status in a few minutes (accepted), and after a day (handed to Deutsche Post)." };
+    }),
+);
+
+server.registerTool(
+  "letter_status",
+  {
+    title: "Check a posted letter",
+    description:
+      "Ask emailbrief.de where a posted letter is: accepted, queued for printing, handed to Deutsche Post, expected delivery, or an error. " +
+      "Give the letter's path (uses the job recorded by post_letter) or the job token. Updates the record in the letter's source.",
+    inputSchema: {
+      path: letterPath.optional(),
+      token: z.string().optional().describe("emailbrief.de job token, if there is no letter source."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  },
+  async ({ path, token }) =>
+    run(async () => {
+      let paths: letters.LetterPaths | undefined;
+      let post: Record<string, unknown> | undefined;
+      if (path) {
+        paths = letters.letterPaths(path);
+        post = letters.readLetterSource(paths).meta.post;
+        token ??= post?.token as string | undefined;
+      }
+      if (!token) throw new Error("No job token: this letter hasn't been posted with post_letter, or pass the token.");
+      const job = await emailbrief.getJob(token);
+      if (!job) return { status: "unknown job", token };
+      const state = emailbrief.jobState(job);
+      if (paths && post) letters.recordPost(paths, { ...post, state: state.state, checkedAt: new Date().toISOString(), ...(state.dispatched ? { dispatched: state.dispatched } : {}), ...(state.error ? { error: state.error } : {}) });
+      return { token, ...state };
+    }),
 );
 
 // ---------------------------------------------------------------- setup
