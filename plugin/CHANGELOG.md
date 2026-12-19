@@ -4,6 +4,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.12.3 (2026-12-19)
+
+- Setup: for company (Google Workspace) accounts, the setup check now explains Google's approval question, and how to approve once in Claude Code when Cowork can't show it, so Cowork can read that mail too.
+
 ## 0.12.2 (2026-12-19)
 
 - Fixed: the assistant now works on Macs without Node.js. On first start it downloads Node.js from nodejs.org by itself (once, about 30 MB); you no longer need Homebrew.
