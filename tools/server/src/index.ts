@@ -36,7 +36,11 @@ import * as mail from "./mail.ts";
 import * as letters from "./letters.ts";
 import * as emailbrief from "./emailbrief.ts";
 
-const VERSION = "0.5.0";
+// The version lives in package.json. The plugin build writes it into the bundle
+// (and into plugin.json); run from source, it is read from package.json.
+const VERSION: string =
+  process.env.ADMIN_ASSISTANT_VERSION ??
+  JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")).version;
 
 function text(value: unknown) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);

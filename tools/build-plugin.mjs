@@ -10,8 +10,14 @@
 import { build } from "esbuild";
 import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync, chmodSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { execFileSync } from "node:child_process";
 
 const OUT = "plugin";
+
+// One version for the server and the plugin, from package.json. Claude's apps
+// only offer an update when plugin.json's version changes, so bump
+// package.json's version for every release.
+const VERSION = JSON.parse(readFileSync("package.json", "utf8")).version;
 
 // pdfmake's PDF engine (pdfkit, fontkit, linebreak) reads data files next to its
 // own code at startup: readFileSync(__dirname + "/data.trie") and the like. A
@@ -47,6 +53,7 @@ await build({
   banner: { js: "import{createRequire as __cr}from'module';const require=__cr(import.meta.url);" },
   logLevel: "warning",
   plugins: [inlineDataFiles],
+  define: { "process.env.ADMIN_ASSISTANT_VERSION": JSON.stringify(VERSION) },
 });
 
 // Every data file must have been inlined; a leftover read would crash the server.
@@ -80,7 +87,8 @@ writeFileSync(
   JSON.stringify(
     {
       name: "admin-assistant",
-      description: "Personal admin assistant: mail, scans, filing, notes and signing. Every outbound action asks first.",
+      version: VERSION,
+      description: "Personal admin assistant: mail, scans, filing, notes, signing and letters. Every outbound action asks first.",
       author: { name: "admin-assistant contributors" },
       license: "MIT",
     },
@@ -89,4 +97,15 @@ writeFileSync(
   ) + "\n",
 );
 
-console.log(`Plugin built in ${OUT}/.`);
+console.log(`Plugin ${VERSION} built in ${OUT}/.`);
+
+// Changed plugin, same version as the last commit: users wouldn't get it.
+try {
+  const committed = JSON.parse(execFileSync("git", ["show", `HEAD:${OUT}/.claude-plugin/plugin.json`], { encoding: "utf8" })).version;
+  const changed = execFileSync("git", ["status", "--porcelain", "--", OUT], { encoding: "utf8" }).trim() !== "";
+  if (changed && committed === VERSION) {
+    console.warn(`\nWarning: plugin/ changed but the version is still ${VERSION}. Bump "version" in package.json and build again, or users won't be offered the update.`);
+  }
+} catch {
+  // Not a git checkout, or no committed plugin yet.
+}
