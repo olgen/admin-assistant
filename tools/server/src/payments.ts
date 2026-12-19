@@ -92,7 +92,7 @@ function escapeHtml(s: string) {
 export async function renderGiroCode(t: Transfer, opts: { dueDate?: string; bill?: string; warnings: string[] }) {
   const { payload, remittance } = epcPayload(t);
   mkdirSync(PAYMENTS_DIR, { recursive: true, mode: 0o700 });
-  const base = join(PAYMENTS_DIR, `${new Date().toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)}`);
+  const base = join(PAYMENTS_DIR, `${new Date().toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)} ${normIban(t.iban).slice(-4)}`);
   const qr = { errorCorrectionLevel: "M" as const, margin: 4 };
   await QRCode.toFile(`${base}.png`, payload, { ...qr, type: "png", width: 600 });
   const svg = await QRCode.toString(payload, { ...qr, type: "svg" });

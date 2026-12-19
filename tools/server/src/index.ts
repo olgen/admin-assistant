@@ -837,9 +837,12 @@ server.registerTool(
           paidCheck = { status: r.status, candidates: r.candidates.map((c) => ({ ...c.tx, score: c.score, reasons: c.reasons })) };
           if (r.status === "paid" && !evenIfPaid)
             return { status: "already paid", match: { ...r.match!.tx, reasons: r.match!.reasons }, note: "No code made. If the user says this is a different bill, call again with evenIfPaid: true." };
-          if (r.status === "ambiguous" || r.status === "possible") warnings.push("A payment that might be this bill was found; check it before paying again.");
+          // A weak match on the amount alone (a card payment of the same sum) is no reason to warn.
+          const best = r.candidates[0];
+          if (r.status === "ambiguous" || (r.status === "possible" && best && best.reasons.some((x) => !x.startsWith("same amount") && !x.startsWith("paid on"))))
+            warnings.push(`A payment that might be this bill was found (${best.tx.date}, ${best.tx.amount} EUR, ${best.tx.counterparty ?? ""}); check it before paying again.`);
           const h = payments.payeeHistory(iban, payee, transactions);
-          if (h.otherIbansForThisName.length)
+          if (!h.paymentsToThisIban && h.otherIbansForThisName.length)
             warnings.push(`Earlier payments to "${payee}" went to another IBAN (${h.otherIbansForThisName.join(", ")}). A changed IBAN is a common fraud: confirm it with the payee by phone before paying.`);
           else if (!h.paymentsToThisIban) warnings.push("No earlier payment to this IBAN: check it against the invoice.");
         } catch (err) {

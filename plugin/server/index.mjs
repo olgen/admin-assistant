@@ -266126,7 +266126,7 @@ function escapeHtml2(s) {
 async function renderGiroCode(t, opts) {
   const { payload, remittance } = epcPayload(t);
   mkdirSync9(PAYMENTS_DIR, { recursive: true, mode: 448 });
-  const base = join10(PAYMENTS_DIR, `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)}`);
+  const base = join10(PAYMENTS_DIR, `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)} ${normIban(t.iban).slice(-4)}`);
   const qr = { errorCorrectionLevel: "M", margin: 4 };
   await import_qrcode.default.toFile(`${base}.png`, payload, { ...qr, type: "png", width: 600 });
   const svg = await import_qrcode.default.toString(payload, { ...qr, type: "svg" });
@@ -266883,9 +266883,11 @@ server.registerTool(
         paidCheck = { status: r.status, candidates: r.candidates.map((c2) => ({ ...c2.tx, score: c2.score, reasons: c2.reasons })) };
         if (r.status === "paid" && !evenIfPaid)
           return { status: "already paid", match: { ...r.match.tx, reasons: r.match.reasons }, note: "No code made. If the user says this is a different bill, call again with evenIfPaid: true." };
-        if (r.status === "ambiguous" || r.status === "possible") warnings.push("A payment that might be this bill was found; check it before paying again.");
+        const best = r.candidates[0];
+        if (r.status === "ambiguous" || r.status === "possible" && best && best.reasons.some((x2) => !x2.startsWith("same amount") && !x2.startsWith("paid on")))
+          warnings.push(`A payment that might be this bill was found (${best.tx.date}, ${best.tx.amount} EUR, ${best.tx.counterparty ?? ""}); check it before paying again.`);
         const h = payeeHistory(iban3, payee, transactions2);
-        if (h.otherIbansForThisName.length)
+        if (!h.paymentsToThisIban && h.otherIbansForThisName.length)
           warnings.push(`Earlier payments to "${payee}" went to another IBAN (${h.otherIbansForThisName.join(", ")}). A changed IBAN is a common fraud: confirm it with the payee by phone before paying.`);
         else if (!h.paymentsToThisIban) warnings.push("No earlier payment to this IBAN: check it against the invoice.");
       } catch (err2) {
