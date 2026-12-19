@@ -4,6 +4,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.12.1 (2026-12-19)
+
+- Setup: if you have no scan folder yet, the setup check now has you create "Document Scans" in the Google Drive app on your phone and pick it when you scan. Without it, scans land at the top of your Drive, where the assistant doesn't look.
+
 ## 0.12.0 (2026-12-19)
 
 - New: when you say you paid a bill, the assistant looks for the transfer in your bank account and marks the bill as paid in the matter's notes. If the bank hasn't booked it yet, it tells you and checks again later.
