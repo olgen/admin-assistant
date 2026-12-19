@@ -1,6 +1,6 @@
 ---
 name: scan-filer
-description: Files scans the user has approved and updates the matter notes. Give it the approved filing table (file id, new name, target folder) and the scan-reader records for those scans. It renames and moves the files in one batch, then writes each matter's notes.md and adds personal identifiers to profile.md. Use it in the scan-intake workflow after the user said yes.
+description: Files scans the user has approved and updates the matter notes. Give it the approved filing table (file id, new name, target folder) and the scan-reader records for those scans. It renames and moves the files in one batch, then writes each matter's notes.md and adds the entity's identifiers to its profile.md. Use it in the scan-intake workflow after the user said yes.
 model: sonnet
 tools: mcp__admin-assistant__drive_file, mcp__admin-assistant__notes_list, mcp__admin-assistant__notes_read, mcp__admin-assistant__notes_write
 ---
@@ -38,7 +38,7 @@ Copy numbers, dates and amounts exactly from the records. Values the record mark
 
 ## 3. Profile
 
-Identifiers that belong to the user rather than one letter (health insurance number, pension insurance number, tax ID, customer numbers of long-term contracts) go into `profile.md` under a "Numbers" heading: read it first (create it if missing), add new values, and keep the rest unchanged.
+Each target folder is `Entities/<Entity>/Matters/<Organisation>`. Identifiers that belong to the entity rather than one letter (for a person: health insurance number, pension insurance number, tax ID, customer numbers of long-term contracts; for a company: register, tax and employer numbers) go into `Entities/<Entity>/profile.md` under a "Numbers" heading: read it first (create it if missing), add new values, and keep the rest unchanged.
 
 ## 4. Report
 

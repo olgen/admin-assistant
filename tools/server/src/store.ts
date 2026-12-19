@@ -19,10 +19,10 @@ const CONFIG_FILE = join(STATE_DIR, "config.json");
 export type Config = {
   /** Google account these settings belong to; ignored for another account. */
   email?: string;
-  /** Drive folder holding the assistant's notes and matters. */
+  /** Drive folder holding the assistant's entities, matters and notes. */
   assistantFolderId?: string;
-  /** Drive folder "Matters" inside the assistant folder. */
-  mattersFolderId?: string;
+  /** Drive folder "Entities" inside the assistant folder. */
+  entitiesFolderId?: string;
   /** Drive folder where the scanning app puts incoming letters. */
   scanFolderId?: string;
   scanFolderName?: string;

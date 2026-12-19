@@ -9,13 +9,13 @@ A personal admin assistant for Claude (Cowork and Claude Code, on a Mac): it rea
 | Area | Tools |
 |---|---|
 | Setup | `assistant_diagnostics`, `google_sign_in`, `google_accounts` (several Google accounts; the main one holds Drive and notes), `assistant_setup` (creates "Admin Assistant" in your Drive, finds your scan folder) |
-| Memory | `notes_list`, `notes_read`, `notes_write`: markdown notes in Drive, one folder per matter (`Matters/AOK/notes.md`) |
+| Memory | `notes_list`, `notes_read`, `notes_write`: markdown notes in Drive, sorted by entity (a person or company) and matter (`Entities/<Entity>/Matters/AOK/notes.md`) |
 | Mail (all signed-in accounts) | `mail_search`, `mail_read_thread`, `mail_save_attachments`, `mail_create_draft`, `send_mail_draft` (asks first) |
-| Scans and files | `scans_list`, `drive_read_text`, `drive_download`, `drive_file` (rename, move into a matter), `drive_upload` |
+| Scans and files | `scans_list`, `drive_read_text`, `drive_download`, `drive_file` (rename, move into an entity's matter), `drive_upload` |
 | Signing | `sign_pdf` (asks first; the signature image is only reachable through this tool) |
 | Letters | `letter_render` (Markdown → DIN 5008 PDF for a window envelope), `letter_check` (format checks and a preview), `post_letter` (prints and posts through emailbrief.de; asks first), `letter_status` |
 
-The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per matter. `letters` covers writing, signing and posting letters. `setup-check` walks through the setup.
+The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per entity and matter. `letters` covers writing, signing and posting letters. `setup-check` walks through the setup.
 
 **Posting letters** uses [emailbrief.de](https://www.emailbrief.de) (print and post through Deutsche Post, paid per letter). Create an API key in your emailbrief.de account and save it, readable only by you, in `~/.admin-assistant/emailbrief.json` as `{"username": "…", "apiKey": "…"}`. Letters are rendered with pdfmake and its Roboto font (Apache-2.0); the layout follows the one Kindergeld.Plus posts through emailbrief.de.
 

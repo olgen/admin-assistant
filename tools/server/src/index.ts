@@ -149,7 +149,7 @@ server.registerTool(
 const letterPath = z
   .string()
   .describe(
-    "The letter's source (.md) or PDF: absolute, or relative to the assistant folder, e.g. 'Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid.md'.",
+    "The letter's source (.md) or PDF: absolute, or relative to the assistant folder, e.g. 'Entities/Anna Muster/Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid.md'.",
   );
 
 server.registerTool(
@@ -368,7 +368,7 @@ server.registerTool(
   {
     title: "Google accounts",
     description:
-      "List the signed-in Google accounts, choose the main account (Drive, notes, matters and settings belong to it, and new mail goes out from it by default), " +
+      "List the signed-in Google accounts, choose the main account (Drive, notes, entities and settings belong to it, and new mail goes out from it by default), " +
       "or remove an account's sign-in from this computer. Mail tools work with every account. Add an account with google_sign_in.",
     inputSchema: {
       action: z.enum(["list", "set_main", "remove"]).optional().describe("Default: list."),
@@ -406,7 +406,7 @@ server.registerTool(
   {
     title: "Set up the assistant's Google Drive folders",
     description:
-      `Find or create the assistant's folder "${drive.ASSISTANT_FOLDER}" (with "${drive.MATTERS_FOLDER}" inside) in the user's My Drive, and find the folder where the user's scanning app puts incoming letters. Safe to run again; it never deletes anything.`,
+      `Find or create the assistant's folder "${drive.ASSISTANT_FOLDER}" (with "${drive.ENTITIES_FOLDER}" inside: one folder per person or company the user acts for) in the user's My Drive, and find the folder where the user's scanning app puts incoming letters. Safe to run again; it never deletes anything.`,
     inputSchema: {
       scanFolderName: z.string().optional().describe(`Name of the scan inbox folder in Drive. Default "${drive.DEFAULT_SCAN_FOLDER}".`),
     },
@@ -419,7 +419,7 @@ server.registerTool(
 
 const NOTES_HELP =
   `Notes are the assistant's long-term memory: markdown files in the user's Drive folder "${drive.ASSISTANT_FOLDER}". ` +
-  "Paths are relative to it, e.g. 'profile.md', 'Matters/AOK/notes.md'. " +
+  "Paths are relative to it, e.g. 'entities.md', 'Entities/Anna Muster/profile.md', 'Entities/Anna Muster/Matters/AOK/notes.md'. Layout: Entities/<entity>/profile.md and Entities/<entity>/Matters/<matter>/notes.md. " +
   "If Google Drive for desktop has this folder on the computer, notes are read and written there (and synced); otherwise through the Drive connector.";
 
 server.registerTool(
@@ -427,7 +427,7 @@ server.registerTool(
   {
     title: "List notes",
     description: `${NOTES_HELP} Lists the files and folders at a path (default: the top).`,
-    inputSchema: { path: z.string().optional().describe("Folder path, e.g. 'Matters'. Default: top level.") },
+    inputSchema: { path: z.string().optional().describe("Folder path, e.g. 'Entities' or 'Entities/Anna Muster/Matters'. Default: top level.") },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
   async ({ path }) => run(() => drive.notesList(path ?? "")),
@@ -438,7 +438,7 @@ server.registerTool(
   {
     title: "Read a note",
     description: `${NOTES_HELP} Returns the note's text.`,
-    inputSchema: { path: z.string().describe("Note path, e.g. 'Matters/AOK/notes.md'.") },
+    inputSchema: { path: z.string().describe("Note path, e.g. 'Entities/Anna Muster/Matters/AOK/notes.md'.") },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
   async ({ path }) => run(() => drive.notesRead(path)),
@@ -452,7 +452,7 @@ server.registerTool(
       `${NOTES_HELP} Creates the note (and missing folders) or replaces its whole content. ` +
       "To change part of a note, read it first and write back the full updated text. Drive keeps earlier versions.",
     inputSchema: {
-      path: z.string().describe("Note path ending in .md, e.g. 'Matters/Heimstaden/notes.md'."),
+      path: z.string().describe("Note path ending in .md, e.g. 'Entities/Anna Muster/Matters/Heimstaden/notes.md'."),
       content: z.string().describe("Full markdown content of the note."),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
@@ -617,7 +617,7 @@ server.registerTool(
 const fileItem = z.object({
   fileId: z.string(),
   newTitle: z.string().optional(),
-  folderPath: z.string().optional().describe("Folder inside the assistant folder, e.g. 'Matters/AOK'."),
+  folderPath: z.string().optional().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/AOK'."),
 });
 
 server.registerTool(
@@ -625,7 +625,7 @@ server.registerTool(
   {
     title: "Rename or file Drive files",
     description:
-      `Rename Drive files and/or move them into folders inside "${drive.ASSISTANT_FOLDER}", e.g. scans into 'Matters/AOK'. Missing folders are created. ` +
+      `Rename Drive files and/or move them into folders inside "${drive.ASSISTANT_FOLDER}", e.g. scans into 'Entities/Anna Muster/Matters/AOK'. Missing folders are created. ` +
       "Scans that are on this computer (seen by an earlier scans_list) are moved locally and synced by the Drive app; others go through Drive. " +
       "Pass all files of a batch in one call. Good names start with the letter's date: '2026-12-18 AOK Beitragsbescheid.pdf'.",
     inputSchema: {
@@ -646,11 +646,11 @@ server.registerTool(
   {
     title: "Upload a file to Drive",
     description:
-      `Put a file from this computer into a folder inside "${drive.ASSISTANT_FOLDER}", e.g. a signed letter into 'Matters/Heimstaden'. ` +
+      `Put a file from this computer into a folder inside "${drive.ASSISTANT_FOLDER}", e.g. a signed letter into 'Entities/Anna Muster/Matters/Heimstaden'. ` +
       "With Google Drive for desktop it is copied into the synced folder (any size, never overwrites); otherwise uploaded through the Drive connector (up to about 8 MB).",
     inputSchema: {
       localPath: z.string().describe("Absolute path of the local file."),
-      folderPath: z.string().describe("Folder inside the assistant folder, e.g. 'Matters/Heimstaden'."),
+      folderPath: z.string().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/Heimstaden'."),
       title: z.string().optional().describe("Name in Drive. Default: the file's name."),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },

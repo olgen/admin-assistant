@@ -14,9 +14,9 @@ The ground rules of the `admin-assistant` skill apply. Signing and posting each 
 In the matter's folder, one set per letter, named with the letter's date and a short subject:
 
 ```
-Matters/<Organisation>/Letters/2026-12-19 Widerspruch Beitragsbescheid.md          source (front matter + text)
-Matters/<Organisation>/Letters/2026-12-19 Widerspruch Beitragsbescheid.pdf         rendered by letter_render
-Matters/<Organisation>/Letters/2026-12-19 Widerspruch Beitragsbescheid-signed.pdf  made by sign_pdf
+Entities/<Entity>/Matters/<Organisation>/Letters/2026-12-19 Widerspruch Beitragsbescheid.md          source (front matter + text)
+Entities/<Entity>/Matters/<Organisation>/Letters/2026-12-19 Widerspruch Beitragsbescheid.pdf         rendered by letter_render
+Entities/<Entity>/Matters/<Organisation>/Letters/2026-12-19 Widerspruch Beitragsbescheid-signed.pdf  made by sign_pdf
 ```
 
 Give the tools the path relative to the assistant folder. With Google Drive for desktop, the files are written into the synced folder and appear in Drive by themselves. Without it they go to `~/.admin-assistant/files/letters/…` (the result says `inSyncedDrive: false`); then put the finished PDF into the matter folder with `drive_upload`.
@@ -51,14 +51,14 @@ hiermit lege ich Widerspruch gegen Ihren Bescheid vom 12.12.2026 ein.
 Bitte bestätigen Sie mir den Eingang.
 ```
 
-- Sender, name and sign-off come from `profile.md`; references (customer, case and insurance numbers) and the recipient's postal address from the matter's notes or the letter being answered. Never guess an address or a number: ask.
+- The letter is sent **by an entity**: the user personally, or one of their companies. Sender, name and sign-off come from that entity's `profile.md` (for a company: its legal name and address as sender, and the signer's name and role, e.g. "Eugen Martin, Liquidator", from the company profile and the person's profile); references (customer, case and insurance numbers) and the recipient's postal address from the matter's notes or the letter being answered. Never guess an address or a number: ask.
 - The body starts with the salutation and ends with the last sentence. Don't write the closing or the name; they are added, with space for the signature between them.
 - Write in German to German organisations unless the user says otherwise. Plain, short, factual: what you want, why, by when. Name the letter you are answering (date, reference). For objections and cancellations, state the deadline-relevant facts.
 - Don't edit the `post:` block; the tools write it.
 
 ## Flow
 
-1. **Write.** Read `profile.md` and the matter's `notes.md`. Draft the text and show it to the user in the conversation (recipient, subject, text, attachments). Change it until they're happy.
+1. **Write.** Read the entity's `profile.md` and the matter's `notes.md`. Draft the text and show it to the user in the conversation (recipient, subject, text, attachments). Change it until they're happy.
 2. **Render.** `letter_render` with `path` and `content` (the full source). It writes the `.md` and the `.pdf`. If it reports errors, fix the source and render again.
 3. **Check.** `letter_check` with the path. Show the user the preview picture and mention every warning in plain words. Fix and render again if needed.
 4. **Sign** (only if the user wants it signed, and only after their yes). `sign_pdf` with `inputPath` = the PDF, and `page`, `xMm`, `lineYMm`, `widthMm` from `letter_render`'s `signature` (the width is sized so the signature fits between closing and name; use it as given). Then `letter_check` the path again (it checks the signed copy) and look at the preview. If the text changes later, render and sign again.

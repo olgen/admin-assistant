@@ -1,4 +1,4 @@
-// Google Drive side of the assistant: its own folder (notes and matters), the
+// Google Drive side of the assistant: its own folder (entities, their matters and notes), the
 // scan inbox, and moving files between them. Everything goes through Google's
 // Drive MCP server.
 
@@ -9,7 +9,7 @@ import * as local from "./local.ts";
 import { FILES_DIR, readConfig, updateConfig } from "./store.ts";
 
 export const ASSISTANT_FOLDER = "Admin Assistant";
-export const MATTERS_FOLDER = "Matters";
+export const ENTITIES_FOLDER = "Entities";
 export const DEFAULT_SCAN_FOLDER = "Document Scans";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 
@@ -100,20 +100,20 @@ async function ensureFolder(parentId: string, title: string): Promise<DriveFile>
 /** Find or create the assistant's folder and find the scan folder; remembers their ids. */
 export async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
   const root = await ensureFolder("root", ASSISTANT_FOLDER);
-  const matters = await ensureFolder(root.id, MATTERS_FOLDER);
+  const entities = await ensureFolder(root.id, ENTITIES_FOLDER);
   const scanHits = (await search(`title = ${q(scanFolderName)} and mimeType = ${q(FOLDER_MIME)}`, 10)).filter(
     (f) => f.title === scanFolderName,
   );
   const scan = scanHits[0];
   const config = updateConfig({
     assistantFolderId: root.id,
-    mattersFolderId: matters.id,
+    entitiesFolderId: entities.id,
     scanFolderId: scan?.id,
     scanFolderName: scan ? scanFolderName : undefined,
   });
   return {
     assistantFolder: { id: root.id, title: root.title, viewUrl: root.viewUrl },
-    mattersFolder: { id: matters.id },
+    entitiesFolder: { id: entities.id },
     scanFolder: scan ? { id: scan.id, title: scan.title, viewUrl: scan.viewUrl } : null,
     scanFolderCandidates: scanHits.length > 1 ? scanHits.map((f) => ({ id: f.id, title: f.title })) : undefined,
     config,
@@ -126,7 +126,7 @@ function assistantRoot(): string {
   return id;
 }
 
-/** Split "Matters/AOK/notes.md" into safe path segments. */
+/** Split "Entities/Anna Muster/Matters/AOK/notes.md" into safe path segments. */
 function segments(path: string): string[] {
   const parts = path.split("/").map((s) => s.trim()).filter(Boolean);
   if (!parts.length || parts.some((p) => p === "." || p === "..")) throw new Error(`Invalid path: ${path}`);

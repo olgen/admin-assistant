@@ -7,9 +7,9 @@
 // 125 mm), rendered with pdfmake and its bundled Roboto font (Apache-2.0).
 //
 // A letter lives in its matter's folder, e.g.
-//   Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid.md   (source of truth)
-//   Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid.pdf  (rendered)
-//   Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid-signed.pdf
+//   Entities/<entity>/Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid.md   (source of truth)
+//   Entities/<entity>/Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid.pdf  (rendered)
+//   Entities/<entity>/Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid-signed.pdf
 // The source's front matter also records the posting (`post:`), written by the tools.
 
 import PdfPrinter from "pdfmake";
@@ -124,7 +124,7 @@ export function formatDate(iso: string, lang: "de" | "en") {
 export type LetterPaths = { source: string; pdf: string; signedPdf: string; folder: string; inDrive: boolean };
 
 /**
- * A letter path is absolute or relative to the assistant folder ("Matters/AOK/Letters/…md").
+ * A letter path is absolute or relative to the assistant folder ("Entities/<entity>/Matters/AOK/Letters/…md").
  * Relative paths go to the synced Drive folder when there is one, else to the
  * assistant's local files folder (then upload the PDF with drive_upload).
  */

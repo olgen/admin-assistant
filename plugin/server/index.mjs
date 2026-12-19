@@ -260024,7 +260024,7 @@ function localPathOf(id) {
 
 // tools/server/src/drive.ts
 var ASSISTANT_FOLDER = "Admin Assistant";
-var MATTERS_FOLDER = "Matters";
+var ENTITIES_FOLDER = "Entities";
 var DEFAULT_SCAN_FOLDER = "Document Scans";
 var FOLDER_MIME = "application/vnd.google-apps.folder";
 var MIME_BY_EXT = {
@@ -260090,20 +260090,20 @@ async function ensureFolder(parentId, title) {
 }
 async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
   const root = await ensureFolder("root", ASSISTANT_FOLDER);
-  const matters = await ensureFolder(root.id, MATTERS_FOLDER);
+  const entities = await ensureFolder(root.id, ENTITIES_FOLDER);
   const scanHits = (await search(`title = ${q(scanFolderName)} and mimeType = ${q(FOLDER_MIME)}`, 10)).filter(
     (f3) => f3.title === scanFolderName
   );
   const scan = scanHits[0];
   const config2 = updateConfig({
     assistantFolderId: root.id,
-    mattersFolderId: matters.id,
+    entitiesFolderId: entities.id,
     scanFolderId: scan?.id,
     scanFolderName: scan ? scanFolderName : void 0
   });
   return {
     assistantFolder: { id: root.id, title: root.title, viewUrl: root.viewUrl },
-    mattersFolder: { id: matters.id },
+    entitiesFolder: { id: entities.id },
     scanFolder: scan ? { id: scan.id, title: scan.title, viewUrl: scan.viewUrl } : null,
     scanFolderCandidates: scanHits.length > 1 ? scanHits.map((f3) => ({ id: f3.id, title: f3.title })) : void 0,
     config: config2
@@ -261029,7 +261029,7 @@ function jobFilename(pdfPath) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.6.0";
+var VERSION = "0.7.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -261115,7 +261115,7 @@ server.registerTool(
   }
 );
 var letterPath = external_exports.string().describe(
-  "The letter's source (.md) or PDF: absolute, or relative to the assistant folder, e.g. 'Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid.md'."
+  "The letter's source (.md) or PDF: absolute, or relative to the assistant folder, e.g. 'Entities/Anna Muster/Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid.md'."
 );
 server.registerTool(
   "letter_render",
@@ -261294,7 +261294,7 @@ server.registerTool(
   "google_accounts",
   {
     title: "Google accounts",
-    description: "List the signed-in Google accounts, choose the main account (Drive, notes, matters and settings belong to it, and new mail goes out from it by default), or remove an account's sign-in from this computer. Mail tools work with every account. Add an account with google_sign_in.",
+    description: "List the signed-in Google accounts, choose the main account (Drive, notes, entities and settings belong to it, and new mail goes out from it by default), or remove an account's sign-in from this computer. Mail tools work with every account. Add an account with google_sign_in.",
     inputSchema: {
       action: external_exports.enum(["list", "set_main", "remove"]).optional().describe("Default: list."),
       account: external_exports.string().optional().describe("The account's address, for set_main and remove.")
@@ -261328,7 +261328,7 @@ server.registerTool(
   "assistant_setup",
   {
     title: "Set up the assistant's Google Drive folders",
-    description: `Find or create the assistant's folder "${ASSISTANT_FOLDER}" (with "${MATTERS_FOLDER}" inside) in the user's My Drive, and find the folder where the user's scanning app puts incoming letters. Safe to run again; it never deletes anything.`,
+    description: `Find or create the assistant's folder "${ASSISTANT_FOLDER}" (with "${ENTITIES_FOLDER}" inside: one folder per person or company the user acts for) in the user's My Drive, and find the folder where the user's scanning app puts incoming letters. Safe to run again; it never deletes anything.`,
     inputSchema: {
       scanFolderName: external_exports.string().optional().describe(`Name of the scan inbox folder in Drive. Default "${DEFAULT_SCAN_FOLDER}".`)
     },
@@ -261336,13 +261336,13 @@ server.registerTool(
   },
   async ({ scanFolderName }) => run(() => setupDrive(scanFolderName))
 );
-var NOTES_HELP = `Notes are the assistant's long-term memory: markdown files in the user's Drive folder "${ASSISTANT_FOLDER}". Paths are relative to it, e.g. 'profile.md', 'Matters/AOK/notes.md'. If Google Drive for desktop has this folder on the computer, notes are read and written there (and synced); otherwise through the Drive connector.`;
+var NOTES_HELP = `Notes are the assistant's long-term memory: markdown files in the user's Drive folder "${ASSISTANT_FOLDER}". Paths are relative to it, e.g. 'entities.md', 'Entities/Anna Muster/profile.md', 'Entities/Anna Muster/Matters/AOK/notes.md'. Layout: Entities/<entity>/profile.md and Entities/<entity>/Matters/<matter>/notes.md. If Google Drive for desktop has this folder on the computer, notes are read and written there (and synced); otherwise through the Drive connector.`;
 server.registerTool(
   "notes_list",
   {
     title: "List notes",
     description: `${NOTES_HELP} Lists the files and folders at a path (default: the top).`,
-    inputSchema: { path: external_exports.string().optional().describe("Folder path, e.g. 'Matters'. Default: top level.") },
+    inputSchema: { path: external_exports.string().optional().describe("Folder path, e.g. 'Entities' or 'Entities/Anna Muster/Matters'. Default: top level.") },
     annotations: { readOnlyHint: true, openWorldHint: true }
   },
   async ({ path }) => run(() => notesList(path ?? ""))
@@ -261352,7 +261352,7 @@ server.registerTool(
   {
     title: "Read a note",
     description: `${NOTES_HELP} Returns the note's text.`,
-    inputSchema: { path: external_exports.string().describe("Note path, e.g. 'Matters/AOK/notes.md'.") },
+    inputSchema: { path: external_exports.string().describe("Note path, e.g. 'Entities/Anna Muster/Matters/AOK/notes.md'.") },
     annotations: { readOnlyHint: true, openWorldHint: true }
   },
   async ({ path }) => run(() => notesRead(path))
@@ -261363,7 +261363,7 @@ server.registerTool(
     title: "Write a note",
     description: `${NOTES_HELP} Creates the note (and missing folders) or replaces its whole content. To change part of a note, read it first and write back the full updated text. Drive keeps earlier versions.`,
     inputSchema: {
-      path: external_exports.string().describe("Note path ending in .md, e.g. 'Matters/Heimstaden/notes.md'."),
+      path: external_exports.string().describe("Note path ending in .md, e.g. 'Entities/Anna Muster/Matters/Heimstaden/notes.md'."),
       content: external_exports.string().describe("Full markdown content of the note.")
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
@@ -261496,13 +261496,13 @@ server.registerTool(
 var fileItem = external_exports.object({
   fileId: external_exports.string(),
   newTitle: external_exports.string().optional(),
-  folderPath: external_exports.string().optional().describe("Folder inside the assistant folder, e.g. 'Matters/AOK'.")
+  folderPath: external_exports.string().optional().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/AOK'.")
 });
 server.registerTool(
   "drive_file",
   {
     title: "Rename or file Drive files",
-    description: `Rename Drive files and/or move them into folders inside "${ASSISTANT_FOLDER}", e.g. scans into 'Matters/AOK'. Missing folders are created. Scans that are on this computer (seen by an earlier scans_list) are moved locally and synced by the Drive app; others go through Drive. Pass all files of a batch in one call. Good names start with the letter's date: '2026-12-18 AOK Beitragsbescheid.pdf'.`,
+    description: `Rename Drive files and/or move them into folders inside "${ASSISTANT_FOLDER}", e.g. scans into 'Entities/Anna Muster/Matters/AOK'. Missing folders are created. Scans that are on this computer (seen by an earlier scans_list) are moved locally and synced by the Drive app; others go through Drive. Pass all files of a batch in one call. Good names start with the letter's date: '2026-12-18 AOK Beitragsbescheid.pdf'.`,
     inputSchema: {
       items: external_exports.array(fileItem).min(1).max(100).describe("One entry per file: id, new title, target folder (either or both).")
     },
@@ -261518,10 +261518,10 @@ server.registerTool(
   "drive_upload",
   {
     title: "Upload a file to Drive",
-    description: `Put a file from this computer into a folder inside "${ASSISTANT_FOLDER}", e.g. a signed letter into 'Matters/Heimstaden'. With Google Drive for desktop it is copied into the synced folder (any size, never overwrites); otherwise uploaded through the Drive connector (up to about 8 MB).`,
+    description: `Put a file from this computer into a folder inside "${ASSISTANT_FOLDER}", e.g. a signed letter into 'Entities/Anna Muster/Matters/Heimstaden'. With Google Drive for desktop it is copied into the synced folder (any size, never overwrites); otherwise uploaded through the Drive connector (up to about 8 MB).`,
     inputSchema: {
       localPath: external_exports.string().describe("Absolute path of the local file."),
-      folderPath: external_exports.string().describe("Folder inside the assistant folder, e.g. 'Matters/Heimstaden'."),
+      folderPath: external_exports.string().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/Heimstaden'."),
       title: external_exports.string().optional().describe("Name in Drive. Default: the file's name.")
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }

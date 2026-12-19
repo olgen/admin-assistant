@@ -26,8 +26,8 @@ Without a worker (e.g. the app can't start one): call `drive_read_text` with `ma
 
 ## 3. Propose
 
-1. Read `Matters/` with `notes_list` to reuse existing matter folders and their exact names.
-2. Show the user one table, introduced as a proposal ("I propose filing these as follows; nothing has been moved yet"): current name → new name → target folder (`Matters/<Organisation>`), with one line per scan about what it is. Flag:
+1. Read `entities.md` and `notes_list` the `Matters` of the likely entities to reuse existing folders and their exact names. First decide **whose** letter it is: the addressee (the user personally, or one of their companies) is the entity. A letter to "Thunder Labs GmbH" goes under `Entities/Thunder Labs/…`, a letter to the user under the person's entity.
+2. Show the user one table, introduced as a proposal ("I propose filing these as follows; nothing has been moved yet"): current name → new name → target folder (`Entities/<Entity>/Matters/<Organisation>`), with one line per scan about what it is. Flag:
    - scans that only mention the organisation but come from someone else (suggest their own matter);
    - scans that contain several letters;
    - anything with an open deadline or a requested action.
@@ -37,11 +37,11 @@ File names: `YYYY-MM-DD Organisation Subject.pdf` with the letter's own date. If
 
 ## 4. File and update notes (worker)
 
-After the user's yes, start the `scan-filer` agent once. Give it the approved table (file id, new name, target folder) and the scan-reader records of those scans, unchanged. It files everything with one `drive_file` call, writes `notes.md` for each matter (contacts, references, status with deadlines, dated history) and adds personal identifiers to `profile.md`.
+After the user's yes, start the `scan-filer` agent once. Give it the approved table (file id, new name, target folder) and the scan-reader records of those scans, unchanged. It files everything with one `drive_file` call, writes `notes.md` for each matter (contacts, references, status with deadlines, dated history) and adds the entity's identifiers to its `profile.md`.
 
 `drive_file` and the notes tools work on the local Drive folder when the scans are on disk (the tool results say `source: "local"`), so a Drive quota error doesn't stop filing; it only stops `scans_list` and `drive_read_text`.
 
-Without a worker: call `drive_file` once with all items, then update each matter's `notes.md` and `profile.md` yourself in the same way.
+Without a worker: call `drive_file` once with all items, then update each matter's `notes.md` and the entity's `profile.md` yourself in the same way.
 
 ## 5. Report
 
