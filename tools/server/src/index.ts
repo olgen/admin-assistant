@@ -16,7 +16,7 @@ import { localDrive, localDriveProblem } from "./local.ts";
 import { homedir, hostname, platform, release, userInfo } from "node:os";
 import { join } from "node:path";
 import { signPdf } from "./signing.ts";
-import { setUpSignature, DEFAULT_INK } from "./signature-setup.ts";
+import { setUpSignature, prepareSignaturePage, DEFAULT_INK } from "./signature-setup.ts";
 import { googleStatus, oauthClient, setElicitHandler } from "./google.ts";
 import { lastSignIn, startSignIn } from "./login.ts";
 import { spawn } from "node:child_process";
@@ -130,12 +130,13 @@ server.registerTool(
     title: "Create the user's signature image from a page they signed",
     description:
       "Turn the PDF or image the user made in Preview (their signature on a blank page) into the stored signature image used by sign_pdf: cuts out the ink, makes the background transparent and colours it pen-like blue. " +
+      "Without inputPath it only creates a blank A4 page on the Desktop and opens it in Preview. " +
       "Replaces an existing signature (the old one is kept as signature.previous.png). Mac only. " +
       "It reads only the one file given and writes only the signature file; the image is never returned to you, and you must not look for or open it. " +
       "The user must have made the page themselves (see the setup-check skill, step 6); never build a signature from anything else. " +
       "Check the result by rendering a letter and signing it with sign_pdf.",
     inputSchema: {
-      inputPath: z.string().describe("Absolute path of the PDF or image (PNG, JPEG, HEIC) with the signature on it, saved outside ~/.admin-assistant (e.g. Desktop)."),
+      inputPath: z.string().optional().describe("Absolute path of the PDF or image (PNG, JPEG, HEIC) with the signature on it, saved outside ~/.admin-assistant (e.g. Desktop). Leave out to first create a blank page 'Signature page.pdf' on the Desktop and open it in Preview, for the user to sign on."),
       colour: z.string().optional().describe(`Ink colour as #rrggbb. Default ${DEFAULT_INK} (document-ink blue), which prints like a pen.`),
     },
     // destructiveHint: asks the user first in every app, also where hooks don't run (Cowork).
@@ -143,6 +144,11 @@ server.registerTool(
   },
   async ({ inputPath, colour }) => {
     try {
+      if (!inputPath) {
+        const page = await prepareSignaturePage();
+        logAction({ action: "signature_page_prepared", path: page.path });
+        return text({ status: "blank page ready", ...page, next: "The user signs it in Preview (Markup → Sign → Camera), places the signature on the page, saves (⌘S), then call again with inputPath." });
+      }
       const result = setUpSignature(inputPath, SIGNATURE_FILE, colour);
       logAction({ action: "signature_setup", input: inputPath, colour: result.colour, replacedPrevious: result.replacedPrevious });
       return text({ status: "signature saved", ...result });

@@ -4,6 +4,8 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+- New: you can set up your signature yourself. The setup check opens a blank page in Preview, shows you how to sign it with your Mac's camera (or trackpad), and turns it into a transparent, pen-blue signature for signing letters. No programming needed.
+
 - New: setting up letter posting is a guided step. The assistant walks you through the emailbrief.de sign-up and gives you one command to run in Terminal that saves your username and API key, without the key ever passing through the chat.
 - Changed: letters are always shown as a preview with the price first. The assistant can no longer post a letter that wasn't checked and simulated beforehand in the same session.
 

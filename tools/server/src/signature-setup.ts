@@ -8,7 +8,8 @@
 
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { tmpdir } from "node:os";
+import { PDFDocument } from "@cantoo/pdf-lib";
+import { homedir, tmpdir } from "node:os";
 import { dirname, extname, join, resolve } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import { STATE_DIR } from "./store.ts";
@@ -189,4 +190,28 @@ export function setUpSignature(inputPath: string, signatureFile: string, colour?
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
+}
+
+/**
+ * A blank A4 page for the user to sign on in Preview (Preview can't make a blank
+ * document itself). Saved to the Desktop under a fresh name and opened in Preview.
+ */
+export async function prepareSignaturePage(): Promise<{ path: string; opened: boolean }> {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([595.28, 841.89]);
+  const dir = join(homedir(), "Desktop");
+  mkdirSync(dir, { recursive: true });
+  let path = join(dir, "Signature page.pdf");
+  for (let i = 2; existsSync(path); i++) path = join(dir, `Signature page ${i}.pdf`);
+  writeFileSync(path, await pdf.save());
+  let opened = false;
+  if (process.platform === "darwin") {
+    try {
+      execFileSync("/usr/bin/open", ["-a", "Preview", path], { stdio: "ignore", timeout: 15_000 });
+      opened = true;
+    } catch {
+      /* the user can open it by hand */
+    }
+  }
+  return { path, opened };
 }
