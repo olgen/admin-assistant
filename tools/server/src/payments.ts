@@ -191,8 +191,16 @@ function scoreTx(bill: Bill, tx: Tx): Candidate | null {
     score += 2;
     reasons.push("same IBAN");
   } else if (sameName(bill.payee, tx.counterparty)) {
-    score += 1;
+    // Same payee and same amount is as good as the IBAN (card and direct-debit payees often have none).
+    score += reasons.includes("same amount") ? 2 : 1;
     reasons.push(`payee name "${tx.counterparty}"`);
+  }
+  // Without a reference, a payment long after the due date is more likely a later bill of the same
+  // kind (monthly bills have the same amount): count it only as a weak match.
+  const expected = bill.dueDate ?? (bill.invoiceDate ? shiftDay(bill.invoiceDate, 14) : undefined);
+  if (!hits.length && expected && tx.date > shiftDay(expected, 21)) {
+    score -= 2;
+    reasons.push(`paid on ${tx.date}, more than 3 weeks after ${bill.dueDate ? "the due date" : "the invoice"}`);
   }
   if (!strong || score < 2) return null;
   return { tx, score, reasons };

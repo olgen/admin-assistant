@@ -266199,8 +266199,13 @@ function scoreTx(bill, tx) {
     score += 2;
     reasons.push("same IBAN");
   } else if (sameName(bill.payee, tx.counterparty)) {
-    score += 1;
+    score += reasons.includes("same amount") ? 2 : 1;
     reasons.push(`payee name "${tx.counterparty}"`);
+  }
+  const expected = bill.dueDate ?? (bill.invoiceDate ? shiftDay(bill.invoiceDate, 14) : void 0);
+  if (!hits.length && expected && tx.date > shiftDay(expected, 21)) {
+    score -= 2;
+    reasons.push(`paid on ${tx.date}, more than 3 weeks after ${bill.dueDate ? "the due date" : "the invoice"}`);
   }
   if (!strong || score < 2) return null;
   return { tx, score, reasons };
