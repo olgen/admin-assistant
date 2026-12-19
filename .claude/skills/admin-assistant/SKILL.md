@@ -44,6 +44,7 @@ Entities/<Entity>/01 Legal, 02 Finance, …     a company's own records (compani
 - **Whose is it?** Decide the entity from the addressee or sender of a document (a letter to "Muster GmbH" belongs to that company, not to the person running it). If unclear, ask.
 - Before working on a matter, `notes_list` the entity's `Matters` and read the matching note. If there is none, create it once you know what the matter is. A new entity gets a folder, a `profile.md` and a line in `entities.md`; ask the user before creating one.
 - After every meaningful step (letter read, mail sent, document signed or filed), add a dated line to History and update Status. Keep notes short and factual.
+- **One writer per note.** Only the matter's own session writes its `notes.md` (the entity session writes `profile.md`). Other sessions send it what to add. `notes_write` replaces the whole file, so two sessions writing the same note lose each other's changes. Always read the note right before writing it back.
 - When the user tells you a lasting preference or fact ("always sign as Dr. …", "my AOK number is …"), write it to the entity's `profile.md` or the matter note.
 
 ## Sessions: default session tree layout
