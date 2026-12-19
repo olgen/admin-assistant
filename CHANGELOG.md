@@ -4,6 +4,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.12.2 (2026-12-19)
+
+- Fixed: the assistant now works on Macs without Node.js. On first start it downloads Node.js from nodejs.org by itself (once, about 30 MB); you no longer need Homebrew.
+
 ## 0.12.1 (2026-12-19)
 
 - Setup: if you have no scan folder yet, the setup check now has you create "Document Scans" in the Google Drive app on your phone and pick it when you scan. Without it, scans land at the top of your Drive, where the assistant doesn't look.

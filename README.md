@@ -58,7 +58,7 @@ CHANGELOG.md                what changed in each version (shipped in the plugin)
 
 ## Install (Mac)
 
-You need Node.js: `brew install node`. Cowork and Claude Code install plugins separately; install it where you want to use it.
+It runs on Node.js. If your Mac has none, the plugin downloads the official build from nodejs.org on first start (about 30 MB, checked against its checksum, into `~/.admin-assistant/node`); no Homebrew or admin password needed. Cowork and Claude Code install plugins separately; install it where you want to use it.
 
 **Cowork (Claude app):**
 1. In the sidebar, **Plugins** → **Add** → **Add marketplace**. Enter `olgen/admin-assistant`, leave **Sync automatically** on, click **Sync**.
