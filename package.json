@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "server": "node tools/server/src/index.ts",
     "inspect": "npx @modelcontextprotocol/inspector node tools/server/src/index.ts",
-    "usage": "node tools/usage-report.mjs"
+    "usage": "node tools/usage-report.mjs",
+    "build:plugin": "node tools/build-plugin.mjs"
   },
   "devDependencies": {
     "@googleworkspace/gwscli": "^1.0.0",

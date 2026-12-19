@@ -12,3 +12,5 @@ build/
 # Personal Claude settings and session worktrees
 .claude/settings.local.json
 .claude/worktrees/
+admin-assistant-plugin.zip
+/node_modules

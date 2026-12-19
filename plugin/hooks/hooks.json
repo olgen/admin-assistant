@@ -1,0 +1,25 @@
+{
+  "description": "Outbound actions (send, sign, post, fax) always stop for the user's approval, even if the tool was allowed before. The signature image is only reachable through sign_pdf. probe.sh entries are for the Cowork test only.",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/probe.sh\" SessionStart" }] }
+    ],
+    "SubagentStart": [
+      { "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/probe.sh\" SubagentStart" }] }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*admin-assistant.*",
+        "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/probe.sh\" PreToolUse" }]
+      },
+      {
+        "matcher": "mcp__.*admin-assistant.*__(send_|sign_|post_|fax_).*",
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/require-approval.mjs\"" }]
+      },
+      {
+        "matcher": "Bash|Read|Write|Edit|MultiEdit|NotebookEdit|Glob|Grep",
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-signature.mjs\"" }]
+      }
+    ]
+  }
+}
