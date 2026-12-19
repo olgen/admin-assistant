@@ -33,10 +33,20 @@ cpSync(".claude/agents", join(OUT, "agents"), { recursive: true });
 cpSync(".claude/hooks", join(OUT, "hooks"), { recursive: true });
 cpSync("tools/plugin-files", OUT, { recursive: true });
 
-// In a plugin, the server's tools are named mcp__plugin_<plugin>_<server>__<tool>.
+// Workers: drop the `tools:` allowlist. A plugin's tool names differ by client
+// (mcp__plugin_admin-assistant_admin-assistant__x in Claude Code, with an extra
+// prefix in Cowork), and a list that matches nothing stops the worker from
+// starting. The allowed tools become an instruction instead.
 for (const f of readdirSync(join(OUT, "agents"))) {
   const p = join(OUT, "agents", f);
-  writeFileSync(p, readFileSync(p, "utf8").replaceAll("mcp__admin-assistant__", "mcp__plugin_admin-assistant_admin-assistant__"));
+  const text = readFileSync(p, "utf8");
+  const m = text.match(/^tools:\s*(.+)\n/m);
+  if (!m) continue;
+  const names = m[1].split(",").map((t) => t.trim().replace(/^mcp__admin-assistant__/, ""));
+  const rule =
+    `\nUse only these admin-assistant tools: ${names.map((n) => "`" + n + "`").join(", ")}. ` +
+    "Don't use any other tool, and never other mail or Drive connectors.\n";
+  writeFileSync(p, text.replace(m[0], "").replace(/^(---\n[\s\S]*?\n---\n)/, `$1${rule}`));
 }
 chmodSync(join(OUT, "server", "start.sh"), 0o755);
 chmodSync(join(OUT, "hooks", "probe.sh"), 0o755);

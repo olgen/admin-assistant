@@ -102,7 +102,9 @@ server.registerTool(
       widthMm: z.number().min(15).max(120).optional().describe("Signature width in mm (height follows proportions). Default 50."),
       reason: z.string().describe("What is being signed and why, in a few words, e.g. 'Kündigung Fitnessstudio'. Written to the action log."),
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    // destructiveHint: Cowork asks before every call of such a tool ("Allow once"
+    // only); plugin hooks don't run there, so this is what keeps signing asked.
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
   },
   async ({ reason, ...req }) => {
     try {
