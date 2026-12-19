@@ -67280,8 +67280,9 @@ var SCOPES = [
 ];
 var WAIT_MS = 10 * 6e4;
 var pending = null;
+var lastSignIn = null;
 async function startSignIn() {
-  if (pending) return pending;
+  if (pending) return { ...pending, fresh: false };
   const { client_id, client_secret } = oauthClient();
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
@@ -67357,12 +67358,13 @@ async function startSignIn() {
   const timer = setTimeout(() => finish({ ok: false, error: "timed out after 10 minutes" }), WAIT_MS);
   const entry = { server: server2, url: auth.toString(), done };
   pending = entry;
+  done.then((result) => lastSignIn = { at: Date.now(), result });
   done.finally(() => {
     clearTimeout(timer);
     setTimeout(() => server2.close(), 500);
     if (pending === entry) pending = null;
   });
-  return entry;
+  return { ...entry, fresh: true };
 }
 
 // tools/server/src/index.ts
@@ -67790,7 +67792,15 @@ async function mailSearch(query, pageSize = 20, pageToken) {
       labels: last2.labelIds
     };
   });
-  return { threads, nextPageToken: res?.nextPageToken, estimate: res?.resultCountEstimate };
+  const omitted = omittedNote(res);
+  return { threads, nextPageToken: res?.nextPageToken, estimate: res?.resultCountEstimate, ...omitted ? { omitted } : {} };
+}
+function omittedNote(res) {
+  const counts = res?.omittedContent?.omittedReasonCounts ?? [];
+  if (!counts.length) return void 0;
+  const list = counts.map((c2) => `${c2.omittedCount ?? "?"} \xD7 ${c2.reason ?? "unknown"}`).join(", ");
+  const policy = counts.some((c2) => c2.reason === "DATA_PROTECTION_POLICY") ? " DATA_PROTECTION_POLICY means a Google Workspace admin's data protection settings keep this account's mail from this app; only that admin can change it. Personal Gmail accounts don't have this." : "";
+  return `Google left out results: ${list}.${policy}`;
 }
 async function mailReadThread(threadId, maxBodyChars = 6e3) {
   const res = await call("gmail", "get_thread", { threadId });
@@ -67894,7 +67904,7 @@ async function mailSendDraft(draftId) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.4.0";
+var VERSION = "0.5.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -67981,19 +67991,29 @@ server.registerTool(
     title: "Sign in to Google",
     description: "Connect the user's Google account (Gmail, Drive, Calendar) to the assistant. Opens Google's sign-in page in the default browser and returns the link too, in case the right Google account is signed in to another browser. Waits up to two minutes for the user to finish; if they need longer, call it again to keep waiting for the same sign-in. Google shows a warning that the app isn't verified: that is expected (click 'Advanced'/'Go to admin-assistant (unsafe)'), then 'Select all' and 'Continue'.",
     inputSchema: {
-      openBrowser: external_exports.boolean().optional().describe("Open the link in the default browser. Default true.")
+      openBrowser: external_exports.boolean().optional().describe("Open the link in the default browser when a new sign-in starts. Default true."),
+      restart: external_exports.boolean().optional().describe("Start a new sign-in even if one just finished, e.g. to switch accounts. Default false.")
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
-  async ({ openBrowser }) => run(async () => {
-    const { url: url2, done } = await startSignIn();
-    if (openBrowser !== false) spawn("open", [url2], { stdio: "ignore", detached: true }).on("error", () => {
+  async ({ openBrowser, restart }) => run(async () => {
+    if (!restart && lastSignIn && Date.now() - lastSignIn.at < 15 * 6e4) {
+      const r = lastSignIn.result;
+      return r.ok ? { status: "signed in", email: r.email, scopes: r.scopes, note: "Already done; pass restart: true to sign in again." } : { status: "failed", error: r.error, note: "Pass restart: true to try again." };
+    }
+    const { url: url2, done, fresh } = await startSignIn();
+    if (fresh && openBrowser !== false) spawn("open", [url2], { stdio: "ignore", detached: true }).on("error", () => {
     }).unref();
     const result = await Promise.race([done, new Promise((r) => setTimeout(() => r(null), 12e4))]);
-    if (!result) return { status: "waiting", link: url2, next: "Ask the user to finish in the browser, then call google_sign_in again." };
+    if (!result) return { status: "waiting", link: url2, next: "Ask the user to finish in the browser, then call google_sign_in again (it keeps waiting for the same sign-in)." };
     if (!result.ok) return { status: "failed", error: result.error };
     logAction({ action: "google_sign_in", email: result.email });
-    return { status: "signed in", email: result.email, scopes: result.scopes, next: "Ask the user to confirm this is their personal account." };
+    return {
+      status: "signed in",
+      email: result.email,
+      scopes: result.scopes,
+      next: "Ask the user to confirm this is the right account, then call assistant_setup (settings are kept per account)."
+    };
   })
 );
 server.registerTool(

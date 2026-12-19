@@ -28,9 +28,15 @@ export type SignInResult = { ok: true; email: string | null; scopes: string } | 
 
 let pending: { server: Server; url: string; done: Promise<SignInResult> } | null = null;
 
-/** Start a sign-in (or return the one already waiting). Resolves `done` when the user finished in the browser. */
-export async function startSignIn(): Promise<{ url: string; done: Promise<SignInResult> }> {
-  if (pending) return pending;
+/** The last finished sign-in, so a repeated call reports it instead of starting over. */
+export let lastSignIn: { at: number; result: SignInResult } | null = null;
+
+/**
+ * Start a sign-in, or return the one already waiting (fresh: false).
+ * `done` resolves when the user finished in the browser.
+ */
+export async function startSignIn(): Promise<{ url: string; done: Promise<SignInResult>; fresh: boolean }> {
+  if (pending) return { ...pending, fresh: false };
   const { client_id, client_secret } = oauthClient();
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
@@ -111,10 +117,11 @@ export async function startSignIn(): Promise<{ url: string; done: Promise<SignIn
   const timer = setTimeout(() => finish({ ok: false, error: "timed out after 10 minutes" }), WAIT_MS);
   const entry = { server, url: auth.toString(), done };
   pending = entry;
+  done.then((result) => (lastSignIn = { at: Date.now(), result }));
   done.finally(() => {
     clearTimeout(timer);
     setTimeout(() => server.close(), 500);
     if (pending === entry) pending = null;
   });
-  return entry;
+  return { ...entry, fresh: true };
 }

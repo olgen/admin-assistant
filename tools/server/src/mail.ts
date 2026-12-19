@@ -30,7 +30,19 @@ export async function mailSearch(query: string, pageSize = 20, pageToken?: strin
       labels: last.labelIds,
     };
   });
-  return { threads, nextPageToken: res?.nextPageToken, estimate: res?.resultCountEstimate };
+  const omitted = omittedNote(res);
+  return { threads, nextPageToken: res?.nextPageToken, estimate: res?.resultCountEstimate, ...(omitted ? { omitted } : {}) };
+}
+
+/** Google leaves out content its policies protect (e.g. a Workspace admin's data protection rules) and says why. */
+function omittedNote(res: any): string | undefined {
+  const counts: Array<{ omittedCount?: number; reason?: string }> = res?.omittedContent?.omittedReasonCounts ?? [];
+  if (!counts.length) return undefined;
+  const list = counts.map((c) => `${c.omittedCount ?? "?"} × ${c.reason ?? "unknown"}`).join(", ");
+  const policy = counts.some((c) => c.reason === "DATA_PROTECTION_POLICY")
+    ? " DATA_PROTECTION_POLICY means a Google Workspace admin's data protection settings keep this account's mail from this app; only that admin can change it. Personal Gmail accounts don't have this."
+    : "";
+  return `Google left out results: ${list}.${policy}`;
 }
 
 export async function mailReadThread(threadId: string, maxBodyChars = 6000) {

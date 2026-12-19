@@ -51,20 +51,23 @@ docs/                       using your own Google OAuth app
 
 ## Install (Mac)
 
-You need Node.js (`brew install node`) and, while the repository is private, access to it on GitHub.
+You need Node.js: `brew install node`. Cowork and Claude Code install plugins separately; install it where you want to use it.
 
-**Claude app (Cowork):** Customize → Plugins → Add → **Add marketplace**, enter `olgen/admin-assistant`, turn on **Sync automatically**, then install **admin-assistant**. For a private repository, the Claude GitHub App needs access to it.
+**Cowork (Claude app):**
+1. In the sidebar, **Plugins** → **Add** → **Add marketplace**. Enter `olgen/admin-assistant`, leave **Sync automatically** on, click **Sync**.
+2. Under **From your marketplaces**, click **+** on **admin-assistant**.
+3. If the app offers **Grant access** for the Claude GitHub App, accept it for this repository: that is what lets automatic sync see new versions. Otherwise use **Check for updates** in the marketplace's menu now and then.
 
-**Claude Code (terminal):**
+**Claude Code** (Code tab or terminal):
 
 ```
 claude plugin marketplace add olgen/admin-assistant
 claude plugin install admin-assistant@admin-assistant
 ```
 
-For a private repository, sign in to GitHub first (`gh auth login`, then `gh auth setup-git`). Turn on auto-update for the marketplace under `/plugin` → Marketplaces.
+Turn on auto-update for the marketplace under `/plugin` → Marketplaces (or `"autoUpdate": true` on its entry under `extraKnownMarketplaces` in `~/.claude/settings.json`).
 
-**Then**, in a new task or session: "set up the admin assistant". The `setup-check` skill signs you in to Google, creates the Drive folders and your profile. Optional: Google Drive for desktop (`brew install --cask google-drive`) for the local folder, and a signature.
+**Then**, in a new task or session (outside a project, running on your Mac): "set up the admin assistant". The `setup-check` skill signs you in to Google, creates the Drive folders and your profile. Use a personal Google account: a Google Workspace (company) account may block the assistant's access to mail through its data protection settings. Optional: Google Drive for desktop (`brew install --cask google-drive`) for the local folder, and a signature.
 
 Updates arrive with every commit to `main`.
 

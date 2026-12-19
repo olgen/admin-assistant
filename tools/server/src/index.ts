@@ -15,13 +15,13 @@ import { homedir, hostname, platform, release, userInfo } from "node:os";
 import { join } from "node:path";
 import { signPdf } from "./signing.ts";
 import { googleStatus, oauthClient, setElicitHandler } from "./google.ts";
-import { startSignIn } from "./login.ts";
+import { lastSignIn, startSignIn } from "./login.ts";
 import { spawn } from "node:child_process";
 import { FILES_DIR, LOG_FILE, SIGNATURE_FILE, STATE_DIR, logAction, readConfig } from "./store.ts";
 import * as drive from "./drive.ts";
 import * as mail from "./mail.ts";
 
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 
 function text(value: unknown) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
@@ -133,19 +133,33 @@ server.registerTool(
       "if they need longer, call it again to keep waiting for the same sign-in. Google shows a warning that the app isn't verified: that is expected " +
       "(click 'Advanced'/'Go to admin-assistant (unsafe)'), then 'Select all' and 'Continue'.",
     inputSchema: {
-      openBrowser: z.boolean().optional().describe("Open the link in the default browser. Default true."),
+      openBrowser: z.boolean().optional().describe("Open the link in the default browser when a new sign-in starts. Default true."),
+      restart: z.boolean().optional().describe("Start a new sign-in even if one just finished, e.g. to switch accounts. Default false."),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   },
-  async ({ openBrowser }) =>
+  async ({ openBrowser, restart }) =>
     run(async () => {
-      const { url, done } = await startSignIn();
-      if (openBrowser !== false) spawn("open", [url], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+      // A sign-in finished in the last 15 minutes: report it rather than opening Google again.
+      if (!restart && lastSignIn && Date.now() - lastSignIn.at < 15 * 60_000) {
+        const r = lastSignIn.result;
+        return r.ok
+          ? { status: "signed in", email: r.email, scopes: r.scopes, note: "Already done; pass restart: true to sign in again." }
+          : { status: "failed", error: r.error, note: "Pass restart: true to try again." };
+      }
+      const { url, done, fresh } = await startSignIn();
+      // Open the browser only for a new sign-in; a repeated call keeps waiting for the same one.
+      if (fresh && openBrowser !== false) spawn("open", [url], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
       const result = await Promise.race([done, new Promise<null>((r) => setTimeout(() => r(null), 120_000))]);
-      if (!result) return { status: "waiting", link: url, next: "Ask the user to finish in the browser, then call google_sign_in again." };
+      if (!result) return { status: "waiting", link: url, next: "Ask the user to finish in the browser, then call google_sign_in again (it keeps waiting for the same sign-in)." };
       if (!result.ok) return { status: "failed", error: result.error };
       logAction({ action: "google_sign_in", email: result.email });
-      return { status: "signed in", email: result.email, scopes: result.scopes, next: "Ask the user to confirm this is their personal account." };
+      return {
+        status: "signed in",
+        email: result.email,
+        scopes: result.scopes,
+        next: "Ask the user to confirm this is the right account, then call assistant_setup (settings are kept per account).",
+      };
     }),
 );
 
