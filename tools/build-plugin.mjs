@@ -12,7 +12,6 @@ import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync, chmodSync, read
 import { join } from "node:path";
 
 const OUT = "plugin";
-const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, ".claude-plugin"), { recursive: true });
@@ -49,14 +48,12 @@ for (const f of readdirSync(join(OUT, "agents"))) {
   writeFileSync(p, text.replace(m[0], "").replace(/^(---\n[\s\S]*?\n---\n)/, `$1${rule}`));
 }
 chmodSync(join(OUT, "server", "start.sh"), 0o755);
-chmodSync(join(OUT, "hooks", "probe.sh"), 0o755);
 
 writeFileSync(
   join(OUT, ".claude-plugin", "plugin.json"),
   JSON.stringify(
     {
       name: "admin-assistant",
-      version: pkg.version,
       description: "Personal admin assistant: mail, scans, filing, notes and signing. Every outbound action asks first.",
       author: { name: "admin-assistant contributors" },
       license: "MIT",
@@ -66,4 +63,4 @@ writeFileSync(
   ) + "\n",
 );
 
-console.log(`Plugin built in ${OUT}/ (version ${pkg.version}).`);
+console.log(`Plugin built in ${OUT}/.`);

@@ -28725,13 +28725,13 @@ var recordProcessor = (schema, ctx, _json, params) => {
         ...params,
         path: [...params.path, "propertyNames"]
       });
-      let pending = pendingRecords.get(ctx);
-      if (!pending) {
-        pending = [];
-        pendingRecords.set(ctx, pending);
+      let pending2 = pendingRecords.get(ctx);
+      if (!pending2) {
+        pending2 = [];
+        pendingRecords.set(ctx, pending2);
         ctx.deferred.push(() => rewriteKeyNames(ctx));
       }
-      pending.push(schema);
+      pending2.push(schema);
     }
     json2.additionalProperties = processSchema(def.valueType, ctx, {
       ...params,
@@ -67115,10 +67115,23 @@ function logAction(entry) {
   appendFileSync(LOG_FILE, JSON.stringify({ at: (/* @__PURE__ */ new Date()).toISOString(), ...entry }) + "\n");
 }
 
+// tools/server/src/oauth-client.ts
+var SHARED_OAUTH_CLIENT = {
+  client_id: "561127010832-jpli9s5hblqtd0j82f37fin0jjdua0aq.apps.googleusercontent.com",
+  client_secret: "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"
+};
+
 // tools/server/src/google.ts
+function oauthClient() {
+  if (existsSync3(OAUTH_CLIENT_FILE)) {
+    const { client_id, client_secret } = JSON.parse(readFileSync3(OAUTH_CLIENT_FILE, "utf8")).installed;
+    return { client_id, client_secret, own: true };
+  }
+  return { ...SHARED_OAUTH_CLIENT, own: false };
+}
 var GoogleError = class extends Error {
 };
-var NOT_SIGNED_IN = "Google isn't connected yet. Run the admin-assistant setup (see docs/setup-google.md) to sign in.";
+var NOT_SIGNED_IN = "Google isn't connected yet. Sign in with the google_sign_in tool (the setup-check skill walks through it).";
 function googleStatus() {
   if (!existsSync3(TOKEN_FILE)) return { signedIn: false };
   const t = readToken();
@@ -67131,7 +67144,7 @@ function readToken() {
 var refreshing = null;
 async function refresh(token) {
   if (!token.refresh_token) throw new GoogleError("The Google sign-in has no refresh token. Sign in again.");
-  const { client_id, client_secret } = JSON.parse(readFileSync3(OAUTH_CLIENT_FILE, "utf8")).installed;
+  const { client_id, client_secret } = oauthClient();
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -67139,7 +67152,7 @@ async function refresh(token) {
   });
   const body = await r.json();
   if (!r.ok || !body.access_token) {
-    const hint = body.error === "invalid_grant" ? " The sign-in has expired or was revoked (apps in Google's testing mode expire after about 7 days). Sign in again with tools/google-login.mjs." : "";
+    const hint = body.error === "invalid_grant" ? " The sign-in has expired or was revoked (apps in Google's testing mode expire after about 7 days). Sign in again with the google_sign_in tool." : "";
     throw new GoogleError(`Refreshing the Google sign-in failed: ${body.error ?? r.status}.${hint}`);
   }
   const next = { ...token, access_token: body.access_token, expiry: new Date(Date.now() + (body.expires_in ?? 3600) * 1e3).toISOString() };
@@ -67238,12 +67251,114 @@ async function call(service, tool, args) {
   }
 }
 
+// tools/server/src/login.ts
+import { createServer } from "node:http";
+import { randomBytes, createHash } from "node:crypto";
+import { chmodSync, mkdirSync as mkdirSync2, writeFileSync as writeFileSync4 } from "node:fs";
+var SCOPES = [
+  "https://mail.google.com/",
+  // read, send, label; needed for some MCP tools
+  "https://www.googleapis.com/auth/drive",
+  "https://www.googleapis.com/auth/calendar",
+  "openid",
+  "email"
+];
+var WAIT_MS = 10 * 6e4;
+var pending = null;
+async function startSignIn() {
+  if (pending) return pending;
+  const { client_id, client_secret } = oauthClient();
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const state = randomBytes(16).toString("hex");
+  let redirectUri = "";
+  let finish;
+  const done = new Promise((resolve2) => finish = resolve2);
+  const server2 = createServer(async (req, res) => {
+    const url2 = new URL(req.url ?? "/", "http://127.0.0.1");
+    if (url2.pathname !== "/callback") return void res.writeHead(404).end();
+    if (url2.searchParams.get("state") !== state) return void res.writeHead(400).end("State mismatch.");
+    const code = url2.searchParams.get("code");
+    if (!code) {
+      const error63 = url2.searchParams.get("error") ?? "no code";
+      res.writeHead(400).end(`Sign-in failed: ${error63}. You can close this window.`);
+      return finish({ ok: false, error: error63 });
+    }
+    try {
+      const r = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code,
+          client_id,
+          client_secret,
+          code_verifier: verifier,
+          grant_type: "authorization_code",
+          redirect_uri: redirectUri
+        })
+      });
+      const tok = await r.json();
+      if (!r.ok) throw new Error(tok.error_description ?? tok.error ?? String(r.status));
+      const email3 = tok.id_token ? JSON.parse(Buffer.from(String(tok.id_token).split(".")[1], "base64url").toString()).email : null;
+      mkdirSync2(GOOGLE_DIR, { recursive: true, mode: 448 });
+      writeFileSync4(
+        TOKEN_FILE,
+        JSON.stringify(
+          {
+            email: email3,
+            scope: tok.scope,
+            access_token: tok.access_token,
+            refresh_token: tok.refresh_token,
+            expiry: new Date(Date.now() + tok.expires_in * 1e3).toISOString()
+          },
+          null,
+          2
+        )
+      );
+      chmodSync(TOKEN_FILE, 384);
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end("<h2>admin-assistant is signed in.</h2><p>You can close this window and go back to Claude.</p>");
+      finish({ ok: true, email: email3, scopes: tok.scope });
+    } catch (err2) {
+      res.writeHead(500).end("Sign-in failed. Go back to Claude for details.");
+      finish({ ok: false, error: err2.message });
+    }
+  });
+  await new Promise((resolve2) => server2.listen(0, "127.0.0.1", resolve2));
+  const port = server2.address().port;
+  redirectUri = `http://127.0.0.1:${port}/callback`;
+  const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  auth.search = new URLSearchParams({
+    client_id,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: SCOPES.join(" "),
+    access_type: "offline",
+    prompt: "consent",
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+    state
+  }).toString();
+  const timer = setTimeout(() => finish({ ok: false, error: "timed out after 10 minutes" }), WAIT_MS);
+  const entry = { server: server2, url: auth.toString(), done };
+  pending = entry;
+  done.finally(() => {
+    clearTimeout(timer);
+    setTimeout(() => server2.close(), 500);
+    if (pending === entry) pending = null;
+  });
+  return entry;
+}
+
+// tools/server/src/index.ts
+import { spawn } from "node:child_process";
+
 // tools/server/src/drive.ts
-import { copyFileSync as copyFileSync2, existsSync as existsSync5, mkdirSync as mkdirSync3, readFileSync as readFileSync5, statSync as statSync2, writeFileSync as writeFileSync5 } from "node:fs";
+import { copyFileSync as copyFileSync2, existsSync as existsSync5, mkdirSync as mkdirSync4, readFileSync as readFileSync5, statSync as statSync2, writeFileSync as writeFileSync6 } from "node:fs";
 import { basename as basename2, extname as extname2, join as join4 } from "node:path";
 
 // tools/server/src/local.ts
-import { copyFileSync, existsSync as existsSync4, mkdirSync as mkdirSync2, readdirSync, readFileSync as readFileSync4, renameSync, statSync, writeFileSync as writeFileSync4 } from "node:fs";
+import { copyFileSync, existsSync as existsSync4, mkdirSync as mkdirSync3, readdirSync, readFileSync as readFileSync4, renameSync, statSync, writeFileSync as writeFileSync5 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
 import { dirname as dirname2, join as join3, resolve, sep } from "node:path";
 var ASSISTANT = "Admin Assistant";
@@ -67288,18 +67403,18 @@ function readText(path) {
 }
 function writeText(path, content) {
   const existed = existsSync4(path);
-  mkdirSync2(dirname2(path), { recursive: true });
-  writeFileSync4(path, content);
+  mkdirSync3(dirname2(path), { recursive: true });
+  writeFileSync5(path, content);
   return existed ? "updated" : "created";
 }
 function copyNew(from, to) {
   if (existsSync4(to)) throw new Error(`There is already a file at ${to}.`);
-  mkdirSync2(dirname2(to), { recursive: true });
+  mkdirSync3(dirname2(to), { recursive: true });
   copyFileSync(from, to);
 }
 function moveNew(from, to) {
   if (existsSync4(to)) throw new Error(`There is already a file at ${to}.`);
-  mkdirSync2(dirname2(to), { recursive: true });
+  mkdirSync3(dirname2(to), { recursive: true });
   renameSync(from, to);
 }
 var INDEX_FILE = join3(STATE_DIR, "local-index.json");
@@ -67311,8 +67426,8 @@ function readIndex() {
   }
 }
 function writeIndex(idx) {
-  mkdirSync2(STATE_DIR, { recursive: true, mode: 448 });
-  writeFileSync4(INDEX_FILE, JSON.stringify(idx), { mode: 384 });
+  mkdirSync3(STATE_DIR, { recursive: true, mode: 448 });
+  writeFileSync5(INDEX_FILE, JSON.stringify(idx), { mode: 384 });
 }
 function rememberLocation(entries) {
   if (!entries.length) return;
@@ -67501,7 +67616,7 @@ async function downloadFile(fileId) {
   if (known) {
     const name2 = basename2(known.abs).replace(/[/\\:]/g, "-");
     const dir2 = join4(FILES_DIR, "drive");
-    mkdirSync3(dir2, { recursive: true, mode: 448 });
+    mkdirSync4(dir2, { recursive: true, mode: 448 });
     const path2 = join4(dir2, `${fileId.slice(0, 8)}-${name2}`);
     copyFileSync2(known.abs, path2);
     return { path: path2, title: name2, mimeType: mimeFor(name2), bytes: statSync2(path2).size, source: "local" };
@@ -67517,9 +67632,9 @@ async function downloadFile(fileId) {
   let name = String(meta3?.title ?? fileId).replace(/[/\\:]/g, "-");
   if (!extname2(name) && mimeType === "application/pdf") name += ".pdf";
   const dir = join4(FILES_DIR, "drive");
-  mkdirSync3(dir, { recursive: true, mode: 448 });
+  mkdirSync4(dir, { recursive: true, mode: 448 });
   const path = join4(dir, `${fileId.slice(0, 8)}-${name}`);
-  writeFileSync5(path, bytes, { mode: 384 });
+  writeFileSync6(path, bytes, { mode: 384 });
   return { path, title: meta3?.title, mimeType, bytes: bytes.length };
 }
 async function readFileText(fileId, maxChars = 2e4, fromChar = 0) {
@@ -67638,7 +67753,7 @@ async function uploadFile(localPath, folderPath, title) {
 }
 
 // tools/server/src/mail.ts
-import { existsSync as existsSync6, mkdirSync as mkdirSync4, readFileSync as readFileSync6, statSync as statSync3, writeFileSync as writeFileSync6 } from "node:fs";
+import { existsSync as existsSync6, mkdirSync as mkdirSync5, readFileSync as readFileSync6, statSync as statSync3, writeFileSync as writeFileSync7 } from "node:fs";
 import { basename as basename3, extname as extname3, join as join5 } from "node:path";
 var MAX_ATTACH_TOTAL = 24 * 1024 * 1024;
 function shortAttachments(atts) {
@@ -67695,7 +67810,7 @@ async function mailSaveAttachments(messageId, which) {
   }) : atts;
   const day = String(msg.date ?? (/* @__PURE__ */ new Date()).toISOString()).slice(0, 10);
   const dir = join5(FILES_DIR, "mail", `${day}-${messageId.slice(-8)}`);
-  mkdirSync4(dir, { recursive: true, mode: 448 });
+  mkdirSync5(dir, { recursive: true, mode: 448 });
   const saved = [];
   for (const a of picked) {
     const bytes = await gmailAttachment(messageId, a.id);
@@ -67704,7 +67819,7 @@ async function mailSaveAttachments(messageId, which) {
       const ext = extname3(a.filename);
       path = join5(dir, `${safeName(basename3(a.filename, ext))} (${n})${ext}`);
     }
-    writeFileSync6(path, bytes, { mode: 384 });
+    writeFileSync7(path, bytes, { mode: 384 });
     saved.push({ filename: a.filename, mimeType: a.mimeType, bytes: bytes.length, path });
   }
   return { messageId, subject: msg.subject, from: msg.sender, saved };
@@ -67806,7 +67921,7 @@ server.registerTool(
       pluginRoot: process.env.CLAUDE_PLUGIN_ROOT ?? null,
       stateDir: STATE_DIR,
       canReadHome: canRead(homedir3()),
-      google: googleStatus(),
+      google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
       config: readConfig(),
       signatureSetUp: existsSync7(SIGNATURE_FILE),
       filesDir: FILES_DIR,
@@ -67842,6 +67957,27 @@ server.registerTool(
       return { ...text(`Signing failed: ${err2.message}`), isError: true };
     }
   }
+);
+server.registerTool(
+  "google_sign_in",
+  {
+    title: "Sign in to Google",
+    description: "Connect the user's Google account (Gmail, Drive, Calendar) to the assistant. Opens Google's sign-in page in the default browser and returns the link too, in case the right Google account is signed in to another browser. Waits up to two minutes for the user to finish; if they need longer, call it again to keep waiting for the same sign-in. Google shows a warning that the app isn't verified: that is expected (click 'Advanced'/'Go to admin-assistant (unsafe)'), then 'Select all' and 'Continue'.",
+    inputSchema: {
+      openBrowser: external_exports.boolean().optional().describe("Open the link in the default browser. Default true.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+  },
+  async ({ openBrowser }) => run(async () => {
+    const { url: url2, done } = await startSignIn();
+    if (openBrowser !== false) spawn("open", [url2], { stdio: "ignore", detached: true }).on("error", () => {
+    }).unref();
+    const result = await Promise.race([done, new Promise((r) => setTimeout(() => r(null), 12e4))]);
+    if (!result) return { status: "waiting", link: url2, next: "Ask the user to finish in the browser, then call google_sign_in again." };
+    if (!result.ok) return { status: "failed", error: result.error };
+    logAction({ action: "google_sign_in", email: result.email });
+    return { status: "signed in", email: result.email, scopes: result.scopes, next: "Ask the user to confirm this is their personal account." };
+  })
 );
 server.registerTool(
   "assistant_setup",

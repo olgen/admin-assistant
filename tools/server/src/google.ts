@@ -2,13 +2,23 @@
 // the user's own OAuth token. Google requires AI agents to go through these
 // servers rather than the plain REST APIs.
 //
-// The token comes from tools/google-login.mjs and is refreshed here when it
+// The token comes from the google_sign_in tool (login.ts) and is refreshed here when it
 // expires. Large payloads (attachments, uploads) go over HTTP directly, so
 // files never pass through the model.
 
 import type { ElicitRequestFormParams, ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { OAUTH_CLIENT_FILE, TOKEN_FILE } from "./store.ts";
+import { SHARED_OAUTH_CLIENT } from "./oauth-client.ts";
+
+/** The OAuth client: the user's own if they set one up, else the shared one. */
+export function oauthClient(): { client_id: string; client_secret: string; own: boolean } {
+  if (existsSync(OAUTH_CLIENT_FILE)) {
+    const { client_id, client_secret } = JSON.parse(readFileSync(OAUTH_CLIENT_FILE, "utf8")).installed;
+    return { client_id, client_secret, own: true };
+  }
+  return { ...SHARED_OAUTH_CLIENT, own: false };
+}
 
 export type Service = "gmail" | "drive" | "calendar";
 
@@ -23,7 +33,7 @@ type Token = {
 export class GoogleError extends Error {}
 
 const NOT_SIGNED_IN =
-  "Google isn't connected yet. Run the admin-assistant setup (see docs/setup-google.md) to sign in.";
+  "Google isn't connected yet. Sign in with the google_sign_in tool (the setup-check skill walks through it).";
 
 export function googleStatus(): { signedIn: boolean; email?: string; scopes?: string[]; expiry?: string } {
   if (!existsSync(TOKEN_FILE)) return { signedIn: false };
@@ -40,7 +50,7 @@ let refreshing: Promise<Token> | null = null;
 
 async function refresh(token: Token): Promise<Token> {
   if (!token.refresh_token) throw new GoogleError("The Google sign-in has no refresh token. Sign in again.");
-  const { client_id, client_secret } = JSON.parse(readFileSync(OAUTH_CLIENT_FILE, "utf8")).installed;
+  const { client_id, client_secret } = oauthClient();
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -50,7 +60,7 @@ async function refresh(token: Token): Promise<Token> {
   if (!r.ok || !body.access_token) {
     const hint =
       body.error === "invalid_grant"
-        ? " The sign-in has expired or was revoked (apps in Google's testing mode expire after about 7 days). Sign in again with tools/google-login.mjs."
+        ? " The sign-in has expired or was revoked (apps in Google's testing mode expire after about 7 days). Sign in again with the google_sign_in tool."
         : "";
     throw new GoogleError(`Refreshing the Google sign-in failed: ${body.error ?? r.status}.${hint}`);
   }

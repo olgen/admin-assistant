@@ -1,9 +1,14 @@
-# Connecting your Google account
+# Using your own Google OAuth app (optional)
 
-The assistant reaches your Gmail, Drive and Calendar through Google's official
-Workspace CLI (`gwscli`). For that, Google needs a small "OAuth client" that
-belongs to you. You create it once, in about 10 minutes, in Google Cloud
-console. It is free and needs no billing account.
+You don't need this to use the assistant: by default it signs in through the
+project's shared Google OAuth app (the `google_sign_in` tool). Set up your own
+app if you'd rather not depend on the shared one, for example when sharing the
+assistant beyond a few people (Google caps unverified apps at 100 users), or
+when the maintainer's project is unavailable.
+
+Your own app is a small "OAuth client" that belongs to you. You create it once,
+in about 10 minutes, in Google Cloud console. It is free and needs no billing
+account.
 
 Use the Google account the assistant should work for (your personal Gmail),
 not a work account.
@@ -145,8 +150,10 @@ _Will become a guided setup step; for now these are the manual commands._
 
 1. Move the downloaded file to `~/.admin-assistant/google/oauth-client.json`
    (a folder only your user can read).
-2. Sign in: `node tools/google-login.mjs`
-   - It prints a sign-in link. Copy it into the browser where the right
+2. Sign in: in Claude, say "sign me in to Google again" (the `google_sign_in`
+   tool), or from a checkout run `node tools/google-login.ts`. Once the file in
+   step 1 exists, the assistant uses your client instead of the shared one.
+   - It shows a sign-in link. Copy it into the browser where the right
      Google account is signed in; any browser on the same computer works.
    - "Google hasn't verified this app": expected for your own, unverified
      app; the developer it names is you. Once the app is published (step 7)

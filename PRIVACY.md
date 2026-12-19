@@ -1,7 +1,12 @@
 # Privacy
 
 admin-assistant is software you run on your own computer, with your own Google
-Cloud project and your own sign-in. There is no admin-assistant server.
+sign-in. There is no admin-assistant server.
+
+The sign-in uses the project's shared Google OAuth app (or your own, if you set
+one up). The app only identifies the software to Google: its maintainer gets no
+access to your account, your sign-in or your data. Your sign-in is stored only
+on your computer.
 
 - **Your Google data** (mail, Drive files, calendar) is read and changed only
   on your computer, by the assistant's tool server, at your request, through

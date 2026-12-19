@@ -1,10 +1,11 @@
 // admin-assistant local tool server (MCP over stdio).
 //
 // Runs on the user's computer. Talks to the user's own Google account (Gmail,
-// Drive) with a token from tools/google-login.mjs, keeps files it downloads in
+// Drive) with a token from the google_sign_in tool, keeps files it downloads in
 // ~/.admin-assistant/files, and logs every outbound action. Tools that act on
 // the user's behalf outside this computer (send_*, sign_*) always stop for the
-// user's approval via the plugin's hook.
+// user's approval: Claude Code via the approval hook, Cowork because they are
+// marked destructive (it then asks before every call).
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -13,7 +14,9 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { homedir, hostname, platform, release, userInfo } from "node:os";
 import { join } from "node:path";
 import { signPdf } from "./signing.ts";
-import { googleStatus, setElicitHandler } from "./google.ts";
+import { googleStatus, oauthClient, setElicitHandler } from "./google.ts";
+import { startSignIn } from "./login.ts";
+import { spawn } from "node:child_process";
 import { FILES_DIR, LOG_FILE, SIGNATURE_FILE, STATE_DIR, logAction, readConfig } from "./store.ts";
 import * as drive from "./drive.ts";
 import * as mail from "./mail.ts";
@@ -71,7 +74,7 @@ server.registerTool(
       pluginRoot: process.env.CLAUDE_PLUGIN_ROOT ?? null,
       stateDir: STATE_DIR,
       canReadHome: canRead(homedir()),
-      google: googleStatus(),
+      google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
       config: readConfig(),
       signatureSetUp: existsSync(SIGNATURE_FILE),
       filesDir: FILES_DIR,
@@ -119,6 +122,32 @@ server.registerTool(
 );
 
 // ---------------------------------------------------------------- setup
+
+server.registerTool(
+  "google_sign_in",
+  {
+    title: "Sign in to Google",
+    description:
+      "Connect the user's Google account (Gmail, Drive, Calendar) to the assistant. Opens Google's sign-in page in the default browser and " +
+      "returns the link too, in case the right Google account is signed in to another browser. Waits up to two minutes for the user to finish; " +
+      "if they need longer, call it again to keep waiting for the same sign-in. Google shows a warning that the app isn't verified: that is expected " +
+      "(click 'Advanced'/'Go to admin-assistant (unsafe)'), then 'Select all' and 'Continue'.",
+    inputSchema: {
+      openBrowser: z.boolean().optional().describe("Open the link in the default browser. Default true."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  },
+  async ({ openBrowser }) =>
+    run(async () => {
+      const { url, done } = await startSignIn();
+      if (openBrowser !== false) spawn("open", [url], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+      const result = await Promise.race([done, new Promise<null>((r) => setTimeout(() => r(null), 120_000))]);
+      if (!result) return { status: "waiting", link: url, next: "Ask the user to finish in the browser, then call google_sign_in again." };
+      if (!result.ok) return { status: "failed", error: result.error };
+      logAction({ action: "google_sign_in", email: result.email });
+      return { status: "signed in", email: result.email, scopes: result.scopes, next: "Ask the user to confirm this is their personal account." };
+    }),
+);
 
 server.registerTool(
   "assistant_setup",

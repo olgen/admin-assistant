@@ -6,14 +6,15 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "server": "node tools/server/src/index.ts",
     "inspect": "npx @modelcontextprotocol/inspector node tools/server/src/index.ts",
     "usage": "node tools/usage-report.mjs",
-    "build:plugin": "node tools/build-plugin.mjs"
+    "build:plugin": "node tools/build-plugin.mjs",
+    "login": "node tools/google-login.ts"
   },
   "devDependencies": {
     "@googleworkspace/gwscli": "^1.0.0",

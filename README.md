@@ -1,14 +1,14 @@
 # admin-assistant
 
-A personal admin assistant for Claude Code: it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), produces and signs PDFs, and later posts letters and sends faxes.
+A personal admin assistant for Claude (Cowork and Claude Code, on a Mac): it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), produces and signs PDFs, and later posts letters and sends faxes.
 
-**Status: early prototype, used from a repository checkout.** Mail, Drive scans, notes and signing work. Letters and faxes come later.
+**Status: early prototype, shared with a few people.** Mail, Drive scans, notes and signing work. Letters and faxes come later.
 
 ## What it can do
 
 | Area | Tools |
 |---|---|
-| Setup | `assistant_diagnostics`, `assistant_setup` (creates "Admin Assistant" in your Drive, finds your scan folder) |
+| Setup | `assistant_diagnostics`, `google_sign_in`, `assistant_setup` (creates "Admin Assistant" in your Drive, finds your scan folder) |
 | Memory | `notes_list`, `notes_read`, `notes_write`: markdown notes in Drive, one folder per matter (`Matters/AOK/notes.md`) |
 | Mail | `mail_search`, `mail_read_thread`, `mail_save_attachments`, `mail_create_draft`, `send_mail_draft` (asks first) |
 | Scans and files | `scans_list`, `drive_read_text`, `drive_download`, `drive_file` (rename, move into a matter), `drive_upload` |
@@ -18,7 +18,7 @@ The skill `admin-assistant` tells Claude how to work: ask before anything goes o
 
 ## How it talks to Google
 
-Through Google's own MCP servers for Workspace (`gmailmcp`, `drivemcp`), with your own OAuth sign-in (`tools/google-login.mjs`, see `docs/setup-google.md`). Two gaps there are filled with the regular APIs using the same sign-in: downloading mail attachments (no MCP tool for it) and downloading Drive files over 10 MB (the MCP limit, Google's error points to the API).
+Through Google's own MCP servers for Workspace (`gmailmcp`, `drivemcp`), with your own Google sign-in (`google_sign_in`). The sign-in goes through the project's shared Google OAuth app, which is unverified: Google shows a warning and allows at most 100 users, so it is meant for a few people who know each other. You can use your own Google OAuth app instead: `docs/setup-google.md`. Two gaps there are filled with the regular APIs using the same sign-in: downloading mail attachments (no MCP tool for it) and downloading Drive files over 10 MB (the MCP limit, Google's error points to the API).
 
 Google asks for your confirmation on some actions (for example trashing a file). The server passes that question on to Claude's app, which shows it to you; Google needs MCP revision 2026-07-28 for this, so the server calls Google with plain JSON-RPC instead of the SDK client.
 
@@ -27,37 +27,60 @@ Google asks for your confirmation on some actions (for example trashing a file).
 - **You approve everything that leaves your computer.** Sending mail, signing, posting a letter and sending a fax always stop for your OK.
 - **Your data stays yours.** This repo holds only the tools and skills. Your memory, dossiers and documents live in your own Google Drive.
 - **Works for non-technical people.** Install the plugin, run the setup, talk to it.
+- **Approval works in both apps.** Claude Code: a hook forces the approval prompt for send/sign, even if the tool was allowed before. Cowork runs no plugin hooks, but asks before every call of a tool marked destructive, which all outbound tools are.
 
 ## Layout
 
 ```
+.claude-plugin/marketplace.json
+                            the GitHub marketplace: one plugin, in plugin/
+plugin/                     the built plugin (npm run build:plugin); committed, installed by users
 .mcp.json                   starts the tool server (from source) in sessions opened in this folder
 .claude/skills/             how the assistant works: admin-assistant, scan-intake, setup-check
 .claude/agents/             workers on smaller models: scan-reader (Haiku), scan-filer (Sonnet)
 .claude/hooks/, .claude/settings.json
                             approval for send/sign, guard for the signature image
 tools/server/src/           TypeScript source of the tool server (Node runs it directly)
-tools/google-login.mjs      one-time Google sign-in
+tools/google-login.ts       Google sign-in from a terminal (development)
+tools/build-plugin.mjs      builds plugin/: bundled server, skills, workers, hooks
+tools/plugin-files/         plugin-only files: .mcp.json, hooks.json, server start script
 tools/extract-signature.py  turns a signed blank PDF into the signature image
 tools/usage-report.mjs      token use of a session, per model and worker
-docs/                       setup guides
+docs/                       using your own Google OAuth app
 ```
 
-## Use (development phase)
+## Install (Mac)
 
-The assistant runs from a checkout of this repository; there is no plugin to install while it changes often.
+You need Node.js (`brew install node`) and, while the repository is private, access to it on GitHub.
+
+**Claude app (Cowork):** Customize → Plugins → Add → **Add marketplace**, enter `olgen/admin-assistant`, turn on **Sync automatically**, then install **admin-assistant**. For a private repository, the Claude GitHub App needs access to it.
+
+**Claude Code (terminal):**
+
+```
+claude plugin marketplace add olgen/admin-assistant
+claude plugin install admin-assistant@admin-assistant
+```
+
+For a private repository, sign in to GitHub first (`gh auth login`, then `gh auth setup-git`). Turn on auto-update for the marketplace under `/plugin` → Marketplaces.
+
+**Then**, in a new task or session: "set up the admin assistant". The `setup-check` skill signs you in to Google, creates the Drive folders and your profile. Optional: Google Drive for desktop (`brew install --cask google-drive`) for the local folder, and a signature.
+
+Updates arrive with every commit to `main`.
+
+## Run from a checkout (development)
 
 1. `git clone` the repository, then `npm install` in it. Needs Node 22.18 or newer.
-2. Set up Google once: `docs/setup-google.md`.
-3. Open a Claude Code session in this folder (Code tab in the Claude app, or `claude` in a terminal). Approve the `admin-assistant` tool server when asked.
-4. Ask: "run the admin assistant setup check".
+2. Open a Claude Code session in this folder and approve the `admin-assistant` tool server when asked. Don't also install the plugin, or the tools appear twice.
+3. Ask: "run the admin assistant setup check".
 
-Every new session picks up the current code, skills and workers. Packaging it as a plugin for others comes later.
+Every new session picks up the current code, skills and workers. After a change, `npm run build:plugin` and commit `plugin/` too.
 
 ## Development
 
 ```
-npm run typecheck   # check types
+npm run typecheck      # check types
+npm run build:plugin   # rebuild plugin/ from the source
 npm run inspect     # try the tools in the MCP inspector
 npm run usage -- ~/.claude/projects/<folder>/<session>.jsonl   # token use of a session
 ```

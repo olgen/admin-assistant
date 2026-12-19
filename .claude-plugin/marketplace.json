@@ -1,0 +1,14 @@
+{
+  "name": "admin-assistant",
+  "owner": { "name": "admin-assistant contributors" },
+  "metadata": {
+    "description": "A personal admin assistant for Claude: mail, scanned letters, filing, notes and signing."
+  },
+  "plugins": [
+    {
+      "name": "admin-assistant",
+      "source": "./plugin",
+      "description": "Personal admin assistant: mail, scans, filing, notes and signing. Every outbound action asks first."
+    }
+  ]
+}
