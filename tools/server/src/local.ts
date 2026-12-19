@@ -3,24 +3,28 @@
 // directly (no Drive request quota, no size limit) and the Drive app syncs the
 // result. If it isn't there, callers fall back to the Drive connector.
 //
+// Only the synced Drive of the signed-in Google account counts
+// (~/Library/CloudStorage/GoogleDrive-<address>), so two accounts never mix.
+//
 // ADMIN_ASSISTANT_LOCAL_DRIVE=<path of "My Drive"> picks a folder (e.g. for tests),
 // ADMIN_ASSISTANT_LOCAL_DRIVE=off disables local-first completely.
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
-import { STATE_DIR } from "./store.ts";
+import { STATE_DIR, sameAccount, signedInEmail } from "./store.ts";
 
 const ASSISTANT = "Admin Assistant";
 
 export type LocalDrive = { myDrive: string; assistant: string };
-let cached: LocalDrive | null | undefined;
+let cached: { email: string | undefined; drive: LocalDrive | null } | undefined;
 
-/** Find the synced "My Drive" that holds the assistant folder, or null. */
+/** Find the signed-in account's synced "My Drive" that holds the assistant folder, or null. */
 export function localDrive(): LocalDrive | null {
-  if (cached !== undefined) return cached;
-  cached = findLocalDrive();
-  return cached;
+  const email = signedInEmail();
+  if (cached && cached.email === email) return cached.drive;
+  cached = { email, drive: findLocalDrive(email) };
+  return cached.drive;
 }
 
 /** For tests: forget the remembered location. */
@@ -28,7 +32,7 @@ export function resetLocalDrive() {
   cached = undefined;
 }
 
-function findLocalDrive(): LocalDrive | null {
+function findLocalDrive(email: string | undefined): LocalDrive | null {
   const env = process.env.ADMIN_ASSISTANT_LOCAL_DRIVE;
   if (env === "off") return null;
   const candidates: string[] = [];
@@ -36,7 +40,9 @@ function findLocalDrive(): LocalDrive | null {
   else {
     const base = join(homedir(), "Library", "CloudStorage");
     if (existsSync(base)) {
-      for (const acct of readdirSync(base).filter((n) => n.startsWith("GoogleDrive-"))) {
+      // Without a sign-in there is no account to match, so no local folder.
+      const mine = (n: string) => !!email && n.startsWith("GoogleDrive-") && sameAccount(n.slice("GoogleDrive-".length), email);
+      for (const acct of readdirSync(base).filter(mine)) {
         // The drive folder is called "My Drive" (or "Meine Ablage" etc. in other languages).
         for (const child of readdirSync(join(base, acct))) candidates.push(join(base, acct, child));
       }

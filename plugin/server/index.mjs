@@ -67100,12 +67100,27 @@ var SIGNATURE_FILE = join2(STATE_DIR, "signature", "signature.png");
 var FILES_DIR = join2(STATE_DIR, "files");
 var LOG_FILE = join2(STATE_DIR, "actions.log");
 var CONFIG_FILE = join2(STATE_DIR, "config.json");
+function signedInEmail() {
+  if (!existsSync2(TOKEN_FILE)) return void 0;
+  try {
+    return JSON.parse(readFileSync2(TOKEN_FILE, "utf8")).email ?? void 0;
+  } catch {
+    return void 0;
+  }
+}
+function sameAccount(a, b) {
+  const norm = (e4) => e4.trim().toLowerCase().replace(/@googlemail\.com$/, "@gmail.com");
+  return norm(a) === norm(b);
+}
 function readConfig() {
   if (!existsSync2(CONFIG_FILE)) return {};
-  return JSON.parse(readFileSync2(CONFIG_FILE, "utf8"));
+  const config2 = JSON.parse(readFileSync2(CONFIG_FILE, "utf8"));
+  const email3 = signedInEmail();
+  if (config2.email && email3 && !sameAccount(config2.email, email3)) return {};
+  return config2;
 }
 function updateConfig(patch) {
-  const next = { ...readConfig(), ...patch };
+  const next = { ...readConfig(), ...patch, email: signedInEmail() };
   mkdirSync(STATE_DIR, { recursive: true, mode: 448 });
   writeFileSync2(CONFIG_FILE, JSON.stringify(next, null, 2), { mode: 384 });
   return next;
@@ -67364,11 +67379,12 @@ import { dirname as dirname2, join as join3, resolve, sep } from "node:path";
 var ASSISTANT = "Admin Assistant";
 var cached3;
 function localDrive() {
-  if (cached3 !== void 0) return cached3;
-  cached3 = findLocalDrive();
-  return cached3;
+  const email3 = signedInEmail();
+  if (cached3 && cached3.email === email3) return cached3.drive;
+  cached3 = { email: email3, drive: findLocalDrive(email3) };
+  return cached3.drive;
 }
-function findLocalDrive() {
+function findLocalDrive(email3) {
   const env = process.env.ADMIN_ASSISTANT_LOCAL_DRIVE;
   if (env === "off") return null;
   const candidates = [];
@@ -67376,7 +67392,8 @@ function findLocalDrive() {
   else {
     const base = join3(homedir2(), "Library", "CloudStorage");
     if (existsSync4(base)) {
-      for (const acct of readdirSync(base).filter((n) => n.startsWith("GoogleDrive-"))) {
+      const mine = (n) => !!email3 && n.startsWith("GoogleDrive-") && sameAccount(n.slice("GoogleDrive-".length), email3);
+      for (const acct of readdirSync(base).filter(mine)) {
         for (const child of readdirSync(join3(base, acct))) candidates.push(join3(base, acct, child));
       }
     }
