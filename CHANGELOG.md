@@ -4,6 +4,9 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+- New: the assistant tells you when a newer version is available (checked once a day, silently skipped when you're offline), shows what's new and offers to run the update commands for Claude Code. After an update, start a new session.
+- Changed: Claude Code is now the recommended, supported app. Cowork is marked experimental in the README, with its known limits (hard-to-find update button, Google's approval question may not show, sign-in page may not open).
+
 ## 0.13.0 (2026-12-19)
 
 - New: the setup check creates your session tree (Admin Assistant, Inboxes, Entities, Improvements and the sessions below them) in the Claude desktop app's Code tab, after showing it to you.

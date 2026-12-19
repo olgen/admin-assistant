@@ -1,6 +1,6 @@
 # admin-assistant
 
-A personal admin assistant for Claude (Cowork and Claude Code, on a Mac): it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), writes and signs letters and posts them through emailbrief.de, and later sends faxes.
+A personal admin assistant for Claude (on a Mac; **Claude Code is the supported app**, Cowork is experimental): it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), writes and signs letters and posts them through emailbrief.de, and later sends faxes.
 
 **Status: early prototype, shared with a few people.** Mail, Drive scans, notes, signing and letters work; posting letters needs an emailbrief.de account. Faxes come later.
 
@@ -58,14 +58,9 @@ CHANGELOG.md                what changed in each version (shipped in the plugin)
 
 ## Install (Mac)
 
-It runs on Node.js. If your Mac has none, the plugin downloads the official build from nodejs.org on first start (about 30 MB, checked against its checksum, into `~/.admin-assistant/node`); no Homebrew or admin password needed. Cowork and Claude Code install plugins separately; install it where you want to use it.
+It runs on Node.js. If your Mac has none, the plugin downloads the official build from nodejs.org on first start (about 30 MB, checked against its checksum, into `~/.admin-assistant/node`); no Homebrew or admin password needed. Cowork and Claude Code install plugins separately.
 
-**Cowork (Claude app):**
-1. In the sidebar, **Plugins** → **Add** → **Add marketplace**. Enter `olgen/admin-assistant`, leave **Sync automatically** on, click **Sync**.
-2. Under **From your marketplaces**, click **+** on **admin-assistant**.
-3. If the app offers **Grant access** for the Claude GitHub App, accept it for this repository: that is what lets automatic sync see new versions. Otherwise use **Check for updates** in the marketplace's menu now and then.
-
-**Claude Code** (Code tab or terminal):
+**Claude Code (recommended and supported)**, in the Code tab of the Claude app or in a terminal:
 
 ```
 claude plugin marketplace add olgen/admin-assistant
@@ -74,9 +69,21 @@ claude plugin install admin-assistant@admin-assistant
 
 Turn on auto-update for the marketplace under `/plugin` → Marketplaces (or `"autoUpdate": true` on its entry under `extraKnownMarketplaces` in `~/.claude/settings.json`).
 
+**Cowork (experimental, not supported).** Works, but has known limits: its update button is hard to find (if updating doesn't help, you must remove the marketplace and add it again); Google's approval question (company accounts) may not show up; the Google sign-in page may not open. Use Claude Code if you hit any of these.
+1. In the sidebar, **Plugins** → **Add** → **Add marketplace**. Enter `olgen/admin-assistant`, leave **Sync automatically** on, click **Sync**.
+2. Under **From your marketplaces**, click **+** on **admin-assistant**.
+3. If the app offers **Grant access** for the Claude GitHub App, accept it for this repository: that is what lets automatic sync see new versions. Otherwise use **Check for updates** in the marketplace's menu now and then.
+
 **Then**, in a new task or session (outside a project, running on your Mac): "set up the admin assistant". The `setup-check` skill signs you in to Google, creates the Drive folders and your profile. Use a personal Google account: a Google Workspace (company) account may block the assistant's access to mail through its data protection settings. Optional: Google Drive for desktop (`brew install --cask google-drive`) for the local folder, and a signature.
 
-Updates arrive with every commit to `main`. What each version brought is in [CHANGELOG.md](CHANGELOG.md); ask the assistant "what's new?" to hear it.
+Updates arrive with every commit to `main`. The assistant checks once a day (in `assistant_diagnostics`) whether a newer version exists and tells you at the start of a session. To update in Claude Code, run:
+
+```
+claude plugin marketplace update admin-assistant
+claude plugin update admin-assistant@admin-assistant
+```
+
+Then start a **new session** (or restart Claude Code): a running session keeps the old version. What each version brought is in [CHANGELOG.md](CHANGELOG.md); ask the assistant "what's new?" to hear it.
 
 ## Run from a checkout (development)
 

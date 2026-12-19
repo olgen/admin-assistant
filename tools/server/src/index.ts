@@ -36,7 +36,7 @@ import * as drive from "./drive.ts";
 import * as mail from "./mail.ts";
 import * as letters from "./letters.ts";
 import * as emailbrief from "./emailbrief.ts";
-import { whatsNew } from "./changelog.ts";
+import { whatsNew, updateStatus } from "./changelog.ts";
 import * as bank from "./bank.ts";
 import * as payments from "./payments.ts";
 
@@ -82,7 +82,7 @@ server.registerTool(
   {
     title: "Assistant diagnostics",
     description:
-      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, and which bank accounts it can read. Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, and which bank accounts it can read. Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -91,6 +91,7 @@ server.registerTool(
     return text({
       server: { name: "admin-assistant", version: VERSION },
       whatsNew: whatsNew(VERSION),
+      update: await updateStatus(VERSION),
       host: hostname(),
       platform: platform(),
       osRelease: release(),
