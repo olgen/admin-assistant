@@ -48,13 +48,24 @@ Entities/<Entity>/01 Legal, 02 Finance, …     a company's own records (compani
 
 ## Sessions: one tree
 
-Work is organised as a tree of sessions that mirrors the folders:
+Work is organised as a tree of sessions that mirrors the folders. The standard layout:
 
-- **Assistant session** (the top): setup, overview across entities, intake of new mail and scans, and improving the assistant. It starts the entity sessions.
-- **Entity sessions** (one per entity, e.g. "Thunder Labs"): overview of that entity's matters, its profile and records. Started from the assistant session; they start the matter sessions.
-- **Matter sessions** (e.g. "Thunder Labs / Liquidation"): the work on one matter. Started from their entity's session.
+```
+Admin Assistant                 top: setup, overview across entities, routing
+├── Scan Inbox                  processes the scan inbox (scan-inbox skill), hands documents to matter sessions
+├── Improvements                changes to the assistant itself (code, skills, workers); one sub-session per improvement
+│   └── <improvement>           e.g. Letters, Pay bills
+├── <Entity>                    one per entity, e.g. Thunder Labs: its profile, records and matters
+│   └── <Entity> / <Matter>     one per matter, e.g. Thunder Labs / Liquidation: the work on that matter
+└── …
+```
 
-When the user asks for work on a matter, continue in that matter's session if there is one (message it), otherwise start it from the entity session (or from the assistant session if you are in it: start the entity session first and let it start the matter session). Title sessions `<Entity>` and `<Entity> / <Matter>`. Each session's brief names its folder (`Entities/<Entity>` or `Entities/<Entity>/Matters/<Matter>`) and tells it to read `entities.md`, the entity's `profile.md` and the matter's `notes.md` first. Notes, not session history, are the memory: write findings into the notes before a session ends its turn.
+- The **Admin Assistant** session starts the Scan Inbox, Improvements and entity sessions, and routes requests to them; it does little work itself.
+- **Scan Inbox** runs the `scan-inbox` skill whenever new post is to be processed (the user asks in it, or Admin Assistant messages it).
+- **Improvements** collects every change to the assistant itself and starts one sub-session per improvement; finished ones report back to it.
+- **Entity sessions** start their matter sessions; **matter sessions** do the work and keep the matter's notes.
+
+When the user asks for work on a matter, continue in that matter's session if there is one (message it; `list_sessions` finds it by title), otherwise have the entity session start it (start the entity session first if needed). Titles: `Scan Inbox`, `Improvements`, `<Entity>`, `<Entity> / <Matter>`. Each session's brief names its folder (`Entities/<Entity>` or `Entities/<Entity>/Matters/<Matter>`) and tells it to read `entities.md`, the entity's `profile.md` and the matter's `notes.md` first. Notes, not session history, are the memory: write findings into the notes before a session ends its turn.
 
 ## Files
 
