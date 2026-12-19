@@ -12,7 +12,8 @@
 // or in Drive: { "username": "...", "apiKey": "..." }
 
 import { existsSync, readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { STATE_DIR } from "./store.ts";
 
 export const CREDENTIALS_FILE = join(STATE_DIR, "emailbrief.json");
@@ -61,12 +62,23 @@ export function credentials(): { username: string; apiKey: string } {
   if (!existsSync(CREDENTIALS_FILE)) {
     throw new Error(
       `emailbrief.de isn't set up: no credentials at ${CREDENTIALS_FILE}. ` +
-        'The user creates an API key in their emailbrief.de account and saves it there as {"username": "…", "apiKey": "…"} (file readable only by them: chmod 600).',
+        'Follow "Setting up emailbrief.de" in the letters skill; the user saves username and API key with the one Terminal command from assistant_diagnostics (letterPosting.saveCredentialsCommand). Never ask for the key in the chat.',
     );
   }
   const c = JSON.parse(readFileSync(CREDENTIALS_FILE, "utf8"));
   if (!c.username || !c.apiKey) throw new Error(`${CREDENTIALS_FILE} needs "username" and "apiKey".`);
   return c;
+}
+
+/** The one command the user runs in their own Terminal to save username and key (valid in fish and zsh). */
+export function setupCommand(): string | null {
+  const here = dirname(fileURLToPath(import.meta.url));
+  // Plugin: server/index.mjs next to the script. Repository: tools/server/src → tools/plugin-files/server.
+  for (const dir of [here, join(here, "..", "..", "plugin-files", "server")]) {
+    const f = join(dir, "emailbrief-setup.sh");
+    if (existsSync(f)) return `sh '${f.replace(/'/g, "'\\''")}'`;
+  }
+  return null;
 }
 
 export function isConfigured() {

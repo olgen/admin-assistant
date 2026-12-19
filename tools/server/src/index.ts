@@ -11,10 +11,12 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { localDrive, localDriveProblem } from "./local.ts";
 import { homedir, hostname, platform, release, userInfo } from "node:os";
 import { join } from "node:path";
 import { signPdf } from "./signing.ts";
+import { setUpSignature, DEFAULT_INK } from "./signature-setup.ts";
 import { googleStatus, oauthClient, setElicitHandler } from "./google.ts";
 import { lastSignIn, startSignIn } from "./login.ts";
 import { spawn } from "node:child_process";
@@ -105,7 +107,9 @@ server.registerTool(
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
       config: readConfig(),
       signatureSetUp: existsSync(SIGNATURE_FILE),
-      letterPosting: emailbrief.isConfigured() ? "emailbrief.de set up" : `emailbrief.de not set up (${emailbrief.CREDENTIALS_FILE})`,
+      letterPosting: emailbrief.isConfigured()
+        ? "emailbrief.de set up"
+        : { status: `emailbrief.de not set up (${emailbrief.CREDENTIALS_FILE})`, saveCredentialsCommand: emailbrief.setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
       bank: bank.status(),
       filesDir: FILES_DIR,
       googleDriveFolders:
@@ -117,6 +121,35 @@ server.registerTool(
         return { assistantFolder: ld?.assistant ?? null, problem: localDriveProblem() };
       })(),
     });
+  },
+);
+
+server.registerTool(
+  "signature_setup",
+  {
+    title: "Create the user's signature image from a page they signed",
+    description:
+      "Turn the PDF or image the user made in Preview (their signature on a blank page) into the stored signature image used by sign_pdf: cuts out the ink, makes the background transparent and colours it pen-like blue. " +
+      "Replaces an existing signature (the old one is kept as signature.previous.png). Mac only. " +
+      "It reads only the one file given and writes only the signature file; the image is never returned to you, and you must not look for or open it. " +
+      "The user must have made the page themselves (see the setup-check skill, step 6); never build a signature from anything else. " +
+      "Check the result by rendering a letter and signing it with sign_pdf.",
+    inputSchema: {
+      inputPath: z.string().describe("Absolute path of the PDF or image (PNG, JPEG, HEIC) with the signature on it, saved outside ~/.admin-assistant (e.g. Desktop)."),
+      colour: z.string().optional().describe(`Ink colour as #rrggbb. Default ${DEFAULT_INK} (document-ink blue), which prints like a pen.`),
+    },
+    // destructiveHint: asks the user first in every app, also where hooks don't run (Cowork).
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+  },
+  async ({ inputPath, colour }) => {
+    try {
+      const result = setUpSignature(inputPath, SIGNATURE_FILE, colour);
+      logAction({ action: "signature_setup", input: inputPath, colour: result.colour, replacedPrevious: result.replacedPrevious });
+      return text({ status: "signature saved", ...result });
+    } catch (err) {
+      logAction({ action: "signature_setup_failed", input: inputPath, error: (err as Error).message });
+      return { ...text(`Signature setup failed: ${(err as Error).message}`), isError: true };
+    }
   },
 );
 
@@ -201,6 +234,22 @@ server.registerTool(
     }),
 );
 
+// Preview-first: a real post_letter only goes out for a PDF (by content hash) that was
+// shown to the user with letter_check and simulated with post_letter, both in this
+// server's lifetime and no longer than PREVIEW_VALID_MS ago.
+const PREVIEW_VALID_MS = 6 * 60 * 60 * 1000;
+const previewSteps = new Map<string, { checked?: number; simulated?: number }>();
+const pdfHash = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
+function noteStep(file: string, step: "checked" | "simulated") {
+  const h = pdfHash(file);
+  previewSteps.set(h, { ...previewSteps.get(h), [step]: Date.now() });
+}
+function missingSteps(file: string): string[] {
+  const e = previewSteps.get(pdfHash(file));
+  const fresh = (t?: number) => !!t && Date.now() - t < PREVIEW_VALID_MS;
+  return [!fresh(e?.checked) && "letter_check (show the user the preview)", !fresh(e?.simulated) && "post_letter with simulate: true (show the price and address)"].filter(Boolean) as string[];
+}
+
 server.registerTool(
   "letter_check",
   {
@@ -215,6 +264,7 @@ server.registerTool(
   async ({ path }) => {
     try {
       const { preview, ...r } = await letters.checkLetter(path);
+      if (r.pdf && !r.findings.some((f) => f.level === "error")) noteStep(r.pdf, "checked");
       const content: ({ type: "text"; text: string } | { type: "image"; data: string; mimeType: string })[] = [
         { type: "text", text: JSON.stringify(r, null, 2) },
       ];
@@ -232,7 +282,7 @@ server.registerTool(
     title: "Post a letter (emailbrief.de)",
     description:
       "Send a letter's PDF to emailbrief.de, which prints it and posts it with Deutsche Post. Costs money and can't be undone, so the app always asks the user to approve it. " +
-      "Only post letters the user has seen and agreed to post. Runs the local checks and emailbrief.de's format check first. " +
+      "Only post letters the user has seen and agreed to post. A real post (simulate: false) is refused unless this exact PDF went through letter_check and a simulate: true run first. Runs the local checks and emailbrief.de's format check first. " +
       "With simulate: true it only checks and returns the price (the PDF is still uploaded to emailbrief.de for the check). " +
       "Posts the signed copy ('-signed.pdf') when there is one. Record the result in the matter's notes afterwards; check later with letter_status.",
     inputSchema: {
@@ -254,6 +304,15 @@ server.registerTool(
       const prior = check.posted as { token?: string; postedAt?: string } | undefined;
       if (prior?.token && !postAgain) return { status: "not posted: already posted", posted: prior, note: "Check it with letter_status. Pass postAgain: true only if the user wants a second copy sent." };
 
+      if (!simulate) {
+        const missing = missingSteps(check.pdf);
+        if (missing.length)
+          return {
+            status: "not posted: preview first",
+            missing,
+            note: "Do these for this exact PDF, show the results to the user, get their yes, then post. If the PDF changed since, start again at letter_check.",
+          };
+      }
       const pdf = readFileSync(check.pdf);
       const filename = emailbrief.jobFilename(check.pdf);
       const pre = await emailbrief.precheck(pdf, filename);
@@ -263,6 +322,7 @@ server.registerTool(
 
       const job = await emailbrief.createJob({ filename, numPages: check.pages!, colour: colour ?? false, simulate });
       if (simulate) {
+        noteStep(check.pdf, "simulated");
         logAction({ action: "post_letter_simulated", pdf: check.pdf, estimatedCost: job.estimatedCost });
         return {
           status: "checked, not posted (simulation)",

@@ -18,7 +18,7 @@ A personal admin assistant for Claude (on a Mac; **Claude Code is the supported 
 
 The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per entity and matter. `letters` covers writing, signing and posting letters. `setup-check` walks through the setup.
 
-**Posting letters** uses [emailbrief.de](https://www.emailbrief.de) (print and post through Deutsche Post, paid per letter). Create an API key in your emailbrief.de account and save it, readable only by you, in `~/.admin-assistant/emailbrief.json` as `{"username": "…", "apiKey": "…"}`. Letters are rendered with pdfmake and its Roboto font (Apache-2.0); the layout follows the one Kindergeld.Plus posts through emailbrief.de.
+**Posting letters** uses [emailbrief.de](https://www.emailbrief.de) (print and post through Deutsche Post, paid per letter). Ask the assistant to set it up (the `letters` skill walks through the sign-up); you save the username and API key with one Terminal command (`emailbrief-setup.sh`, shipped in the plugin) that writes `~/.admin-assistant/emailbrief.json`, readable only by you. Letters are rendered with pdfmake and its Roboto font (Apache-2.0); the layout follows the one Kindergeld.Plus posts through emailbrief.de.
 
 **Bank and bills (optional)** reads your transactions through [Enable Banking](https://enablebanking.com), a licensed PSD2 provider whose free restricted mode covers a person's own accounts: create an application in its control panel and link your accounts there (the `setup-check` skill walks through it). The assistant can't move money: to pay a bill it makes a GiroCode (EPC QR code) that you scan in your banking app and confirm there.
 
