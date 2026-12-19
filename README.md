@@ -39,8 +39,8 @@ Google asks for your confirmation on some actions (for example trashing a file).
                             the GitHub marketplace: one plugin, in plugin/
 plugin/                     the built plugin (npm run build:plugin); committed, installed by users
 .mcp.json                   starts the tool server (from source) in sessions opened in this folder
-.claude/skills/             how the assistant works: admin-assistant, letters, scan-intake, setup-check
-.claude/agents/             workers on smaller models: scan-reader (Haiku), scan-filer (Sonnet)
+.claude/skills/             how the assistant works: admin-assistant, letters, scan-inbox, setup-check
+.claude/agents/             workers on smaller models: scan-reader (Haiku)
 .claude/hooks/, .claude/settings.json
                             approval for send/sign/post, guard for the signature image
 tools/server/src/           TypeScript source of the tool server (Node runs it directly)

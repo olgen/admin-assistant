@@ -261029,7 +261029,7 @@ function jobFilename(pdfPath) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.7.0";
+var VERSION = "0.8.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
