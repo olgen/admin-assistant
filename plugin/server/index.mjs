@@ -234987,7 +234987,7 @@ function isPermissionError(e4) {
   const code = e4?.code;
   return code === "EPERM" || code === "EACCES";
 }
-var PERMISSION_FIX = "macOS doesn't let this app read the synced Google Drive folder, so Drive is used over the internet instead (slower, with a daily limit). To fix: System Settings \u2192 Privacy & Security \u2192 Files & Folders \u2192 Claude \u2192 turn on Google Drive (or allow it when macOS asks), then try again.";
+var PERMISSION_FIX = "macOS doesn't let this app read the synced Google Drive folder, so Drive is used over the internet instead (slower, with a daily limit). To fix: System Settings \u2192 Privacy & Security \u2192 Files & Folders \u2192 the app you are using (Claude, Claude Code or your terminal app; each is listed separately) \u2192 turn on Google Drive (or allow it when macOS asks), then try again.";
 var blocked = null;
 function localDriveProblem() {
   return blocked;
@@ -264484,7 +264484,6 @@ var SCOPES = [
   "https://mail.google.com/",
   // read, send, label; needed for some MCP tools
   "https://www.googleapis.com/auth/drive",
-  "https://www.googleapis.com/auth/calendar",
   "openid",
   "email"
 ];
@@ -265612,6 +265611,14 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.13.1 (2026-12-19)
+
+- Changed: signing in to Google no longer asks for calendar access, which the assistant never used. (If you signed in before, your old sign-in keeps it; sign in again with \`restart\` to drop it.)
+- New: the README says plainly what the assistant can and can't do. It never deletes mail or files, and it asks before anything leaves your computer.
+- Changed: the setup check explains what "main account" means, asks what each of your mail accounts is for, notes your other addresses (such as a credit card's billing address) in your profile, and tells you to expect up to three Google questions per account.
+- Changed: the macOS folder-permission hint now names the right app (Claude, Claude Code or your terminal), because each is allowed separately.
+- Changed: the assistant suggests Sonnet with medium effort for everyday admin work and starts its own sub-sessions on it.
+
 ## 0.13.0 (2026-12-19)
 
 - New: the setup check creates your session tree (Admin Assistant, Inboxes, Entities, Improvements and the sessions below them) in the Claude desktop app's Code tab, after showing it to you.
@@ -265701,6 +265708,14 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.13.1 (2026-12-19)
+
+- Changed: signing in to Google no longer asks for calendar access, which the assistant never used. (If you signed in before, your old sign-in keeps it; sign in again with \`restart\` to drop it.)
+- New: the README says plainly what the assistant can and can't do. It never deletes mail or files, and it asks before anything leaves your computer.
+- Changed: the setup check explains what "main account" means, asks what each of your mail accounts is for, notes your other addresses (such as a credit card's billing address) in your profile, and tells you to expect up to three Google questions per account.
+- Changed: the macOS folder-permission hint now names the right app (Claude, Claude Code or your terminal), because each is allowed separately.
+- Changed: the assistant suggests Sonnet with medium effort for everyday admin work and starts its own sub-sessions on it.
 
 ## 0.13.0 (2026-12-19)
 
@@ -266391,7 +266406,7 @@ function noteLine(rec) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.13.0";
+var VERSION = "0.13.1";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -266629,7 +266644,7 @@ server.registerTool(
   "google_sign_in",
   {
     title: "Sign in to Google",
-    description: "Connect a Google account (Gmail, Drive, Calendar) to the assistant, or add another one: each account the user signs in with is kept, and the first one is the main account (Drive, notes and settings belong to it; see google_accounts). Signing in again with an account already there renews its sign-in. Opens Google's sign-in page in the default browser and returns the link too, in case the right Google account is signed in to another browser. Waits up to two minutes for the user to finish; if they need longer, call it again to keep waiting for the same sign-in. Google shows a warning that the app isn't verified: that is expected (click 'Advanced'/'Go to admin-assistant (unsafe)'), then 'Select all' and 'Continue'.",
+    description: "Connect a Google account (Gmail and Drive) to the assistant, or add another one: each account the user signs in with is kept, and the first one is the main account (Drive, notes and settings belong to it; see google_accounts). Signing in again with an account already there renews its sign-in. Opens Google's sign-in page in the default browser and returns the link too, in case the right Google account is signed in to another browser. Waits up to two minutes for the user to finish; if they need longer, call it again to keep waiting for the same sign-in. Google shows a warning that the app isn't verified: that is expected (click 'Advanced'/'Go to admin-assistant (unsafe)'), then 'Select all' and 'Continue'.",
     inputSchema: {
       openBrowser: external_exports.boolean().optional().describe("Open the link in the default browser when a new sign-in starts. Default true."),
       restart: external_exports.boolean().optional().describe("Start a new sign-in even if one just finished, e.g. to add a second account right after the first. Default false.")

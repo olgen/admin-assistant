@@ -4,6 +4,14 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.13.1 (2026-12-19)
+
+- Changed: signing in to Google no longer asks for calendar access, which the assistant never used. (If you signed in before, your old sign-in keeps it; sign in again with `restart` to drop it.)
+- New: the README says plainly what the assistant can and can't do. It never deletes mail or files, and it asks before anything leaves your computer.
+- Changed: the setup check explains what "main account" means, asks what each of your mail accounts is for, notes your other addresses (such as a credit card's billing address) in your profile, and tells you to expect up to three Google questions per account.
+- Changed: the macOS folder-permission hint now names the right app (Claude, Claude Code or your terminal), because each is allowed separately.
+- Changed: the assistant suggests Sonnet with medium effort for everyday admin work and starts its own sub-sessions on it.
+
 ## 0.13.0 (2026-12-19)
 
 - New: the setup check creates your session tree (Admin Assistant, Inboxes, Entities, Improvements and the sessions below them) in the Claude desktop app's Code tab, after showing it to you.

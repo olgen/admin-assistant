@@ -28,7 +28,7 @@ Entities/<Entity>/01 Legal, 02 Finance, …     a company's own records (compani
 ```
 
 - `entities.md`: read it first in every task; it tells you which entities exist and their exact folder names.
-- `Entities/<Entity>/profile.md`: for a person: name, address, date of birth, preferred sign-off, insurance and customer numbers, people who help them. For a company: legal name, address, register and tax numbers, who signs and in which role, which mail account it writes from. Read it before writing a letter or filling a form for that entity.
+- `Entities/<Entity>/profile.md`: for a person: name, address (and further addresses with their purpose, e.g. a credit card's billing address), mail accounts and what each is for, date of birth, preferred sign-off, insurance and customer numbers, people who help them. For a company: legal name, address, register and tax numbers, who signs and in which role, which mail account it writes from. Read it before writing a letter or filling a form for that entity.
 - `Entities/<Entity>/Matters/<Matter>/notes.md`: one file per ongoing matter (e.g. `Entities/Anna Muster/Matters/AOK/notes.md`, `Entities/Muster GmbH/Matters/Liquidation/notes.md`). The same organisation can be a matter under several entities (the user's own AOK insurance and a company's AOK employer account are two matters). Use this layout:
 
   ```
@@ -41,6 +41,7 @@ Entities/<Entity>/01 Legal, 02 Finance, …     a company's own records (compani
   - 2026-12-18 What happened (letter received / mail sent / signed …), file name
   ```
 
+- **Addresses.** If a letter is addressed to an address the profile doesn't list, ask what it is for and add it under Addresses with its purpose, instead of treating it as a mistake.
 - **Whose is it?** Decide the entity from the addressee or sender of a document (a letter to "Muster GmbH" belongs to that company, not to the person running it). If unclear, ask.
 - Before working on a matter, `notes_list` the entity's `Matters` and read the matching note. If there is none, create it once you know what the matter is. A new entity gets a folder, a `profile.md` and a line in `entities.md`; ask the user before creating one.
 - After every meaningful step (letter read, mail sent, document signed or filed), add a dated line to History and update Status. Keep notes short and factual.
@@ -71,6 +72,8 @@ Admin Assistant                              top: setup, overview, routing; does
 - **Inboxes** starts one session per inbox: `Scans (gdrive)` and `Gmail:<address>` for each account in `google_accounts`. Inbox sessions identify entity and matter for what came in and hand it to the matter session; they don't work on the content.
 - **Entities** starts one session per entity in `entities.md`; each **entity session** starts its matter sessions; **matter sessions** do the work and keep the matter's notes.
 - **Improvements** collects every change to the assistant itself and starts one sub-session per improvement.
+
+**Models.** Start routine sessions (inboxes, entities, matters) on Sonnet with medium effort (`model` of `start_session`); scan reading is done by the Haiku `scan-reader` worker; keep the strongest model for hard legal or tax questions, and ask the user before starting one.
 
 Titles: `Admin Assistant`, `Inboxes`, `Scans (gdrive)`, `Gmail:<address>`, `Entities`, `<Entity>`, `<Matter>` (the tree shows the entity), `Improvements`, `<Improvement>`. A session can't be moved to another parent, so start each one from its parent.
 

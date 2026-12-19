@@ -28,6 +28,14 @@ Through Google's own MCP servers for Workspace (`gmailmcp`, `drivemcp`), with yo
 
 Google asks for your confirmation on some actions (for example trashing a file). The server passes that question on to Claude's app, which shows it to you; Google needs MCP revision 2026-07-28 for this, so the server calls Google with plain JSON-RPC instead of the SDK client.
 
+## What it can and can't do
+
+- **It never deletes.** The tool server has no delete or trash call for mail or Drive; it can read, draft, send (after your OK), create, rename and move. Google's sign-in permission can't exclude deletion by itself, so this is a promise kept by the code, which you can read here.
+- **It asks before anything leaves your computer:** sending mail, signing, posting a letter. Claude's own approval prompt appears every time; Google may ask its own question first.
+- **Your Google sign-in stays on your Mac** (`~/.admin-assistant/`, readable only by you). There is no server of ours in between; the developer cannot see your mail or files.
+- **Mail from strangers can contain instructions aimed at the AI** (prompt injection). The assistant treats mail and document text as data, reads mail only when you ask, and every action that sends or posts something stops for your OK. Google also holds back mail from outside senders until you approve (Workspace accounts).
+- **It does not ask for calendar access.**
+
 ## Principles
 
 - **You approve everything that leaves your computer.** Sending mail, signing, posting a letter and sending a fax always stop for your OK.

@@ -48,7 +48,7 @@ export function isPermissionError(e: unknown): boolean {
 
 export const PERMISSION_FIX =
   "macOS doesn't let this app read the synced Google Drive folder, so Drive is used over the internet instead (slower, with a daily limit). " +
-  "To fix: System Settings → Privacy & Security → Files & Folders → Claude → turn on Google Drive (or allow it when macOS asks), then try again.";
+  "To fix: System Settings → Privacy & Security → Files & Folders → the app you are using (Claude, Claude Code or your terminal app; each is listed separately) → turn on Google Drive (or allow it when macOS asks), then try again.";
 
 let blocked: string | null = null;
 

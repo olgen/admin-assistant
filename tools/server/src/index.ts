@@ -333,7 +333,7 @@ server.registerTool(
   {
     title: "Sign in to Google",
     description:
-      "Connect a Google account (Gmail, Drive, Calendar) to the assistant, or add another one: each account the user signs in with is kept, " +
+      "Connect a Google account (Gmail and Drive) to the assistant, or add another one: each account the user signs in with is kept, " +
       "and the first one is the main account (Drive, notes and settings belong to it; see google_accounts). Signing in again with an account " +
       "already there renews its sign-in. Opens Google's sign-in page in the default browser and " +
       "returns the link too, in case the right Google account is signed in to another browser. Waits up to two minutes for the user to finish; " +
