@@ -265575,6 +265575,7 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 ## 0.12.1 (2026-12-19)
 
 - Setup: if you have no scan folder yet, the setup check now has you create "Document Scans" in the Google Drive app on your phone and pick it when you scan. Without it, scans land at the top of your Drive, where the assistant doesn't look.
+- Setup: the setup check now creates your own entity first and suggests your name from your Google account, so you only confirm or correct it.
 
 ## 0.12.0 (2026-12-19)
 
@@ -265650,6 +265651,7 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 ## 0.12.1 (2026-12-19)
 
 - Setup: if you have no scan folder yet, the setup check now has you create "Document Scans" in the Google Drive app on your phone and pick it when you scan. Without it, scans land at the top of your Drive, where the assistant doesn't look.
+- Setup: the setup check now creates your own entity first and suggests your name from your Google account, so you only confirm or correct it.
 
 ## 0.12.0 (2026-12-19)
 
