@@ -14,10 +14,13 @@ A personal admin assistant for Claude (Cowork and Claude Code, on a Mac): it rea
 | Scans and files | `scans_list`, `drive_read_text`, `drive_download`, `drive_file` (rename, move into an entity's matter), `drive_upload` |
 | Signing | `sign_pdf` (asks first; the signature image is only reachable through this tool) |
 | Letters | `letter_render` (Markdown → DIN 5008 PDF for a window envelope), `letter_check` (format checks and a preview), `post_letter` (prints and posts through emailbrief.de; asks first), `letter_status` |
+| Bank and bills | `bank_sign_in`, `bank_accounts`, `bank_transactions` (read-only, through Enable Banking), `bill_status` (is a bill paid?), `payment_prepare` (a GiroCode to scan and confirm in your banking app; never pays itself) |
 
 The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per entity and matter. `letters` covers writing, signing and posting letters. `setup-check` walks through the setup.
 
 **Posting letters** uses [emailbrief.de](https://www.emailbrief.de) (print and post through Deutsche Post, paid per letter). Create an API key in your emailbrief.de account and save it, readable only by you, in `~/.admin-assistant/emailbrief.json` as `{"username": "…", "apiKey": "…"}`. Letters are rendered with pdfmake and its Roboto font (Apache-2.0); the layout follows the one Kindergeld.Plus posts through emailbrief.de.
+
+**Bank and bills (optional)** reads your transactions through [Enable Banking](https://enablebanking.com), a licensed PSD2 provider whose free restricted mode covers a person's own accounts: create an application in its control panel and link your accounts there (the `setup-check` skill walks through it). The assistant can't move money: to pay a bill it makes a GiroCode (EPC QR code) that you scan in your banking app and confirm there.
 
 ## How it talks to Google
 

@@ -4,6 +4,12 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.11.0 (2026-12-19)
+
+- New: the assistant can read your bank transactions (read-only, through Enable Banking; you set it up once and confirm in your bank's app, for example N26). The setup check walks you through it.
+- New: ask whether a bill is paid. The assistant looks for the payment in your transactions by invoice number, amount and IBAN.
+- New: to pay a bill, the assistant makes a GiroCode (a QR code with payee, IBAN, amount and reference). You scan it in your banking app and confirm there; the assistant itself can never move money. It warns you if the bill looks paid already or the IBAN is new or has changed.
+
 ## 0.10.0 (2026-12-19)
 
 - New: this changelog. The setup check now tells you which version you have and what is new since you last asked.

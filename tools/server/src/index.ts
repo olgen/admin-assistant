@@ -36,6 +36,8 @@ import * as mail from "./mail.ts";
 import * as letters from "./letters.ts";
 import * as emailbrief from "./emailbrief.ts";
 import { whatsNew } from "./changelog.ts";
+import * as bank from "./bank.ts";
+import * as payments from "./payments.ts";
 
 // The version lives in package.json. The plugin build writes it into the bundle
 // (and into plugin.json); run from source, it is read from package.json.
@@ -79,7 +81,7 @@ server.registerTool(
   {
     title: "Assistant diagnostics",
     description:
-      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, and whether letter posting (emailbrief.de) is set up. Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, and which bank accounts it can read. Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -102,6 +104,7 @@ server.registerTool(
       config: readConfig(),
       signatureSetUp: existsSync(SIGNATURE_FILE),
       letterPosting: emailbrief.isConfigured() ? "emailbrief.de set up" : `emailbrief.de not set up (${emailbrief.CREDENTIALS_FILE})`,
+      bank: bank.status(),
       filesDir: FILES_DIR,
       googleDriveFolders: existsSync(cloudStorage)
         ? readdirSync(cloudStorage).filter((d) => d.startsWith("GoogleDrive-"))
@@ -662,6 +665,198 @@ server.registerTool(
       const res = await drive.uploadFile(localPath, folderPath, title);
       logAction({ action: "drive_upload", localPath, ...res });
       return res;
+    }),
+);
+
+// ---------------------------------------------------------------- bank and bills (read-only; nothing here moves money)
+
+const billShape = {
+  payee: z.string().optional().describe("Payee's name as on the invoice."),
+  iban: z.string().optional().describe("Payee's IBAN from the invoice."),
+  amount: z.number().optional().describe("Amount in EUR, e.g. 123.45."),
+  references: z.array(z.string()).optional().describe("Invoice number, customer number, contract number: what the transfer text should contain."),
+  invoiceDate: z.string().optional().describe("Invoice date, YYYY-MM-DD. Transactions more than a week before it are ignored."),
+  dueDate: z.string().optional().describe("Due date, YYYY-MM-DD."),
+  creditorId: z.string().optional().describe("For a direct debit (Lastschrift): the creditor id (Gläubiger-ID)."),
+  mandateReference: z.string().optional().describe("For a direct debit: the mandate reference."),
+};
+
+/** Transactions to check a bill against: from a week before the invoice (or a year back). */
+async function billTransactions(invoiceDate?: string, refresh?: boolean) {
+  const from = invoiceDate ? new Date(Date.parse(invoiceDate) - 7 * 86400_000).toISOString().slice(0, 10) : bank.daysAgo(365);
+  return bank.transactions({ from: from < bank.daysAgo(730) ? bank.daysAgo(730) : from, refresh });
+}
+
+server.registerTool(
+  "bank_sign_in",
+  {
+    title: "Connect a bank account (read-only)",
+    description:
+      "Connect the user's bank account through Enable Banking so the assistant can read transactions (never pay). " +
+      "First call (once): applicationId and privateKeyPath of the user's Enable Banking application (the setup-check skill explains how to create it). " +
+      "Then call with bank (e.g. 'N26', 'Revolut') and country: opens the bank's own consent page; the user confirms with the bank (N26: in the N26 app). " +
+      "Read access lasts up to 180 days; call again to renew. Waits up to two minutes; call again to keep waiting. " +
+      "If the browser ends on a page that isn't the assistant's ('can't connect' or another site), pass that page's full address as redirectedTo.",
+    inputSchema: {
+      applicationId: z.string().optional().describe("Enable Banking application id (setup, once)."),
+      privateKeyPath: z.string().optional().describe("Path of the application's private key (.pem) (setup, once). It is copied into ~/.admin-assistant/bank/."),
+      redirectUrl: z.string().optional().describe("The redirect URL registered for the application. Default: the first registered one, a 127.0.0.1 address preferred."),
+      bank: z.string().optional().describe("Bank name as Enable Banking lists it, e.g. 'N26'."),
+      country: z.string().optional().describe("Bank's country code. Default DE."),
+      psuType: z.enum(["personal", "business"]).optional().describe("Default personal."),
+      redirectedTo: z.string().optional().describe("The full address the browser ended on after the bank's confirmation."),
+      openBrowser: z.boolean().optional().describe("Open the consent page in the default browser. Default true."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  },
+  async ({ applicationId, privateKeyPath, redirectUrl, bank: bankName, country, psuType, redirectedTo, openBrowser }) =>
+    run(async () => {
+      if (redirectedTo) {
+        const r = await bank.finishBankSignIn(redirectedTo);
+        if (r.ok) logAction({ action: "bank_sign_in", bank: r.bank, accounts: r.accounts.length, validUntil: r.validUntil });
+        return r.ok ? { status: "connected", ...r } : { status: "failed", error: r.error };
+      }
+      let app: unknown;
+      if (applicationId || privateKeyPath || redirectUrl) {
+        const id = applicationId ?? (bank.status().applicationId as string | undefined);
+        if (!id) throw new Error("Pass applicationId too.");
+        app = await bank.configure({ applicationId: id, privateKeyPath, redirectUrl });
+        logAction({ action: "bank_configure", applicationId: id });
+      }
+      if (!bankName) return { status: app ? "application saved" : "nothing to do", application: app, bank: bank.status(), next: "Call bank_sign_in with bank (e.g. 'N26') to connect an account." };
+      const recent = bank.lastBankSignIn;
+      if (recent && Date.now() - recent.at < 5 * 60_000 && recent.result.ok && recent.result.bank.toLowerCase().includes(bankName.toLowerCase()))
+        return { status: "connected", ...recent.result, note: "Just connected." };
+      const start = await bank.startBankSignIn({ bank: bankName, country: country ?? "DE", psuType: psuType ?? "personal" });
+      if (start.fresh && openBrowser !== false) spawn("open", [start.url], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+      if (!start.listening)
+        return {
+          status: "waiting",
+          link: start.url,
+          next: "Ask the user to confirm with their bank, then to copy the full address of the page the browser ends on and give it to you; pass it as redirectedTo.",
+        };
+      const result = await Promise.race([start.done, new Promise<null>((r) => setTimeout(() => r(null), 120_000))]);
+      if (!result) return { status: "waiting", link: start.url, next: "Ask the user to finish with the bank, then call bank_sign_in again with the same bank (it keeps waiting)." };
+      if (!result.ok) return { status: "failed", error: result.error };
+      logAction({ action: "bank_sign_in", bank: result.bank, accounts: result.accounts.length, validUntil: result.validUntil });
+      return { status: "connected", ...result };
+    }),
+);
+
+server.registerTool(
+  "bank_accounts",
+  {
+    title: "Connected bank accounts",
+    description: "List the bank accounts the assistant can read, with how many days their consent has left. Read-only.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async () => run(async () => bank.status()),
+);
+
+server.registerTool(
+  "bank_transactions",
+  {
+    title: "Bank transactions",
+    description:
+      "Read transactions of the connected bank accounts, newest first. Amounts going out are negative. Read-only. " +
+      "Results come from a local cache when fetched in the last 6 hours (banks allow only a few reads a day); pass refresh: true only when the user just paid something.",
+    inputSchema: {
+      account: z.string().optional().describe("IBAN, its last digits, or bank name. Default: all connected accounts."),
+      from: z.string().optional().describe("YYYY-MM-DD. Default: 30 days ago."),
+      to: z.string().optional().describe("YYYY-MM-DD. Default: today."),
+      contains: z.string().optional().describe("Only transactions whose payee, IBAN or text contains this (case and spaces ignored)."),
+      limit: z.number().int().min(1).max(500).optional().describe("Default 50."),
+      refresh: z.boolean().optional().describe("Ask the bank even if the cache is fresh."),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  async ({ account, from, to, contains, limit, refresh }) =>
+    run(async () => {
+      const res = await bank.transactions({ account, from: from ?? bank.daysAgo(30), to, refresh });
+      const q = contains ? payments.normRef(contains) : "";
+      const hits = q ? res.transactions.filter((t) => payments.normRef(`${t.counterparty ?? ""} ${t.counterpartyIban ?? ""} ${t.text}`).includes(q)) : res.transactions;
+      return { total: hits.length, transactions: hits.slice(0, limit ?? 50), sources: res.sources };
+    }),
+);
+
+server.registerTool(
+  "bill_status",
+  {
+    title: "Is a bill paid?",
+    description:
+      "Check a bill against the bank transactions: paid (one clear match), ambiguous, possible (weak match) or not_found. " +
+      "Give as much of the bill as you have: amount, references (invoice and customer number), IBAN, payee, invoice date; for a direct debit the creditor id and mandate. Read-only.",
+    inputSchema: { ...billShape, refresh: z.boolean().optional().describe("Ask the bank even if the cache is fresh.") },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  async ({ refresh, ...bill }) =>
+    run(async () => {
+      const { transactions, sources } = await billTransactions(bill.invoiceDate, refresh);
+      const r = payments.matchBill(bill, transactions);
+      return { ...r, checkedTransactions: transactions.length, sources };
+    }),
+);
+
+server.registerTool(
+  "payment_prepare",
+  {
+    title: "Prepare a transfer (GiroCode)",
+    description:
+      "Prepare paying a bill: checks the IBAN, checks whether the bill is already paid (if a bank account is connected), warns about a new or changed IBAN, " +
+      "and makes a GiroCode (EPC QR code) with payee, IBAN, amount and reference. It opens a page with the code and the details; the user scans it in their " +
+      "banking app and confirms the transfer there with the bank's own security step. Moves no money and sends nothing. " +
+      "Take every field from the invoice itself, never from a mail that asks for payment to a new account. Not for bills paid by direct debit.",
+    inputSchema: {
+      payee: z.string().describe("Payee's name as on the invoice (max 70 characters)."),
+      iban: z.string().describe("Payee's IBAN from the invoice."),
+      bic: z.string().optional().describe("BIC, only if the invoice gives one."),
+      amount: z.number().describe("Amount in EUR."),
+      reference: z.string().describe("Transfer text (Verwendungszweck) as the invoice asks for it, e.g. 'Rechnung 2026-1234 Kundennr. 55501'. Max 140 characters."),
+      references: z.array(z.string()).optional().describe("Numbers to look for when checking whether it's paid already. Default: the words of reference."),
+      invoiceDate: z.string().optional().describe("YYYY-MM-DD."),
+      dueDate: z.string().optional().describe("YYYY-MM-DD."),
+      bill: z.string().optional().describe("The bill's file name or Drive path, shown on the page."),
+      evenIfPaid: z.boolean().optional().describe("Make the code although a matching payment was found (the user said it wasn't this bill)."),
+      open: z.boolean().optional().describe("Open the page on screen. Default true."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  async ({ payee, iban, bic, amount, reference, references, invoiceDate, dueDate, bill: billName, evenIfPaid, open }) =>
+    run(async () => {
+      payments.epcPayload({ name: payee, iban, bic, amount, reference }); // validate first
+      const warnings: string[] = [];
+      let paidCheck: unknown = "no bank account connected: not checked";
+      if (bank.accounts().some((a) => !a.expired)) {
+        try {
+          const { transactions } = await billTransactions(invoiceDate);
+          const refs = references ?? reference.split(/[\s,;:]+/).filter((w) => /\d/.test(w) && w.length >= 4);
+          const r = payments.matchBill({ payee, iban, amount, references: refs, invoiceDate, dueDate }, transactions);
+          paidCheck = { status: r.status, candidates: r.candidates.map((c) => ({ ...c.tx, score: c.score, reasons: c.reasons })) };
+          if (r.status === "paid" && !evenIfPaid)
+            return { status: "already paid", match: { ...r.match!.tx, reasons: r.match!.reasons }, note: "No code made. If the user says this is a different bill, call again with evenIfPaid: true." };
+          if (r.status === "ambiguous" || r.status === "possible") warnings.push("A payment that might be this bill was found; check it before paying again.");
+          const h = payments.payeeHistory(iban, payee, transactions);
+          if (h.otherIbansForThisName.length)
+            warnings.push(`Earlier payments to "${payee}" went to another IBAN (${h.otherIbansForThisName.join(", ")}). A changed IBAN is a common fraud: confirm it with the payee by phone before paying.`);
+          else if (!h.paymentsToThisIban) warnings.push("No earlier payment to this IBAN: check it against the invoice.");
+        } catch (err) {
+          paidCheck = `not checked: ${(err as Error).message}`;
+        }
+      }
+      if (dueDate && dueDate < new Date().toISOString().slice(0, 10)) warnings.push(`The due date ${dueDate} has passed.`);
+      const out = await payments.renderGiroCode({ name: payee, iban, bic, amount, reference }, { dueDate, bill: billName, warnings });
+      if (open !== false) spawn("open", [out.page], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+      logAction({ action: "payment_prepared", payee, iban: payments.normIban(iban), amount, reference: out.remittance, bill: billName, page: out.page });
+      return {
+        status: "code ready",
+        transfer: { payee, iban: payments.formatIban(iban), bic, amount, reference: out.remittance, dueDate },
+        warnings,
+        paidCheck,
+        page: out.page,
+        png: out.png,
+        next: "Show the user payee, IBAN, amount and reference and any warnings. They scan the code in their banking app and confirm there. Afterwards, bill_status (with refresh: true once the bank has booked it) confirms the payment; note it in the matter.",
+      };
     }),
 );
 

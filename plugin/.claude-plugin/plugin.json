@@ -1,6 +1,6 @@
 {
   "name": "admin-assistant",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Personal admin assistant: mail, scans, filing, notes, signing and letters. Every outbound action asks first.",
   "author": {
     "name": "admin-assistant contributors"

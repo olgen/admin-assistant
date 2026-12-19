@@ -1,0 +1,234 @@
+// Bills: is a bill already paid (matched against bank transactions), and a
+// prefilled transfer for the user to confirm in their own banking app.
+//
+// Nothing here moves money. payment_prepare makes an EPC QR code ("GiroCode",
+// EPC069-12): the user scans it in the banking app (N26, Revolut, any German
+// bank), checks the transfer there and confirms it with the bank's own
+// security step. That confirmation is the approval; the model never has it.
+
+import QRCode from "qrcode";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { FILES_DIR } from "./store.ts";
+import type { Tx } from "./bank.ts";
+
+export const PAYMENTS_DIR = join(FILES_DIR, "payments");
+
+// ---------------------------------------------------------------- IBAN
+
+export function normIban(iban: string): string {
+  return iban.replace(/\s+/g, "").toUpperCase();
+}
+
+/** ISO 13616 check: country code, check digits, mod 97. */
+export function ibanValid(iban: string): boolean {
+  const s = normIban(iban);
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return false;
+  if (s.startsWith("DE") && s.length !== 22) return false;
+  return mod97(s.slice(4) + s.slice(0, 4)) === 1;
+}
+
+export function formatIban(iban: string): string {
+  return normIban(iban).replace(/(.{4})/g, "$1 ").trim();
+}
+
+/** ISO 11649 creditor reference ("RF…"), which goes into the structured reference field. */
+function isCreditorReference(ref: string): boolean {
+  const s = ref.replace(/\s+/g, "").toUpperCase();
+  if (!/^RF\d{2}[A-Z0-9]{1,21}$/.test(s)) return false;
+  return mod97(s.slice(4) + s.slice(0, 4)) === 1;
+}
+
+function mod97(s: string): number {
+  let rem = 0;
+  for (const ch of s) {
+    const v = /\d/.test(ch) ? ch : String(ch.charCodeAt(0) - 55);
+    for (const d of v) rem = (rem * 10 + Number(d)) % 97;
+  }
+  return rem;
+}
+
+// ---------------------------------------------------------------- EPC QR code
+
+export type Transfer = {
+  name: string;
+  iban: string;
+  bic?: string;
+  amount: number;
+  /** Invoice number, customer number or creditor reference: what goes in "Verwendungszweck". */
+  reference: string;
+};
+
+/** The EPC QR payload (version 002, UTF-8, SEPA credit transfer). Throws on data a bank app would reject. */
+export function epcPayload(t: Transfer): { payload: string; remittance: string; structured: boolean } {
+  const name = t.name.trim().replace(/\s+/g, " ");
+  if (!name) throw new Error("The payee's name is missing.");
+  if (name.length > 70) throw new Error(`The payee's name is longer than 70 characters: shorten it (as on the invoice).`);
+  const iban = normIban(t.iban);
+  if (!ibanValid(iban)) throw new Error(`${t.iban} isn't a valid IBAN (check digits don't match). Check it against the invoice.`);
+  const bic = (t.bic ?? "").replace(/\s+/g, "").toUpperCase();
+  if (bic && !/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic)) throw new Error(`${t.bic} isn't a valid BIC.`);
+  if (!(t.amount >= 0.01 && t.amount <= 999999999.99)) throw new Error("The amount must be between 0.01 and 999,999,999.99 EUR.");
+  const amount = `EUR${t.amount.toFixed(2)}`;
+  const ref = t.reference.trim().replace(/\s+/g, " ");
+  if (!ref) throw new Error("The reference (Verwendungszweck) is missing: use the invoice or customer number the invoice asks for.");
+  const structured = isCreditorReference(ref);
+  if (!structured && ref.length > 140) throw new Error("The reference is longer than 140 characters.");
+  const lines = ["BCD", "002", "1", "SCT", bic, name, iban, amount, "", structured ? ref.replace(/\s+/g, "").toUpperCase() : "", structured ? "" : ref];
+  const payload = lines.join("\n");
+  if (Buffer.byteLength(payload, "utf8") > 331) throw new Error("The transfer data is too long for a GiroCode (331 bytes): shorten the reference.");
+  return { payload, remittance: ref, structured };
+}
+
+function slug(s: string) {
+  return s.replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/\s+/g, " ").trim().slice(0, 60) || "payment";
+}
+
+function escapeHtml(s: string) {
+  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+}
+
+/** Write the GiroCode as PNG (to scan from a screenshot or photo) and as a page with the transfer details. */
+export async function renderGiroCode(t: Transfer, opts: { dueDate?: string; bill?: string; warnings: string[] }) {
+  const { payload, remittance } = epcPayload(t);
+  mkdirSync(PAYMENTS_DIR, { recursive: true, mode: 0o700 });
+  const base = join(PAYMENTS_DIR, `${new Date().toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)}`);
+  const qr = { errorCorrectionLevel: "M" as const, margin: 4 };
+  await QRCode.toFile(`${base}.png`, payload, { ...qr, type: "png", width: 600 });
+  const svg = await QRCode.toString(payload, { ...qr, type: "svg" });
+  const rows: [string, string][] = [
+    ["Payee", t.name],
+    ["IBAN", formatIban(t.iban)],
+    ...(t.bic ? [["BIC", t.bic] as [string, string]] : []),
+    ["Amount", `${t.amount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR`],
+    ["Reference", remittance],
+    ...(opts.dueDate ? [["Due", opts.dueDate] as [string, string]] : []),
+    ...(opts.bill ? [["Bill", opts.bill] as [string, string]] : []),
+  ];
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Transfer to ${escapeHtml(t.name)}</title>
+<style>body{font:16px -apple-system,system-ui,sans-serif;max-width:640px;margin:32px auto;padding:0 16px;color:#111}
+.qr{width:320px;height:320px}table{border-collapse:collapse;margin:16px 0}td{padding:6px 12px 6px 0;vertical-align:top}
+td:first-child{color:#666}.warn{background:#fff4d6;border:1px solid #e6c35c;padding:10px 12px;border-radius:6px;margin:8px 0}
+p.note{color:#444}</style></head><body>
+<h2>Transfer to ${escapeHtml(t.name)}</h2>
+${opts.warnings.map((w) => `<div class="warn">${escapeHtml(w)}</div>`).join("\n")}
+<div class="qr">${svg}</div>
+<table>${rows.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td><b>${escapeHtml(v)}</b></td></tr>`).join("")}</table>
+<p class="note">Scan this code in your banking app (N26: Transfer → scan the code; most German banking apps: "GiroCode" or "Foto-Überweisung").
+Check payee, IBAN, amount and reference against the invoice before you confirm. The bank then checks the payee's name against the IBAN.</p>
+</body></html>`;
+  writeFileSync(`${base}.html`, html);
+  return { png: `${base}.png`, page: `${base}.html`, payload, remittance };
+}
+
+// ---------------------------------------------------------------- matching bills to transactions
+
+export type Bill = {
+  payee?: string;
+  iban?: string;
+  amount?: number;
+  references?: string[];
+  invoiceDate?: string;
+  dueDate?: string;
+  /** For a direct debit: the creditor's SEPA creditor id (Gläubiger-ID) and the mandate reference. */
+  creditorId?: string;
+  mandateReference?: string;
+};
+
+export function normRef(s: string): string {
+  return s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+const LEGAL_FORMS = new Set(["gmbh", "mbh", "ag", "kg", "ug", "ohg", "ev", "se", "co", "und", "the", "ltd", "inc", "bank", "deutschland", "germany", "haftungsbeschrankt"]);
+
+function nameTokens(s: string): Set<string> {
+  return new Set(
+    s
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3 && !LEGAL_FORMS.has(w)),
+  );
+}
+
+function sameName(a?: string, b?: string): boolean {
+  if (!a || !b) return false;
+  const ta = nameTokens(a);
+  for (const w of nameTokens(b)) if (ta.has(w)) return true;
+  return false;
+}
+
+export type Candidate = { tx: Tx; score: number; reasons: string[] };
+
+function scoreTx(bill: Bill, tx: Tx): Candidate | null {
+  if (tx.amount >= 0) return null; // only money going out
+  if (bill.invoiceDate && tx.date && tx.date < shiftDay(bill.invoiceDate, -7)) return null;
+  const text = normRef(tx.text);
+  const reasons: string[] = [];
+  let score = 0;
+  let strong = false;
+  const refs = [...new Set((bill.references ?? []).map(normRef).filter((r) => r.length >= 4))];
+  const hits = refs.filter((r) => text.includes(r));
+  if (hits.length) {
+    score += 3 + Math.min(hits.length - 1, 1);
+    strong = true;
+    reasons.push(`reference ${hits.join(", ")} in the transfer text`);
+  }
+  for (const [label, v] of [["creditor id", bill.creditorId], ["mandate", bill.mandateReference]] as const) {
+    if (v && normRef(v).length >= 4 && text.includes(normRef(v))) {
+      score += 3;
+      strong = true;
+      reasons.push(`${label} ${v}`);
+    }
+  }
+  if (bill.amount !== undefined && Math.abs(Math.abs(tx.amount) - bill.amount) < 0.005) {
+    score += 2;
+    strong = true;
+    reasons.push("same amount");
+  }
+  if (bill.iban && tx.counterpartyIban && normIban(bill.iban) === normIban(tx.counterpartyIban)) {
+    score += 2;
+    reasons.push("same IBAN");
+  } else if (sameName(bill.payee, tx.counterparty)) {
+    score += 1;
+    reasons.push(`payee name "${tx.counterparty}"`);
+  }
+  if (!strong || score < 2) return null;
+  return { tx, score, reasons };
+}
+
+function shiftDay(day: string, days: number): string {
+  return new Date(Date.parse(day) + days * 86400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * paid: one clear match (score ≥ 4, well ahead of the next).
+ * ambiguous: several equally good matches. possible: a weak match (amount or reference alone).
+ */
+export function matchBill(bill: Bill, txs: Tx[]) {
+  const cands = txs
+    .map((t) => scoreTx(bill, t))
+    .filter((c): c is Candidate => !!c)
+    .sort((a, b) => b.score - a.score || b.tx.date.localeCompare(a.tx.date));
+  const [best, next] = cands;
+  let status: "paid" | "ambiguous" | "possible" | "not_found";
+  if (!best) status = "not_found";
+  else if (best.score >= 4 && (!next || best.score - next.score >= 2)) status = "paid";
+  else if (best.score >= 4) status = "ambiguous";
+  else status = "possible";
+  return { status, match: status === "paid" ? best : undefined, candidates: cands.slice(0, 5) };
+}
+
+/** What earlier payments say about a payee: seen this IBAN before? Paid the same name to another IBAN? */
+export function payeeHistory(iban: string, payee: string, txs: Tx[]) {
+  const want = normIban(iban);
+  const out = txs.filter((t) => t.amount < 0 && t.counterpartyIban);
+  const toIban = out.filter((t) => normIban(t.counterpartyIban!) === want);
+  const sameNameOtherIban = out.filter((t) => normIban(t.counterpartyIban!) !== want && sameName(payee, t.counterparty));
+  return {
+    paymentsToThisIban: toIban.length,
+    lastPaymentToThisIban: toIban[0] ? { date: toIban[0].date, amount: toIban[0].amount, name: toIban[0].counterparty } : undefined,
+    otherIbansForThisName: [...new Set(sameNameOtherIban.map((t) => formatIban(t.counterpartyIban!)))],
+  };
+}
