@@ -696,11 +696,11 @@ server.registerTool(
       "First call (once): applicationId and privateKeyPath of the user's Enable Banking application (the setup-check skill explains how to create it). " +
       "Then call with bank (e.g. 'N26', 'Revolut') and country: opens the bank's own consent page; the user confirms with the bank (N26: in the N26 app). " +
       "Read access lasts up to 180 days; call again to renew. Waits up to two minutes; call again to keep waiting. " +
-      "If the browser ends on a page that isn't the assistant's ('can't connect' or another site), pass that page's full address as redirectedTo.",
+      "After the bank's confirmation the browser ends on 'This site can't be reached' (https://localhost/…): pass that page's full address as redirectedTo.",
     inputSchema: {
       applicationId: z.string().optional().describe("Enable Banking application id (setup, once)."),
       privateKeyPath: z.string().optional().describe("Path of the application's private key (.pem) (setup, once). It is copied into ~/.admin-assistant/bank/."),
-      redirectUrl: z.string().optional().describe("The redirect URL registered for the application. Default: the first registered one, a 127.0.0.1 address preferred."),
+      redirectUrl: z.string().optional().describe("The redirect URL registered for the application, normally https://localhost/bank-callback. Default: the first registered one."),
       bank: z.string().optional().describe("Bank name as Enable Banking lists it, e.g. 'N26'."),
       country: z.string().optional().describe("Bank's country code. Default DE."),
       psuType: z.enum(["personal", "business"]).optional().describe("Default personal."),
@@ -733,7 +733,9 @@ server.registerTool(
         return {
           status: "waiting",
           link: start.url,
-          next: "Ask the user to confirm with their bank, then to copy the full address of the page the browser ends on and give it to you; pass it as redirectedTo.",
+          next:
+            "Ask the user to confirm with their bank. The browser then ends on \"This site can't be reached\" (expected): they copy the full address from the address bar " +
+            "and give it to you; pass it as redirectedTo, soon (the code expires within minutes).",
         };
       const result = await Promise.race([start.done, new Promise<null>((r) => setTimeout(() => r(null), 120_000))]);
       if (!result) return { status: "waiting", link: start.url, next: "Ask the user to finish with the bank, then call bank_sign_in again with the same bank (it keeps waiting)." };

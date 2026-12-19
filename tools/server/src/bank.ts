@@ -9,12 +9,12 @@
 //
 // Kept in ~/.admin-assistant/bank/ (mode 600): enablebanking.json (application
 // id, redirect URL), enablebanking.pem (private key), sessions.json (bank
-// consents and their accounts), transactions/<account>.json (a cache, so the
+// consents and their accounts), pending.json (a sign-in waiting for the bank), transactions/<account>.json (a cache, so the
 // bank isn't asked more often than needed; PSD2 allows few unattended calls a day).
 
 import { createHash, createSign, randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { STATE_DIR } from "./store.ts";
 
@@ -23,6 +23,8 @@ const CONFIG_FILE = join(BANK_DIR, "enablebanking.json");
 const KEY_FILE = join(BANK_DIR, "enablebanking.pem");
 const SESSIONS_FILE = join(BANK_DIR, "sessions.json");
 const TX_DIR = join(BANK_DIR, "transactions");
+/** The sign-in waiting for the bank's answer, so the answer can be given to a restarted tool server. */
+const PENDING_FILE = join(BANK_DIR, "pending.json");
 const API = "https://api.enablebanking.com";
 /** Transactions fetched within this time are served from the cache. */
 const CACHE_MS = 6 * 3600_000;
@@ -239,6 +241,7 @@ export async function startBankSignIn(opts: { bank: string; country: string; psu
   }
 
   pending = entry;
+  writePrivate(PENDING_FILE, JSON.stringify({ state, bank, startedAt: new Date().toISOString() }));
   const timer = setTimeout(() => finish({ ok: false, error: "timed out after 15 minutes" }), WAIT_MS);
   done.then((result) => (lastBankSignIn = { at: Date.now(), result }));
   done.finally(() => {
@@ -251,8 +254,25 @@ export async function startBankSignIn(opts: { bank: string; country: string; psu
 
 /** Finish the waiting sign-in with the address the browser was sent back to. */
 export async function finishBankSignIn(redirectedTo: string): Promise<BankSignInResult> {
-  if (!pending) return { ok: false, error: "No bank sign-in is waiting. Start one with bank_sign_in." };
-  return complete(new URL(redirectedTo));
+  let url: URL;
+  try {
+    url = new URL(redirectedTo.trim());
+  } catch {
+    return { ok: false, error: "That isn't a web address. Copy the whole address from the browser's address bar." };
+  }
+  if (!pending) {
+    // Started by an earlier tool server (e.g. before a new session): its state is on disk.
+    const saved = readJson<{ state: string; bank: Aspsp; startedAt: string } | null>(PENDING_FILE, null);
+    if (!saved || Date.now() - Date.parse(saved.startedAt) > WAIT_MS)
+      return { ok: false, error: "No bank sign-in is waiting (or it is older than 15 minutes). Start a new one with bank_sign_in and bank." };
+    let finish!: (r: BankSignInResult) => void;
+    const done = new Promise<BankSignInResult>((resolve) => (finish = resolve));
+    pending = { url: "", state: saved.state, bank: saved.bank, listening: false, done, finish };
+    done.then((result) => (lastBankSignIn = { at: Date.now(), result }));
+  }
+  const r = await complete(url);
+  if (r.ok || !/state mismatch/.test(r.error)) pending = null;
+  return r;
 }
 
 async function complete(url: URL): Promise<BankSignInResult> {
@@ -272,6 +292,7 @@ async function complete(url: URL): Promise<BankSignInResult> {
     }
   }
   entry.finish(result);
+  if (result.ok) rmSync(PENDING_FILE, { force: true });
   return result;
 }
 

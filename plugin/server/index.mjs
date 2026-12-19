@@ -265740,13 +265740,14 @@ function whatsNew(current) {
 // tools/server/src/bank.ts
 import { createHash as createHash3, createSign, randomBytes as randomBytes2 } from "node:crypto";
 import { createServer as createServer2 } from "node:http";
-import { chmodSync as chmodSync2, existsSync as existsSync10, mkdirSync as mkdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync10 } from "node:fs";
+import { chmodSync as chmodSync2, existsSync as existsSync10, mkdirSync as mkdirSync8, readFileSync as readFileSync10, rmSync, writeFileSync as writeFileSync10 } from "node:fs";
 import { join as join9 } from "node:path";
 var BANK_DIR = join9(STATE_DIR, "bank");
 var CONFIG_FILE2 = join9(BANK_DIR, "enablebanking.json");
 var KEY_FILE = join9(BANK_DIR, "enablebanking.pem");
 var SESSIONS_FILE = join9(BANK_DIR, "sessions.json");
 var TX_DIR = join9(BANK_DIR, "transactions");
+var PENDING_FILE = join9(BANK_DIR, "pending.json");
 var API2 = "https://api.enablebanking.com";
 var CACHE_MS = 6 * 36e5;
 var WAIT_MS2 = 15 * 6e4;
@@ -265888,6 +265889,7 @@ async function startBankSignIn(opts) {
     entry.listening = true;
   }
   pending2 = entry;
+  writePrivate(PENDING_FILE, JSON.stringify({ state, bank, startedAt: (/* @__PURE__ */ new Date()).toISOString() }));
   const timer = setTimeout(() => finish({ ok: false, error: "timed out after 15 minutes" }), WAIT_MS2);
   done.then((result) => lastBankSignIn = { at: Date.now(), result });
   done.finally(() => {
@@ -265898,8 +265900,24 @@ async function startBankSignIn(opts) {
   return { url: auth2.url, done, listening: entry.listening, fresh: true, bank: bank.name };
 }
 async function finishBankSignIn(redirectedTo) {
-  if (!pending2) return { ok: false, error: "No bank sign-in is waiting. Start one with bank_sign_in." };
-  return complete(new URL(redirectedTo));
+  let url2;
+  try {
+    url2 = new URL(redirectedTo.trim());
+  } catch {
+    return { ok: false, error: "That isn't a web address. Copy the whole address from the browser's address bar." };
+  }
+  if (!pending2) {
+    const saved = readJson(PENDING_FILE, null);
+    if (!saved || Date.now() - Date.parse(saved.startedAt) > WAIT_MS2)
+      return { ok: false, error: "No bank sign-in is waiting (or it is older than 15 minutes). Start a new one with bank_sign_in and bank." };
+    let finish;
+    const done = new Promise((resolve3) => finish = resolve3);
+    pending2 = { url: "", state: saved.state, bank: saved.bank, listening: false, done, finish };
+    done.then((result) => lastBankSignIn = { at: Date.now(), result });
+  }
+  const r = await complete(url2);
+  if (r.ok || !/state mismatch/.test(r.error)) pending2 = null;
+  return r;
 }
 async function complete(url2) {
   const entry = pending2;
@@ -265918,6 +265936,7 @@ async function complete(url2) {
     }
   }
   entry.finish(result);
+  if (result.ok) rmSync(PENDING_FILE, { force: true });
   return result;
 }
 function saveSession(s, bank) {
@@ -266735,11 +266754,11 @@ server.registerTool(
   "bank_sign_in",
   {
     title: "Connect a bank account (read-only)",
-    description: "Connect the user's bank account through Enable Banking so the assistant can read transactions (never pay). First call (once): applicationId and privateKeyPath of the user's Enable Banking application (the setup-check skill explains how to create it). Then call with bank (e.g. 'N26', 'Revolut') and country: opens the bank's own consent page; the user confirms with the bank (N26: in the N26 app). Read access lasts up to 180 days; call again to renew. Waits up to two minutes; call again to keep waiting. If the browser ends on a page that isn't the assistant's ('can't connect' or another site), pass that page's full address as redirectedTo.",
+    description: "Connect the user's bank account through Enable Banking so the assistant can read transactions (never pay). First call (once): applicationId and privateKeyPath of the user's Enable Banking application (the setup-check skill explains how to create it). Then call with bank (e.g. 'N26', 'Revolut') and country: opens the bank's own consent page; the user confirms with the bank (N26: in the N26 app). Read access lasts up to 180 days; call again to renew. Waits up to two minutes; call again to keep waiting. After the bank's confirmation the browser ends on 'This site can't be reached' (https://localhost/\u2026): pass that page's full address as redirectedTo.",
     inputSchema: {
       applicationId: external_exports.string().optional().describe("Enable Banking application id (setup, once)."),
       privateKeyPath: external_exports.string().optional().describe("Path of the application's private key (.pem) (setup, once). It is copied into ~/.admin-assistant/bank/."),
-      redirectUrl: external_exports.string().optional().describe("The redirect URL registered for the application. Default: the first registered one, a 127.0.0.1 address preferred."),
+      redirectUrl: external_exports.string().optional().describe("The redirect URL registered for the application, normally https://localhost/bank-callback. Default: the first registered one."),
       bank: external_exports.string().optional().describe("Bank name as Enable Banking lists it, e.g. 'N26'."),
       country: external_exports.string().optional().describe("Bank's country code. Default DE."),
       psuType: external_exports.enum(["personal", "business"]).optional().describe("Default personal."),
@@ -266772,7 +266791,7 @@ server.registerTool(
       return {
         status: "waiting",
         link: start.url,
-        next: "Ask the user to confirm with their bank, then to copy the full address of the page the browser ends on and give it to you; pass it as redirectedTo."
+        next: `Ask the user to confirm with their bank. The browser then ends on "This site can't be reached" (expected): they copy the full address from the address bar and give it to you; pass it as redirectedTo, soon (the code expires within minutes).`
       };
     const result = await Promise.race([start.done, new Promise((r) => setTimeout(() => r(null), 12e4))]);
     if (!result) return { status: "waiting", link: start.url, next: "Ask the user to finish with the bank, then call bank_sign_in again with the same bank (it keeps waiting)." };
