@@ -50,7 +50,7 @@ For each entity/matter you just filed into, look for more of its scans in the in
 Skip this step if this session is itself that matter's session.
 
 Otherwise, for each entity/matter that received documents:
-1. Find its session: `list_sessions` and look for the title `<Entity> / <Matter>`.
+1. Find its session: `list_sessions`, find the entity session (title `<Entity>`), then the session titled `<Matter>` whose `startedBy` is that entity session's id. Matter titles repeat across entities (AOK), so don't match by title alone.
 2. If it doesn't exist, find the entity session (title `<Entity>`) and message it to start the matter session; if there is no entity session either, start it (title `<Entity>`, folder `Entities/<Entity>`) and ask it to start the matter session. Session briefs follow the "Sessions: one tree" section of the `admin-assistant` skill.
 3. Message the matter session (via its entity session if you had to have it started) with the handover:
 

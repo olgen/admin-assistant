@@ -56,7 +56,7 @@ Admin Assistant                 top: setup, overview across entities, routing
 ├── Improvements                changes to the assistant itself (code, skills, workers); one sub-session per improvement
 │   └── <improvement>           e.g. Letters, Pay bills
 ├── <Entity>                    one per entity, e.g. Thunder Labs: its profile, records and matters
-│   └── <Entity> / <Matter>     one per matter, e.g. Thunder Labs / Liquidation: the work on that matter
+│   └── <Matter>                one per matter, e.g. Liquidation under Thunder Labs: the work on that matter
 └── …
 ```
 
@@ -65,7 +65,7 @@ Admin Assistant                 top: setup, overview across entities, routing
 - **Improvements** collects every change to the assistant itself and starts one sub-session per improvement; finished ones report back to it.
 - **Entity sessions** start their matter sessions; **matter sessions** do the work and keep the matter's notes.
 
-When the user asks for work on a matter, continue in that matter's session if there is one (message it; `list_sessions` finds it by title), otherwise have the entity session start it (start the entity session first if needed). Titles: `Scan Inbox`, `Improvements`, `<Entity>`, `<Entity> / <Matter>`. Each session's brief names its folder (`Entities/<Entity>` or `Entities/<Entity>/Matters/<Matter>`) and tells it to read `entities.md`, the entity's `profile.md` and the matter's `notes.md` first. Notes, not session history, are the memory: write findings into the notes before a session ends its turn.
+When the user asks for work on a matter, continue in that matter's session if there is one (message it; find it with `list_sessions`: the entity session by its title, then the session titled `<Matter>` that it started (`startedBy` is the entity session's id). Matter titles repeat across entities, e.g. AOK, so never pick a matter session by title alone), otherwise have the entity session start it (start the entity session first if needed). Titles: `Scan Inbox`, `Improvements`, `<Entity>`, and just `<Matter>` for matter sessions (the tree shows the entity). Each session's brief names its folder (`Entities/<Entity>` or `Entities/<Entity>/Matters/<Matter>`) and tells it to read `entities.md`, the entity's `profile.md` and the matter's `notes.md` first. Notes, not session history, are the memory: write findings into the notes before a session ends its turn.
 
 ## Files
 
