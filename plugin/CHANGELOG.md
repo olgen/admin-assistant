@@ -4,6 +4,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.15.0 (2026-12-21)
+
+- New: say "report a problem" (or "I have an idea") and the assistant writes a short report for the developer, without your personal details, and shows it to you. After your yes it files it on GitHub, with your assistant's version. You need a free GitHub account and the GitHub command-line tool; the setup check helps you install it (including the short code you type into the browser to log in). Without it, you get a link with the report filled in.
+
 ## 0.14.0 (2026-12-21)
 
 - New: you can set up your signature yourself. The setup check opens a blank page in Preview, shows you how to sign it with your Mac's camera (or trackpad), and turns it into a transparent, pen-blue signature for signing letters. No programming needed.

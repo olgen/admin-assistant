@@ -41,6 +41,7 @@ import * as emailbrief from "./emailbrief.ts";
 import { whatsNew, updateStatus } from "./changelog.ts";
 import * as bank from "./bank.ts";
 import * as payments from "./payments.ts";
+import * as feedback from "./feedback.ts";
 
 // The version lives in package.json. The plugin build writes it into the bundle
 // (and into plugin.json); run from source, it is read from package.json.
@@ -84,7 +85,7 @@ server.registerTool(
   {
     title: "Assistant diagnostics",
     description:
-      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, and which bank accounts it can read. Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -111,6 +112,7 @@ server.registerTool(
         ? "emailbrief.de set up"
         : { status: `emailbrief.de not set up (${emailbrief.CREDENTIALS_FILE})`, saveCredentialsCommand: emailbrief.setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
       bank: bank.status(),
+      githubCli: await feedback.githubCliStatus(),
       filesDir: FILES_DIR,
       googleDriveFolders:
         canRead(cloudStorage) === true
@@ -642,6 +644,32 @@ server.registerTool(
         logAction({ action: "send_mail_draft_failed", draftId, ...summary, error: (err as Error).message });
         throw err;
       }
+    }),
+);
+
+// ---------------------------------------------------------------- reporting problems
+
+server.registerTool(
+  "send_issue_report",
+  {
+    title: "Report a problem or idea to the developer",
+    description:
+      `File a GitHub issue on ${feedback.REPO} with the GitHub CLI (gh), logged in as the user; the issue is public. Follow the report-problem skill: ` +
+      "write the report from the session, leave out personal data (names, addresses, account numbers, mail and letter contents), show the user the exact title and text, and call this only after they agree. " +
+      "The plugin version ('Seen in') and the app are added at the end. The app always asks the user to approve the call. " +
+      "Without gh (or not logged in) nothing is filed and the result has a prefilled link for the user to open instead.",
+    inputSchema: {
+      title: z.string().min(5).max(120).describe("Short title, e.g. 'Setup misses a scan folder with a different name'."),
+      body: z.string().min(10).max(6000).describe("Markdown: what happened (or the idea), what the user expected, steps and error text. No personal data."),
+      app: z.enum(["Claude Code", "Cowork", "other"]).optional().describe("The app this session runs in."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  },
+  async ({ title, body, app }) =>
+    run(async () => {
+      const res = await feedback.fileIssue({ title, body, app, version: VERSION });
+      logAction({ action: "send_issue_report", title, ...res });
+      return res;
     }),
 );
 

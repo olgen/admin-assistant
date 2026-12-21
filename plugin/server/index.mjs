@@ -175508,9 +175508,9 @@ var require_fontkit = __commonJS({
         var i3 = 0;
         var point = 0;
         while (i3 < count) {
-          var run2 = stream2.readUInt8();
-          var runCount = (run2 & POINT_RUN_COUNT_MASK) + 1;
-          var fn5 = run2 & POINTS_ARE_WORDS ? stream2.readUInt16 : stream2.readUInt8;
+          var run3 = stream2.readUInt8();
+          var runCount = (run3 & POINT_RUN_COUNT_MASK) + 1;
+          var fn5 = run3 & POINTS_ARE_WORDS ? stream2.readUInt16 : stream2.readUInt8;
           for (var j = 0; j < runCount && i3 < count; j++) {
             point += fn5.call(stream2);
             points[i3++] = point;
@@ -175523,12 +175523,12 @@ var require_fontkit = __commonJS({
         var i3 = 0;
         var deltas = new Int16Array(count);
         while (i3 < count) {
-          var run2 = stream2.readUInt8();
-          var runCount = (run2 & DELTA_RUN_COUNT_MASK) + 1;
-          if (run2 & DELTAS_ARE_ZERO) {
+          var run3 = stream2.readUInt8();
+          var runCount = (run3 & DELTA_RUN_COUNT_MASK) + 1;
+          if (run3 & DELTAS_ARE_ZERO) {
             i3 += runCount;
           } else {
-            var fn5 = run2 & DELTAS_ARE_WORDS ? stream2.readInt16BE : stream2.readInt8;
+            var fn5 = run3 & DELTAS_ARE_WORDS ? stream2.readInt16BE : stream2.readInt8;
             for (var j = 0; j < runCount && i3 < count; j++) {
               deltas[i3++] = fn5.call(stream2);
             }
@@ -180485,15 +180485,15 @@ udieresis     yacute         thorn          ydieresis`.split(/\s+/);
         }
       }
       layoutRun(text2, features) {
-        const run2 = this.font.layout(text2, features);
-        for (let i2 = 0; i2 < run2.positions.length; i2++) {
-          const position = run2.positions[i2];
+        const run3 = this.font.layout(text2, features);
+        for (let i2 = 0; i2 < run3.positions.length; i2++) {
+          const position = run3.positions[i2];
           for (let key in position) {
             position[key] *= this.scale;
           }
-          position.advanceWidth = run2.glyphs[i2].advanceWidth * this.scale;
+          position.advanceWidth = run3.glyphs[i2].advanceWidth * this.scale;
         }
-        return run2;
+        return run3;
       }
       layoutCached(text2) {
         if (!this.layoutCache) {
@@ -180503,9 +180503,9 @@ udieresis     yacute         thorn          ydieresis`.split(/\s+/);
         if (cached4 = this.layoutCache[text2]) {
           return cached4;
         }
-        const run2 = this.layoutRun(text2);
-        this.layoutCache[text2] = run2;
-        return run2;
+        const run3 = this.layoutRun(text2);
+        this.layoutCache[text2] = run3;
+        return run3;
       }
       layout(text2, features, onlyWidth) {
         if (features) {
@@ -180519,12 +180519,12 @@ udieresis     yacute         thorn          ydieresis`.split(/\s+/);
         while (index <= text2.length) {
           var needle;
           if (index === text2.length && last3 < index || (needle = text2.charAt(index), [" ", "	"].includes(needle))) {
-            const run2 = this.layoutCached(text2.slice(last3, ++index));
+            const run3 = this.layoutCached(text2.slice(last3, ++index));
             if (!onlyWidth) {
-              glyphs = glyphs.concat(run2.glyphs);
-              positions = positions.concat(run2.positions);
+              glyphs = glyphs.concat(run3.glyphs);
+              positions = positions.concat(run3.positions);
             }
-            advanceWidth += run2.advanceWidth;
+            advanceWidth += run3.advanceWidth;
             last3 = index;
           } else {
             index++;
@@ -211064,8 +211064,8 @@ function emoji() {
 }
 var ipv4 = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/;
 var ipv6 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/;
-var mac = (delimiter) => {
-  const escapedDelim = escapeRegex(delimiter ?? ":");
+var mac = (delimiter2) => {
+  const escapedDelim = escapeRegex(delimiter2 ?? ":");
   return new RegExp(`^(?:[0-9A-F]{2}${escapedDelim}){5}[0-9A-F]{2}$|^(?:[0-9a-f]{2}${escapedDelim}){5}[0-9a-f]{2}$`);
 };
 var cidrv4 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
@@ -226098,7 +226098,7 @@ function visit(schema, fnOrHandlers) {
     return h ? h(node2, rewritten) : node2;
   };
   const cache = /* @__PURE__ */ new Map();
-  function run2(s) {
+  function run3(s) {
     const cached4 = cache.get(s);
     if (cached4 === RESOLVING) {
       return new $ZodLazy({
@@ -226124,21 +226124,21 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newShape = {};
         for (const k4 of keys) {
-          const mapped = run2(oldShape[k4]);
+          const mapped = run3(oldShape[k4]);
           if (mapped !== oldShape[k4])
             changed = true;
           newShape[k4] = mapped;
         }
         let newCatchall = def.catchall;
         if (def.catchall) {
-          newCatchall = run2(def.catchall);
+          newCatchall = run3(def.catchall);
           if (newCatchall !== def.catchall)
             changed = true;
         }
         return changed ? clone(s, { ...def, shape: newShape, catchall: newCatchall }) : s;
       }
       case "array": {
-        const mapped = run2(def.element);
+        const mapped = run3(def.element);
         return mapped === def.element ? s : clone(s, { ...def, element: mapped });
       }
       case "tuple": {
@@ -226146,14 +226146,14 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newItems = [];
         for (const item of oldItems) {
-          const mapped = run2(item);
+          const mapped = run3(item);
           if (mapped !== item)
             changed = true;
           newItems.push(mapped);
         }
         let newRest = def.rest;
         if (def.rest) {
-          newRest = run2(def.rest);
+          newRest = run3(def.rest);
           if (newRest !== def.rest)
             changed = true;
         }
@@ -226161,12 +226161,12 @@ function visit(schema, fnOrHandlers) {
       }
       case "record":
       case "map": {
-        const newKey = run2(def.keyType);
-        const newVal = run2(def.valueType);
+        const newKey = run3(def.keyType);
+        const newVal = run3(def.valueType);
         return newKey === def.keyType && newVal === def.valueType ? s : clone(s, { ...def, keyType: newKey, valueType: newVal });
       }
       case "set": {
-        const newVal = run2(def.valueType);
+        const newVal = run3(def.valueType);
         return newVal === def.valueType ? s : clone(s, { ...def, valueType: newVal });
       }
       case "union": {
@@ -226174,7 +226174,7 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newOptions = [];
         for (const opt of oldOptions) {
-          const mapped = run2(opt);
+          const mapped = run3(opt);
           if (mapped !== opt)
             changed = true;
           newOptions.push(mapped);
@@ -226182,8 +226182,8 @@ function visit(schema, fnOrHandlers) {
         return changed ? clone(s, { ...def, options: newOptions }) : s;
       }
       case "intersection": {
-        const newLeft = run2(def.left);
-        const newRight = run2(def.right);
+        const newLeft = run3(def.left);
+        const newRight = run3(def.right);
         return newLeft === def.left && newRight === def.right ? s : clone(s, { ...def, left: newLeft, right: newRight });
       }
       case "optional":
@@ -226195,23 +226195,23 @@ function visit(schema, fnOrHandlers) {
       case "nonoptional":
       case "promise":
       case "success": {
-        const newInner = run2(def.innerType);
+        const newInner = run3(def.innerType);
         return newInner === def.innerType ? s : clone(s, { ...def, innerType: newInner });
       }
       case "pipe": {
-        const newIn = run2(def.in);
-        const newOut = run2(def.out);
+        const newIn = run3(def.in);
+        const newOut = run3(def.out);
         return newIn === def.in && newOut === def.out ? s : clone(s, { ...def, in: newIn, out: newOut });
       }
       case "function": {
-        const newInput = run2(def.input);
-        const newOutput = run2(def.output);
+        const newInput = run3(def.input);
+        const newOutput = run3(def.output);
         return newInput === def.input && newOutput === def.output ? s : clone(s, { ...def, input: newInput, output: newOutput });
       }
       case "lazy": {
         const original = def.getter;
         const { _cachedInner, ...rest } = def;
-        return clone(s, { ...rest, getter: () => run2(original()) });
+        return clone(s, { ...rest, getter: () => run3(original()) });
       }
       // A leaf by choice: `parts` are regex fragments, not data positions.
       case "template_literal":
@@ -226242,7 +226242,7 @@ function visit(schema, fnOrHandlers) {
       }
     }
   }
-  return run2(schema);
+  return run3(schema);
 }
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
@@ -234867,7 +234867,7 @@ var StdioServerTransport = class {
 };
 
 // tools/server/src/index.ts
-import { existsSync as existsSync13, readFileSync as readFileSync13, readdirSync as readdirSync3, unlinkSync } from "node:fs";
+import { existsSync as existsSync14, readFileSync as readFileSync13, readdirSync as readdirSync3, unlinkSync } from "node:fs";
 import { createHash as createHash4 } from "node:crypto";
 
 // tools/server/src/local.ts
@@ -235091,7 +235091,7 @@ function localPathOf(id) {
 
 // tools/server/src/index.ts
 import { homedir as homedir4, hostname as hostname3, platform, release, userInfo } from "node:os";
-import { join as join12 } from "node:path";
+import { join as join13 } from "node:path";
 
 // node_modules/culori/src/rgb/parseNumber.js
 var parseNumber = (color, len) => {
@@ -265795,6 +265795,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.15.0 (2026-12-21)
+
+- New: say "report a problem" (or "I have an idea") and the assistant writes a short report for the developer, without your personal details, and shows it to you. After your yes it files it on GitHub, with your assistant's version. You need a free GitHub account and the GitHub command-line tool; the setup check helps you install it (including the short code you type into the browser to log in). Without it, you get a link with the report filled in.
+
 ## 0.14.0 (2026-12-21)
 
 - New: you can set up your signature yourself. The setup check opens a blank page in Preview, shows you how to sign it with your Mac's camera (or trackpad), and turns it into a transparent, pen-blue signature for signing letters. No programming needed.
@@ -265900,6 +265904,10 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.15.0 (2026-12-21)
+
+- New: say "report a problem" (or "I have an idea") and the assistant writes a short report for the developer, without your personal details, and shows it to you. After your yes it files it on GitHub, with your assistant's version. You need a free GitHub account and the GitHub command-line tool; the setup check helps you install it (including the short code you type into the browser to log in). Without it, you get a link with the report filled in.
 
 ## 0.14.0 (2026-12-21)
 
@@ -266658,13 +266666,68 @@ function noteLine(rec) {
   return `- ${rec.paid?.date ?? (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} Paid ${amt} EUR to ${rec.payee}, "${rec.reference}"${rec.bill ? ` (${rec.bill})` : ""}: ${how}.`;
 }
 
+// tools/server/src/feedback.ts
+import { execFile } from "node:child_process";
+import { existsSync as existsSync13 } from "node:fs";
+import { delimiter, join as join12 } from "node:path";
+import { promisify } from "node:util";
+var run = promisify(execFile);
+var REPO = "olgen/admin-assistant";
+var ISSUES_NEW = `https://github.com/${REPO}/issues/new`;
+function findBinary(name) {
+  const dirs = [...(process.env.PATH ?? "").split(delimiter), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"];
+  for (const d of dirs) {
+    if (d && existsSync13(join12(d, name))) return join12(d, name);
+  }
+  return null;
+}
+async function githubCliStatus() {
+  const gh = findBinary("gh");
+  const homebrew = !!findBinary("brew");
+  const status2 = { installed: !!gh, loggedIn: false, login: null, homebrew, path: gh };
+  if (gh) {
+    try {
+      const { stdout } = await run(gh, ["api", "user", "--jq", ".login"], { timeout: 8e3 });
+      status2.login = stdout.trim() || null;
+      status2.loggedIn = !!status2.login;
+    } catch {
+    }
+  }
+  if (!status2.loggedIn) status2.setup = "setup-check skill: 'GitHub CLI' step";
+  return status2;
+}
+function fullBody(r) {
+  const footer = [`Seen in: ${r.version}`, r.app ? `App: ${r.app}` : null].filter(Boolean).join(" \xB7 ");
+  return `${r.body.trim()}
+
+---
+${footer}
+_Filed from the admin assistant (report-problem)._`;
+}
+function prefilledIssueUrl(r) {
+  const url2 = `${ISSUES_NEW}?${new URLSearchParams({ title: r.title, body: fullBody(r) })}`;
+  return url2.length <= 7500 ? url2 : `${ISSUES_NEW}?${new URLSearchParams({ title: r.title, body: fullBody({ ...r, body: r.body.slice(0, 4e3) + "\n\u2026" }) })}`;
+}
+async function fileIssue(r) {
+  const cli = await githubCliStatus();
+  if (!cli.installed || !cli.loggedIn || !cli.path) {
+    return {
+      status: "not filed",
+      reason: !cli.installed ? "The GitHub CLI (gh) isn't installed." : "The GitHub CLI (gh) isn't logged in.",
+      openThisLink: prefilledIssueUrl(r)
+    };
+  }
+  const { stdout } = await run(cli.path, ["issue", "create", "-R", REPO, "--title", r.title, "--body", fullBody(r)], { timeout: 3e4 });
+  return { status: "filed", url: stdout.trim().split("\n").pop() ?? "", as: cli.login };
+}
+
 // tools/server/src/index.ts
-var VERSION = "0.14.0";
+var VERSION = "0.15.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
 }
-async function run(fn5) {
+async function run2(fn5) {
   try {
     return text(await fn5());
   } catch (err2) {
@@ -266688,12 +266751,12 @@ server.registerTool(
   "assistant_diagnostics",
   {
     title: "Assistant diagnostics",
-    description: "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, and which bank accounts it can read. Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+    description: "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
   async () => {
-    const cloudStorage = join12(homedir4(), "Library", "CloudStorage");
+    const cloudStorage = join13(homedir4(), "Library", "CloudStorage");
     return text({
       server: { name: "admin-assistant", version: VERSION },
       whatsNew: whatsNew(VERSION),
@@ -266710,9 +266773,10 @@ server.registerTool(
       canReadHome: canRead(homedir4()),
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
       config: readConfig(),
-      signatureSetUp: existsSync13(SIGNATURE_FILE),
+      signatureSetUp: existsSync14(SIGNATURE_FILE),
       letterPosting: isConfigured() ? "emailbrief.de set up" : { status: `emailbrief.de not set up (${CREDENTIALS_FILE})`, saveCredentialsCommand: setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
       bank: status(),
+      githubCli: await githubCliStatus(),
       filesDir: FILES_DIR,
       googleDriveFolders: canRead(cloudStorage) === true ? readdirSync3(cloudStorage).filter((d) => d.startsWith("GoogleDrive-")) : canRead(cloudStorage),
       localDrive: (() => {
@@ -266793,7 +266857,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
   },
-  async ({ path, content }) => run(async () => {
+  async ({ path, content }) => run2(async () => {
     const r = await renderToFiles(path, content, SIGNATURE_FILE);
     logAction({ action: "letter_render", source: r.paths.source, rendered: r.rendered });
     if (!r.rendered) return { status: "not rendered: fix the errors in the source", source: r.paths.source, findings: r.findings };
@@ -266860,7 +266924,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }
   },
-  async ({ path, simulate, colour, allowUnsigned, postAgain }) => run(async () => {
+  async ({ path, simulate, colour, allowUnsigned, postAgain }) => run2(async () => {
     const paths = letterPaths(path);
     const check2 = await checkLetter(path);
     const errors = check2.findings.filter((f3) => f3.level === "error");
@@ -266929,7 +266993,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
-  async ({ path, token: token2 }) => run(async () => {
+  async ({ path, token: token2 }) => run2(async () => {
     let paths;
     let post;
     if (path) {
@@ -266956,7 +267020,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
-  async ({ openBrowser, restart }) => run(async () => {
+  async ({ openBrowser, restart }) => run2(async () => {
     if (!restart && lastSignIn && Date.now() - lastSignIn.at < 15 * 6e4) {
       const r = lastSignIn.result;
       return r.ok ? { status: "signed in", email: r.email, scopes: r.scopes, note: "Already done; pass restart: true to sign in again or add another account." } : { status: "failed", error: r.error, note: "Pass restart: true to try again." };
@@ -266989,7 +267053,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
   },
-  async ({ action, account }) => run(async () => {
+  async ({ action, account }) => run2(async () => {
     if (action === "set_main") {
       const email3 = resolveAccount(account ?? "");
       setMainAccount(email3);
@@ -267022,7 +267086,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
   },
-  async ({ scanFolderName }) => run(() => setupDrive(scanFolderName))
+  async ({ scanFolderName }) => run2(() => setupDrive(scanFolderName))
 );
 var NOTES_HELP = `Notes are the assistant's long-term memory: markdown files in the user's Drive folder "${ASSISTANT_FOLDER}". Paths are relative to it, e.g. 'entities.md', 'Entities/Anna Muster/profile.md', 'Entities/Anna Muster/Matters/AOK/notes.md'. Layout: Entities/<entity>/profile.md and Entities/<entity>/Matters/<matter>/notes.md. If Google Drive for desktop has this folder on the computer, notes are read and written there (and synced); otherwise through the Drive connector.`;
 server.registerTool(
@@ -267033,7 +267097,7 @@ server.registerTool(
     inputSchema: { path: external_exports.string().optional().describe("Folder path, e.g. 'Entities' or 'Entities/Anna Muster/Matters'. Default: top level.") },
     annotations: { readOnlyHint: true, openWorldHint: true }
   },
-  async ({ path }) => run(() => notesList(path ?? ""))
+  async ({ path }) => run2(() => notesList(path ?? ""))
 );
 server.registerTool(
   "notes_read",
@@ -267043,7 +267107,7 @@ server.registerTool(
     inputSchema: { path: external_exports.string().describe("Note path, e.g. 'Entities/Anna Muster/Matters/AOK/notes.md'.") },
     annotations: { readOnlyHint: true, openWorldHint: true }
   },
-  async ({ path }) => run(() => notesRead(path))
+  async ({ path }) => run2(() => notesRead(path))
 );
 server.registerTool(
   "notes_write",
@@ -267056,7 +267120,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
   },
-  async ({ path, content }) => run(() => notesWrite(path, content))
+  async ({ path, content }) => run2(() => notesWrite(path, content))
 );
 server.registerTool(
   "mail_search",
@@ -267071,7 +267135,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: true, openWorldHint: true }
   },
-  async ({ query, pageSize, pageToken, account }) => run(() => mailSearch(query, pageSize ?? 20, pageToken, account))
+  async ({ query, pageSize, pageToken, account }) => run2(() => mailSearch(query, pageSize ?? 20, pageToken, account))
 );
 server.registerTool(
   "mail_read_thread",
@@ -267081,7 +267145,7 @@ server.registerTool(
     inputSchema: { threadId: external_exports.string(), account: external_exports.string().optional().describe("The account the thread belongs to (from mail_search). Default: the main account.") },
     annotations: { readOnlyHint: true, openWorldHint: true }
   },
-  async ({ threadId, account }) => run(() => mailReadThread(threadId, account))
+  async ({ threadId, account }) => run2(() => mailReadThread(threadId, account))
 );
 server.registerTool(
   "mail_save_attachments",
@@ -267095,7 +267159,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
-  async ({ messageId, attachments, account }) => run(() => mailSaveAttachments(messageId, attachments, account))
+  async ({ messageId, attachments, account }) => run2(() => mailSaveAttachments(messageId, attachments, account))
 );
 server.registerTool(
   "mail_create_draft",
@@ -267114,7 +267178,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
-  async (d) => run(async () => {
+  async (d) => run2(async () => {
     const res = await mailCreateDraft(d);
     logAction({ action: "mail_create_draft", from: res.from, draftId: res.draftId, to: d.to, cc: d.cc, subject: d.subject, attachments: res.attachments });
     return { status: "draft saved, not sent", ...res };
@@ -267131,7 +267195,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }
   },
-  async ({ draftId, account }) => run(async () => {
+  async ({ draftId, account }) => run2(async () => {
     const summary = await mailDraftSummary(draftId, account).catch(() => ({}));
     try {
       const res = await mailSendDraft(draftId, account);
@@ -267141,6 +267205,24 @@ server.registerTool(
       logAction({ action: "send_mail_draft_failed", draftId, ...summary, error: err2.message });
       throw err2;
     }
+  })
+);
+server.registerTool(
+  "send_issue_report",
+  {
+    title: "Report a problem or idea to the developer",
+    description: `File a GitHub issue on ${REPO} with the GitHub CLI (gh), logged in as the user; the issue is public. Follow the report-problem skill: write the report from the session, leave out personal data (names, addresses, account numbers, mail and letter contents), show the user the exact title and text, and call this only after they agree. The plugin version ('Seen in') and the app are added at the end. The app always asks the user to approve the call. Without gh (or not logged in) nothing is filed and the result has a prefilled link for the user to open instead.`,
+    inputSchema: {
+      title: external_exports.string().min(5).max(120).describe("Short title, e.g. 'Setup misses a scan folder with a different name'."),
+      body: external_exports.string().min(10).max(6e3).describe("Markdown: what happened (or the idea), what the user expected, steps and error text. No personal data."),
+      app: external_exports.enum(["Claude Code", "Cowork", "other"]).optional().describe("The app this session runs in.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }
+  },
+  async ({ title, body, app }) => run2(async () => {
+    const res = await fileIssue({ title, body, app, version: VERSION });
+    logAction({ action: "send_issue_report", title, ...res });
+    return res;
   })
 );
 server.registerTool(
@@ -267155,7 +267237,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: true, openWorldHint: true }
   },
-  async (opts) => run(() => scansList(opts))
+  async (opts) => run2(() => scansList(opts))
 );
 server.registerTool(
   "drive_read_text",
@@ -267169,7 +267251,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: true, openWorldHint: true }
   },
-  async ({ fileId, maxChars, fromChar }) => run(() => readFileText(fileId, maxChars ?? 2e4, fromChar ?? 0))
+  async ({ fileId, maxChars, fromChar }) => run2(() => readFileText(fileId, maxChars ?? 2e4, fromChar ?? 0))
 );
 server.registerTool(
   "drive_download",
@@ -267179,7 +267261,7 @@ server.registerTool(
     inputSchema: { fileId: external_exports.string() },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
-  async ({ fileId }) => run(() => downloadFile(fileId))
+  async ({ fileId }) => run2(() => downloadFile(fileId))
 );
 var fileItem = external_exports.object({
   fileId: external_exports.string(),
@@ -267196,7 +267278,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
-  async ({ items }) => run(async () => {
+  async ({ items }) => run2(async () => {
     const res = await fileDriveItems(items);
     for (const r of res.results) logAction({ action: r.ok ? "drive_file" : "drive_file_failed", ...r });
     return res;
@@ -267214,7 +267296,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
-  async ({ localPath, folderPath, title }) => run(async () => {
+  async ({ localPath, folderPath, title }) => run2(async () => {
     const res = await uploadFile(localPath, folderPath, title);
     logAction({ action: "drive_upload", localPath, ...res });
     return res;
@@ -267251,7 +267333,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
-  async ({ applicationId, privateKeyPath, redirectUrl, bank: bankName, country, psuType, redirectedTo, openBrowser }) => run(async () => {
+  async ({ applicationId, privateKeyPath, redirectUrl, bank: bankName, country, psuType, redirectedTo, openBrowser }) => run2(async () => {
     if (redirectedTo) {
       const r = await finishBankSignIn(redirectedTo);
       if (r.ok) logAction({ action: "bank_sign_in", bank: r.bank, accounts: r.accounts.length, validUntil: r.validUntil });
@@ -267292,7 +267374,7 @@ server.registerTool(
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
-  async () => run(async () => status())
+  async () => run2(async () => status())
 );
 server.registerTool(
   "bank_transactions",
@@ -267309,7 +267391,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: true, openWorldHint: true }
   },
-  async ({ account, from, to, contains, limit, refresh: refresh2 }) => run(async () => {
+  async ({ account, from, to, contains, limit, refresh: refresh2 }) => run2(async () => {
     const res = await transactions({ account, from: from ?? daysAgo(30), to, refresh: refresh2 });
     const q2 = contains ? normRef(contains) : "";
     const hits = q2 ? res.transactions.filter((t) => normRef(`${t.counterparty ?? ""} ${t.counterpartyIban ?? ""} ${t.text}`).includes(q2)) : res.transactions;
@@ -267324,7 +267406,7 @@ server.registerTool(
     inputSchema: { ...billShape, refresh: external_exports.boolean().optional().describe("Ask the bank even if the cache is fresh.") },
     annotations: { readOnlyHint: true, openWorldHint: true }
   },
-  async ({ refresh: refresh2, ...bill }) => run(async () => {
+  async ({ refresh: refresh2, ...bill }) => run2(async () => {
     const { transactions: transactions2, sources } = await billTransactions(bill.invoiceDate, refresh2);
     const r = matchBill(bill, transactions2);
     return { ...r, checkedTransactions: transactions2.length, sources };
@@ -267351,7 +267433,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
   },
-  async ({ payee, iban: iban3, bic, amount, reference, references, invoiceDate, dueDate, bill: billName, matter, evenIfPaid, open: open2 }) => run(async () => {
+  async ({ payee, iban: iban3, bic, amount, reference, references, invoiceDate, dueDate, bill: billName, matter, evenIfPaid, open: open2 }) => run2(async () => {
     epcPayload({ name: payee, iban: iban3, bic, amount, reference });
     const refs = references ?? reference.split(/[\s,;:]+/).filter((w) => /\d/.test(w) && w.length >= 4);
     const warnings = [];
@@ -267406,7 +267488,7 @@ server.registerTool(
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
-  async ({ paymentId, transactionId, markPaidWithoutProof, cancel, refresh: refresh2 }) => run(async () => {
+  async ({ paymentId, transactionId, markPaidWithoutProof, cancel, refresh: refresh2 }) => run2(async () => {
     const ledger = readLedger();
     const list = paymentId ? ledger.filter((p4) => p4.id === paymentId) : ledger.filter((p4) => p4.status === "open");
     if (paymentId && !list.length) throw new Error(`No prepared payment ${paymentId}. Open ones: ${ledger.filter((p4) => p4.status === "open").map((p4) => p4.id).join(", ") || "none"}.`);

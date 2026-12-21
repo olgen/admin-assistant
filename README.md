@@ -93,6 +93,10 @@ claude plugin update admin-assistant@admin-assistant
 
 Then start a **new session** (or restart Claude Code): a running session keeps the old version. What each version brought is in [CHANGELOG.md](CHANGELOG.md); ask the assistant "what's new?" to hear it.
 
+## Reporting problems and ideas
+
+Say **"report a problem"** in a session. Claude writes a short report without personal details, shows it to you, and after your yes files it as an issue in this repository with the GitHub CLI (`gh`, set up in the setup check; needs a free GitHub account). Without `gh` you get a link to GitHub's "new issue" page with the report filled in. The developer approves each issue before work starts; fixes arrive with the next update.
+
 ## Run from a checkout (development)
 
 1. `git clone` the repository, then `npm install` in it. Needs Node 22.18 or newer.
