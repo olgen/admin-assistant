@@ -29,8 +29,8 @@ function compareVersions(a: string, b: string): number {
 }
 
 /** The changelog's version sections ("## 0.9.2 (date)"), newest first; "Unreleased" is left out. */
-function sections(): { version: string; text: string }[] {
-  return changelogText()
+function sections(source: string = changelogText()): { version: string; text: string }[] {
+  return source
     .split(/^## /m)
     .slice(1)
     .map((s) => ({ version: s.split(/[\s(]/, 1)[0], text: "## " + s.trim() }))
@@ -63,4 +63,74 @@ export function whatsNew(current: string) {
     changes: fresh.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
     changelog: "https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md",
   };
+}
+
+const UPDATE_FILE = join(STATE_DIR, "update-check.json");
+const LATEST_URL = "https://raw.githubusercontent.com/olgen/admin-assistant/main/package.json";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The newest version on GitHub (cached for a day); null when offline or unreadable. */
+async function latestVersion(): Promise<string | null> {
+  try {
+    if (existsSync(UPDATE_FILE)) {
+      const c = JSON.parse(readFileSync(UPDATE_FILE, "utf8"));
+      if (typeof c.latest === "string" && Date.now() - Date.parse(c.checkedAt) < DAY_MS) return c.latest;
+    }
+  } catch {
+    // Unreadable cache: ask again.
+  }
+  try {
+    const res = await fetch(LATEST_URL, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return null;
+    const latest = (await res.json()).version;
+    if (typeof latest !== "string" || !/^\d+\.\d+\.\d+$/.test(latest)) return null;
+    try {
+      mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
+      writeFileSync(UPDATE_FILE, JSON.stringify({ latest, checkedAt: new Date().toISOString() }) + "\n", { mode: 0o600 });
+    } catch {
+      // Not cached; the next call asks again.
+    }
+    return latest;
+  } catch {
+    return null; // offline: say nothing
+  }
+}
+
+/**
+ * Whether a newer version is on GitHub (only the public package.json is fetched,
+ * nothing about the user is sent), with the commands to update in Claude Code.
+ */
+export async function updateStatus(current: string) {
+  const latest = await latestVersion();
+  if (!latest) return { checked: false, available: false, current };
+  if (compareVersions(latest, current) <= 0) return { checked: true, available: false, current, latest };
+  return {
+    checked: true,
+    available: true,
+    current,
+    latest,
+    commandsClaudeCode: [
+      "claude plugin marketplace update admin-assistant",
+      "claude plugin update admin-assistant@admin-assistant",
+    ],
+    note: "Run both commands in a terminal (or let the assistant run them, with the user's yes). The update only takes effect in a NEW session: start a new session or restart Claude Code afterwards. In Cowork, use the marketplace's update button instead (hard to find; if it doesn't help, remove and re-add the marketplace).",
+    changesSinceCurrent: await changesAfter(current, latest),
+  };
+}
+
+/** Changelog lines of the versions after `current`, from the public changelog on GitHub. */
+async function changesAfter(current: string, latest: string): Promise<string> {
+  const fallback = "See the changelog: https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md";
+  try {
+    const res = await fetch(LATEST_URL.replace("package.json", "CHANGELOG.md"), { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return fallback;
+    return (
+      sections(await res.text())
+        .filter((s) => compareVersions(s.version, current) > 0 && compareVersions(s.version, latest) <= 0)
+        .map((s) => s.text)
+        .join("\n\n") || fallback
+    );
+  } catch {
+    return fallback;
+  }
 }

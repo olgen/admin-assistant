@@ -2990,7 +2990,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve3.call(this, root, ref);
+      let _sch = resolve4.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a4 = root.localRefs) === null || _a4 === void 0 ? void 0 : _a4[ref];
         const { schemaId } = this.opts;
@@ -3017,7 +3017,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve3(root, ref) {
+    function resolve4(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3881,7 +3881,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve3(baseURI, relativeURI, options) {
+    function resolve4(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -4272,7 +4272,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize: normalize2,
-      resolve: resolve3,
+      resolve: resolve4,
       resolveComponent,
       equal,
       serialize,
@@ -177608,7 +177608,7 @@ var require_lib2 = __commonJS({
     };
     var async = function async2(file2, callback) {
       data = void 0;
-      new Promise(function(resolve3, reject) {
+      new Promise(function(resolve4, reject) {
         if (!file2) {
           reject(new Error("\u2753File not found."));
         }
@@ -177621,11 +177621,11 @@ var require_lib2 = __commonJS({
                 var buf = buffer.slice(SOIMarkerLength);
                 data = {};
                 APPnHandler(buf);
-                resolve3(data);
+                resolve4(data);
               } else if (isTiff(buffer)) {
                 data = {};
                 EXIFHandler(buffer, false);
-                resolve3(data);
+                resolve4(data);
               } else {
                 reject(new Error("\u{1F631}Unsupport file type."));
               }
@@ -200889,18 +200889,18 @@ var require_dist2 = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/can-promise.js
+// node_modules/qrcode/lib/can-promise.js
 var require_can_promise = __commonJS({
-  "../../../node_modules/qrcode/lib/can-promise.js"(exports, module) {
+  "node_modules/qrcode/lib/can-promise.js"(exports, module) {
     module.exports = function() {
       return typeof Promise === "function" && Promise.prototype && Promise.prototype.then;
     };
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/utils.js
+// node_modules/qrcode/lib/core/utils.js
 var require_utils3 = __commonJS({
-  "../../../node_modules/qrcode/lib/core/utils.js"(exports) {
+  "node_modules/qrcode/lib/core/utils.js"(exports) {
     var toSJISFunction;
     var CODEWORDS_COUNT = [
       0,
@@ -200977,9 +200977,9 @@ var require_utils3 = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/error-correction-level.js
+// node_modules/qrcode/lib/core/error-correction-level.js
 var require_error_correction_level = __commonJS({
-  "../../../node_modules/qrcode/lib/core/error-correction-level.js"(exports) {
+  "node_modules/qrcode/lib/core/error-correction-level.js"(exports) {
     exports.L = { bit: 1 };
     exports.M = { bit: 0 };
     exports.Q = { bit: 3 };
@@ -201022,9 +201022,9 @@ var require_error_correction_level = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/bit-buffer.js
+// node_modules/qrcode/lib/core/bit-buffer.js
 var require_bit_buffer = __commonJS({
-  "../../../node_modules/qrcode/lib/core/bit-buffer.js"(exports, module) {
+  "node_modules/qrcode/lib/core/bit-buffer.js"(exports, module) {
     function BitBuffer() {
       this.buffer = [];
       this.length = 0;
@@ -201057,9 +201057,9 @@ var require_bit_buffer = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/bit-matrix.js
+// node_modules/qrcode/lib/core/bit-matrix.js
 var require_bit_matrix = __commonJS({
-  "../../../node_modules/qrcode/lib/core/bit-matrix.js"(exports, module) {
+  "node_modules/qrcode/lib/core/bit-matrix.js"(exports, module) {
     function BitMatrix(size) {
       if (!size || size < 1) {
         throw new Error("BitMatrix size must be defined and greater than 0");
@@ -201086,9 +201086,9 @@ var require_bit_matrix = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/alignment-pattern.js
+// node_modules/qrcode/lib/core/alignment-pattern.js
 var require_alignment_pattern = __commonJS({
-  "../../../node_modules/qrcode/lib/core/alignment-pattern.js"(exports) {
+  "node_modules/qrcode/lib/core/alignment-pattern.js"(exports) {
     var getSymbolSize = require_utils3().getSymbolSize;
     exports.getRowColCoords = function getRowColCoords(version2) {
       if (version2 === 1) return [];
@@ -201121,9 +201121,9 @@ var require_alignment_pattern = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/finder-pattern.js
+// node_modules/qrcode/lib/core/finder-pattern.js
 var require_finder_pattern = __commonJS({
-  "../../../node_modules/qrcode/lib/core/finder-pattern.js"(exports) {
+  "node_modules/qrcode/lib/core/finder-pattern.js"(exports) {
     var getSymbolSize = require_utils3().getSymbolSize;
     var FINDER_PATTERN_SIZE = 7;
     exports.getPositions = function getPositions(version2) {
@@ -201140,9 +201140,9 @@ var require_finder_pattern = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/mask-pattern.js
+// node_modules/qrcode/lib/core/mask-pattern.js
 var require_mask_pattern = __commonJS({
-  "../../../node_modules/qrcode/lib/core/mask-pattern.js"(exports) {
+  "node_modules/qrcode/lib/core/mask-pattern.js"(exports) {
     exports.Patterns = {
       PATTERN000: 0,
       PATTERN001: 1,
@@ -201282,9 +201282,9 @@ var require_mask_pattern = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/error-correction-code.js
+// node_modules/qrcode/lib/core/error-correction-code.js
 var require_error_correction_code = __commonJS({
-  "../../../node_modules/qrcode/lib/core/error-correction-code.js"(exports) {
+  "node_modules/qrcode/lib/core/error-correction-code.js"(exports) {
     var ECLevel = require_error_correction_level();
     var EC_BLOCKS_TABLE = [
       // L  M  Q  H
@@ -201643,9 +201643,9 @@ var require_error_correction_code = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/galois-field.js
+// node_modules/qrcode/lib/core/galois-field.js
 var require_galois_field = __commonJS({
-  "../../../node_modules/qrcode/lib/core/galois-field.js"(exports) {
+  "node_modules/qrcode/lib/core/galois-field.js"(exports) {
     var EXP_TABLE = new Uint8Array(512);
     var LOG_TABLE = new Uint8Array(256);
     (function initTables() {
@@ -201676,9 +201676,9 @@ var require_galois_field = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/polynomial.js
+// node_modules/qrcode/lib/core/polynomial.js
 var require_polynomial = __commonJS({
-  "../../../node_modules/qrcode/lib/core/polynomial.js"(exports) {
+  "node_modules/qrcode/lib/core/polynomial.js"(exports) {
     var GF = require_galois_field();
     exports.mul = function mul(p1, p22) {
       const coeff = new Uint8Array(p1.length + p22.length - 1);
@@ -201712,9 +201712,9 @@ var require_polynomial = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/reed-solomon-encoder.js
+// node_modules/qrcode/lib/core/reed-solomon-encoder.js
 var require_reed_solomon_encoder = __commonJS({
-  "../../../node_modules/qrcode/lib/core/reed-solomon-encoder.js"(exports, module) {
+  "node_modules/qrcode/lib/core/reed-solomon-encoder.js"(exports, module) {
     var Polynomial = require_polynomial();
     function ReedSolomonEncoder(degree) {
       this.genPoly = void 0;
@@ -201744,18 +201744,18 @@ var require_reed_solomon_encoder = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/version-check.js
+// node_modules/qrcode/lib/core/version-check.js
 var require_version_check = __commonJS({
-  "../../../node_modules/qrcode/lib/core/version-check.js"(exports) {
+  "node_modules/qrcode/lib/core/version-check.js"(exports) {
     exports.isValid = function isValid2(version2) {
       return !isNaN(version2) && version2 >= 1 && version2 <= 40;
     };
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/regex.js
+// node_modules/qrcode/lib/core/regex.js
 var require_regex = __commonJS({
-  "../../../node_modules/qrcode/lib/core/regex.js"(exports) {
+  "node_modules/qrcode/lib/core/regex.js"(exports) {
     var numeric = "[0-9]+";
     var alphanumeric = "[A-Z $%*+\\-./:]+";
     var kanji = "(?:[u3000-u303F]|[u3040-u309F]|[u30A0-u30FF]|[uFF00-uFFEF]|[u4E00-u9FAF]|[u2605-u2606]|[u2190-u2195]|u203B|[u2010u2015u2018u2019u2025u2026u201Cu201Du2225u2260]|[u0391-u0451]|[u00A7u00A8u00B1u00B4u00D7u00F7])+";
@@ -201781,9 +201781,9 @@ var require_regex = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/mode.js
+// node_modules/qrcode/lib/core/mode.js
 var require_mode = __commonJS({
-  "../../../node_modules/qrcode/lib/core/mode.js"(exports) {
+  "node_modules/qrcode/lib/core/mode.js"(exports) {
     var VersionCheck = require_version_check();
     var Regex = require_regex();
     exports.NUMERIC = {
@@ -201862,9 +201862,9 @@ var require_mode = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/version.js
+// node_modules/qrcode/lib/core/version.js
 var require_version = __commonJS({
-  "../../../node_modules/qrcode/lib/core/version.js"(exports) {
+  "node_modules/qrcode/lib/core/version.js"(exports) {
     var Utils = require_utils3();
     var ECCode = require_error_correction_code();
     var ECLevel = require_error_correction_level();
@@ -201957,9 +201957,9 @@ var require_version = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/format-info.js
+// node_modules/qrcode/lib/core/format-info.js
 var require_format_info = __commonJS({
-  "../../../node_modules/qrcode/lib/core/format-info.js"(exports) {
+  "node_modules/qrcode/lib/core/format-info.js"(exports) {
     var Utils = require_utils3();
     var G15 = 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0;
     var G15_MASK = 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1;
@@ -201975,9 +201975,9 @@ var require_format_info = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/numeric-data.js
+// node_modules/qrcode/lib/core/numeric-data.js
 var require_numeric_data = __commonJS({
-  "../../../node_modules/qrcode/lib/core/numeric-data.js"(exports, module) {
+  "node_modules/qrcode/lib/core/numeric-data.js"(exports, module) {
     var Mode = require_mode();
     function NumericData(data) {
       this.mode = Mode.NUMERIC;
@@ -202010,9 +202010,9 @@ var require_numeric_data = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/alphanumeric-data.js
+// node_modules/qrcode/lib/core/alphanumeric-data.js
 var require_alphanumeric_data = __commonJS({
-  "../../../node_modules/qrcode/lib/core/alphanumeric-data.js"(exports, module) {
+  "node_modules/qrcode/lib/core/alphanumeric-data.js"(exports, module) {
     var Mode = require_mode();
     var ALPHA_NUM_CHARS = [
       "0",
@@ -202089,9 +202089,9 @@ var require_alphanumeric_data = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/byte-data.js
+// node_modules/qrcode/lib/core/byte-data.js
 var require_byte_data = __commonJS({
-  "../../../node_modules/qrcode/lib/core/byte-data.js"(exports, module) {
+  "node_modules/qrcode/lib/core/byte-data.js"(exports, module) {
     var Mode = require_mode();
     function ByteData(data) {
       this.mode = Mode.BYTE;
@@ -202119,9 +202119,9 @@ var require_byte_data = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/kanji-data.js
+// node_modules/qrcode/lib/core/kanji-data.js
 var require_kanji_data = __commonJS({
-  "../../../node_modules/qrcode/lib/core/kanji-data.js"(exports, module) {
+  "node_modules/qrcode/lib/core/kanji-data.js"(exports, module) {
     var Mode = require_mode();
     var Utils = require_utils3();
     function KanjiData(data) {
@@ -202158,9 +202158,9 @@ var require_kanji_data = __commonJS({
   }
 });
 
-// ../../../node_modules/dijkstrajs/dijkstra.js
+// node_modules/dijkstrajs/dijkstra.js
 var require_dijkstra = __commonJS({
-  "../../../node_modules/dijkstrajs/dijkstra.js"(exports, module) {
+  "node_modules/dijkstrajs/dijkstra.js"(exports, module) {
     "use strict";
     var dijkstra = {
       single_source_shortest_paths: function(graph, s, d) {
@@ -202259,9 +202259,9 @@ var require_dijkstra = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/segments.js
+// node_modules/qrcode/lib/core/segments.js
 var require_segments = __commonJS({
-  "../../../node_modules/qrcode/lib/core/segments.js"(exports) {
+  "node_modules/qrcode/lib/core/segments.js"(exports) {
     var Mode = require_mode();
     var NumericData = require_numeric_data();
     var AlphanumericData = require_alphanumeric_data();
@@ -202445,9 +202445,9 @@ var require_segments = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/core/qrcode.js
+// node_modules/qrcode/lib/core/qrcode.js
 var require_qrcode = __commonJS({
-  "../../../node_modules/qrcode/lib/core/qrcode.js"(exports) {
+  "node_modules/qrcode/lib/core/qrcode.js"(exports) {
     var Utils = require_utils3();
     var ECLevel = require_error_correction_level();
     var BitBuffer = require_bit_buffer();
@@ -202706,9 +202706,9 @@ var require_qrcode = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/chunkstream.js
+// node_modules/pngjs/lib/chunkstream.js
 var require_chunkstream = __commonJS({
-  "../../../node_modules/pngjs/lib/chunkstream.js"(exports, module) {
+  "node_modules/pngjs/lib/chunkstream.js"(exports, module) {
     "use strict";
     var util2 = __require("util");
     var Stream2 = __require("stream");
@@ -202844,9 +202844,9 @@ var require_chunkstream = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/interlace.js
+// node_modules/pngjs/lib/interlace.js
 var require_interlace = __commonJS({
-  "../../../node_modules/pngjs/lib/interlace.js"(exports) {
+  "node_modules/pngjs/lib/interlace.js"(exports) {
     "use strict";
     var imagePasses = [
       {
@@ -202927,9 +202927,9 @@ var require_interlace = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/paeth-predictor.js
+// node_modules/pngjs/lib/paeth-predictor.js
 var require_paeth_predictor = __commonJS({
-  "../../../node_modules/pngjs/lib/paeth-predictor.js"(exports, module) {
+  "node_modules/pngjs/lib/paeth-predictor.js"(exports, module) {
     "use strict";
     module.exports = function paethPredictor(left, above, upLeft) {
       let paeth2 = left + above - upLeft;
@@ -202947,9 +202947,9 @@ var require_paeth_predictor = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/filter-parse.js
+// node_modules/pngjs/lib/filter-parse.js
 var require_filter_parse = __commonJS({
-  "../../../node_modules/pngjs/lib/filter-parse.js"(exports, module) {
+  "node_modules/pngjs/lib/filter-parse.js"(exports, module) {
     "use strict";
     var interlaceUtils = require_interlace();
     var paethPredictor = require_paeth_predictor();
@@ -203088,9 +203088,9 @@ var require_filter_parse = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/filter-parse-async.js
+// node_modules/pngjs/lib/filter-parse-async.js
 var require_filter_parse_async = __commonJS({
-  "../../../node_modules/pngjs/lib/filter-parse-async.js"(exports, module) {
+  "node_modules/pngjs/lib/filter-parse-async.js"(exports, module) {
     "use strict";
     var util2 = __require("util");
     var ChunkStream = require_chunkstream();
@@ -203114,9 +203114,9 @@ var require_filter_parse_async = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/constants.js
+// node_modules/pngjs/lib/constants.js
 var require_constants = __commonJS({
-  "../../../node_modules/pngjs/lib/constants.js"(exports, module) {
+  "node_modules/pngjs/lib/constants.js"(exports, module) {
     "use strict";
     module.exports = {
       PNG_SIGNATURE: [137, 80, 78, 71, 13, 10, 26, 10],
@@ -203149,9 +203149,9 @@ var require_constants = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/crc.js
+// node_modules/pngjs/lib/crc.js
 var require_crc = __commonJS({
-  "../../../node_modules/pngjs/lib/crc.js"(exports, module) {
+  "node_modules/pngjs/lib/crc.js"(exports, module) {
     "use strict";
     var crcTable2 = [];
     (function() {
@@ -203189,9 +203189,9 @@ var require_crc = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/parser.js
+// node_modules/pngjs/lib/parser.js
 var require_parser2 = __commonJS({
-  "../../../node_modules/pngjs/lib/parser.js"(exports, module) {
+  "node_modules/pngjs/lib/parser.js"(exports, module) {
     "use strict";
     var constants = require_constants();
     var CrcCalculator = require_crc();
@@ -203410,9 +203410,9 @@ var require_parser2 = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/bitmapper.js
+// node_modules/pngjs/lib/bitmapper.js
 var require_bitmapper = __commonJS({
-  "../../../node_modules/pngjs/lib/bitmapper.js"(exports) {
+  "node_modules/pngjs/lib/bitmapper.js"(exports) {
     "use strict";
     var interlaceUtils = require_interlace();
     var pixelBppMapper = [
@@ -203658,9 +203658,9 @@ var require_bitmapper = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/format-normaliser.js
+// node_modules/pngjs/lib/format-normaliser.js
 var require_format_normaliser = __commonJS({
-  "../../../node_modules/pngjs/lib/format-normaliser.js"(exports, module) {
+  "node_modules/pngjs/lib/format-normaliser.js"(exports, module) {
     "use strict";
     function dePalette(indata, outdata, width, height, palette) {
       let pxPos = 0;
@@ -203739,9 +203739,9 @@ var require_format_normaliser = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/parser-async.js
+// node_modules/pngjs/lib/parser-async.js
 var require_parser_async = __commonJS({
-  "../../../node_modules/pngjs/lib/parser-async.js"(exports, module) {
+  "node_modules/pngjs/lib/parser-async.js"(exports, module) {
     "use strict";
     var util2 = __require("util");
     var zlib = __require("zlib");
@@ -203865,9 +203865,9 @@ var require_parser_async = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/bitpacker.js
+// node_modules/pngjs/lib/bitpacker.js
 var require_bitpacker = __commonJS({
-  "../../../node_modules/pngjs/lib/bitpacker.js"(exports, module) {
+  "node_modules/pngjs/lib/bitpacker.js"(exports, module) {
     "use strict";
     var constants = require_constants();
     module.exports = function(dataIn, width, height, options) {
@@ -204015,9 +204015,9 @@ var require_bitpacker = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/filter-pack.js
+// node_modules/pngjs/lib/filter-pack.js
 var require_filter_pack = __commonJS({
-  "../../../node_modules/pngjs/lib/filter-pack.js"(exports, module) {
+  "node_modules/pngjs/lib/filter-pack.js"(exports, module) {
     "use strict";
     var paethPredictor = require_paeth_predictor();
     function filterNone(pxData, pxPos, byteWidth, rawData, rawPos) {
@@ -204157,9 +204157,9 @@ var require_filter_pack = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/packer.js
+// node_modules/pngjs/lib/packer.js
 var require_packer = __commonJS({
-  "../../../node_modules/pngjs/lib/packer.js"(exports, module) {
+  "node_modules/pngjs/lib/packer.js"(exports, module) {
     "use strict";
     var constants = require_constants();
     var CrcStream = require_crc();
@@ -204257,9 +204257,9 @@ var require_packer = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/packer-async.js
+// node_modules/pngjs/lib/packer-async.js
 var require_packer_async = __commonJS({
-  "../../../node_modules/pngjs/lib/packer-async.js"(exports, module) {
+  "node_modules/pngjs/lib/packer-async.js"(exports, module) {
     "use strict";
     var util2 = __require("util");
     var Stream2 = __require("stream");
@@ -204299,9 +204299,9 @@ var require_packer_async = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/sync-inflate.js
+// node_modules/pngjs/lib/sync-inflate.js
 var require_sync_inflate = __commonJS({
-  "../../../node_modules/pngjs/lib/sync-inflate.js"(exports, module) {
+  "node_modules/pngjs/lib/sync-inflate.js"(exports, module) {
     "use strict";
     var assert2 = __require("assert").ok;
     var zlib = __require("zlib");
@@ -204436,9 +204436,9 @@ var require_sync_inflate = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/sync-reader.js
+// node_modules/pngjs/lib/sync-reader.js
 var require_sync_reader = __commonJS({
-  "../../../node_modules/pngjs/lib/sync-reader.js"(exports, module) {
+  "node_modules/pngjs/lib/sync-reader.js"(exports, module) {
     "use strict";
     var SyncReader = module.exports = function(buffer) {
       this._buffer = buffer;
@@ -204474,9 +204474,9 @@ var require_sync_reader = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/filter-parse-sync.js
+// node_modules/pngjs/lib/filter-parse-sync.js
 var require_filter_parse_sync = __commonJS({
-  "../../../node_modules/pngjs/lib/filter-parse-sync.js"(exports) {
+  "node_modules/pngjs/lib/filter-parse-sync.js"(exports) {
     "use strict";
     var SyncReader = require_sync_reader();
     var Filter = require_filter_parse();
@@ -204498,9 +204498,9 @@ var require_filter_parse_sync = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/parser-sync.js
+// node_modules/pngjs/lib/parser-sync.js
 var require_parser_sync = __commonJS({
-  "../../../node_modules/pngjs/lib/parser-sync.js"(exports, module) {
+  "node_modules/pngjs/lib/parser-sync.js"(exports, module) {
     "use strict";
     var hasSyncZlib = true;
     var zlib = __require("zlib");
@@ -204589,9 +204589,9 @@ var require_parser_sync = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/packer-sync.js
+// node_modules/pngjs/lib/packer-sync.js
 var require_packer_sync = __commonJS({
-  "../../../node_modules/pngjs/lib/packer-sync.js"(exports, module) {
+  "node_modules/pngjs/lib/packer-sync.js"(exports, module) {
     "use strict";
     var hasSyncZlib = true;
     var zlib = __require("zlib");
@@ -204634,9 +204634,9 @@ var require_packer_sync = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/png-sync.js
+// node_modules/pngjs/lib/png-sync.js
 var require_png_sync = __commonJS({
-  "../../../node_modules/pngjs/lib/png-sync.js"(exports) {
+  "node_modules/pngjs/lib/png-sync.js"(exports) {
     "use strict";
     var parse6 = require_parser_sync();
     var pack = require_packer_sync();
@@ -204649,9 +204649,9 @@ var require_png_sync = __commonJS({
   }
 });
 
-// ../../../node_modules/pngjs/lib/png.js
+// node_modules/pngjs/lib/png.js
 var require_png = __commonJS({
-  "../../../node_modules/pngjs/lib/png.js"(exports) {
+  "node_modules/pngjs/lib/png.js"(exports) {
     "use strict";
     var util2 = __require("util");
     var Stream2 = __require("stream");
@@ -204786,9 +204786,9 @@ var require_png = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/renderer/utils.js
+// node_modules/qrcode/lib/renderer/utils.js
 var require_utils4 = __commonJS({
-  "../../../node_modules/qrcode/lib/renderer/utils.js"(exports) {
+  "node_modules/qrcode/lib/renderer/utils.js"(exports) {
     function hex2rgba(hex4) {
       if (typeof hex4 === "number") {
         hex4 = hex4.toString();
@@ -204866,9 +204866,9 @@ var require_utils4 = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/renderer/png.js
+// node_modules/qrcode/lib/renderer/png.js
 var require_png2 = __commonJS({
-  "../../../node_modules/qrcode/lib/renderer/png.js"(exports) {
+  "node_modules/qrcode/lib/renderer/png.js"(exports) {
     var fs = __require("fs");
     var PNG2 = require_png().PNG;
     var Utils = require_utils4();
@@ -204933,9 +204933,9 @@ var require_png2 = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/renderer/utf8.js
+// node_modules/qrcode/lib/renderer/utf8.js
 var require_utf8 = __commonJS({
-  "../../../node_modules/qrcode/lib/renderer/utf8.js"(exports) {
+  "node_modules/qrcode/lib/renderer/utf8.js"(exports) {
     var Utils = require_utils4();
     var BLOCK_CHAR = {
       WW: " ",
@@ -204995,9 +204995,9 @@ var require_utf8 = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/renderer/terminal/terminal.js
+// node_modules/qrcode/lib/renderer/terminal/terminal.js
 var require_terminal = __commonJS({
-  "../../../node_modules/qrcode/lib/renderer/terminal/terminal.js"(exports) {
+  "node_modules/qrcode/lib/renderer/terminal/terminal.js"(exports) {
     exports.render = function(qrData, options, cb) {
       const size = qrData.modules.size;
       const data = qrData.modules.data;
@@ -205023,9 +205023,9 @@ var require_terminal = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/renderer/terminal/terminal-small.js
+// node_modules/qrcode/lib/renderer/terminal/terminal-small.js
 var require_terminal_small = __commonJS({
-  "../../../node_modules/qrcode/lib/renderer/terminal/terminal-small.js"(exports) {
+  "node_modules/qrcode/lib/renderer/terminal/terminal-small.js"(exports) {
     var backgroundWhite = "\x1B[47m";
     var backgroundBlack = "\x1B[40m";
     var foregroundWhite = "\x1B[37m";
@@ -205082,9 +205082,9 @@ var require_terminal_small = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/renderer/terminal.js
+// node_modules/qrcode/lib/renderer/terminal.js
 var require_terminal2 = __commonJS({
-  "../../../node_modules/qrcode/lib/renderer/terminal.js"(exports) {
+  "node_modules/qrcode/lib/renderer/terminal.js"(exports) {
     var big = require_terminal();
     var small = require_terminal_small();
     exports.render = function(qrData, options, cb) {
@@ -205096,9 +205096,9 @@ var require_terminal2 = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/renderer/svg-tag.js
+// node_modules/qrcode/lib/renderer/svg-tag.js
 var require_svg_tag = __commonJS({
-  "../../../node_modules/qrcode/lib/renderer/svg-tag.js"(exports) {
+  "node_modules/qrcode/lib/renderer/svg-tag.js"(exports) {
     var Utils = require_utils4();
     function getColorAttrib(color, attrib) {
       const alpha = color.a / 255;
@@ -205154,9 +205154,9 @@ var require_svg_tag = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/renderer/svg.js
+// node_modules/qrcode/lib/renderer/svg.js
 var require_svg = __commonJS({
-  "../../../node_modules/qrcode/lib/renderer/svg.js"(exports) {
+  "node_modules/qrcode/lib/renderer/svg.js"(exports) {
     var svgTagRenderer = require_svg_tag();
     exports.render = svgTagRenderer.render;
     exports.renderToFile = function renderToFile(path, qrData, options, cb) {
@@ -205172,9 +205172,9 @@ var require_svg = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/renderer/canvas.js
+// node_modules/qrcode/lib/renderer/canvas.js
 var require_canvas = __commonJS({
-  "../../../node_modules/qrcode/lib/renderer/canvas.js"(exports) {
+  "node_modules/qrcode/lib/renderer/canvas.js"(exports) {
     var Utils = require_utils4();
     function clearCanvas(ctx, canvas, size) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -205225,9 +205225,9 @@ var require_canvas = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/browser.js
+// node_modules/qrcode/lib/browser.js
 var require_browser = __commonJS({
-  "../../../node_modules/qrcode/lib/browser.js"(exports) {
+  "node_modules/qrcode/lib/browser.js"(exports) {
     var canPromise = require_can_promise();
     var QRCode2 = require_qrcode();
     var CanvasRenderer = require_canvas();
@@ -205270,10 +205270,10 @@ var require_browser = __commonJS({
           text2 = canvas;
           canvas = void 0;
         }
-        return new Promise(function(resolve3, reject) {
+        return new Promise(function(resolve4, reject) {
           try {
             const data = QRCode2.create(text2, opts);
-            resolve3(renderFunc(data, canvas, opts));
+            resolve4(renderFunc(data, canvas, opts));
           } catch (e4) {
             reject(e4);
           }
@@ -205295,9 +205295,9 @@ var require_browser = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/server.js
+// node_modules/qrcode/lib/server.js
 var require_server = __commonJS({
-  "../../../node_modules/qrcode/lib/server.js"(exports) {
+  "node_modules/qrcode/lib/server.js"(exports) {
     var canPromise = require_can_promise();
     var QRCode2 = require_qrcode();
     var PngRenderer = require_png2();
@@ -205354,11 +205354,11 @@ var require_server = __commonJS({
     }
     function render(renderFunc, text2, params) {
       if (!params.cb) {
-        return new Promise(function(resolve3, reject) {
+        return new Promise(function(resolve4, reject) {
           try {
             const data = QRCode2.create(text2, params.opts);
             return renderFunc(data, params.opts, function(err2, data2) {
-              return err2 ? reject(err2) : resolve3(data2);
+              return err2 ? reject(err2) : resolve4(data2);
             });
           } catch (e4) {
             reject(e4);
@@ -205415,9 +205415,9 @@ var require_server = __commonJS({
   }
 });
 
-// ../../../node_modules/qrcode/lib/index.js
+// node_modules/qrcode/lib/index.js
 var require_lib3 = __commonJS({
-  "../../../node_modules/qrcode/lib/index.js"(exports, module) {
+  "node_modules/qrcode/lib/index.js"(exports, module) {
     module.exports = require_server();
   }
 });
@@ -214121,7 +214121,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve3) {
+function isRecursive(inst, stack, resolve4) {
   const cached4 = recursive.get(inst);
   if (cached4 !== void 0)
     return cached4 ? PROVEN : NONE;
@@ -214131,7 +214131,7 @@ function isRecursive(inst, stack, resolve3) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve3);
+      const answer = isRecursive(child, stack, resolve4);
       if (answer > result)
         result = answer;
     }
@@ -214142,7 +214142,7 @@ function isRecursive(inst, stack, resolve3) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve3) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve4) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -214206,7 +214206,7 @@ function isRecursive(inst, stack, resolve3) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve3 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve4 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -232689,7 +232689,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve3) => setTimeout(resolve3, pollInterval));
+        await new Promise((resolve4) => setTimeout(resolve4, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error63) {
@@ -232706,7 +232706,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve3, reject) => {
+    return new Promise((resolve4, reject) => {
       const earlyReject = (error63) => {
         reject(error63);
       };
@@ -232784,7 +232784,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve3(parseResult.data);
+            resolve4(parseResult.data);
           }
         } catch (error63) {
           reject(error63);
@@ -233046,12 +233046,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve3, reject) => {
+    return new Promise((resolve4, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve3, interval);
+      const timeoutId = setTimeout(resolve4, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -234191,7 +234191,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve3) => setTimeout(resolve3, pollInterval));
+      await new Promise((resolve4) => setTimeout(resolve4, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -234855,19 +234855,20 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve3) => {
+    return new Promise((resolve4) => {
       const json2 = serializeMessage(message);
       if (this._stdout.write(json2)) {
-        resolve3();
+        resolve4();
       } else {
-        this._stdout.once("drain", resolve3);
+        this._stdout.once("drain", resolve4);
       }
     });
   }
 };
 
 // tools/server/src/index.ts
-import { existsSync as existsSync12, readFileSync as readFileSync12, readdirSync as readdirSync3, unlinkSync } from "node:fs";
+import { existsSync as existsSync13, readFileSync as readFileSync13, readdirSync as readdirSync3, unlinkSync } from "node:fs";
+import { createHash as createHash4 } from "node:crypto";
 
 // tools/server/src/local.ts
 import { copyFileSync as copyFileSync2, existsSync as existsSync2, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync2, renameSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
@@ -235089,8 +235090,8 @@ function localPathOf(id) {
 }
 
 // tools/server/src/index.ts
-import { homedir as homedir3, hostname as hostname3, platform, release, userInfo } from "node:os";
-import { join as join11 } from "node:path";
+import { homedir as homedir4, hostname as hostname3, platform, release, userInfo } from "node:os";
+import { join as join12 } from "node:path";
 
 // node_modules/culori/src/rgb/parseNumber.js
 var parseNumber = (color, len) => {
@@ -238831,8 +238832,8 @@ var byteArrayToHexString = (array2) => {
 };
 
 // node_modules/@cantoo/pdf-lib/es/utils/async.js
-var waitForTick = () => new Promise((resolve3) => {
-  setTimeout(() => resolve3(), 0);
+var waitForTick = () => new Promise((resolve4) => {
+  setTimeout(() => resolve4(), 0);
 });
 
 // node_modules/@cantoo/pdf-lib/es/utils/unicode.js
@@ -241979,11 +241980,11 @@ function __rest(s, e4) {
 }
 function __awaiter(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve3) {
-      resolve3(value);
+    return value instanceof P ? value : new P(function(resolve4) {
+      resolve4(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve3, reject) {
+  return new (P || (P = Promise))(function(resolve4, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -241999,7 +242000,7 @@ function __awaiter(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve3(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve4(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -245137,13 +245138,13 @@ var CustomFontSubsetEmbedder = class _CustomFontSubsetEmbedder extends CustomFon
     if (typeof this.subset.encode === "function") {
       return Promise.resolve(this.subset.encode());
     }
-    return new Promise((resolve3, reject) => {
+    return new Promise((resolve4, reject) => {
       if (typeof this.subset.encodeStream !== "function") {
         reject(new Error("Registered fontkit subsetter must provide encode() or encodeStream()"));
         return;
       }
       const parts = [];
-      this.subset.encodeStream().on("data", (bytes) => parts.push(bytes)).on("end", () => resolve3(mergeUint8Arrays(parts))).on("error", (err2) => reject(err2));
+      this.subset.encodeStream().on("data", (bytes) => parts.push(bytes)).on("end", () => resolve4(mergeUint8Arrays(parts))).on("error", (err2) => reject(err2));
     });
   }
 };
@@ -264328,8 +264329,182 @@ async function signPdf(signaturePath, req) {
   };
 }
 
+// tools/server/src/signature-setup.ts
+import { chmodSync, existsSync as existsSync4, mkdirSync as mkdirSync3, mkdtempSync, readFileSync as readFileSync4, renameSync as renameSync2, rmSync, statSync as statSync2, writeFileSync as writeFileSync4 } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { homedir as homedir3, tmpdir } from "node:os";
+import { dirname as dirname3, extname as extname2, join as join4, resolve as resolve2 } from "node:path";
+import { crc32 as crc322, deflateSync } from "node:zlib";
+var DEFAULT_INK = "#1f3a93";
+var INPUT_EXTENSIONS = /* @__PURE__ */ new Set([".pdf", ".png", ".jpg", ".jpeg", ".heic"]);
+var MAX_INPUT_BYTES = 50 * 1024 * 1024;
+var WORK_WIDTH = 2400;
+function parseColour(colour) {
+  const m = /^#?([0-9a-f]{6})$/i.exec((colour ?? DEFAULT_INK).trim());
+  if (!m) throw new Error(`Colour must look like #1f3a93, got "${colour}".`);
+  const n = parseInt(m[1], 16);
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
+}
+function bmpToGrey(bmp) {
+  if (bmp.toString("latin1", 0, 2) !== "BM") throw new Error("Could not read the rendered image.");
+  const offset = bmp.readUInt32LE(10);
+  const width = bmp.readInt32LE(18);
+  const rawHeight = bmp.readInt32LE(22);
+  const bpp = bmp.readUInt16LE(28);
+  const compression = bmp.readUInt32LE(30);
+  if (bpp !== 24 && bpp !== 32 || compression !== 0 && compression !== 3 || width <= 0 || rawHeight === 0) {
+    throw new Error("Unsupported image format from the renderer.");
+  }
+  const height = Math.abs(rawHeight);
+  const bottomUp = rawHeight > 0;
+  const bytes = bpp / 8;
+  const stride = Math.ceil(width * bpp / 32) * 4;
+  if (offset + stride * height > bmp.length) throw new Error("Rendered image is truncated.");
+  const grey = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const row = offset + (bottomUp ? height - 1 - y : y) * stride;
+    for (let x2 = 0; x2 < width; x2++) {
+      const p4 = row + x2 * bytes;
+      let b = bmp[p4], g = bmp[p4 + 1], r = bmp[p4 + 2];
+      if (bytes === 4) {
+        const a = bmp[p4 + 3] / 255;
+        r = r * a + 255 * (1 - a);
+        g = g * a + 255 * (1 - a);
+        b = b * a + 255 * (1 - a);
+      }
+      grey[y * width + x2] = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+    }
+  }
+  return { width, height, grey };
+}
+function inkStrength(v) {
+  return v > 235 ? 0 : Math.min(255, Math.round((255 - v) * 1.15));
+}
+function encodePng2(width, height, rgba) {
+  const raw = Buffer.alloc((width * 4 + 1) * height);
+  for (let y = 0; y < height; y++) {
+    raw[y * (width * 4 + 1)] = 0;
+    Buffer.from(rgba.buffer, rgba.byteOffset + y * width * 4, width * 4).copy(raw, y * (width * 4 + 1) + 1);
+  }
+  const chunk = (type, data) => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(data.length, 0);
+    head.write(type, 4, "latin1");
+    const crc2 = Buffer.alloc(4);
+    crc2.writeUInt32BE(crc322(Buffer.concat([head.subarray(4), data])) >>> 0, 0);
+    return Buffer.concat([head, data, crc2]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", ihdr),
+    chunk("IDAT", deflateSync(raw, { level: 9 })),
+    chunk("IEND", Buffer.alloc(0))
+  ]);
+}
+function extractInk(width, height, grey, rgb3) {
+  let x0 = width, y0 = height, x1 = -1, y1 = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x2 = 0; x2 < width; x2++) {
+      if (inkStrength(grey[y * width + x2]) > 0) {
+        if (x2 < x0) x0 = x2;
+        if (x2 > x1) x1 = x2;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 < 0) throw new Error("No signature found: the page looks blank.");
+  const margin = Math.round(0.02 * Math.max(width, height));
+  x0 = Math.max(0, x0 - margin);
+  y0 = Math.max(0, y0 - margin);
+  x1 = Math.min(width - 1, x1 + margin);
+  y1 = Math.min(height - 1, y1 + margin);
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  const rgba = new Uint8Array(w * h * 4);
+  let sum2 = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x2 = 0; x2 < w; x2++) {
+      const a = inkStrength(grey[(y0 + y) * width + x0 + x2]);
+      const o = (y * w + x2) * 4;
+      rgba[o] = rgb3[0];
+      rgba[o + 1] = rgb3[1];
+      rgba[o + 2] = rgb3[2];
+      rgba[o + 3] = a;
+      sum2 += a;
+    }
+  }
+  return { width: w, height: h, png: encodePng2(w, h, rgba), coverage: sum2 / 255 / (w * h) };
+}
+function setUpSignature(inputPath, signatureFile, colour) {
+  const rgb3 = parseColour(colour);
+  const input2 = resolve2(inputPath);
+  if (!INPUT_EXTENSIONS.has(extname2(input2).toLowerCase())) {
+    throw new Error("Give the PDF or image (PNG, JPEG, HEIC) with your signature on it.");
+  }
+  if (input2 === STATE_DIR || input2.startsWith(STATE_DIR + "/")) {
+    throw new Error("Save the signature page outside the .admin-assistant folder, e.g. on the Desktop or in Downloads.");
+  }
+  if (!existsSync4(input2) || !statSync2(input2).isFile()) throw new Error(`File not found: ${input2}`);
+  if (statSync2(input2).size > MAX_INPUT_BYTES) throw new Error("That file is too large for a signature page.");
+  if (process.platform !== "darwin") throw new Error("Signature setup uses macOS's built-in image tools and only works on a Mac.");
+  const work = mkdtempSync(join4(tmpdir(), "aa-signature-"));
+  try {
+    const bmpPath = join4(work, "page.bmp");
+    const isPdf = extname2(input2).toLowerCase() === ".pdf";
+    const args = ["-s", "format", "bmp", input2, "--out", bmpPath];
+    if (isPdf) args.unshift("--resampleWidth", String(WORK_WIDTH));
+    else args.unshift("--resampleHeightWidthMax", String(WORK_WIDTH));
+    try {
+      execFileSync("/usr/bin/sips", args, { stdio: "pipe", timeout: 6e4 });
+    } catch (err2) {
+      throw new Error(`macOS could not open that file as a page or image: ${err2.message.split("\n")[0]}`);
+    }
+    const { width, height, grey } = bmpToGrey(readFileSync4(bmpPath));
+    const ink = extractInk(width, height, grey, rgb3);
+    if (ink.coverage < 2e-3) throw new Error("The signature is very faint or tiny. Sign larger and darker, then try again.");
+    mkdirSync3(dirname3(signatureFile), { recursive: true, mode: 448 });
+    const replaced = existsSync4(signatureFile);
+    if (replaced) renameSync2(signatureFile, signatureFile.replace(/\.png$/, ".previous.png"));
+    writeFileSync4(signatureFile, ink.png, { mode: 384 });
+    chmodSync(signatureFile, 384);
+    return {
+      signatureFile,
+      widthPx: ink.width,
+      heightPx: ink.height,
+      colour: "#" + rgb3.map((v) => v.toString(16).padStart(2, "0")).join(""),
+      replacedPrevious: replaced,
+      inkCoverage: Math.round(ink.coverage * 1e4) / 1e4
+    };
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+async function prepareSignaturePage() {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([595.28, 841.89]);
+  const dir = join4(homedir3(), "Desktop");
+  mkdirSync3(dir, { recursive: true });
+  let path = join4(dir, "Signature page.pdf");
+  for (let i2 = 2; existsSync4(path); i2++) path = join4(dir, `Signature page ${i2}.pdf`);
+  writeFileSync4(path, await pdf.save());
+  let opened = false;
+  if (process.platform === "darwin") {
+    try {
+      execFileSync("/usr/bin/open", ["-a", "Preview", path], { stdio: "ignore", timeout: 15e3 });
+      opened = true;
+    } catch {
+    }
+  }
+  return { path, opened };
+}
+
 // tools/server/src/google.ts
-import { existsSync as existsSync4, readFileSync as readFileSync4, writeFileSync as writeFileSync4 } from "node:fs";
+import { existsSync as existsSync5, readFileSync as readFileSync5, writeFileSync as writeFileSync5 } from "node:fs";
 
 // tools/server/src/oauth-client.ts
 var SHARED_OAUTH_CLIENT = {
@@ -264339,8 +264514,8 @@ var SHARED_OAUTH_CLIENT = {
 
 // tools/server/src/google.ts
 function oauthClient() {
-  if (existsSync4(OAUTH_CLIENT_FILE)) {
-    const { client_id, client_secret } = JSON.parse(readFileSync4(OAUTH_CLIENT_FILE, "utf8")).installed;
+  if (existsSync5(OAUTH_CLIENT_FILE)) {
+    const { client_id, client_secret } = JSON.parse(readFileSync5(OAUTH_CLIENT_FILE, "utf8")).installed;
     return { client_id, client_secret, own: true };
   }
   return { ...SHARED_OAUTH_CLIENT, own: false };
@@ -264356,7 +264531,7 @@ function googleStatus() {
   return { signedIn: accounts2.length > 0, email: main, accounts: accounts2 };
 }
 function readToken(email3) {
-  return JSON.parse(readFileSync4(accountFile(email3), "utf8"));
+  return JSON.parse(readFileSync5(accountFile(email3), "utf8"));
 }
 var refreshing = /* @__PURE__ */ new Map();
 async function refresh(email3, token2) {
@@ -264373,7 +264548,7 @@ async function refresh(email3, token2) {
     throw new GoogleError(`Refreshing the Google sign-in of ${email3} failed: ${body.error ?? r.status}.${hint}`);
   }
   const next = { ...token2, access_token: body.access_token, expiry: new Date(Date.now() + (body.expires_in ?? 3600) * 1e3).toISOString() };
-  writeFileSync4(accountFile(email3), JSON.stringify(next, null, 2), { mode: 384 });
+  writeFileSync5(accountFile(email3), JSON.stringify(next, null, 2), { mode: 384 });
   return next;
 }
 async function accessToken(account, force = false) {
@@ -264479,7 +264654,7 @@ async function call(service, tool, args, account) {
 // tools/server/src/login.ts
 import { createServer } from "node:http";
 import { randomBytes, createHash } from "node:crypto";
-import { chmodSync, mkdirSync as mkdirSync3, writeFileSync as writeFileSync5 } from "node:fs";
+import { chmodSync as chmodSync2, mkdirSync as mkdirSync4, writeFileSync as writeFileSync6 } from "node:fs";
 var SCOPES = [
   "https://mail.google.com/",
   // read, send, label; needed for some MCP tools
@@ -264498,7 +264673,7 @@ async function startSignIn() {
   const state = randomBytes(16).toString("hex");
   let redirectUri = "";
   let finish;
-  const done = new Promise((resolve3) => finish = resolve3);
+  const done = new Promise((resolve4) => finish = resolve4);
   const server2 = createServer(async (req, res) => {
     const url2 = new URL(req.url ?? "/", "http://127.0.0.1");
     if (url2.pathname !== "/callback") return void res.writeHead(404).end();
@@ -264527,9 +264702,9 @@ async function startSignIn() {
       const email3 = tok.id_token ? JSON.parse(Buffer.from(String(tok.id_token).split(".")[1], "base64url").toString()).email : null;
       if (!email3) throw new Error("Google didn't say which account signed in.");
       const first = listAccounts().length === 0;
-      mkdirSync3(ACCOUNTS_DIR, { recursive: true, mode: 448 });
+      mkdirSync4(ACCOUNTS_DIR, { recursive: true, mode: 448 });
       const file2 = accountFile(email3);
-      writeFileSync5(
+      writeFileSync6(
         file2,
         JSON.stringify(
           {
@@ -264543,7 +264718,7 @@ async function startSignIn() {
           2
         )
       );
-      chmodSync(file2, 384);
+      chmodSync2(file2, 384);
       if (first) setMainAccount(email3);
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       res.end("<h2>admin-assistant is signed in.</h2><p>You can close this window and go back to Claude.</p>");
@@ -264553,7 +264728,7 @@ async function startSignIn() {
       finish({ ok: false, error: err2.message });
     }
   });
-  await new Promise((resolve3) => server2.listen(0, "127.0.0.1", resolve3));
+  await new Promise((resolve4) => server2.listen(0, "127.0.0.1", resolve4));
   const port = server2.address().port;
   redirectUri = `http://127.0.0.1:${port}/callback`;
   const auth2 = new URL("https://accounts.google.com/o/oauth2/v2/auth");
@@ -264584,8 +264759,8 @@ async function startSignIn() {
 import { spawn } from "node:child_process";
 
 // tools/server/src/drive.ts
-import { copyFileSync as copyFileSync3, existsSync as existsSync5, mkdirSync as mkdirSync4, readFileSync as readFileSync5, statSync as statSync2, writeFileSync as writeFileSync6 } from "node:fs";
-import { basename as basename2, extname as extname2, join as join4 } from "node:path";
+import { copyFileSync as copyFileSync3, existsSync as existsSync6, mkdirSync as mkdirSync5, readFileSync as readFileSync6, statSync as statSync3, writeFileSync as writeFileSync7 } from "node:fs";
+import { basename as basename2, extname as extname3, join as join5 } from "node:path";
 var ASSISTANT_FOLDER = "Admin Assistant";
 var ENTITIES_FOLDER = "Entities";
 var DEFAULT_SCAN_FOLDER = "Document Scans";
@@ -264605,7 +264780,7 @@ var MIME_BY_EXT = {
   ".ics": "text/calendar"
 };
 function mimeFor(path) {
-  return MIME_BY_EXT[extname2(path).toLowerCase()] ?? "application/octet-stream";
+  return MIME_BY_EXT[extname3(path).toLowerCase()] ?? "application/octet-stream";
 }
 function q(s) {
   return `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
@@ -264703,7 +264878,7 @@ async function notesList(path = "") {
   const ld = localDrive();
   if (ld) {
     const dir = path ? inside(ld.assistant, ...segments(path)) : ld.assistant;
-    const hit = tryLocal(() => existsSync5(dir) ? listDir(dir).map((f3) => ({ ...f3, source: "local" })) : void 0);
+    const hit = tryLocal(() => existsSync6(dir) ? listDir(dir).map((f3) => ({ ...f3, source: "local" })) : void 0);
     if (hit) return hit;
   }
   const folderId = await resolveFolder(path, false);
@@ -264720,7 +264895,7 @@ async function notesRead(path) {
   const ld = localDrive();
   if (ld) {
     const p4 = inside(ld.assistant, ...segments(path));
-    const hit = tryLocal(() => existsSync5(p4) ? { path, ...readText(p4), source: "local" } : void 0);
+    const hit = tryLocal(() => existsSync6(p4) ? { path, ...readText(p4), source: "local" } : void 0);
     if (hit) return hit;
   }
   const { file: file2 } = await noteFile(path, false);
@@ -264759,11 +264934,11 @@ async function downloadFile(fileId) {
   const known = localPathOf(fileId);
   if (known) {
     const name2 = basename2(known.abs).replace(/[/\\:]/g, "-");
-    const dir2 = join4(FILES_DIR, "drive");
-    mkdirSync4(dir2, { recursive: true, mode: 448 });
-    const path2 = join4(dir2, `${fileId.slice(0, 8)}-${name2}`);
+    const dir2 = join5(FILES_DIR, "drive");
+    mkdirSync5(dir2, { recursive: true, mode: 448 });
+    const path2 = join5(dir2, `${fileId.slice(0, 8)}-${name2}`);
     copyFileSync3(known.abs, path2);
-    return { path: path2, title: name2, mimeType: mimeFor(name2), bytes: statSync2(path2).size, source: "local" };
+    return { path: path2, title: name2, mimeType: mimeFor(name2), bytes: statSync3(path2).size, source: "local" };
   }
   const meta3 = await call("drive", "get_file_metadata", { fileId });
   const mimeType = meta3?.mimeType ?? "application/octet-stream";
@@ -264774,11 +264949,11 @@ async function downloadFile(fileId) {
     bytes = (await downloadBytes(fileId)).bytes;
   }
   let name = String(meta3?.title ?? fileId).replace(/[/\\:]/g, "-");
-  if (!extname2(name) && mimeType === "application/pdf") name += ".pdf";
-  const dir = join4(FILES_DIR, "drive");
-  mkdirSync4(dir, { recursive: true, mode: 448 });
-  const path = join4(dir, `${fileId.slice(0, 8)}-${name}`);
-  writeFileSync6(path, bytes, { mode: 384 });
+  if (!extname3(name) && mimeType === "application/pdf") name += ".pdf";
+  const dir = join5(FILES_DIR, "drive");
+  mkdirSync5(dir, { recursive: true, mode: 448 });
+  const path = join5(dir, `${fileId.slice(0, 8)}-${name}`);
+  writeFileSync7(path, bytes, { mode: 384 });
   return { path, title: meta3?.title, mimeType, bytes: bytes.length };
 }
 async function readFileText(fileId, maxChars = 2e4, fromChar = 0) {
@@ -264848,8 +265023,8 @@ function fileLocally(it) {
   if (!ld || !known) return null;
   if (!it.newTitle && !it.folderPath) throw new Error("Nothing to change: give a new title, a folder, or both.");
   const title = (it.newTitle ?? basename2(known.abs)).replace(/\//g, "-");
-  const destDir = it.folderPath ? inside(ld.assistant, ...segments(it.folderPath)) : join4(known.abs, "..");
-  const dest = join4(destDir, title);
+  const destDir = it.folderPath ? inside(ld.assistant, ...segments(it.folderPath)) : join5(known.abs, "..");
+  const dest = join5(destDir, title);
   if (dest !== known.abs) moveNew(known.abs, dest);
   forgetOrMove(it.fileId, dest.slice(ld.myDrive.length + 1));
   return { id: it.fileId, title, folder: it.folderPath, source: "local" };
@@ -264876,7 +265051,7 @@ async function fileDriveItemsRemote(items) {
   return { filed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results };
 }
 async function uploadFile(localPath, folderPath, title) {
-  const size = statSync2(localPath).size;
+  const size = statSync3(localPath).size;
   const ld = localDrive();
   if (ld) {
     const name = (title ?? basename2(localPath)).replace(/\//g, "-");
@@ -264889,7 +265064,7 @@ async function uploadFile(localPath, folderPath, title) {
   const res = await call("drive", "create_file", {
     title: title ?? basename2(localPath),
     parentId,
-    base64Content: readFileSync5(localPath).toString("base64"),
+    base64Content: readFileSync6(localPath).toString("base64"),
     contentMimeType: mimeFor(localPath),
     disableConversionToGoogleType: true
   });
@@ -264897,8 +265072,8 @@ async function uploadFile(localPath, folderPath, title) {
 }
 
 // tools/server/src/mail.ts
-import { existsSync as existsSync6, mkdirSync as mkdirSync5, readFileSync as readFileSync6, statSync as statSync3, writeFileSync as writeFileSync7 } from "node:fs";
-import { basename as basename3, extname as extname3, join as join5 } from "node:path";
+import { existsSync as existsSync7, mkdirSync as mkdirSync6, readFileSync as readFileSync7, statSync as statSync4, writeFileSync as writeFileSync8 } from "node:fs";
+import { basename as basename3, extname as extname4, join as join6 } from "node:path";
 var MAX_ATTACH_TOTAL = 24 * 1024 * 1024;
 function shortAttachments(atts) {
   return (atts ?? []).map((a, i2) => ({ index: i2 + 1, filename: a.filename, mimeType: a.mimeType }));
@@ -264988,17 +265163,17 @@ async function mailSaveAttachments(messageId, which, account) {
     return a;
   }) : atts;
   const day = String(msg.date ?? (/* @__PURE__ */ new Date()).toISOString()).slice(0, 10);
-  const dir = join5(FILES_DIR, "mail", `${day}-${messageId.slice(-8)}`);
-  mkdirSync5(dir, { recursive: true, mode: 448 });
+  const dir = join6(FILES_DIR, "mail", `${day}-${messageId.slice(-8)}`);
+  mkdirSync6(dir, { recursive: true, mode: 448 });
   const saved = [];
   for (const a of picked) {
     const bytes = await gmailAttachment(messageId, a.id, account);
-    let path = join5(dir, safeName(a.filename));
-    for (let n = 2; existsSync6(path); n++) {
-      const ext = extname3(a.filename);
-      path = join5(dir, `${safeName(basename3(a.filename, ext))} (${n})${ext}`);
+    let path = join6(dir, safeName(a.filename));
+    for (let n = 2; existsSync7(path); n++) {
+      const ext = extname4(a.filename);
+      path = join6(dir, `${safeName(basename3(a.filename, ext))} (${n})${ext}`);
     }
-    writeFileSync7(path, bytes, { mode: 384 });
+    writeFileSync8(path, bytes, { mode: 384 });
     saved.push({ filename: a.filename, mimeType: a.mimeType, bytes: bytes.length, path });
   }
   return { messageId, subject: msg.subject, from: msg.sender, saved };
@@ -265006,9 +265181,9 @@ async function mailSaveAttachments(messageId, which, account) {
 async function mailCreateDraft(d) {
   let total = 0;
   const attachments = (d.attachments ?? []).map((p4) => {
-    if (!existsSync6(p4)) throw new Error(`Attachment not found: ${p4}`);
-    total += statSync3(p4).size;
-    return { filename: basename3(p4), mimeType: mimeFor(p4), content: readFileSync6(p4).toString("base64") };
+    if (!existsSync7(p4)) throw new Error(`Attachment not found: ${p4}`);
+    total += statSync4(p4).size;
+    return { filename: basename3(p4), mimeType: mimeFor(p4), content: readFileSync7(p4).toString("base64") };
   });
   if (total > MAX_ATTACH_TOTAL) throw new Error("Attachments exceed Gmail's 25 MB limit; share large files as a Drive link instead.");
   const account = resolveAccount(d.account);
@@ -265066,10 +265241,10 @@ var import_pdfmake = __toESM(require_printer(), 1);
 var import_vfs_fonts = __toESM(require_vfs_fonts(), 1);
 var import_yaml = __toESM(require_dist2(), 1);
 import { createHash as createHash2 } from "node:crypto";
-import { execFileSync } from "node:child_process";
-import { existsSync as existsSync7, mkdirSync as mkdirSync6, mkdtempSync, readFileSync as readFileSync7, statSync as statSync4, writeFileSync as writeFileSync8 } from "node:fs";
-import { tmpdir } from "node:os";
-import { basename as basename4, dirname as dirname3, extname as extname4, isAbsolute, join as join6, resolve as resolve2 } from "node:path";
+import { execFileSync as execFileSync2 } from "node:child_process";
+import { existsSync as existsSync8, mkdirSync as mkdirSync7, mkdtempSync as mkdtempSync2, readFileSync as readFileSync8, statSync as statSync5, writeFileSync as writeFileSync9 } from "node:fs";
+import { tmpdir as tmpdir2 } from "node:os";
+import { basename as basename4, dirname as dirname4, extname as extname5, isAbsolute, join as join7, resolve as resolve3 } from "node:path";
 var MM = 72 / 25.4;
 var mm = (v) => v * MM;
 var LAYOUT = {
@@ -265157,19 +265332,19 @@ function formatDate2(iso, lang) {
 function letterPaths(path) {
   let source;
   let inDrive = false;
-  if (isAbsolute(path)) source = resolve2(path);
+  if (isAbsolute(path)) source = resolve3(path);
   else {
     const ld = localDrive();
     if (ld) {
       source = inside(ld.assistant, path);
       inDrive = true;
-    } else source = inside(join6(FILES_DIR, "letters"), path);
+    } else source = inside(join7(FILES_DIR, "letters"), path);
   }
-  const ext = extname4(source).toLowerCase();
+  const ext = extname5(source).toLowerCase();
   if (ext === ".pdf") source = source.replace(/(-signed)?\.pdf$/i, ".md");
   else if (ext !== ".md") throw new Error("A letter path ends in .md (the source) or .pdf.");
   const stem = source.slice(0, -3);
-  return { source, pdf: `${stem}.pdf`, signedPdf: `${stem}-signed.pdf`, folder: dirname3(source), inDrive };
+  return { source, pdf: `${stem}.pdf`, signedPdf: `${stem}-signed.pdf`, folder: dirname4(source), inDrive };
 }
 function inlineMarkdown(s) {
   const out = [];
@@ -265216,8 +265391,8 @@ function attachmentList(meta3) {
   return (meta3.attachments ?? []).map((a) => typeof a === "string" ? { label: a, file: void 0 } : a);
 }
 function pngAspect(path) {
-  if (!path || !existsSync7(path)) return void 0;
-  const head = readFileSync7(path).subarray(0, 24);
+  if (!path || !existsSync8(path)) return void 0;
+  const head = readFileSync8(path).subarray(0, 24);
   if (head.toString("latin1", 12, 16) !== "IHDR") return void 0;
   const w = head.readUInt32BE(16);
   const h = head.readUInt32BE(20);
@@ -265297,10 +265472,10 @@ async function renderLetter(src, folder, signatureAspect) {
   const appended = [];
   for (const a of attachments) {
     if (!a.file) continue;
-    const file2 = isAbsolute(a.file) ? a.file : resolve2(folder, a.file);
-    if (!existsSync7(file2)) throw new Error(`Attachment not found: ${a.file} (looked at ${file2}).`);
-    if (extname4(file2).toLowerCase() !== ".pdf") throw new Error(`Attachments must be PDFs: ${a.file}.`);
-    const att = await PDFDocument.load(readFileSync7(file2), { ignoreEncryption: true });
+    const file2 = isAbsolute(a.file) ? a.file : resolve3(folder, a.file);
+    if (!existsSync8(file2)) throw new Error(`Attachment not found: ${a.file} (looked at ${file2}).`);
+    if (extname5(file2).toLowerCase() !== ".pdf") throw new Error(`Attachments must be PDFs: ${a.file}.`);
+    const att = await PDFDocument.load(readFileSync8(file2), { ignoreEncryption: true });
     const pages = await letter.copyPages(att, att.getPageIndices());
     for (const p4 of pages) letter.addPage(p4);
     appended.push({ label: a.label, file: file2, pages: pages.length });
@@ -265351,14 +265526,14 @@ function checkSource(src, folder, today = /* @__PURE__ */ new Date()) {
   }
   for (const a of attachmentList(meta3)) {
     if (!a.file) continue;
-    const file2 = isAbsolute(a.file) ? a.file : resolve2(folder, a.file);
-    if (!existsSync7(file2)) err2("attachments", `Attachment file not found: ${a.file}.`);
+    const file2 = isAbsolute(a.file) ? a.file : resolve3(folder, a.file);
+    if (!existsSync8(file2)) err2("attachments", `Attachment file not found: ${a.file}.`);
   }
   if (lang === "de" && /\bAnlage/.test(body) && !meta3.attachments?.length) warn("attachments", "The text mentions an Anlage but no attachments are listed.");
   return f3;
 }
 async function inspectPdf(path) {
-  const bytes = readFileSync7(path);
+  const bytes = readFileSync8(path);
   const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const findings = [];
   let sizesOk = true;
@@ -265388,36 +265563,36 @@ async function inspectPdf(path) {
 }
 function previewPng(pdfPath, widthPx = 900) {
   try {
-    const dir = mkdtempSync(join6(tmpdir(), "letter-preview-"));
-    const out = join6(dir, "page1.png");
-    execFileSync("sips", ["-s", "format", "png", "--resampleWidth", String(widthPx), pdfPath, "--out", out], { stdio: "ignore", timeout: 3e4 });
-    return readFileSync7(out);
+    const dir = mkdtempSync2(join7(tmpdir2(), "letter-preview-"));
+    const out = join7(dir, "page1.png");
+    execFileSync2("sips", ["-s", "format", "png", "--resampleWidth", String(widthPx), pdfPath, "--out", out], { stdio: "ignore", timeout: 3e4 });
+    return readFileSync8(out);
   } catch {
     return null;
   }
 }
 function readLetterSource(paths) {
-  if (!existsSync7(paths.source)) throw new Error(`Letter source not found: ${paths.source}`);
-  return parseLetter(readFileSync7(paths.source, "utf8"));
+  if (!existsSync8(paths.source)) throw new Error(`Letter source not found: ${paths.source}`);
+  return parseLetter(readFileSync8(paths.source, "utf8"));
 }
 async function renderToFiles(path, content, signaturePath) {
   const paths = letterPaths(path);
-  if (existsSync7(paths.source)) {
-    const old = parseLetterLoose(readFileSync7(paths.source, "utf8"));
+  if (existsSync8(paths.source)) {
+    const old = parseLetterLoose(readFileSync8(paths.source, "utf8"));
     if (old?.post?.token)
       throw new Error("This letter has already been posted; write a new letter instead of changing it.");
   }
   if (content !== void 0) {
     parseLetter(content);
-    mkdirSync6(paths.folder, { recursive: true });
-    writeFileSync8(paths.source, content);
+    mkdirSync7(paths.folder, { recursive: true });
+    writeFileSync9(paths.source, content);
   }
   const src = readLetterSource(paths);
   const findings = checkSource(src, paths.folder);
   if (findings.some((f3) => f3.level === "error")) return { paths, rendered: false, findings };
   const res = await renderLetter(src, paths.folder, pngAspect(signaturePath));
-  writeFileSync8(paths.pdf, res.pdf);
-  const staleSigned = existsSync7(paths.signedPdf);
+  writeFileSync9(paths.pdf, res.pdf);
+  const staleSigned = existsSync8(paths.signedPdf);
   return {
     paths,
     rendered: true,
@@ -265440,7 +265615,7 @@ async function checkLetter(path) {
   const paths = letterPaths(path);
   const findings = [];
   let src;
-  if (existsSync7(paths.source)) {
+  if (existsSync8(paths.source)) {
     try {
       src = readLetterSource(paths);
       findings.push(...checkSource(src, paths.folder));
@@ -265448,18 +265623,18 @@ async function checkLetter(path) {
       findings.push({ level: "error", check: "source", message: e4.message });
     }
   } else findings.push({ level: "warning", check: "source", message: "No Markdown source next to the PDF; only the PDF was checked." });
-  const named2 = extname4(path).toLowerCase() === ".pdf" ? /-signed\.pdf$/i.test(path) ? paths.signedPdf : paths.pdf : void 0;
-  const pdfPath = named2 ?? (existsSync7(paths.signedPdf) ? paths.signedPdf : paths.pdf);
+  const named2 = extname5(path).toLowerCase() === ".pdf" ? /-signed\.pdf$/i.test(path) ? paths.signedPdf : paths.pdf : void 0;
+  const pdfPath = named2 ?? (existsSync8(paths.signedPdf) ? paths.signedPdf : paths.pdf);
   let info;
   let preview = null;
-  if (!existsSync7(pdfPath)) findings.push({ level: "error", check: "pdf", message: `No PDF yet (${basename4(pdfPath)}); render the letter first.` });
+  if (!existsSync8(pdfPath)) findings.push({ level: "error", check: "pdf", message: `No PDF yet (${basename4(pdfPath)}); render the letter first.` });
   else {
     const r = await inspectPdf(pdfPath);
     info = r.info;
     findings.push(...r.findings);
     if (src && info.sourceHash && info.sourceHash !== sourceHash(src.raw))
       findings.push({ level: "error", check: "pdf", message: "The source was changed after this PDF was made; render (and sign) again." });
-    if (pdfPath === paths.pdf && existsSync7(paths.signedPdf) && statSync4(paths.pdf).mtimeMs > statSync4(paths.signedPdf).mtimeMs + 1e3)
+    if (pdfPath === paths.pdf && existsSync8(paths.signedPdf) && statSync5(paths.pdf).mtimeMs > statSync5(paths.signedPdf).mtimeMs + 1e3)
       findings.push({ level: "warning", check: "signature", message: "The signed copy is older than the rendered PDF; sign the new one again." });
     preview = previewPng(pdfPath);
   }
@@ -265468,9 +265643,9 @@ async function checkLetter(path) {
   const ok = !findings.some((f3) => f3.level === "error");
   return {
     ok,
-    pdf: existsSync7(pdfPath) ? pdfPath : void 0,
+    pdf: existsSync8(pdfPath) ? pdfPath : void 0,
     signed,
-    source: existsSync7(paths.source) ? paths.source : void 0,
+    source: existsSync8(paths.source) ? paths.source : void 0,
     pages: info?.pages,
     sizeKb: info ? Math.round(info.bytes / 1024) : void 0,
     recipient: src?.meta.to,
@@ -265483,29 +265658,38 @@ async function checkLetter(path) {
   };
 }
 function recordPost(paths, post) {
-  if (!existsSync7(paths.source)) return false;
-  const raw = readFileSync7(paths.source, "utf8");
-  writeFileSync8(paths.source, setFrontMatterKey(raw, "post", post));
+  if (!existsSync8(paths.source)) return false;
+  const raw = readFileSync8(paths.source, "utf8");
+  writeFileSync9(paths.source, setFrontMatterKey(raw, "post", post));
   return true;
 }
 
 // tools/server/src/emailbrief.ts
-import { existsSync as existsSync8, readFileSync as readFileSync8 } from "node:fs";
-import { basename as basename5, join as join7 } from "node:path";
-var CREDENTIALS_FILE = join7(STATE_DIR, "emailbrief.json");
+import { existsSync as existsSync9, readFileSync as readFileSync9 } from "node:fs";
+import { basename as basename5, dirname as dirname5, join as join8 } from "node:path";
+import { fileURLToPath } from "node:url";
+var CREDENTIALS_FILE = join8(STATE_DIR, "emailbrief.json");
 var API = "https://api.emailbrief.de/public_v1";
 var PRECHECK = "https://precheck.api.emailbrief.de/upload";
 function credentials() {
   const env = { username: process.env.EMAILBRIEF_USERNAME, apiKey: process.env.EMAILBRIEF_API_KEY };
   if (env.username && env.apiKey) return env;
-  if (!existsSync8(CREDENTIALS_FILE)) {
+  if (!existsSync9(CREDENTIALS_FILE)) {
     throw new Error(
-      `emailbrief.de isn't set up: no credentials at ${CREDENTIALS_FILE}. The user creates an API key in their emailbrief.de account and saves it there as {"username": "\u2026", "apiKey": "\u2026"} (file readable only by them: chmod 600).`
+      `emailbrief.de isn't set up: no credentials at ${CREDENTIALS_FILE}. Follow "Setting up emailbrief.de" in the letters skill; the user saves username and API key with the one Terminal command from assistant_diagnostics (letterPosting.saveCredentialsCommand). Never ask for the key in the chat.`
     );
   }
-  const c2 = JSON.parse(readFileSync8(CREDENTIALS_FILE, "utf8"));
+  const c2 = JSON.parse(readFileSync9(CREDENTIALS_FILE, "utf8"));
   if (!c2.username || !c2.apiKey) throw new Error(`${CREDENTIALS_FILE} needs "username" and "apiKey".`);
   return c2;
+}
+function setupCommand() {
+  const here = dirname5(fileURLToPath(import.meta.url));
+  for (const dir of [here, join8(here, "..", "..", "plugin-files", "server")]) {
+    const f3 = join8(dir, "emailbrief-setup.sh");
+    if (existsSync9(f3)) return `sh '${f3.replace(/'/g, "'\\''")}'`;
+  }
+  return null;
 }
 function isConfigured() {
   try {
@@ -265601,15 +265785,23 @@ function jobFilename(pdfPath) {
 }
 
 // tools/server/src/changelog.ts
-import { existsSync as existsSync9, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync9 } from "node:fs";
-import { join as join8 } from "node:path";
-var SEEN_FILE = join8(STATE_DIR, "seen-version.json");
+import { existsSync as existsSync10, mkdirSync as mkdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync10 } from "node:fs";
+import { join as join9 } from "node:path";
+var SEEN_FILE = join9(STATE_DIR, "seen-version.json");
 function changelogText() {
   if (`# Changelog
 
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.14.0 (2026-12-21)
+
+- New: you can set up your signature yourself. The setup check opens a blank page in Preview, shows you how to sign it with your Mac's camera (or trackpad), and turns it into a transparent, pen-blue signature for signing letters. No programming needed.
+- New: setting up letter posting is a guided step. The assistant walks you through the emailbrief.de sign-up and gives you one command to run in Terminal that saves your username and API key, without the key ever passing through the chat.
+- Changed: letters are always shown as a preview with the price first. The assistant can no longer post a letter that wasn't checked and simulated beforehand in the same session.
+- New: the assistant tells you when a newer version is available (checked once a day, silently skipped when you're offline), shows what's new and offers to run the update commands for Claude Code. After an update, start a new session.
+- Changed: Claude Code is now the recommended, supported app. Cowork is marked experimental in the README, with its known limits (hard-to-find update button, Google's approval question may not show, sign-in page may not open).
 
 ## 0.13.1 (2026-12-19)
 
@@ -265709,6 +265901,14 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.14.0 (2026-12-21)
+
+- New: you can set up your signature yourself. The setup check opens a blank page in Preview, shows you how to sign it with your Mac's camera (or trackpad), and turns it into a transparent, pen-blue signature for signing letters. No programming needed.
+- New: setting up letter posting is a guided step. The assistant walks you through the emailbrief.de sign-up and gives you one command to run in Terminal that saves your username and API key, without the key ever passing through the chat.
+- Changed: letters are always shown as a preview with the price first. The assistant can no longer post a letter that wasn't checked and simulated beforehand in the same session.
+- New: the assistant tells you when a newer version is available (checked once a day, silently skipped when you're offline), shows what's new and offers to run the update commands for Claude Code. After an update, start a new session.
+- Changed: Claude Code is now the recommended, supported app. Cowork is marked experimental in the README, with its known limits (hard-to-find update button, Google's approval question may not show, sign-in page may not open).
+
 ## 0.13.1 (2026-12-19)
 
 - Changed: signing in to Google no longer asks for calendar access, which the assistant never used. (If you signed in before, your old sign-in keeps it; sign in again with \`restart\` to drop it.)
@@ -265803,7 +266003,7 @@ The first version shared with others.
 - If your Google account is a company (Workspace) account whose admin keeps your mail from the assistant, it now says so instead of showing an empty inbox.
 `;
   try {
-    return readFileSync9(new URL("../../../CHANGELOG.md", import.meta.url), "utf8");
+    return readFileSync10(new URL("../../../CHANGELOG.md", import.meta.url), "utf8");
   } catch {
     return "";
   }
@@ -265814,13 +266014,13 @@ function compareVersions(a, b) {
   for (let i2 = 0; i2 < 3; i2++) if ((pa[i2] ?? 0) !== (pb[i2] ?? 0)) return (pa[i2] ?? 0) - (pb[i2] ?? 0);
   return 0;
 }
-function sections() {
-  return changelogText().split(/^## /m).slice(1).map((s) => ({ version: s.split(/[\s(]/, 1)[0], text: "## " + s.trim() })).filter((s) => /^\d+\.\d+\.\d+$/.test(s.version));
+function sections(source = changelogText()) {
+  return source.split(/^## /m).slice(1).map((s) => ({ version: s.split(/[\s(]/, 1)[0], text: "## " + s.trim() })).filter((s) => /^\d+\.\d+\.\d+$/.test(s.version));
 }
 function whatsNew(current) {
   let lastSeen = null;
   try {
-    if (existsSync9(SEEN_FILE)) lastSeen = JSON.parse(readFileSync9(SEEN_FILE, "utf8")).version ?? null;
+    if (existsSync10(SEEN_FILE)) lastSeen = JSON.parse(readFileSync10(SEEN_FILE, "utf8")).version ?? null;
   } catch {
     lastSeen = null;
   }
@@ -265828,8 +266028,8 @@ function whatsNew(current) {
   const fresh = lastSeen ? all.filter((s) => compareVersions(s.version, lastSeen) > 0) : all.slice(0, 1);
   if (lastSeen !== current) {
     try {
-      mkdirSync7(STATE_DIR, { recursive: true, mode: 448 });
-      writeFileSync9(SEEN_FILE, JSON.stringify({ version: current }) + "\n", { mode: 384 });
+      mkdirSync8(STATE_DIR, { recursive: true, mode: 448 });
+      writeFileSync10(SEEN_FILE, JSON.stringify({ version: current }) + "\n", { mode: 384 });
     } catch {
     }
   }
@@ -265839,36 +266039,89 @@ function whatsNew(current) {
     changelog: "https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md"
   };
 }
+var UPDATE_FILE = join9(STATE_DIR, "update-check.json");
+var LATEST_URL = "https://raw.githubusercontent.com/olgen/admin-assistant/main/package.json";
+var DAY_MS = 24 * 60 * 60 * 1e3;
+async function latestVersion() {
+  try {
+    if (existsSync10(UPDATE_FILE)) {
+      const c2 = JSON.parse(readFileSync10(UPDATE_FILE, "utf8"));
+      if (typeof c2.latest === "string" && Date.now() - Date.parse(c2.checkedAt) < DAY_MS) return c2.latest;
+    }
+  } catch {
+  }
+  try {
+    const res = await fetch(LATEST_URL, { signal: AbortSignal.timeout(4e3) });
+    if (!res.ok) return null;
+    const latest = (await res.json()).version;
+    if (typeof latest !== "string" || !/^\d+\.\d+\.\d+$/.test(latest)) return null;
+    try {
+      mkdirSync8(STATE_DIR, { recursive: true, mode: 448 });
+      writeFileSync10(UPDATE_FILE, JSON.stringify({ latest, checkedAt: (/* @__PURE__ */ new Date()).toISOString() }) + "\n", { mode: 384 });
+    } catch {
+    }
+    return latest;
+  } catch {
+    return null;
+  }
+}
+async function updateStatus(current) {
+  const latest = await latestVersion();
+  if (!latest) return { checked: false, available: false, current };
+  if (compareVersions(latest, current) <= 0) return { checked: true, available: false, current, latest };
+  return {
+    checked: true,
+    available: true,
+    current,
+    latest,
+    commandsClaudeCode: [
+      "claude plugin marketplace update admin-assistant",
+      "claude plugin update admin-assistant@admin-assistant"
+    ],
+    note: "Run both commands in a terminal (or let the assistant run them, with the user's yes). The update only takes effect in a NEW session: start a new session or restart Claude Code afterwards. In Cowork, use the marketplace's update button instead (hard to find; if it doesn't help, remove and re-add the marketplace).",
+    changesSinceCurrent: await changesAfter(current, latest)
+  };
+}
+async function changesAfter(current, latest) {
+  const fallback = "See the changelog: https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md";
+  try {
+    const res = await fetch(LATEST_URL.replace("package.json", "CHANGELOG.md"), { signal: AbortSignal.timeout(4e3) });
+    if (!res.ok) return fallback;
+    return sections(await res.text()).filter((s) => compareVersions(s.version, current) > 0 && compareVersions(s.version, latest) <= 0).map((s) => s.text).join("\n\n") || fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 // tools/server/src/bank.ts
 import { createHash as createHash3, createSign, randomBytes as randomBytes2 } from "node:crypto";
 import { createServer as createServer2 } from "node:http";
-import { chmodSync as chmodSync2, existsSync as existsSync10, mkdirSync as mkdirSync8, readFileSync as readFileSync10, rmSync, writeFileSync as writeFileSync10 } from "node:fs";
-import { join as join9 } from "node:path";
+import { chmodSync as chmodSync3, existsSync as existsSync11, mkdirSync as mkdirSync9, readFileSync as readFileSync11, rmSync as rmSync2, writeFileSync as writeFileSync11 } from "node:fs";
+import { join as join10 } from "node:path";
 import { networkInterfaces } from "node:os";
-var BANK_DIR = join9(STATE_DIR, "bank");
-var CONFIG_FILE2 = join9(BANK_DIR, "enablebanking.json");
-var KEY_FILE = join9(BANK_DIR, "enablebanking.pem");
-var SESSIONS_FILE = join9(BANK_DIR, "sessions.json");
-var TX_DIR = join9(BANK_DIR, "transactions");
-var PENDING_FILE = join9(BANK_DIR, "pending.json");
+var BANK_DIR = join10(STATE_DIR, "bank");
+var CONFIG_FILE2 = join10(BANK_DIR, "enablebanking.json");
+var KEY_FILE = join10(BANK_DIR, "enablebanking.pem");
+var SESSIONS_FILE = join10(BANK_DIR, "sessions.json");
+var TX_DIR = join10(BANK_DIR, "transactions");
+var PENDING_FILE = join10(BANK_DIR, "pending.json");
 var API2 = "https://api.enablebanking.com";
 var CACHE_MS = 6 * 36e5;
 var WAIT_MS2 = 15 * 6e4;
 function ensureDir(dir) {
-  mkdirSync8(dir, { recursive: true, mode: 448 });
+  mkdirSync9(dir, { recursive: true, mode: 448 });
 }
 function writePrivate(file2, data) {
-  writeFileSync10(file2, data, { mode: 384 });
-  chmodSync2(file2, 384);
+  writeFileSync11(file2, data, { mode: 384 });
+  chmodSync3(file2, 384);
 }
 function readJson(file2, fallback) {
-  if (!existsSync10(file2)) return fallback;
-  return JSON.parse(readFileSync10(file2, "utf8"));
+  if (!existsSync11(file2)) return fallback;
+  return JSON.parse(readFileSync11(file2, "utf8"));
 }
 function readBankConfig() {
   const c2 = readJson(CONFIG_FILE2, null);
-  return c2?.applicationId && existsSync10(KEY_FILE) ? c2 : null;
+  return c2?.applicationId && existsSync11(KEY_FILE) ? c2 : null;
 }
 function b64url(data) {
   return Buffer.from(data).toString("base64url");
@@ -265877,7 +266130,7 @@ function token(cfg) {
   const now = Math.floor(Date.now() / 1e3);
   const head = b64url(JSON.stringify({ typ: "JWT", alg: "RS256", kid: cfg.applicationId }));
   const body = b64url(JSON.stringify({ iss: "enablebanking.com", aud: "api.enablebanking.com", iat: now, exp: now + 3600 }));
-  const sig = createSign("RSA-SHA256").update(`${head}.${body}`).sign(readFileSync10(KEY_FILE, "utf8"));
+  const sig = createSign("RSA-SHA256").update(`${head}.${body}`).sign(readFileSync11(KEY_FILE, "utf8"));
   return `${head}.${body}.${b64url(sig)}`;
 }
 async function api(method, path, body, extraHeaders = {}) {
@@ -265906,11 +266159,11 @@ async function api(method, path, body, extraHeaders = {}) {
 async function configure(opts) {
   ensureDir(BANK_DIR);
   if (opts.privateKeyPath) {
-    const key = readFileSync10(opts.privateKeyPath, "utf8");
+    const key = readFileSync11(opts.privateKeyPath, "utf8");
     if (!/-----BEGIN (RSA )?PRIVATE KEY-----/.test(key)) throw new Error(`${opts.privateKeyPath} isn't a PEM private key.`);
     writePrivate(KEY_FILE, key);
   }
-  if (!existsSync10(KEY_FILE)) throw new Error("No private key yet: pass privateKeyPath (the .pem file Enable Banking's control panel downloaded).");
+  if (!existsSync11(KEY_FILE)) throw new Error("No private key yet: pass privateKeyPath (the .pem file Enable Banking's control panel downloaded).");
   const prev = readJson(CONFIG_FILE2, {});
   writePrivate(CONFIG_FILE2, JSON.stringify({ ...prev, applicationId: opts.applicationId, redirectUrl: opts.redirectUrl ?? prev.redirectUrl }, null, 2));
   const app = await api("GET", "/application");
@@ -265971,7 +266224,7 @@ async function startBankSignIn(opts) {
     psu_type: opts.psuType
   });
   let finish;
-  const done = new Promise((resolve3) => finish = resolve3);
+  const done = new Promise((resolve4) => finish = resolve4);
   const entry = { url: auth2.url, state, bank, listening: false, done, finish };
   if (isLoopback(cfg.redirectUrl)) {
     const target = new URL(cfg.redirectUrl);
@@ -265983,9 +266236,9 @@ async function startBankSignIn(opts) {
       res.end(r.ok ? "<h2>The bank is connected.</h2><p>You can close this window and go back to Claude.</p>" : `<h2>The bank connection failed.</h2><p>${escapeHtml(r.error)}</p>`);
     });
     const port = Number(target.port || 80);
-    await new Promise((resolve3, reject) => {
+    await new Promise((resolve4, reject) => {
       server2.once("error", reject);
-      server2.listen(port, target.hostname === "localhost" ? "127.0.0.1" : target.hostname.replace(/^\[|\]$/g, ""), resolve3);
+      server2.listen(port, target.hostname === "localhost" ? "127.0.0.1" : target.hostname.replace(/^\[|\]$/g, ""), resolve4);
     }).catch((err2) => {
       throw new Error(`Can't listen on ${cfg.redirectUrl} (${err2.message}). Is another program using port ${port}?`);
     });
@@ -266015,7 +266268,7 @@ async function finishBankSignIn(redirectedTo) {
     if (!saved || Date.now() - Date.parse(saved.startedAt) > WAIT_MS2)
       return { ok: false, error: "No bank sign-in is waiting (or it is older than 15 minutes). Start a new one with bank_sign_in and bank." };
     let finish;
-    const done = new Promise((resolve3) => finish = resolve3);
+    const done = new Promise((resolve4) => finish = resolve4);
     pending2 = { url: "", state: saved.state, bank: saved.bank, listening: false, done, finish };
     done.then((result) => lastBankSignIn = { at: Date.now(), result });
   }
@@ -266040,7 +266293,7 @@ async function complete(url2) {
     }
   }
   entry.finish(result);
-  if (result.ok) rmSync(PENDING_FILE, { force: true });
+  if (result.ok) rmSync2(PENDING_FILE, { force: true });
   return result;
 }
 function saveSession(s, bank) {
@@ -266153,7 +266406,7 @@ async function transactions(opts) {
   const all = [];
   const sources = {};
   for (const acc of accs) {
-    const file2 = join9(TX_DIR, `${acc.uid.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
+    const file2 = join10(TX_DIR, `${acc.uid.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
     const cache = readJson(file2, null);
     const fresh = cache && Date.now() - Date.parse(cache.fetchedAt) < CACHE_MS && cache.from <= opts.from;
     let txs;
@@ -266186,10 +266439,10 @@ function daysAgo(n) {
 
 // tools/server/src/payments.ts
 var import_qrcode = __toESM(require_lib3(), 1);
-import { chmodSync as chmodSync3, existsSync as existsSync11, mkdirSync as mkdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync11 } from "node:fs";
+import { chmodSync as chmodSync4, existsSync as existsSync12, mkdirSync as mkdirSync10, readFileSync as readFileSync12, writeFileSync as writeFileSync12 } from "node:fs";
 import { randomBytes as randomBytes3 } from "node:crypto";
-import { join as join10 } from "node:path";
-var PAYMENTS_DIR = join10(FILES_DIR, "payments");
+import { join as join11 } from "node:path";
+var PAYMENTS_DIR = join11(FILES_DIR, "payments");
 function normIban(iban3) {
   return iban3.replace(/\s+/g, "").toUpperCase();
 }
@@ -266242,8 +266495,8 @@ function escapeHtml2(s) {
 }
 async function renderGiroCode(t, opts) {
   const { payload, remittance } = epcPayload(t);
-  mkdirSync9(PAYMENTS_DIR, { recursive: true, mode: 448 });
-  const base = join10(PAYMENTS_DIR, `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)} ${normIban(t.iban).slice(-4)}`);
+  mkdirSync10(PAYMENTS_DIR, { recursive: true, mode: 448 });
+  const base = join11(PAYMENTS_DIR, `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)} ${normIban(t.iban).slice(-4)}`);
   const qr = { errorCorrectionLevel: "M", margin: 4 };
   await import_qrcode.default.toFile(`${base}.png`, payload, { ...qr, type: "png", width: 600 });
   const svg = await import_qrcode.default.toString(payload, { ...qr, type: "svg" });
@@ -266268,7 +266521,7 @@ ${opts.warnings.map((w) => `<div class="warn">${escapeHtml2(w)}</div>`).join("\n
 <p class="note">Scan this code in your banking app (N26: Transfer \u2192 scan the code; most German banking apps: "GiroCode" or "Foto-\xDCberweisung").
 Check payee, IBAN, amount and reference against the invoice before you confirm. The bank then checks the payee's name against the IBAN.</p>
 </body></html>`;
-  writeFileSync11(`${base}.html`, html);
+  writeFileSync12(`${base}.html`, html);
   return { png: `${base}.png`, page: `${base}.html`, payload, remittance };
 }
 function normRef(s) {
@@ -266351,15 +266604,15 @@ function payeeHistory(iban3, payee, txs) {
     otherIbansForThisName: [...new Set(sameNameOtherIban.map((t) => formatIban(t.counterpartyIban)))]
   };
 }
-var LEDGER_FILE = join10(PAYMENTS_DIR, "payments.json");
+var LEDGER_FILE = join11(PAYMENTS_DIR, "payments.json");
 function readLedger() {
-  if (!existsSync11(LEDGER_FILE)) return [];
-  return JSON.parse(readFileSync11(LEDGER_FILE, "utf8"));
+  if (!existsSync12(LEDGER_FILE)) return [];
+  return JSON.parse(readFileSync12(LEDGER_FILE, "utf8"));
 }
 function writeLedger(list) {
-  mkdirSync9(PAYMENTS_DIR, { recursive: true, mode: 448 });
-  writeFileSync11(LEDGER_FILE, JSON.stringify(list, null, 2), { mode: 384 });
-  chmodSync3(LEDGER_FILE, 384);
+  mkdirSync10(PAYMENTS_DIR, { recursive: true, mode: 448 });
+  writeFileSync12(LEDGER_FILE, JSON.stringify(list, null, 2), { mode: 384 });
+  chmodSync4(LEDGER_FILE, 384);
 }
 function recordPayment(p4) {
   const list = readLedger();
@@ -266406,7 +266659,7 @@ function noteLine(rec) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.13.1";
+var VERSION = "0.14.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -266435,29 +266688,30 @@ server.registerTool(
   "assistant_diagnostics",
   {
     title: "Assistant diagnostics",
-    description: "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, and which bank accounts it can read. Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+    description: "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, and which bank accounts it can read. Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
   async () => {
-    const cloudStorage = join11(homedir3(), "Library", "CloudStorage");
+    const cloudStorage = join12(homedir4(), "Library", "CloudStorage");
     return text({
       server: { name: "admin-assistant", version: VERSION },
       whatsNew: whatsNew(VERSION),
+      update: await updateStatus(VERSION),
       host: hostname3(),
       platform: platform(),
       osRelease: release(),
       user: userInfo().username,
-      home: homedir3(),
+      home: homedir4(),
       node: process.version,
       cwd: process.cwd(),
       pluginRoot: process.env.CLAUDE_PLUGIN_ROOT ?? null,
       stateDir: STATE_DIR,
-      canReadHome: canRead(homedir3()),
+      canReadHome: canRead(homedir4()),
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
       config: readConfig(),
-      signatureSetUp: existsSync12(SIGNATURE_FILE),
-      letterPosting: isConfigured() ? "emailbrief.de set up" : `emailbrief.de not set up (${CREDENTIALS_FILE})`,
+      signatureSetUp: existsSync13(SIGNATURE_FILE),
+      letterPosting: isConfigured() ? "emailbrief.de set up" : { status: `emailbrief.de not set up (${CREDENTIALS_FILE})`, saveCredentialsCommand: setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
       bank: status(),
       filesDir: FILES_DIR,
       googleDriveFolders: canRead(cloudStorage) === true ? readdirSync3(cloudStorage).filter((d) => d.startsWith("GoogleDrive-")) : canRead(cloudStorage),
@@ -266466,6 +266720,34 @@ server.registerTool(
         return { assistantFolder: ld?.assistant ?? null, problem: localDriveProblem() };
       })()
     });
+  }
+);
+server.registerTool(
+  "signature_setup",
+  {
+    title: "Create the user's signature image from a page they signed",
+    description: "Turn the PDF or image the user made in Preview (their signature on a blank page) into the stored signature image used by sign_pdf: cuts out the ink, makes the background transparent and colours it pen-like blue. Without inputPath it only creates a blank A4 page on the Desktop and opens it in Preview. Replaces an existing signature (the old one is kept as signature.previous.png). Mac only. It reads only the one file given and writes only the signature file; the image is never returned to you, and you must not look for or open it. The user must have made the page themselves (see the setup-check skill, step 6); never build a signature from anything else. Check the result by rendering a letter and signing it with sign_pdf.",
+    inputSchema: {
+      inputPath: external_exports.string().optional().describe("Absolute path of the PDF or image (PNG, JPEG, HEIC) with the signature on it, saved outside ~/.admin-assistant (e.g. Desktop). Leave out to first create a blank page 'Signature page.pdf' on the Desktop and open it in Preview, for the user to sign on."),
+      colour: external_exports.string().optional().describe(`Ink colour as #rrggbb. Default ${DEFAULT_INK} (document-ink blue), which prints like a pen.`)
+    },
+    // destructiveHint: asks the user first in every app, also where hooks don't run (Cowork).
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false }
+  },
+  async ({ inputPath, colour }) => {
+    try {
+      if (!inputPath) {
+        const page = await prepareSignaturePage();
+        logAction({ action: "signature_page_prepared", path: page.path });
+        return text({ status: "blank page ready", ...page, next: "The user signs it in Preview (Markup \u2192 Sign \u2192 Camera), places the signature on the page, saves (\u2318S), then call again with inputPath." });
+      }
+      const result = setUpSignature(inputPath, SIGNATURE_FILE, colour);
+      logAction({ action: "signature_setup", input: inputPath, colour: result.colour, replacedPrevious: result.replacedPrevious });
+      return text({ status: "signature saved", ...result });
+    } catch (err2) {
+      logAction({ action: "signature_setup_failed", input: inputPath, error: err2.message });
+      return { ...text(`Signature setup failed: ${err2.message}`), isError: true };
+    }
   }
 );
 server.registerTool(
@@ -266530,6 +266812,18 @@ server.registerTool(
     };
   })
 );
+var PREVIEW_VALID_MS = 6 * 60 * 60 * 1e3;
+var previewSteps = /* @__PURE__ */ new Map();
+var pdfHash = (file2) => createHash4("sha256").update(readFileSync13(file2)).digest("hex");
+function noteStep(file2, step) {
+  const h = pdfHash(file2);
+  previewSteps.set(h, { ...previewSteps.get(h), [step]: Date.now() });
+}
+function missingSteps(file2) {
+  const e4 = previewSteps.get(pdfHash(file2));
+  const fresh = (t) => !!t && Date.now() - t < PREVIEW_VALID_MS;
+  return [!fresh(e4?.checked) && "letter_check (show the user the preview)", !fresh(e4?.simulated) && "post_letter with simulate: true (show the price and address)"].filter(Boolean);
+}
 server.registerTool(
   "letter_check",
   {
@@ -266541,6 +266835,7 @@ server.registerTool(
   async ({ path }) => {
     try {
       const { preview, ...r } = await checkLetter(path);
+      if (r.pdf && !r.findings.some((f3) => f3.level === "error")) noteStep(r.pdf, "checked");
       const content = [
         { type: "text", text: JSON.stringify(r, null, 2) }
       ];
@@ -266555,7 +266850,7 @@ server.registerTool(
   "post_letter",
   {
     title: "Post a letter (emailbrief.de)",
-    description: "Send a letter's PDF to emailbrief.de, which prints it and posts it with Deutsche Post. Costs money and can't be undone, so the app always asks the user to approve it. Only post letters the user has seen and agreed to post. Runs the local checks and emailbrief.de's format check first. With simulate: true it only checks and returns the price (the PDF is still uploaded to emailbrief.de for the check). Posts the signed copy ('-signed.pdf') when there is one. Record the result in the matter's notes afterwards; check later with letter_status.",
+    description: "Send a letter's PDF to emailbrief.de, which prints it and posts it with Deutsche Post. Costs money and can't be undone, so the app always asks the user to approve it. Only post letters the user has seen and agreed to post. A real post (simulate: false) is refused unless this exact PDF went through letter_check and a simulate: true run first. Runs the local checks and emailbrief.de's format check first. With simulate: true it only checks and returns the price (the PDF is still uploaded to emailbrief.de for the check). Posts the signed copy ('-signed.pdf') when there is one. Record the result in the matter's notes afterwards; check later with letter_status.",
     inputSchema: {
       path: letterPath,
       simulate: external_exports.boolean().describe("true: check and get the price only. false: really post it."),
@@ -266573,7 +266868,16 @@ server.registerTool(
     if (!check2.signed && !allowUnsigned) return { status: "not posted: the PDF isn't signed", pdf: check2.pdf, note: "Sign it with sign_pdf, or pass allowUnsigned: true if it needs no signature." };
     const prior = check2.posted;
     if (prior?.token && !postAgain) return { status: "not posted: already posted", posted: prior, note: "Check it with letter_status. Pass postAgain: true only if the user wants a second copy sent." };
-    const pdf = readFileSync12(check2.pdf);
+    if (!simulate) {
+      const missing = missingSteps(check2.pdf);
+      if (missing.length)
+        return {
+          status: "not posted: preview first",
+          missing,
+          note: "Do these for this exact PDF, show the results to the user, get their yes, then post. If the PDF changed since, start again at letter_check."
+        };
+    }
+    const pdf = readFileSync13(check2.pdf);
     const filename = jobFilename(check2.pdf);
     const pre = await precheck(pdf, filename);
     const problems = precheckProblems(pre, check2.pages ?? 0);
@@ -266581,6 +266885,7 @@ server.registerTool(
     if (problems.length) return { status: "not posted: emailbrief.de's check failed", problems, precheck: pre };
     const job = await createJob({ filename, numPages: check2.pages, colour: colour ?? false, simulate });
     if (simulate) {
+      noteStep(check2.pdf, "simulated");
       logAction({ action: "post_letter_simulated", pdf: check2.pdf, estimatedCost: job.estimatedCost });
       return {
         status: "checked, not posted (simulation)",

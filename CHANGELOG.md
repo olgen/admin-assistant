@@ -4,6 +4,14 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.14.0 (2026-12-21)
+
+- New: you can set up your signature yourself. The setup check opens a blank page in Preview, shows you how to sign it with your Mac's camera (or trackpad), and turns it into a transparent, pen-blue signature for signing letters. No programming needed.
+- New: setting up letter posting is a guided step. The assistant walks you through the emailbrief.de sign-up and gives you one command to run in Terminal that saves your username and API key, without the key ever passing through the chat.
+- Changed: letters are always shown as a preview with the price first. The assistant can no longer post a letter that wasn't checked and simulated beforehand in the same session.
+- New: the assistant tells you when a newer version is available (checked once a day, silently skipped when you're offline), shows what's new and offers to run the update commands for Claude Code. After an update, start a new session.
+- Changed: Claude Code is now the recommended, supported app. Cowork is marked experimental in the README, with its known limits (hard-to-find update button, Google's approval question may not show, sign-in page may not open).
+
 ## 0.13.1 (2026-12-19)
 
 - Changed: signing in to Google no longer asks for calendar access, which the assistant never used. (If you signed in before, your old sign-in keeps it; sign in again with `restart` to drop it.)
