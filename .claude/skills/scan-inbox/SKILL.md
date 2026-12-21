@@ -27,6 +27,7 @@ Take the newest scan not yet processed or skipped. Start the `scan-reader` worke
 
 - **Entity:** whose paperwork it is. The content decides, not only the name on the envelope: AOK writing to Eugen about Thunder Labs' employer contributions belongs to Thunder Labs.
 - **Matter:** usually the sending organisation (`AOK`, `Heimstaden`, `Finanzamt`), or the topic for a company (`Liquidation`). Reuse an existing folder's exact name.
+- **Invoice or receipt** (the record says `expense: yes`, entity is a company): follow the `expenses` skill instead of the matter folder: it files into the company's `Expenses/<year>` folder and index. A person's private bills and non-purchase documents stay matters.
 - **Clear** (entity obvious, matter exists or a new matter folder is the obvious choice): go on without asking.
 - **Unclear** (two plausible entities or matters, or a new entity would be needed): ask the user in one short question with your suggestion, and carry on with other scans meanwhile.
 - **Fits nowhere** (advertising, private photos, unreadable, blank): leave it in the inbox and add a line to `inbox-skipped.md` (`- <scan title> | <id> | <reason>`), so later runs don't read it again.
