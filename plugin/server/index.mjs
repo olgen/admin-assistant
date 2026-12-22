@@ -267111,7 +267111,7 @@ async function labelId(account, name, create) {
     return hit.labelId;
   }
   if (!create) return void 0;
-  const made = await call("gmail", "create_label", { name }, account);
+  const made = await call("gmail", "create_label", { displayName: name }, account);
   const id = made?.labelId ?? made?.id;
   if (!id) throw new Error(`Creating the label "${name}" failed: ${JSON.stringify(made).slice(0, 200)}`);
   return id;
