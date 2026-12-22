@@ -14,7 +14,7 @@ A personal admin assistant for Claude (on a Mac; **Claude Code is the supported 
 | Scans and files | `scans_list`, `drive_read_text`, `drive_download`, `drive_file` (rename, move into an entity's matter), `drive_upload` |
 | Signing | `sign_pdf` (asks first; the signature image is only reachable through this tool) |
 | Letters | `letter_render` (Markdown → DIN 5008 PDF for a window envelope), `letter_check` (format checks and a preview), `post_letter` (prints and posts through emailbrief.de; asks first), `letter_status` |
-| Bank and bills | `bank_sign_in`, `bank_accounts`, `bank_transactions` (read-only, through Enable Banking), `bill_status` (is a bill paid?), `payment_prepare` (a GiroCode to scan and confirm in your banking app; never pays itself), `payment_check` (finds the transfer once you paid and marks the bill paid) |
+| Bank and bills | `bank_sign_in`, `bank_accounts`, `bank_transactions` (read-only, through Enable Banking), `bank_export` (keeps a searchable CSV history of your transactions in Drive, in total and per month), `bill_status` (is a bill paid?), `payment_prepare` (a GiroCode to scan and confirm in your banking app; never pays itself), `payment_check` (finds the transfer once you paid and marks the bill paid) |
 
 The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per entity and matter. `letters` covers writing, signing and posting letters. `setup-check` walks through the setup.
 

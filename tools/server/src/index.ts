@@ -40,6 +40,7 @@ import * as letters from "./letters.ts";
 import * as emailbrief from "./emailbrief.ts";
 import { whatsNew, updateStatus } from "./changelog.ts";
 import * as bank from "./bank.ts";
+import * as bankExport from "./bank-export.ts";
 import * as payments from "./payments.ts";
 import * as feedback from "./feedback.ts";
 
@@ -880,6 +881,31 @@ server.registerTool(
       const q = contains ? payments.normRef(contains) : "";
       const hits = q ? res.transactions.filter((t) => payments.normRef(`${t.counterparty ?? ""} ${t.counterpartyIban ?? ""} ${t.text}`).includes(q)) : res.transactions;
       return { total: hits.length, transactions: hits.slice(0, limit ?? 50), sources: res.sources };
+    }),
+);
+
+server.registerTool(
+  "bank_export",
+  {
+    title: "Export bank transactions to CSV",
+    description:
+      "Keep a searchable history of bank transactions in the synced Drive folder: `transactions.csv` (everything the bank delivered, oldest first) and one `YYYY-MM.csv` per month, " +
+      "in the given folder (the bank's matter, e.g. 'Entities/Eugen Martin/Matters/N26/Statements'; 'Entities/<Company>/03 Bank' for a company). " +
+      "Only adds new booked transactions, never removes or changes rows. The first run reads as far back as the bank allows (from 2023-01-01), later runs only the last weeks. " +
+      "This is the only place transactions are copied to Drive: never into notes. Needs Google Drive for desktop. Run it when the user asks (it's what 'update my bank history' means), not on every read.",
+    inputSchema: {
+      folder: z.string().describe("Folder inside the assistant folder for the CSV files, e.g. 'Entities/Eugen Martin/Matters/N26/Statements'."),
+      account: z.string().optional().describe("IBAN, its last digits, or bank name. Default: all connected accounts (they go into one CSV, with an account column)."),
+      from: z.string().optional().describe("YYYY-MM-DD. Default: the first run goes back as far as possible, later runs 3 weeks before the newest row."),
+      refresh: z.boolean().optional().describe("Ask the bank even if the cache is fresh."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  async ({ folder, account, from, refresh }) =>
+    run(async () => {
+      const r = await bankExport.exportCsv({ folder, account, from, refresh });
+      logAction({ action: "bank_export", folder, added: r.newTransactions, total: r.totalRows });
+      return r;
     }),
 );
 

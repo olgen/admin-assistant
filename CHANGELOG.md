@@ -4,6 +4,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.17.0 (2026-12-22)
+
+- New: the assistant can keep a searchable history of your bank transactions. Say "update my bank history" and it saves everything your bank delivers (N26: the last two years) as one spreadsheet file (CSV) plus one file per month, next to the bank's matter in your Drive folder. It only ever adds new transactions, so you can ask any time, and you can search the files like any other document. The history reaches back only as far as your bank delivers it.
+
 ## 0.16.0 (2026-12-22)
 
 - New: invoices and receipts for your companies are filed by themselves. From scans and mail attachments the assistant puts them into the right company's `Expenses/<year>` folder (named like `2026-12-19 Hetzner 42.84 EUR.pdf`), adds a line to that year's expense list (vendor, invoice number, amount and currency as printed) and asks only when it is unclear which company was billed. It never pays, deletes or moves your mail; unsure documents go to a "to check" list.

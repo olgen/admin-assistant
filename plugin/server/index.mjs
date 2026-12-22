@@ -234867,7 +234867,7 @@ var StdioServerTransport = class {
 };
 
 // tools/server/src/index.ts
-import { existsSync as existsSync14, readFileSync as readFileSync13, readdirSync as readdirSync3, unlinkSync } from "node:fs";
+import { existsSync as existsSync15, readFileSync as readFileSync14, readdirSync as readdirSync3, unlinkSync } from "node:fs";
 import { createHash as createHash4 } from "node:crypto";
 
 // tools/server/src/local.ts
@@ -235091,7 +235091,7 @@ function localPathOf(id) {
 
 // tools/server/src/index.ts
 import { homedir as homedir4, hostname as hostname3, platform, release, userInfo } from "node:os";
-import { join as join13 } from "node:path";
+import { join as join14 } from "node:path";
 
 // node_modules/culori/src/rgb/parseNumber.js
 var parseNumber = (color, len) => {
@@ -265795,6 +265795,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.17.0 (2026-12-22)
+
+- New: the assistant can keep a searchable history of your bank transactions. Say "update my bank history" and it saves everything your bank delivers (N26: the last two years) as one spreadsheet file (CSV) plus one file per month, next to the bank's matter in your Drive folder. It only ever adds new transactions, so you can ask any time, and you can search the files like any other document. The history reaches back only as far as your bank delivers it.
+
 ## 0.16.0 (2026-12-22)
 
 - New: invoices and receipts for your companies are filed by themselves. From scans and mail attachments the assistant puts them into the right company's \`Expenses/<year>\` folder (named like \`2026-12-19 Hetzner 42.84 EUR.pdf\`), adds a line to that year's expense list (vendor, invoice number, amount and currency as printed) and asks only when it is unclear which company was billed. It never pays, deletes or moves your mail; unsure documents go to a "to check" list.
@@ -265912,6 +265916,10 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.17.0 (2026-12-22)
+
+- New: the assistant can keep a searchable history of your bank transactions. Say "update my bank history" and it saves everything your bank delivers (N26: the last two years) as one spreadsheet file (CSV) plus one file per month, next to the bank's matter in your Drive folder. It only ever adds new transactions, so you can ask any time, and you can search the files like any other document. The history reaches back only as far as your bank delivers it.
 
 ## 0.16.0 (2026-12-22)
 
@@ -266461,12 +266469,120 @@ function daysAgo(n) {
   return isoDay(new Date(Date.now() - n * 864e5));
 }
 
+// tools/server/src/bank-export.ts
+import { existsSync as existsSync12, readFileSync as readFileSync12 } from "node:fs";
+import { join as join11 } from "node:path";
+var FIRST_RUN_FROM = "2023-01-01";
+var OVERLAP_DAYS = 21;
+var COLUMNS = ["date", "amount", "currency", "counterparty", "counterparty_iban", "text", "status", "account", "id"];
+var csvCell = (v) => {
+  const s = v === void 0 || v === null ? "" : String(v);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+function parseCsv(text2) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  for (let i2 = 0; i2 < text2.length; i2++) {
+    const c2 = text2[i2];
+    if (quoted) {
+      if (c2 === '"' && text2[i2 + 1] === '"') cell += '"', i2++;
+      else if (c2 === '"') quoted = false;
+      else cell += c2;
+    } else if (c2 === '"') quoted = true;
+    else if (c2 === ",") row.push(cell), cell = "";
+    else if (c2 === "\n" || c2 === "\r") {
+      if (c2 === "\r" && text2[i2 + 1] === "\n") i2++;
+      row.push(cell);
+      cell = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    } else cell += c2;
+  }
+  if (cell !== "" || row.length) row.push(cell), rows.push(row);
+  return rows;
+}
+function readRows(file2) {
+  if (!existsSync12(file2)) return [];
+  const [head, ...body] = parseCsv(readFileSync12(file2, "utf8"));
+  if (!head || head.join(",") !== COLUMNS.join(",")) throw new Error(`${file2} has unexpected columns; not touching it.`);
+  return body.map((r) => Object.fromEntries(COLUMNS.map((c2, i2) => [c2, r[i2] ?? ""])));
+}
+function toCsv(rows) {
+  return [COLUMNS.join(","), ...rows.map((r) => COLUMNS.map((c2) => csvCell(r[c2])).join(","))].join("\n") + "\n";
+}
+function sortRows(rows) {
+  return rows.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+}
+var addDays = (day, n) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
+async function exportCsv(opts) {
+  const ld = localDrive();
+  if (!ld) throw new Error(localDriveProblem() ?? "The Google Drive folder is not synced to this Mac, so the CSV files can't be written. Install Google Drive for desktop and let it sync the Admin Assistant folder.");
+  const dir = inside(ld.assistant, ...opts.folder.split("/").filter(Boolean));
+  const all = join11(dir, "transactions.csv");
+  const existing = readRows(all);
+  const known = new Set(existing.map((r) => r.id));
+  const latest = existing.length ? existing[existing.length - 1].date : void 0;
+  const from = opts.from ?? (latest ? addDays(latest, -OVERLAP_DAYS) : FIRST_RUN_FROM);
+  const tries = existing.length || opts.from ? [from] : [from, ...[730, 545, 365, 270, 180, 90, 30].map(daysAgo)].filter((d, i2, a) => d >= from && a.indexOf(d) === i2);
+  let res;
+  let usedFrom = from;
+  for (const [i2, f3] of tries.entries()) {
+    try {
+      res = await transactions({ account: opts.account, from: f3, refresh: opts.refresh });
+      usedFrom = f3;
+      break;
+    } catch (err2) {
+      if (i2 === tries.length - 1 || !/WRONG_TRANSACTIONS_PERIOD/.test(err2.message)) throw err2;
+    }
+  }
+  if (!res) throw new Error("The bank delivered no transactions.");
+  const added = [];
+  for (const t of res.transactions) {
+    if (t.status && t.status !== "BOOK") continue;
+    if (known.has(t.id)) continue;
+    known.add(t.id);
+    added.push({
+      date: t.date,
+      amount: t.amount.toFixed(2),
+      currency: t.currency,
+      counterparty: t.counterparty ?? "",
+      counterparty_iban: t.counterpartyIban ?? "",
+      text: t.text,
+      status: t.status ?? "",
+      account: t.accountIban ?? t.account,
+      id: t.id
+    });
+  }
+  let monthsWritten = [];
+  if (added.length || !existing.length) {
+    const rows2 = sortRows([...existing, ...added]);
+    writeText(all, toCsv(rows2));
+    const months = [...new Set(added.map((r) => r.date.slice(0, 7)))].sort();
+    for (const m of months) writeText(join11(dir, `${m}.csv`), toCsv(rows2.filter((r) => r.date.startsWith(m))));
+    monthsWritten = months;
+  }
+  const rows = existing.length + added.length;
+  return {
+    folder: opts.folder,
+    newTransactions: added.length,
+    totalRows: rows,
+    firstDate: (existing[0] ?? added.sort((a, b) => a.date.localeCompare(b.date))[0])?.date,
+    lastDate: [...existing, ...added].reduce((m, r) => r.date > m ? r.date : m, ""),
+    askedBankFrom: usedFrom,
+    monthFilesWritten: monthsWritten,
+    sources: res.sources,
+    note: "The history reaches back only as far as the bank delivers it."
+  };
+}
+
 // tools/server/src/payments.ts
 var import_qrcode = __toESM(require_lib3(), 1);
-import { chmodSync as chmodSync4, existsSync as existsSync12, mkdirSync as mkdirSync10, readFileSync as readFileSync12, writeFileSync as writeFileSync12 } from "node:fs";
+import { chmodSync as chmodSync4, existsSync as existsSync13, mkdirSync as mkdirSync10, readFileSync as readFileSync13, writeFileSync as writeFileSync12 } from "node:fs";
 import { randomBytes as randomBytes3 } from "node:crypto";
-import { join as join11 } from "node:path";
-var PAYMENTS_DIR = join11(FILES_DIR, "payments");
+import { join as join12 } from "node:path";
+var PAYMENTS_DIR = join12(FILES_DIR, "payments");
 function normIban(iban3) {
   return iban3.replace(/\s+/g, "").toUpperCase();
 }
@@ -266520,7 +266636,7 @@ function escapeHtml2(s) {
 async function renderGiroCode(t, opts) {
   const { payload, remittance } = epcPayload(t);
   mkdirSync10(PAYMENTS_DIR, { recursive: true, mode: 448 });
-  const base = join11(PAYMENTS_DIR, `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)} ${normIban(t.iban).slice(-4)}`);
+  const base = join12(PAYMENTS_DIR, `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)} ${normIban(t.iban).slice(-4)}`);
   const qr = { errorCorrectionLevel: "M", margin: 4 };
   await import_qrcode.default.toFile(`${base}.png`, payload, { ...qr, type: "png", width: 600 });
   const svg = await import_qrcode.default.toString(payload, { ...qr, type: "svg" });
@@ -266628,10 +266744,10 @@ function payeeHistory(iban3, payee, txs) {
     otherIbansForThisName: [...new Set(sameNameOtherIban.map((t) => formatIban(t.counterpartyIban)))]
   };
 }
-var LEDGER_FILE = join11(PAYMENTS_DIR, "payments.json");
+var LEDGER_FILE = join12(PAYMENTS_DIR, "payments.json");
 function readLedger() {
-  if (!existsSync12(LEDGER_FILE)) return [];
-  return JSON.parse(readFileSync12(LEDGER_FILE, "utf8"));
+  if (!existsSync13(LEDGER_FILE)) return [];
+  return JSON.parse(readFileSync13(LEDGER_FILE, "utf8"));
 }
 function writeLedger(list) {
   mkdirSync10(PAYMENTS_DIR, { recursive: true, mode: 448 });
@@ -266684,8 +266800,8 @@ function noteLine(rec) {
 
 // tools/server/src/feedback.ts
 import { execFile } from "node:child_process";
-import { existsSync as existsSync13 } from "node:fs";
-import { delimiter, join as join12 } from "node:path";
+import { existsSync as existsSync14 } from "node:fs";
+import { delimiter, join as join13 } from "node:path";
 import { promisify } from "node:util";
 var run = promisify(execFile);
 var REPO = "olgen/admin-assistant";
@@ -266693,7 +266809,7 @@ var ISSUES_NEW = `https://github.com/${REPO}/issues/new`;
 function findBinary(name) {
   const dirs = [...(process.env.PATH ?? "").split(delimiter), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"];
   for (const d of dirs) {
-    if (d && existsSync13(join12(d, name))) return join12(d, name);
+    if (d && existsSync14(join13(d, name))) return join13(d, name);
   }
   return null;
 }
@@ -266738,7 +266854,7 @@ async function fileIssue(r) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.16.0";
+var VERSION = "0.17.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -266772,7 +266888,7 @@ server.registerTool(
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
   async () => {
-    const cloudStorage = join13(homedir4(), "Library", "CloudStorage");
+    const cloudStorage = join14(homedir4(), "Library", "CloudStorage");
     return text({
       server: { name: "admin-assistant", version: VERSION },
       whatsNew: whatsNew(VERSION),
@@ -266789,7 +266905,7 @@ server.registerTool(
       canReadHome: canRead(homedir4()),
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
       config: readConfig(),
-      signatureSetUp: existsSync14(SIGNATURE_FILE),
+      signatureSetUp: existsSync15(SIGNATURE_FILE),
       letterPosting: isConfigured() ? "emailbrief.de set up" : { status: `emailbrief.de not set up (${CREDENTIALS_FILE})`, saveCredentialsCommand: setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
       bank: status(),
       githubCli: await githubCliStatus(),
@@ -266894,7 +267010,7 @@ server.registerTool(
 );
 var PREVIEW_VALID_MS = 6 * 60 * 60 * 1e3;
 var previewSteps = /* @__PURE__ */ new Map();
-var pdfHash = (file2) => createHash4("sha256").update(readFileSync13(file2)).digest("hex");
+var pdfHash = (file2) => createHash4("sha256").update(readFileSync14(file2)).digest("hex");
 function noteStep(file2, step) {
   const h = pdfHash(file2);
   previewSteps.set(h, { ...previewSteps.get(h), [step]: Date.now() });
@@ -266957,7 +267073,7 @@ server.registerTool(
           note: "Do these for this exact PDF, show the results to the user, get their yes, then post. If the PDF changed since, start again at letter_check."
         };
     }
-    const pdf = readFileSync13(check2.pdf);
+    const pdf = readFileSync14(check2.pdf);
     const filename = jobFilename(check2.pdf);
     const pre = await precheck(pdf, filename);
     const problems = precheckProblems(pre, check2.pages ?? 0);
@@ -267412,6 +267528,25 @@ server.registerTool(
     const q2 = contains ? normRef(contains) : "";
     const hits = q2 ? res.transactions.filter((t) => normRef(`${t.counterparty ?? ""} ${t.counterpartyIban ?? ""} ${t.text}`).includes(q2)) : res.transactions;
     return { total: hits.length, transactions: hits.slice(0, limit ?? 50), sources: res.sources };
+  })
+);
+server.registerTool(
+  "bank_export",
+  {
+    title: "Export bank transactions to CSV",
+    description: "Keep a searchable history of bank transactions in the synced Drive folder: `transactions.csv` (everything the bank delivered, oldest first) and one `YYYY-MM.csv` per month, in the given folder (the bank's matter, e.g. 'Entities/Eugen Martin/Matters/N26/Statements'; 'Entities/<Company>/03 Bank' for a company). Only adds new booked transactions, never removes or changes rows. The first run reads as far back as the bank allows (from 2023-01-01), later runs only the last weeks. This is the only place transactions are copied to Drive: never into notes. Needs Google Drive for desktop. Run it when the user asks (it's what 'update my bank history' means), not on every read.",
+    inputSchema: {
+      folder: external_exports.string().describe("Folder inside the assistant folder for the CSV files, e.g. 'Entities/Eugen Martin/Matters/N26/Statements'."),
+      account: external_exports.string().optional().describe("IBAN, its last digits, or bank name. Default: all connected accounts (they go into one CSV, with an account column)."),
+      from: external_exports.string().optional().describe("YYYY-MM-DD. Default: the first run goes back as far as possible, later runs 3 weeks before the newest row."),
+      refresh: external_exports.boolean().optional().describe("Ask the bank even if the cache is fresh.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
+  },
+  async ({ folder, account, from, refresh: refresh2 }) => run2(async () => {
+    const r = await exportCsv({ folder, account, from, refresh: refresh2 });
+    logAction({ action: "bank_export", folder, added: r.newTransactions, total: r.totalRows });
+    return r;
   })
 );
 server.registerTool(
