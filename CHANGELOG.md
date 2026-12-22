@@ -4,6 +4,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.17.1 (2026-12-22)
+
+- Fixed: the bank history could miss transactions. When two payments looked identical (two tram tickets on one day) or a refund came back under its payment's reference, only one of them was saved. Now every transaction is kept. If you built a history with 0.17.0, ask "update my bank history" once with the start date you want, so the missing ones are added.
+- Changed: the bank history now finds, per account, how far back your bank delivers, instead of stopping at two years.
+
 ## 0.17.0 (2026-12-22)
 
 - New: the assistant can keep a searchable history of your bank transactions. Say "update my bank history" and it saves everything your bank delivers (N26: the last two years) as one spreadsheet file (CSV) plus one file per month, next to the bank's matter in your Drive folder. It only ever adds new transactions, so you can ask any time, and you can search the files like any other document. The history reaches back only as far as your bank delivers it.

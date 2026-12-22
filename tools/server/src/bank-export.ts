@@ -64,7 +64,41 @@ function sortRows(rows: Row[]) {
   return rows.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 
+const rowKey = (id: string, date: string, amount: string) => `${id}|${date}|${amount}`;
 const addDays = (day: string, n: number) => new Date(Date.parse(day) + n * 86400_000).toISOString().slice(0, 10);
+
+
+const dayDiff = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400_000);
+
+/**
+ * Banks refuse a start date further back than they keep (WRONG_TRANSACTIONS_PERIOD), and the limit
+ * differs per account. If `wanted` is refused, bisect between it and a month ago, so the history
+ * starts within a month of the earliest date the bank accepts.
+ */
+async function fetchFromEarliest(uid: string, wanted: string, refresh?: boolean) {
+  const get = (from: string) => bank.transactions({ account: uid, from, refresh });
+  const refused = (e: unknown) => /WRONG_TRANSACTIONS_PERIOD/.test((e as Error).message);
+  try {
+    return { res: await get(wanted), usedFrom: wanted };
+  } catch (e) {
+    if (!refused(e)) throw e;
+  }
+  let lo = wanted;
+  let hi = bank.daysAgo(30);
+  let best = { res: undefined as Awaited<ReturnType<typeof get>> | undefined, usedFrom: hi };
+  while (dayDiff(lo, hi) > 31) {
+    const mid = addDays(lo, Math.floor(dayDiff(lo, hi) / 2));
+    try {
+      best = { res: await get(mid), usedFrom: mid };
+      hi = mid;
+    } catch (e) {
+      if (!refused(e)) throw e;
+      lo = mid;
+    }
+  }
+  if (!best.res) best = { res: await get(hi), usedFrom: hi };
+  return best as { res: Awaited<ReturnType<typeof get>>; usedFrom: string };
+}
 
 /**
  * Export booked transactions of `account` (default: all connected accounts) into
@@ -76,41 +110,48 @@ export async function exportCsv(opts: { folder: string; account?: string; from?:
   const dir = local.inside(ld.assistant, ...opts.folder.split("/").filter(Boolean));
   const all = join(dir, "transactions.csv");
   const existing = readRows(all);
-  const known = new Set(existing.map((r) => r.id));
-  const latest = existing.length ? existing[existing.length - 1].date : undefined;
-  const from = opts.from ?? (latest ? addDays(latest, -OVERLAP_DAYS) : FIRST_RUN_FROM);
-
-  // Banks refuse a start date that is further back than they keep (WRONG_TRANSACTIONS_PERIOD):
-  // on the first run, step closer until one is accepted, so the history starts where the bank allows.
-  const tries = existing.length || opts.from ? [from] : [from, ...[730, 545, 365, 270, 180, 90, 30].map(bank.daysAgo)].filter((d, i, a) => d >= from && a.indexOf(d) === i);
-  let res: Awaited<ReturnType<typeof bank.transactions>> | undefined;
-  let usedFrom = from;
-  for (const [i, f] of tries.entries()) {
-    try {
-      res = await bank.transactions({ account: opts.account, from: f, refresh: opts.refresh });
-      usedFrom = f;
-      break;
-    } catch (err) {
-      if (i === tries.length - 1 || !/WRONG_TRANSACTIONS_PERIOD/.test((err as Error).message)) throw err;
-    }
-  }
-  if (!res) throw new Error("The bank delivered no transactions.");
+  const known = new Set(existing.map((r) => rowKey(r.id, r.date, r.amount)));
+  const accs = bank.pickAccounts(opts.account);
   const added: Row[] = [];
-  for (const t of res.transactions) {
-    if (t.status && t.status !== "BOOK") continue; // pending ones aren't final yet; they come with a later run
-    if (known.has(t.id)) continue;
-    known.add(t.id);
-    added.push({
-      date: t.date,
-      amount: t.amount.toFixed(2),
-      currency: t.currency,
-      counterparty: t.counterparty ?? "",
-      counterparty_iban: t.counterpartyIban ?? "",
-      text: t.text,
-      status: t.status ?? "",
-      account: t.accountIban ?? t.account,
-      id: t.id,
-    });
+  const perAccount: Record<string, { askedFrom: string; delivered: number; firstDate?: string; note?: string }> = {};
+  const sources: Record<string, string> = {};
+  for (const acc of accs) {
+    const key = acc.iban ?? acc.uid;
+    const mine = existing.filter((r) => r.account === key || r.account === acc.uid);
+    const latest = mine.length ? mine[mine.length - 1].date : undefined;
+    const wanted = opts.from ?? (latest ? addDays(latest, -OVERLAP_DAYS) : FIRST_RUN_FROM);
+    const { res, usedFrom } = await fetchFromEarliest(acc.uid, wanted, opts.refresh);
+    Object.assign(sources, res.sources);
+    let count = 0;
+    let first: string | undefined;
+    // The bank's ids are not unique (a refund shares its payment's id; two identical payments on one day
+    // have the same fingerprint), so a row is identified by id, date and amount, and the n-th identical
+    // one gets "~n" after its id. The bank delivers whole days, so the numbering is the same on every run.
+    const occurrence = new Map<string, number>();
+    for (const t of res.transactions) {
+      if (t.status && t.status !== "BOOK") continue; // pending ones aren't final yet; they come with a later run
+      count++;
+      if (!first || t.date < first) first = t.date;
+      const amount = t.amount.toFixed(2);
+      const base = rowKey(t.id, t.date, amount);
+      const n = (occurrence.get(base) ?? 0) + 1;
+      occurrence.set(base, n);
+      const id = n > 1 ? `${t.id}~${n}` : t.id;
+      if (known.has(rowKey(id, t.date, amount))) continue;
+      known.add(rowKey(id, t.date, amount));
+      added.push({
+        date: t.date,
+        amount,
+        currency: t.currency,
+        counterparty: t.counterparty ?? "",
+        counterparty_iban: t.counterpartyIban ?? "",
+        text: t.text,
+        status: t.status ?? "",
+        account: t.accountIban ?? t.account,
+        id,
+      });
+    }
+    perAccount[key] = { askedFrom: usedFrom, delivered: count, firstDate: first, note: usedFrom !== wanted ? `the bank refuses ${wanted}; earliest it accepted is about ${usedFrom}` : undefined };
   }
 
   let monthsWritten: string[] = [];
@@ -126,11 +167,11 @@ export async function exportCsv(opts: { folder: string; account?: string; from?:
     folder: opts.folder,
     newTransactions: added.length,
     totalRows: rows,
-    firstDate: (existing[0] ?? added.sort((a, b) => a.date.localeCompare(b.date))[0])?.date,
+    firstDate: [...existing, ...added].reduce((m, r) => (!m || r.date < m ? r.date : m), ""),
     lastDate: [...existing, ...added].reduce((m, r) => (r.date > m ? r.date : m), ""),
-    askedBankFrom: usedFrom,
+    perAccount,
     monthFilesWritten: monthsWritten,
-    sources: res.sources,
+    sources,
     note: "The history reaches back only as far as the bank delivers it.",
   };
 }

@@ -265795,6 +265795,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.17.1 (2026-12-22)
+
+- Fixed: the bank history could miss transactions. When two payments looked identical (two tram tickets on one day) or a refund came back under its payment's reference, only one of them was saved. Now every transaction is kept. If you built a history with 0.17.0, ask "update my bank history" once with the start date you want, so the missing ones are added.
+- Changed: the bank history now finds, per account, how far back your bank delivers, instead of stopping at two years.
+
 ## 0.17.0 (2026-12-22)
 
 - New: the assistant can keep a searchable history of your bank transactions. Say "update my bank history" and it saves everything your bank delivers (N26: the last two years) as one spreadsheet file (CSV) plus one file per month, next to the bank's matter in your Drive folder. It only ever adds new transactions, so you can ask any time, and you can search the files like any other document. The history reaches back only as far as your bank delivers it.
@@ -265916,6 +265921,11 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.17.1 (2026-12-22)
+
+- Fixed: the bank history could miss transactions. When two payments looked identical (two tram tickets on one day) or a refund came back under its payment's reference, only one of them was saved. Now every transaction is kept. If you built a history with 0.17.0, ask "update my bank history" once with the start date you want, so the missing ones are added.
+- Changed: the bank history now finds, per account, how far back your bank delivers, instead of stopping at two years.
 
 ## 0.17.0 (2026-12-22)
 
@@ -266449,8 +266459,9 @@ async function transactions(opts) {
       const from = cache && cache.from < opts.from ? cache.from : opts.from;
       try {
         txs = await fetchAccount(acc, opts.from);
-        const seen = new Set(txs.map((t) => t.id));
-        for (const t of cache?.transactions ?? []) if (t.date < opts.from && !seen.has(t.id)) txs.push(t);
+        const key = (t) => `${t.id}|${t.date}|${t.amount}`;
+        const seen = new Set(txs.map(key));
+        for (const t of cache?.transactions ?? []) if (t.date < opts.from && !seen.has(key(t))) txs.push(t);
         writePrivate(file2, JSON.stringify({ fetchedAt: (/* @__PURE__ */ new Date()).toISOString(), from, transactions: txs }));
         sources[acc.iban ?? acc.uid] = "bank";
       } catch (err2) {
@@ -266515,45 +266526,78 @@ function toCsv(rows) {
 function sortRows(rows) {
   return rows.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
+var rowKey = (id, date5, amount) => `${id}|${date5}|${amount}`;
 var addDays = (day, n) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
+var dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+async function fetchFromEarliest(uid, wanted, refresh2) {
+  const get = (from) => transactions({ account: uid, from, refresh: refresh2 });
+  const refused = (e4) => /WRONG_TRANSACTIONS_PERIOD/.test(e4.message);
+  try {
+    return { res: await get(wanted), usedFrom: wanted };
+  } catch (e4) {
+    if (!refused(e4)) throw e4;
+  }
+  let lo = wanted;
+  let hi = daysAgo(30);
+  let best = { res: void 0, usedFrom: hi };
+  while (dayDiff(lo, hi) > 31) {
+    const mid = addDays(lo, Math.floor(dayDiff(lo, hi) / 2));
+    try {
+      best = { res: await get(mid), usedFrom: mid };
+      hi = mid;
+    } catch (e4) {
+      if (!refused(e4)) throw e4;
+      lo = mid;
+    }
+  }
+  if (!best.res) best = { res: await get(hi), usedFrom: hi };
+  return best;
+}
 async function exportCsv(opts) {
   const ld = localDrive();
   if (!ld) throw new Error(localDriveProblem() ?? "The Google Drive folder is not synced to this Mac, so the CSV files can't be written. Install Google Drive for desktop and let it sync the Admin Assistant folder.");
   const dir = inside(ld.assistant, ...opts.folder.split("/").filter(Boolean));
   const all = join11(dir, "transactions.csv");
   const existing = readRows(all);
-  const known = new Set(existing.map((r) => r.id));
-  const latest = existing.length ? existing[existing.length - 1].date : void 0;
-  const from = opts.from ?? (latest ? addDays(latest, -OVERLAP_DAYS) : FIRST_RUN_FROM);
-  const tries = existing.length || opts.from ? [from] : [from, ...[730, 545, 365, 270, 180, 90, 30].map(daysAgo)].filter((d, i2, a) => d >= from && a.indexOf(d) === i2);
-  let res;
-  let usedFrom = from;
-  for (const [i2, f3] of tries.entries()) {
-    try {
-      res = await transactions({ account: opts.account, from: f3, refresh: opts.refresh });
-      usedFrom = f3;
-      break;
-    } catch (err2) {
-      if (i2 === tries.length - 1 || !/WRONG_TRANSACTIONS_PERIOD/.test(err2.message)) throw err2;
-    }
-  }
-  if (!res) throw new Error("The bank delivered no transactions.");
+  const known = new Set(existing.map((r) => rowKey(r.id, r.date, r.amount)));
+  const accs = pickAccounts(opts.account);
   const added = [];
-  for (const t of res.transactions) {
-    if (t.status && t.status !== "BOOK") continue;
-    if (known.has(t.id)) continue;
-    known.add(t.id);
-    added.push({
-      date: t.date,
-      amount: t.amount.toFixed(2),
-      currency: t.currency,
-      counterparty: t.counterparty ?? "",
-      counterparty_iban: t.counterpartyIban ?? "",
-      text: t.text,
-      status: t.status ?? "",
-      account: t.accountIban ?? t.account,
-      id: t.id
-    });
+  const perAccount = {};
+  const sources = {};
+  for (const acc of accs) {
+    const key = acc.iban ?? acc.uid;
+    const mine = existing.filter((r) => r.account === key || r.account === acc.uid);
+    const latest = mine.length ? mine[mine.length - 1].date : void 0;
+    const wanted = opts.from ?? (latest ? addDays(latest, -OVERLAP_DAYS) : FIRST_RUN_FROM);
+    const { res, usedFrom } = await fetchFromEarliest(acc.uid, wanted, opts.refresh);
+    Object.assign(sources, res.sources);
+    let count = 0;
+    let first;
+    const occurrence = /* @__PURE__ */ new Map();
+    for (const t of res.transactions) {
+      if (t.status && t.status !== "BOOK") continue;
+      count++;
+      if (!first || t.date < first) first = t.date;
+      const amount = t.amount.toFixed(2);
+      const base = rowKey(t.id, t.date, amount);
+      const n = (occurrence.get(base) ?? 0) + 1;
+      occurrence.set(base, n);
+      const id = n > 1 ? `${t.id}~${n}` : t.id;
+      if (known.has(rowKey(id, t.date, amount))) continue;
+      known.add(rowKey(id, t.date, amount));
+      added.push({
+        date: t.date,
+        amount,
+        currency: t.currency,
+        counterparty: t.counterparty ?? "",
+        counterparty_iban: t.counterpartyIban ?? "",
+        text: t.text,
+        status: t.status ?? "",
+        account: t.accountIban ?? t.account,
+        id
+      });
+    }
+    perAccount[key] = { askedFrom: usedFrom, delivered: count, firstDate: first, note: usedFrom !== wanted ? `the bank refuses ${wanted}; earliest it accepted is about ${usedFrom}` : void 0 };
   }
   let monthsWritten = [];
   if (added.length || !existing.length) {
@@ -266568,11 +266612,11 @@ async function exportCsv(opts) {
     folder: opts.folder,
     newTransactions: added.length,
     totalRows: rows,
-    firstDate: (existing[0] ?? added.sort((a, b) => a.date.localeCompare(b.date))[0])?.date,
+    firstDate: [...existing, ...added].reduce((m, r) => !m || r.date < m ? r.date : m, ""),
     lastDate: [...existing, ...added].reduce((m, r) => r.date > m ? r.date : m, ""),
-    askedBankFrom: usedFrom,
+    perAccount,
     monthFilesWritten: monthsWritten,
-    sources: res.sources,
+    sources,
     note: "The history reaches back only as far as the bank delivers it."
   };
 }
@@ -266854,7 +266898,7 @@ async function fileIssue(r) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.17.0";
+var VERSION = "0.17.1";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };

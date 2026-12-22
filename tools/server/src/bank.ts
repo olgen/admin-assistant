@@ -346,7 +346,7 @@ export function status() {
 }
 
 /** Resolve an account by uid, IBAN, last digits of the IBAN, bank name or account name. */
-function pickAccounts(account?: string) {
+export function pickAccounts(account?: string) {
   const all = accounts().filter((a) => !a.expired);
   if (!account) {
     if (!accounts().length) throw new Error("No bank account is connected. Connect one with bank_sign_in.");
@@ -457,8 +457,10 @@ export async function transactions(opts: { account?: string; from: string; to?: 
       const from = cache && cache.from < opts.from ? cache.from : opts.from;
       try {
         txs = await fetchAccount(acc, opts.from);
-        const seen = new Set(txs.map((t) => t.id));
-        for (const t of cache?.transactions ?? []) if (t.date < opts.from && !seen.has(t.id)) txs.push(t);
+        // Older cached transactions stay; the bank's ids aren't unique (a refund shares its payment's id), so the date counts too.
+        const key = (t: Tx) => `${t.id}|${t.date}|${t.amount}`;
+        const seen = new Set(txs.map(key));
+        for (const t of cache?.transactions ?? []) if (t.date < opts.from && !seen.has(key(t))) txs.push(t);
         writePrivate(file, JSON.stringify({ fetchedAt: new Date().toISOString(), from, transactions: txs } satisfies TxCache));
         sources[acc.iban ?? acc.uid] = "bank";
       } catch (err) {
