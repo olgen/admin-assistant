@@ -4,6 +4,13 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.19.0 (2026-12-23)
+
+- New: the assistant can help clean up a messy mailbox. It shows who fills your inbox, and after you have seen the number of mails and a few examples and said yes, it archives mails or puts a label on them, by search (for example "all promotions older than a year"). Starred mail is left out unless you say otherwise, every run can be undone, and nothing is ever deleted.
+- New: it can unsubscribe you from newsletters (only after your OK for each sender, and it tells you the sender and the website or address it will contact first), and create Gmail filters so that such mail skips the inbox from now on (also only after your OK; it first looks at your existing filters).
+- Changed: once it has handed a mail over to its matter, the assistant offers to archive it, and does so only if you say yes.
+- Action needed: sign in to Google again for each account where it should create filters. Say "sign me in to Google again" and tick every permission. Archiving, labels and unsubscribing work without it.
+
 ## 0.18.0 (2026-12-22)
 
 - New: the assistant can use your Google Calendar. It checks your appointments for clashes and, after your OK, adds booked ones (for example a doctor's visit) to the calendar of the account you choose. It can't change or delete events and invites nobody.

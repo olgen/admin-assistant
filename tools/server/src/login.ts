@@ -19,6 +19,7 @@ export const SCOPES = [
   "https://mail.google.com/", // read, send, label; needed for some MCP tools
   "https://www.googleapis.com/auth/drive",
   "https://www.googleapis.com/auth/calendar.events", // calendar_list_events, calendar_create_event
+  "https://www.googleapis.com/auth/gmail.settings.basic", // mail_filter_create (Gmail filters)
   "openid",
   "email",
 ];

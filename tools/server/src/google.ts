@@ -169,6 +169,26 @@ export async function gmailAttachment(messageId: string, attachmentId: string, a
 }
 
 /**
+ * Call the Gmail REST API (path after /gmail/v1/users/me/) with the account's token.
+ * Used where Google's Gmail MCP server has no tool: bulk changes by message id and
+ * reading message headers (List-Unsubscribe). Returns the parsed JSON ({} for an empty answer).
+ */
+export async function gmailApi<T = any>(path: string, init: { method?: string; body?: unknown } = {}, account?: string): Promise<T> {
+  const url = `https://gmail.googleapis.com/gmail/v1/users/me/${path}`;
+  const send = async (token: string) =>
+    fetch(url, {
+      method: init.method ?? "GET",
+      headers: { Authorization: `Bearer ${token}`, ...(init.body !== undefined ? { "content-type": "application/json" } : {}) },
+      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+    });
+  let r = await send(await accessToken(account));
+  if (r.status === 401) r = await send(await accessToken(account, true));
+  const raw = await r.text();
+  if (!r.ok) throw new GoogleError(`Gmail API ${init.method ?? "GET"} ${path.split("?")[0]} failed: HTTP ${r.status} ${raw.slice(0, 300)}`);
+  return (raw ? JSON.parse(raw) : {}) as T;
+}
+
+/**
  * Download a Drive file's bytes with the Drive API. Only used for files over the
  * Drive MCP server's 10 MB download limit; Google's error message for that limit
  * points here.

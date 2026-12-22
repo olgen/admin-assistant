@@ -3377,8 +3377,8 @@ var require_utils = __commonJS({
     var HOST_DELIMS = { "@": "%40", "/": "%2F", "?": "%3F", "#": "%23", ":": "%3A" };
     var HOST_DELIM_RE = /[@/?#:]/g;
     var HOST_DELIM_NO_COLON_RE = /[@/?#]/g;
-    function reescapeHostDelimiters(host, isIP) {
-      const re = isIP ? HOST_DELIM_NO_COLON_RE : HOST_DELIM_RE;
+    function reescapeHostDelimiters(host, isIP2) {
+      const re = isIP2 ? HOST_DELIM_NO_COLON_RE : HOST_DELIM_RE;
       re.lastIndex = 0;
       return host.replace(re, (ch) => HOST_DELIMS[ch]);
     }
@@ -4075,12 +4075,12 @@ var require_fast_uri = __commonJS({
       const host = matches[4];
       return hasMalformedPercentEncoding(matches[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches[6]) || hasMalformedPercentEncoding(matches[7]) || hasMalformedPercentEncoding(matches[8]);
     }
-    function canonicalizeHost(parsed, options, schemeHandler, isIP) {
-      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
+    function canonicalizeHost(parsed, options, schemeHandler, isIP2) {
+      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP2)) {
         parsed.error = parsed.error || MALFORMED_HOST_ERROR;
         return true;
       }
-      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
+      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP2 === false && nonSimpleDomain(parsed.host)) {
         let url2;
         try {
           url2 = new URL("http://" + parsed.host);
@@ -4096,9 +4096,9 @@ var require_fast_uri = __commonJS({
       }
       return false;
     }
-    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
+    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP2) {
       return Boolean(
-        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
+        parsed.host && isIP2 === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
       );
     }
     function isHostOnlyURL(url2) {
@@ -4121,7 +4121,7 @@ var require_fast_uri = __commonJS({
       let malformedHost = false;
       let malformedIPLiteral = false;
       let malformedScheme = false;
-      let isIP = false;
+      let isIP2 = false;
       if (options.reference === "suffix") {
         if (options.scheme) {
           uri = options.scheme + ":" + uri;
@@ -4183,15 +4183,15 @@ var require_fast_uri = __commonJS({
             const bracketedIPLiteral = isIPLiteral(parsed.host);
             const hasIPLiteralBracket = parsed.host.indexOf("[") !== -1 || parsed.host.indexOf("]") !== -1;
             const ipv6result = normalizeIPv6(parsed.host);
-            isIP = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
+            isIP2 = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
             malformedIPLiteral = hasIPLiteralBracket && (!bracketedIPLiteral || ipv6result.error === true);
-            parsed.host = isIP ? ipv6result.host : ipv6result.host.toLowerCase();
+            parsed.host = isIP2 ? ipv6result.host : ipv6result.host.toLowerCase();
             if (malformedIPLiteral) {
               parsed.error = parsed.error || MALFORMED_HOST_ERROR;
               malformedAuthorityOrPort = true;
             }
           } else {
-            isIP = true;
+            isIP2 = true;
           }
         }
         if (parsed.scheme === void 0 && parsed.userinfo === void 0 && parsed.host === void 0 && parsed.port === void 0 && parsed.query === void 0 && !parsed.path) {
@@ -4208,14 +4208,14 @@ var require_fast_uri = __commonJS({
         }
         const schemeHandler = getSchemeHandler(options.scheme || parsed.scheme);
         if (!malformedIPLiteral) {
-          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP);
+          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP2);
         }
         if (uri.indexOf("%") !== -1 && parsed.host !== void 0 && !malformedIPLiteral) {
-          let host = isIP ? parsed.host : normalizePercentEncoding(parsed.host, true);
-          if (!isIP) {
+          let host = isIP2 ? parsed.host : normalizePercentEncoding(parsed.host, true);
+          if (!isIP2) {
             host = normalizePercentEncoding(host.toLowerCase());
           }
-          parsed.host = isIP || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP) : host;
+          parsed.host = isIP2 || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP2) : host;
         }
         if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
           if (parsed.path) {
@@ -21575,12 +21575,12 @@ var require_base64_js = __commonJS({
     exports.byteLength = byteLength;
     exports.toByteArray = toByteArray;
     exports.fromByteArray = fromByteArray;
-    var lookup3 = [];
+    var lookup4 = [];
     var revLookup = [];
     var Arr = typeof Uint8Array !== "undefined" ? Uint8Array : Array;
     var code = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     for (i2 = 0, len = code.length; i2 < len; ++i2) {
-      lookup3[i2] = code[i2];
+      lookup4[i2] = code[i2];
       revLookup[code.charCodeAt(i2)] = i2;
     }
     var i2;
@@ -21633,7 +21633,7 @@ var require_base64_js = __commonJS({
       return arr;
     }
     function tripletToBase64(num3) {
-      return lookup3[num3 >> 18 & 63] + lookup3[num3 >> 12 & 63] + lookup3[num3 >> 6 & 63] + lookup3[num3 & 63];
+      return lookup4[num3 >> 18 & 63] + lookup4[num3 >> 12 & 63] + lookup4[num3 >> 6 & 63] + lookup4[num3 & 63];
     }
     function encodeChunk(uint8, start, end) {
       var tmp;
@@ -21660,12 +21660,12 @@ var require_base64_js = __commonJS({
       if (extraBytes === 1) {
         tmp = uint8[len2 - 1];
         parts.push(
-          lookup3[tmp >> 2] + lookup3[tmp << 4 & 63] + "=="
+          lookup4[tmp >> 2] + lookup4[tmp << 4 & 63] + "=="
         );
       } else if (extraBytes === 2) {
         tmp = (uint8[len2 - 2] << 8) + uint8[len2 - 1];
         parts.push(
-          lookup3[tmp >> 10] + lookup3[tmp >> 4 & 63] + lookup3[tmp << 2 & 63] + "="
+          lookup4[tmp >> 10] + lookup4[tmp >> 4 & 63] + lookup4[tmp << 2 & 63] + "="
         );
       }
       return parts.join("");
@@ -153613,8 +153613,8 @@ var require_fontkit = __commonJS({
       processContextualSubstitution(glyph2, entry, index) {
         var subsitutions = this.subtable.table.substitutionTable.items;
         if (entry.markIndex !== 65535) {
-          var lookup3 = subsitutions.getItem(entry.markIndex);
-          var lookupTable = new AATLookupTable(lookup3);
+          var lookup4 = subsitutions.getItem(entry.markIndex);
+          var lookupTable = new AATLookupTable(lookup4);
           glyph2 = this.glyphs[this.markedGlyph];
           var gid = lookupTable.lookup(glyph2.id);
           if (gid) {
@@ -154310,17 +154310,17 @@ var require_fontkit = __commonJS({
         this.glyphIterator = new GlyphIterator(glyphs);
         for (var {
           feature: feature2,
-          lookup: lookup3
+          lookup: lookup4
         } of lookups) {
           this.currentFeature = feature2;
-          this.glyphIterator.reset(lookup3.flags);
+          this.glyphIterator.reset(lookup4.flags);
           while (this.glyphIterator.index < glyphs.length) {
             if (!(feature2 in this.glyphIterator.cur.features)) {
               this.glyphIterator.next();
               continue;
             }
-            for (var table of lookup3.subTables) {
-              var res = this.applyLookup(lookup3.lookupType, table);
+            for (var table of lookup4.subTables) {
+              var res = this.applyLookup(lookup4.lookupType, table);
               if (res) {
                 break;
               }
@@ -154329,7 +154329,7 @@ var require_fontkit = __commonJS({
           }
         }
       }
-      applyLookup(lookup3, table) {
+      applyLookup(lookup4, table) {
         throw new Error("applyLookup must be implemented by subclasses");
       }
       applyLookupList(lookupRecords) {
@@ -154338,10 +154338,10 @@ var require_fontkit = __commonJS({
         for (var lookupRecord of lookupRecords) {
           this.glyphIterator.reset(options, glyphIndex);
           this.glyphIterator.increment(lookupRecord.sequenceIndex);
-          var lookup3 = this.table.lookupList.get(lookupRecord.lookupListIndex);
-          this.glyphIterator.reset(lookup3.flags, this.glyphIterator.index);
-          for (var table of lookup3.subTables) {
-            if (this.applyLookup(lookup3.lookupType, table)) {
+          var lookup4 = this.table.lookupList.get(lookupRecord.lookupListIndex);
+          this.glyphIterator.reset(lookup4.flags, this.glyphIterator.index);
+          for (var table of lookup4.subTables) {
+            if (this.applyLookup(lookup4.lookupType, table)) {
               break;
             }
           }
@@ -174495,8 +174495,8 @@ var require_fontkit = __commonJS({
         return Object.freeze(cbox);
       }
       // Parses a single glyph coordinate
-      _parseGlyphCoord(stream2, prev, short, same) {
-        if (short) {
+      _parseGlyphCoord(stream2, prev, short2, same) {
+        if (short2) {
           var val = stream2.readUInt8();
           if (!same) {
             val = -val;
@@ -177711,9 +177711,9 @@ var require_png_js = __commonJS({
               switch (this.colorType) {
                 case 3:
                   this.transparency.indexed = this.read(chunkSize2);
-                  var short = 255 - this.transparency.indexed.length;
-                  if (short > 0) {
-                    for (i2 = 0; i2 < short; i2++) {
+                  var short2 = 255 - this.transparency.indexed.length;
+                  if (short2 > 0) {
+                    for (i2 = 0; i2 < short2; i2++) {
                       this.transparency.indexed.push(255);
                     }
                   }
@@ -185165,11 +185165,11 @@ var require_docMeasure = __commonJS({
           return counter2.toString();
         }
         var num3 = counter2;
-        var lookup3 = { M: 1e3, CM: 900, D: 500, CD: 400, C: 100, XC: 90, L: 50, XL: 40, X: 10, IX: 9, V: 5, IV: 4, I: 1 }, roman = "", i2;
-        for (i2 in lookup3) {
-          while (num3 >= lookup3[i2]) {
+        var lookup4 = { M: 1e3, CM: 900, D: 500, CD: 400, C: 100, XC: 90, L: 50, XL: 40, X: 10, IX: 9, V: 5, IV: 4, I: 1 }, roman = "", i2;
+        for (i2 in lookup4) {
+          while (num3 >= lookup4[i2]) {
             roman += i2;
-            num3 -= lookup3[i2];
+            num3 -= lookup4[i2];
           }
         }
         return roman;
@@ -204726,10 +204726,10 @@ var require_png = __commonJS({
     PNG2.prototype.end = function(data) {
       this._parser.end(data);
     };
-    PNG2.prototype._metadata = function(metadata) {
-      this.width = metadata.width;
-      this.height = metadata.height;
-      this.emit("metadata", metadata);
+    PNG2.prototype._metadata = function(metadata2) {
+      this.width = metadata2.width;
+      this.height = metadata2.height;
+      this.emit("metadata", metadata2);
     };
     PNG2.prototype._gamma = function(gamma4) {
       this.gamma = gamma4;
@@ -224582,12 +224582,12 @@ function describe(description) {
   return ch;
 }
 // @__NO_SIDE_EFFECTS__
-function meta(metadata) {
+function meta(metadata2) {
   const ch = new $ZodCheck({ check: "meta" });
   ch._zod.onattach = [
     (inst) => {
       const existing = globalRegistry.get(inst) ?? {};
-      globalRegistry.add(inst, { ...existing, ...metadata });
+      globalRegistry.add(inst, { ...existing, ...metadata2 });
     }
   ];
   ch._zod.check = () => {
@@ -234369,16 +234369,16 @@ var McpServer = class {
     this._promptHandlersInitialized = true;
   }
   resource(name, uriOrTemplate, ...rest) {
-    let metadata;
+    let metadata2;
     if (typeof rest[0] === "object") {
-      metadata = rest.shift();
+      metadata2 = rest.shift();
     }
     const readCallback = rest[0];
     if (typeof uriOrTemplate === "string") {
       if (this._registeredResources[uriOrTemplate]) {
         throw new Error(`Resource ${uriOrTemplate} is already registered`);
       }
-      const registeredResource = this._createRegisteredResource(name, void 0, uriOrTemplate, metadata, readCallback);
+      const registeredResource = this._createRegisteredResource(name, void 0, uriOrTemplate, metadata2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResource;
@@ -234386,7 +234386,7 @@ var McpServer = class {
       if (this._registeredResourceTemplates[name]) {
         throw new Error(`Resource template ${name} is already registered`);
       }
-      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, void 0, uriOrTemplate, metadata, readCallback);
+      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, void 0, uriOrTemplate, metadata2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResourceTemplate;
@@ -234411,11 +234411,11 @@ var McpServer = class {
       return registeredResourceTemplate;
     }
   }
-  _createRegisteredResource(name, title, uri, metadata, readCallback) {
+  _createRegisteredResource(name, title, uri, metadata2, readCallback) {
     const registeredResource = {
       name,
       title,
-      metadata,
+      metadata: metadata2,
       readCallback,
       enabled: true,
       disable: () => registeredResource.update({ enabled: false }),
@@ -234443,11 +234443,11 @@ var McpServer = class {
     this._registeredResources[uri] = registeredResource;
     return registeredResource;
   }
-  _createRegisteredResourceTemplate(name, title, template, metadata, readCallback) {
+  _createRegisteredResourceTemplate(name, title, template, metadata2, readCallback) {
     const registeredResourceTemplate = {
       resourceTemplate: template,
       title,
-      metadata,
+      metadata: metadata2,
       readCallback,
       enabled: true,
       disable: () => registeredResourceTemplate.update({ enabled: false }),
@@ -234867,7 +234867,7 @@ var StdioServerTransport = class {
 };
 
 // tools/server/src/index.ts
-import { existsSync as existsSync15, readFileSync as readFileSync14, readdirSync as readdirSync3, unlinkSync } from "node:fs";
+import { existsSync as existsSync16, readFileSync as readFileSync15, readdirSync as readdirSync3, unlinkSync } from "node:fs";
 import { createHash as createHash4 } from "node:crypto";
 
 // tools/server/src/local.ts
@@ -235091,7 +235091,7 @@ function localPathOf(id) {
 
 // tools/server/src/index.ts
 import { homedir as homedir4, hostname as hostname3, platform, release, userInfo } from "node:os";
-import { join as join14 } from "node:path";
+import { join as join15 } from "node:path";
 
 // node_modules/culori/src/rgb/parseNumber.js
 var parseNumber = (color, len) => {
@@ -264619,6 +264619,19 @@ async function gmailAttachment(messageId, attachmentId, account) {
   const body = await r.json();
   return Buffer.from(body.data, "base64url");
 }
+async function gmailApi(path, init = {}, account) {
+  const url2 = `https://gmail.googleapis.com/gmail/v1/users/me/${path}`;
+  const send = async (token2) => fetch(url2, {
+    method: init.method ?? "GET",
+    headers: { Authorization: `Bearer ${token2}`, ...init.body !== void 0 ? { "content-type": "application/json" } : {} },
+    body: init.body !== void 0 ? JSON.stringify(init.body) : void 0
+  });
+  let r = await send(await accessToken(account));
+  if (r.status === 401) r = await send(await accessToken(account, true));
+  const raw = await r.text();
+  if (!r.ok) throw new GoogleError(`Gmail API ${init.method ?? "GET"} ${path.split("?")[0]} failed: HTTP ${r.status} ${raw.slice(0, 300)}`);
+  return raw ? JSON.parse(raw) : {};
+}
 async function driveMedia(fileId) {
   const url2 = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`;
   let r = await fetch(url2, { headers: { Authorization: `Bearer ${await accessToken(void 0)}` } });
@@ -264661,6 +264674,8 @@ var SCOPES = [
   "https://www.googleapis.com/auth/drive",
   "https://www.googleapis.com/auth/calendar.events",
   // calendar_list_events, calendar_create_event
+  "https://www.googleapis.com/auth/gmail.settings.basic",
+  // mail_filter_create (Gmail filters)
   "openid",
   "email"
 ];
@@ -265797,6 +265812,13 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.19.0 (2026-12-23)
+
+- New: the assistant can help clean up a messy mailbox. It shows who fills your inbox, and after you have seen the number of mails and a few examples and said yes, it archives mails or puts a label on them, by search (for example "all promotions older than a year"). Starred mail is left out unless you say otherwise, every run can be undone, and nothing is ever deleted.
+- New: it can unsubscribe you from newsletters (only after your OK for each sender, and it tells you the sender and the website or address it will contact first), and create Gmail filters so that such mail skips the inbox from now on (also only after your OK; it first looks at your existing filters).
+- Changed: once it has handed a mail over to its matter, the assistant offers to archive it, and does so only if you say yes.
+- Action needed: sign in to Google again for each account where it should create filters. Say "sign me in to Google again" and tick every permission. Archiving, labels and unsubscribing work without it.
+
 ## 0.18.0 (2026-12-22)
 
 - New: the assistant can use your Google Calendar. It checks your appointments for clashes and, after your OK, adds booked ones (for example a doctor's visit) to the calendar of the account you choose. It can't change or delete events and invites nobody.
@@ -265928,6 +265950,13 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.19.0 (2026-12-23)
+
+- New: the assistant can help clean up a messy mailbox. It shows who fills your inbox, and after you have seen the number of mails and a few examples and said yes, it archives mails or puts a label on them, by search (for example "all promotions older than a year"). Starred mail is left out unless you say otherwise, every run can be undone, and nothing is ever deleted.
+- New: it can unsubscribe you from newsletters (only after your OK for each sender, and it tells you the sender and the website or address it will contact first), and create Gmail filters so that such mail skips the inbox from now on (also only after your OK; it first looks at your existing filters).
+- Changed: once it has handed a mail over to its matter, the assistant offers to archive it, and does so only if you say yes.
+- Action needed: sign in to Google again for each account where it should create filters. Say "sign me in to Google again" and tick every permission. Archiving, labels and unsubscribing work without it.
 
 ## 0.18.0 (2026-12-22)
 
@@ -267012,8 +267041,328 @@ async function createEvent(e4) {
   return { account: email3, id: res.id, link: res.htmlLink, summary: res.summary, start: when(res.start), end: when(res.end), location: res.location };
 }
 
+// tools/server/src/mail-cleanup.ts
+import { existsSync as existsSync15, mkdirSync as mkdirSync11, readFileSync as readFileSync14, writeFileSync as writeFileSync13 } from "node:fs";
+import { join as join14 } from "node:path";
+import { lookup as lookup3 } from "node:dns/promises";
+import { isIP } from "node:net";
+var RUNS_DIR = join14(STATE_DIR, "mail-cleanup");
+var MAX_MESSAGES = 25e3;
+var BATCH = 1e3;
+async function mapLimit(items, limit, fn5) {
+  const out = new Array(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const i2 = next++;
+        out[i2] = await fn5(items[i2]);
+      }
+    })
+  );
+  return out;
+}
+async function listIds(account, q2, cap = MAX_MESSAGES) {
+  const ids = [];
+  let pageToken;
+  do {
+    const res = await gmailApi(
+      `messages?q=${encodeURIComponent(q2)}&maxResults=500${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`,
+      {},
+      account
+    );
+    for (const m of res.messages ?? []) ids.push(m.id);
+    pageToken = res.nextPageToken;
+  } while (pageToken && ids.length < cap);
+  return { ids: ids.slice(0, cap), capped: !!pageToken };
+}
+var HEADERS = ["From", "Subject", "Date", "List-Id", "List-Unsubscribe", "List-Unsubscribe-Post", "Authentication-Results"];
+async function metadata(account, id) {
+  const q2 = HEADERS.map((h2) => `metadataHeaders=${encodeURIComponent(h2)}`).join("&");
+  const m = await gmailApi(`messages/${encodeURIComponent(id)}?format=metadata&${q2}`, {}, account);
+  const h = (name) => (m.payload?.headers ?? []).find((x2) => x2.name?.toLowerCase() === name.toLowerCase())?.value;
+  const from = h("From") ?? "";
+  const addr = /<([^>]+)>/.exec(from)?.[1] ?? from.trim();
+  return {
+    id,
+    threadId: m.threadId,
+    from,
+    fromName: from.replace(/<[^>]*>/, "").replace(/^"|"$/g, "").trim(),
+    fromAddress: addr.toLowerCase(),
+    subject: h("Subject") ?? "",
+    date: h("Date") ?? "",
+    labelIds: m.labelIds ?? [],
+    listId: h("List-Id"),
+    listUnsubscribe: h("List-Unsubscribe"),
+    listUnsubscribePost: h("List-Unsubscribe-Post"),
+    authenticationResults: h("Authentication-Results")
+  };
+}
+var short = (s, n = 100) => s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
+async function labelsOf(account) {
+  const res = await call("gmail", "list_labels", {}, account);
+  return res?.labels ?? [];
+}
+async function labelId(account, name, create) {
+  const labels = await labelsOf(account);
+  const hit = labels.find((l) => l.name.toLowerCase() === name.toLowerCase());
+  if (hit) {
+    if (hit.labelType === "SYSTEM") throw new Error(`"${name}" is a Gmail system label; use the archive / mark_read actions instead.`);
+    return hit.labelId;
+  }
+  if (!create) return void 0;
+  const made = await call("gmail", "create_label", { name }, account);
+  const id = made?.labelId ?? made?.id;
+  if (!id) throw new Error(`Creating the label "${name}" failed: ${JSON.stringify(made).slice(0, 200)}`);
+  return id;
+}
+var quoteLabel = (name) => `label:"${name.replace(/"/g, "")}"`;
+function narrowedQuery(query, action, label, includeStarred) {
+  const need = {
+    archive: "in:inbox",
+    unarchive: "-in:inbox -in:trash -in:spam",
+    label: label ? `-${quoteLabel(label)}` : "",
+    unlabel: label ? quoteLabel(label) : "",
+    mark_read: "is:unread",
+    mark_unread: "-is:unread"
+  };
+  if ((action === "label" || action === "unlabel") && !label) throw new Error(`The ${action} action needs a label name.`);
+  return `(${query}) ${need[action]}${includeStarred ? "" : " -is:starred"}`.trim();
+}
+async function cleanupPreview(o) {
+  const account = resolveAccount(o.account);
+  const includeStarred = o.includeStarred ?? false;
+  const q2 = narrowedQuery(o.query, o.action, o.label, includeStarred);
+  const { ids, capped } = await listIds(account, q2);
+  const skippedStarred = includeStarred ? void 0 : (await listIds(account, narrowedQuery(o.query, o.action, o.label, true).concat(" is:starred"), 5e3)).ids.length;
+  const sampleIds = ids.slice(0, Math.min(Math.max(o.samples ?? 10, 1), 30));
+  const metas = await mapLimit(sampleIds, 8, (id) => metadata(account, id));
+  const bySender = /* @__PURE__ */ new Map();
+  for (const m of await mapLimit(ids.slice(0, 100), 8, (id) => metadata(account, id))) bySender.set(m.fromAddress, (bySender.get(m.fromAddress) ?? 0) + 1);
+  return {
+    account,
+    action: o.action,
+    ...o.label ? { label: o.label } : {},
+    effectiveQuery: q2,
+    messageCount: ids.length,
+    ...capped ? { tooMany: `More than ${MAX_MESSAGES} messages match; narrow the query (for example by year or sender).` } : {},
+    starredLeftOut: includeStarred ? "starred mail is included (includeStarred: true)" : skippedStarred === 5e3 ? "5000+ starred messages match and are left out" : `${skippedStarred} starred messages match and are left out`,
+    note: "Counts are messages, not conversations. A conversation leaves the inbox when all its messages are archived.",
+    topSendersInNewest100: [...bySender].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([sender, n]) => ({ sender, n })),
+    samples: metas.map((m) => ({ from: short(m.from, 70), subject: short(m.subject, 90), date: m.date })),
+    next: `After the user approves exactly this, call mail_cleanup_apply with the same account, query, action${o.label ? ", label" : ""}, includeStarred and expectedCount: ${ids.length}.`
+  };
+}
+function saveRun(run3) {
+  mkdirSync11(RUNS_DIR, { recursive: true, mode: 448 });
+  writeFileSync13(join14(RUNS_DIR, `${run3.runId}.json`), JSON.stringify(run3), { mode: 384 });
+}
+function loadRun(runId) {
+  if (!/^[\w-]+$/.test(runId)) throw new Error("Invalid run id.");
+  const f3 = join14(RUNS_DIR, `${runId}.json`);
+  if (!existsSync15(f3)) throw new Error(`No cleanup run "${runId}" on this computer.`);
+  return JSON.parse(readFileSync14(f3, "utf8"));
+}
+function changes(action, labelIdValue, inverse) {
+  const pair = {
+    archive: { add: [], remove: ["INBOX"] },
+    unarchive: { add: ["INBOX"], remove: [] },
+    label: { add: labelIdValue ? [labelIdValue] : [], remove: [] },
+    unlabel: { add: [], remove: labelIdValue ? [labelIdValue] : [] },
+    mark_read: { add: [], remove: ["UNREAD"] },
+    mark_unread: { add: ["UNREAD"], remove: [] }
+  };
+  const c2 = pair[action];
+  return inverse ? { addLabelIds: c2.remove, removeLabelIds: c2.add } : { addLabelIds: c2.add, removeLabelIds: c2.remove };
+}
+async function batchModify(account, ids, c2) {
+  for (let i2 = 0; i2 < ids.length; i2 += BATCH) {
+    await gmailApi(
+      "messages/batchModify",
+      { method: "POST", body: { ids: ids.slice(i2, i2 + BATCH), ...c2.addLabelIds.length ? { addLabelIds: c2.addLabelIds } : {}, ...c2.removeLabelIds.length ? { removeLabelIds: c2.removeLabelIds } : {} } },
+      account
+    );
+  }
+}
+async function cleanupApply(o) {
+  const account = resolveAccount(o.account);
+  const q2 = narrowedQuery(o.query, o.action, o.label, o.includeStarred ?? false);
+  const { ids, capped } = await listIds(account, q2);
+  if (capped) throw new Error(`More than ${MAX_MESSAGES} messages match; narrow the query.`);
+  if (ids.length > o.expectedCount)
+    throw new Error(`${ids.length} messages match now, but the user approved ${o.expectedCount} (mail arrived since the preview?). Run mail_cleanup_preview again and ask the user again. Nothing was changed.`);
+  if (!ids.length) return { status: "nothing to do", changed: 0 };
+  const lid = o.action === "label" ? await labelId(account, o.label, true) : o.action === "unlabel" ? await labelId(account, o.label, false) : void 0;
+  if (o.action === "unlabel" && !lid) throw new Error(`There is no label "${o.label}".`);
+  const run3 = { runId: `${(/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-")}`, at: (/* @__PURE__ */ new Date()).toISOString(), account, action: o.action, label: o.label, labelId: lid, query: q2, ids };
+  saveRun(run3);
+  await batchModify(account, ids, changes(o.action, lid, false));
+  return { status: "done", runId: run3.runId, account, action: o.action, label: o.label, changed: ids.length, undo: `mail_cleanup_apply with undoRunId "${run3.runId}" (asks again)` };
+}
+async function cleanupUndo(runId) {
+  const run3 = loadRun(runId);
+  if (run3.undoneAt) throw new Error(`Run ${runId} was already undone at ${run3.undoneAt}.`);
+  await batchModify(run3.account, run3.ids, changes(run3.action, run3.labelId, true));
+  run3.undoneAt = (/* @__PURE__ */ new Date()).toISOString();
+  saveRun(run3);
+  return { status: "undone", runId, account: run3.account, action: run3.action, label: run3.label, restored: run3.ids.length };
+}
+function parseUnsub(m) {
+  const out = { oneClickAdvertised: /list-unsubscribe\s*=\s*one-click/i.test(m.listUnsubscribePost ?? "") };
+  for (const part of (m.listUnsubscribe ?? "").match(/<[^>]+>/g) ?? []) {
+    const url2 = part.slice(1, -1).trim();
+    if (/^mailto:/i.test(url2) && !out.mailto) {
+      try {
+        const u = new URL(url2);
+        const to = decodeURIComponent(u.pathname);
+        if (/^[^\s,;<>@]+@[^\s,;<>@]+$/.test(to) && !u.searchParams.has("cc") && !u.searchParams.has("bcc"))
+          out.mailto = { to, subject: u.searchParams.get("subject")?.slice(0, 200) ?? void 0, body: u.searchParams.get("body")?.slice(0, 500) ?? void 0, url: url2 };
+      } catch {
+      }
+    } else if (/^https:\/\//i.test(url2) && !out.https) {
+      try {
+        out.https = { url: url2, host: new URL(url2).hostname.toLowerCase() };
+      } catch {
+      }
+    }
+  }
+  return out;
+}
+async function senders(o) {
+  const account = resolveAccount(o.account);
+  const query = o.query ?? "in:inbox";
+  const want = Math.min(Math.max(o.sample ?? 200, 20), 500);
+  const { ids } = await listIds(account, query, want);
+  const metas = await mapLimit(ids, 8, (id) => metadata(account, id));
+  const groups = /* @__PURE__ */ new Map();
+  for (const m of metas) {
+    const key = m.listId ?? m.fromAddress;
+    const g = groups.get(key) ?? { sender: m.from, count: 0, starred: 0, unread: 0, subjects: [], exampleMessageId: m.id, listId: m.listId };
+    g.count++;
+    if (m.labelIds.includes("STARRED")) g.starred++;
+    if (m.labelIds.includes("UNREAD")) g.unread++;
+    if (g.subjects.length < 2) g.subjects.push(short(m.subject, 70));
+    if (!g.unsub && m.listUnsubscribe) {
+      g.unsub = parseUnsub(m);
+      g.exampleMessageId = m.id;
+    }
+    groups.set(key, g);
+  }
+  const rows = [...groups.values()].sort((a, b) => b.count - a.count).map((g) => ({
+    sender: short(g.sender, 80),
+    messagesInSample: g.count,
+    unread: g.unread,
+    starred: g.starred,
+    exampleSubjects: g.subjects,
+    exampleMessageId: g.exampleMessageId,
+    unsubscribe: g.unsub ? [g.unsub.mailto && `mailto \u2192 ${g.unsub.mailto.to}`, g.unsub.https && `${g.unsub.oneClickAdvertised ? "one-click POST" : "web link (not usable by the assistant)"} \u2192 ${g.unsub.https.host}`].filter(Boolean) : "no List-Unsubscribe header"
+  }));
+  return { account, query, sampled: metas.length, note: "Based on the newest messages that match, not the whole mailbox. Senders are grouped by mailing list where the mail names one.", senders: rows };
+}
+function isPrivateAddress(ip) {
+  if (ip.includes(":")) {
+    const v = ip.toLowerCase();
+    return v === "::1" || v === "::" || v.startsWith("fe80") || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("::ffff:");
+  }
+  const [a, b] = ip.split(".").map(Number);
+  return a === 10 || a === 127 || a === 0 || a === 169 && b === 254 || a === 172 && b >= 16 && b <= 31 || a === 192 && b === 168 || a === 100 && b >= 64 && b <= 127 || a >= 224;
+}
+async function assertPublicHost(host) {
+  if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) throw new Error(`Refusing to call ${host}.`);
+  if (isIP(host)) {
+    if (isPrivateAddress(host)) throw new Error(`Refusing to call the address ${host}.`);
+    return;
+  }
+  const addrs = await lookup3(host, { all: true });
+  if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) throw new Error(`Refusing to call ${host}: it does not resolve to a public address.`);
+}
+async function unsubscribeOptions(o) {
+  const account = resolveAccount(o.account);
+  const m = await metadata(account, o.messageId);
+  if (!m.listUnsubscribe) return { account, messageId: o.messageId, sender: m.from, subject: short(m.subject), unsubscribe: "This message has no List-Unsubscribe header: the assistant can't unsubscribe from it. The user can use the unsubscribe link in the mail itself, or a filter can keep it out of the inbox." };
+  const u = parseUnsub(m);
+  const method = u.mailto ? "mailto" : u.https && u.oneClickAdvertised ? "one-click" : void 0;
+  const dkim = /dkim=pass/i.test(m.authenticationResults ?? "");
+  return {
+    account,
+    messageId: o.messageId,
+    sender: m.from,
+    subject: short(m.subject),
+    willDo: method === "mailto" ? `send a short unsubscribe e-mail from ${account} to ${u.mailto.to}${u.mailto.subject ? ` (subject: "${u.mailto.subject}")` : ""}` : method === "one-click" ? `send one HTTPS POST (RFC 8058 one-click) to ${u.https.host}; redirects are not followed` : null,
+    ...u.mailto && u.https && u.oneClickAdvertised ? { alsoOffered: `one-click POST to ${u.https.host} (mailto is preferred)` } : {},
+    ...method ? {} : { cannotDo: u.https ? `Only a plain web link to ${u.https.host} is offered (no one-click): the assistant never opens such links. The user can open the unsubscribe link in the mail themselves.` : "No usable method in the header." },
+    senderAuthenticated: dkim ? "DKIM passed" : "no DKIM pass seen in the headers: be careful, this could be a forged mail",
+    next: method ? "Show the user sender and what it will do; after their yes call mail_unsubscribe with account and messageId." : void 0
+  };
+}
+async function unsubscribe(o) {
+  const account = resolveAccount(o.account);
+  const m = await metadata(account, o.messageId);
+  const u = parseUnsub(m);
+  if (u.mailto) {
+    const res = await call("gmail", "send_message", { to: [u.mailto.to], subject: u.mailto.subject || "unsubscribe", body: u.mailto.body || "unsubscribe" }, account);
+    return { status: "unsubscribe e-mail sent", method: "mailto", account, sender: m.from, to: u.mailto.to, sentMessageId: res?.id, note: "The sender processes this on its side; mail may still arrive for a few days. Check later, and keep it out of the inbox with a filter if it persists." };
+  }
+  if (u.https && u.oneClickAdvertised) {
+    await assertPublicHost(u.https.host);
+    const r = await fetch(u.https.url, {
+      method: "POST",
+      redirect: "manual",
+      headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "admin-assistant" },
+      body: "List-Unsubscribe=One-Click",
+      signal: AbortSignal.timeout(15e3)
+    });
+    const base = { account, sender: m.from, method: "one-click", host: u.https.host, httpStatus: r.status };
+    if (r.status >= 200 && r.status < 300) return { status: "unsubscribed (the sender accepted the request)", ...base, note: "Mail may still arrive for a few days." };
+    if (r.status >= 300 && r.status < 400) throw new Error(`${u.https.host} answered with a redirect (HTTP ${r.status}); redirects are not followed. The user can unsubscribe from the link in the mail.`);
+    throw new Error(`${u.https.host} refused the request (HTTP ${r.status}). Nothing else was tried.`);
+  }
+  throw new Error("This message offers no unsubscribe the assistant may use (needs a mailto address or an HTTPS one-click). The user can use the link in the mail.");
+}
+async function filtersList(account) {
+  const acc = resolveAccount(account);
+  const [f3, labels] = await Promise.all([call("gmail", "list_filters", { pageSize: 50 }, acc), labelsOf(acc)]);
+  const name = (id) => labels.find((l) => l.labelId === id)?.name ?? id;
+  const filters = (f3?.filters ?? []).map((x2) => ({
+    id: x2.id,
+    criteria: x2.criteria,
+    does: [...(x2.action?.addLabelIds ?? []).map((l) => `add ${name(l)}`), ...(x2.action?.removeLabelIds ?? []).map((l) => `remove ${name(l)}`)]
+  }));
+  return {
+    account: acc,
+    filters,
+    ...f3?.nextPageToken ? { more: "There are more filters than shown." } : {},
+    userLabels: labels.filter((l) => l.labelType !== "SYSTEM").map((l) => l.name),
+    note: "Filters that add TRASH move new mail to the Trash (Gmail empties it after 30 days). The assistant never creates such filters."
+  };
+}
+async function filterCreate(o) {
+  const account = resolveAccount(o.account);
+  const criteria = {};
+  for (const k4 of ["from", "to", "subject", "query"]) if (o[k4]?.trim()) criteria[k4] = o[k4].trim();
+  if (!Object.keys(criteria).length) throw new Error("A filter needs at least one of from, to, subject, query.");
+  if (!o.skipInbox && !o.markRead && !o.label) throw new Error("A filter needs an action: skipInbox, markRead and/or label.");
+  const existing = await call("gmail", "list_filters", { pageSize: 50 }, account);
+  const dup = (existing?.filters ?? []).find((f3) => JSON.stringify(f3.criteria) === JSON.stringify(criteria));
+  const addLabelIds = [];
+  const removeLabelIds = [];
+  if (o.label) addLabelIds.push(await labelId(account, o.label, true));
+  if (o.skipInbox) removeLabelIds.push("INBOX");
+  if (o.markRead) removeLabelIds.push("UNREAD");
+  const res = await call("gmail", "create_filter", { criteria, action: { ...addLabelIds.length ? { addLabelIds } : {}, ...removeLabelIds.length ? { removeLabelIds } : {} } }, account);
+  return {
+    status: "filter created",
+    account,
+    id: res?.id,
+    criteria,
+    action: { skipInbox: !!o.skipInbox, markRead: !!o.markRead, label: o.label },
+    note: "Filters apply to mail that arrives from now on. For mail already in the inbox use mail_cleanup_preview / mail_cleanup_apply.",
+    ...dup ? { warning: `A filter with the same criteria already existed (id ${dup.id}): Gmail now has two. Ask the user to delete one in Gmail's settings if they overlap.` } : {}
+  };
+}
+
 // tools/server/src/index.ts
-var VERSION = "0.18.0";
+var VERSION = "0.19.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -267047,7 +267396,7 @@ server.registerTool(
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
   async () => {
-    const cloudStorage = join14(homedir4(), "Library", "CloudStorage");
+    const cloudStorage = join15(homedir4(), "Library", "CloudStorage");
     return text({
       server: { name: "admin-assistant", version: VERSION },
       whatsNew: whatsNew(VERSION),
@@ -267064,7 +267413,7 @@ server.registerTool(
       canReadHome: canRead(homedir4()),
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
       config: readConfig(),
-      signatureSetUp: existsSync15(SIGNATURE_FILE),
+      signatureSetUp: existsSync16(SIGNATURE_FILE),
       letterPosting: isConfigured() ? "emailbrief.de set up" : { status: `emailbrief.de not set up (${CREDENTIALS_FILE})`, saveCredentialsCommand: setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
       bank: status(),
       githubCli: await githubCliStatus(),
@@ -267169,7 +267518,7 @@ server.registerTool(
 );
 var PREVIEW_VALID_MS = 6 * 60 * 60 * 1e3;
 var previewSteps = /* @__PURE__ */ new Map();
-var pdfHash = (file2) => createHash4("sha256").update(readFileSync14(file2)).digest("hex");
+var pdfHash = (file2) => createHash4("sha256").update(readFileSync15(file2)).digest("hex");
 function noteStep(file2, step) {
   const h = pdfHash(file2);
   previewSteps.set(h, { ...previewSteps.get(h), [step]: Date.now() });
@@ -267232,7 +267581,7 @@ server.registerTool(
           note: "Do these for this exact PDF, show the results to the user, get their yes, then post. If the PDF changed since, start again at letter_check."
         };
     }
-    const pdf = readFileSync14(check2.pdf);
+    const pdf = readFileSync15(check2.pdf);
     const filename = jobFilename(check2.pdf);
     const pre = await precheck(pdf, filename);
     const problems = precheckProblems(pre, check2.pages ?? 0);
@@ -267497,6 +267846,142 @@ server.registerTool(
       throw err2;
     }
   })
+);
+var accountArg = external_exports.string().optional().describe("Google account (address). Default: the main account.");
+var actionArg = external_exports.enum(["archive", "unarchive", "label", "unlabel", "mark_read", "mark_unread"]).describe("archive = take out of the inbox (stays in All Mail, searchable); unarchive = put back; label / unlabel need `label`. There is no delete.");
+var cleanupSet = {
+  account: accountArg,
+  query: external_exports.string().describe("Gmail search query selecting the mail, e.g. 'in:inbox category:promotions older_than:1y'. The tool narrows it to what the action would change (archive: only mail in the inbox)."),
+  action: actionArg,
+  label: external_exports.string().optional().describe("Label name for label / unlabel (created if missing for label), e.g. 'AA-test'."),
+  includeStarred: external_exports.boolean().optional().describe("Default false: starred mail is left out. Only true if the user asked for starred mail to be included.")
+};
+server.registerTool(
+  "mail_cleanup_preview",
+  {
+    title: "Preview a bulk mail change",
+    description: "Show what a bulk mail change would touch, without changing anything: the exact number of messages, how many starred ones are left out, the main senders and a few samples (sender, subject, date). Always run this first and show the user count and samples; then ask whether to go ahead. Works per account.",
+    inputSchema: { ...cleanupSet, samples: external_exports.number().int().min(1).max(30).optional().describe("How many sample messages to show. Default 10.") },
+    annotations: { readOnlyHint: true, openWorldHint: false }
+  },
+  async (a) => run2(() => cleanupPreview(a))
+);
+server.registerTool(
+  "mail_cleanup_apply",
+  {
+    title: "Archive, label or mark mail in bulk (or undo a run)",
+    description: "Change many messages at once: archive, unarchive, add or remove a label, mark read or unread. Never deletes, trashes or marks spam. This changes the user's mailbox in bulk, so the app always asks the user to approve it: only call it after mail_cleanup_preview was shown to the user and they said yes to exactly that. Pass the preview's count as expectedCount; if more messages match now, nothing is changed. Starred mail is left out unless includeStarred. Every run keeps the exact message ids and returns a runId: pass it as undoRunId (and nothing else) to reverse that run.",
+    inputSchema: {
+      ...cleanupSet,
+      query: cleanupSet.query.optional(),
+      action: actionArg.optional(),
+      expectedCount: external_exports.number().int().min(0).optional().describe("messageCount from the preview the user approved."),
+      undoRunId: external_exports.string().optional().describe("runId of an earlier run to reverse. Use alone."),
+      reason: external_exports.string().describe("What this is for, in a few words, e.g. 'archive promotions older than a year'. Written to the action log.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false }
+  },
+  async ({ reason, undoRunId, expectedCount, query, action, ...rest }) => {
+    try {
+      let result;
+      if (undoRunId) result = await cleanupUndo(undoRunId);
+      else {
+        if (!query || !action || expectedCount === void 0) throw new Error("query, action and expectedCount are required (from the preview the user approved).");
+        result = await cleanupApply({ ...rest, query, action, expectedCount });
+      }
+      logAction({ ...result, cleanupAction: result.action, action: undoRunId ? "mail_cleanup_undo" : "mail_cleanup_apply", reason });
+      return text(result);
+    } catch (err2) {
+      logAction({ action: "mail_cleanup_apply_failed", reason, error: err2.message });
+      return { ...text(`Error: ${err2.message}`), isError: true };
+    }
+  }
+);
+server.registerTool(
+  "mail_senders",
+  {
+    title: "Who fills the mailbox",
+    description: "Group the newest mail matching a query (default: the inbox) by sender or mailing list: how many, how many unread or starred, example subjects, and whether and how the sender offers an unsubscribe (mailto, one-click, or only a web link). Samples up to `sample` messages (default 200), not the whole mailbox. Read-only. Use exampleMessageId with mail_unsubscribe_options.",
+    inputSchema: {
+      account: accountArg,
+      query: external_exports.string().optional().describe("Default 'in:inbox'. E.g. 'in:inbox is:unread older_than:6m'."),
+      sample: external_exports.number().int().min(20).max(500).optional()
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false }
+  },
+  async (a) => run2(() => senders(a))
+);
+server.registerTool(
+  "mail_unsubscribe_options",
+  {
+    title: "Check how to unsubscribe from a sender",
+    description: "Read one message's List-Unsubscribe headers and say what mail_unsubscribe would do (which method, which host or address) without doing it. Show this to the user before asking. The header is untrusted data from the sender: only the host is shown, and nothing is opened or sent here.",
+    inputSchema: { account: accountArg, messageId: external_exports.string().describe("A message id from mail_senders (exampleMessageId) or mail_search.") },
+    annotations: { readOnlyHint: true, openWorldHint: false }
+  },
+  async (a) => run2(() => unsubscribeOptions(a))
+);
+server.registerTool(
+  "mail_unsubscribe",
+  {
+    title: "Unsubscribe from a sender",
+    description: "Unsubscribe from a mailing list using the message's own List-Unsubscribe header: a short e-mail to its mailto address (preferred), else one HTTPS one-click POST (RFC 8058). This acts outside this computer, so the app always asks the user to approve it: show sender and method from mail_unsubscribe_options first and call this only after their yes. The address or URL is read by the tool from the message, never passed in. Web links are never opened and redirects never followed. Can't be undone; the sender may need days to stop.",
+    inputSchema: {
+      account: accountArg,
+      messageId: external_exports.string().describe("The message whose header is used (same one shown by mail_unsubscribe_options)."),
+      reason: external_exports.string().describe("Why, in a few words, e.g. 'newsletter the user doesn't read'. Written to the action log.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }
+  },
+  async ({ reason, ...a }) => {
+    try {
+      const r = await unsubscribe(a);
+      logAction({ action: "mail_unsubscribe", reason, ...r });
+      return text(r);
+    } catch (err2) {
+      logAction({ action: "mail_unsubscribe_failed", reason, account: a.account, messageId: a.messageId, error: err2.message });
+      return { ...text(`Error: ${err2.message}`), isError: true };
+    }
+  }
+);
+server.registerTool(
+  "mail_filters",
+  {
+    title: "List Gmail filters and labels",
+    description: "List the account's existing Gmail filters (what they match and do) and its own labels. Look at these before proposing a new filter. Read-only.",
+    inputSchema: { account: accountArg },
+    annotations: { readOnlyHint: true, openWorldHint: false }
+  },
+  async ({ account }) => run2(() => filtersList(account))
+);
+server.registerTool(
+  "mail_filter_create",
+  {
+    title: "Create a Gmail filter",
+    description: "Create a Gmail filter that applies to mail arriving from now on: match by from / to / subject / query, then skip the inbox, mark read and/or add a label. It can't delete, trash, forward or mark spam. This is a standing rule in the user's account, so the app always asks the user to approve it: check mail_filters first, show the user the rule in plain words, and call this only after their yes. Needs the Gmail settings permission: if it says insufficient scopes, the user signs that account in again (google_sign_in with restart: true).",
+    inputSchema: {
+      account: accountArg,
+      from: external_exports.string().optional().describe("Sender address or name part, e.g. 'newsletter@example.com'."),
+      to: external_exports.string().optional(),
+      subject: external_exports.string().optional(),
+      query: external_exports.string().optional().describe("Gmail search syntax for what the fields can't say, e.g. 'list:news.example.com'."),
+      skipInbox: external_exports.boolean().optional().describe("Archive on arrival."),
+      markRead: external_exports.boolean().optional(),
+      label: external_exports.string().optional().describe("User label to add (created if missing)."),
+      reason: external_exports.string().describe("Why, in a few words. Written to the action log.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false }
+  },
+  async ({ reason, ...f3 }) => {
+    try {
+      const r = await filterCreate(f3);
+      logAction({ ...r, filterAction: r.action, action: "mail_filter_create", reason });
+      return text(r);
+    } catch (err2) {
+      logAction({ action: "mail_filter_create_failed", reason, account: f3.account, error: err2.message });
+      return { ...text(`Error: ${err2.message}`), isError: true };
+    }
+  }
 );
 server.registerTool(
   "calendar_list_events",

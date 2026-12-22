@@ -11,6 +11,7 @@ A personal admin assistant for Claude (on a Mac; **Claude Code is the supported 
 | Setup | `assistant_diagnostics`, `google_sign_in`, `google_accounts` (several Google accounts; the main one holds Drive and notes), `assistant_setup` (creates "Admin Assistant" in your Drive, finds your scan folder) |
 | Memory | `notes_list`, `notes_read`, `notes_write`: markdown notes in Drive, sorted by entity (a person or company) and matter (`Entities/<Entity>/Matters/AOK/notes.md`) |
 | Mail (all signed-in accounts) | `mail_search`, `mail_read_thread`, `mail_save_attachments`, `mail_create_draft`, `send_mail_draft` (asks first) |
+| Mail cleanup | `mail_senders`, `mail_cleanup_preview`, `mail_cleanup_apply` (archive, label, mark read in bulk by Gmail query; asks first; undoable; never deletes), `mail_unsubscribe_options`, `mail_unsubscribe` (asks first), `mail_filters`, `mail_filter_create` (asks first) |
 | Scans and files | `scans_list`, `drive_read_text`, `drive_download`, `drive_file` (rename, move into an entity's matter), `drive_upload` |
 | Signing | `sign_pdf` (asks first; the signature image is only reachable through this tool) |
 | Letters | `letter_render` (Markdown → DIN 5008 PDF for a window envelope), `letter_check` (format checks and a preview), `post_letter` (prints and posts through emailbrief.de; asks first), `letter_status` |

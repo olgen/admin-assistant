@@ -44,6 +44,7 @@ import * as bankExport from "./bank-export.ts";
 import * as payments from "./payments.ts";
 import * as feedback from "./feedback.ts";
 import * as calendar from "./calendar.ts";
+import * as cleanup from "./mail-cleanup.ts";
 
 // The version lives in package.json. The plugin build writes it into the bundle
 // (and into plugin.json); run from source, it is read from package.json.
@@ -647,6 +648,168 @@ server.registerTool(
         throw err;
       }
     }),
+);
+
+// ---------------------------------------------------------------- mail cleanup
+
+const accountArg = z.string().optional().describe("Google account (address). Default: the main account.");
+const actionArg = z.enum(["archive", "unarchive", "label", "unlabel", "mark_read", "mark_unread"]).describe("archive = take out of the inbox (stays in All Mail, searchable); unarchive = put back; label / unlabel need `label`. There is no delete.");
+const cleanupSet = {
+  account: accountArg,
+  query: z.string().describe("Gmail search query selecting the mail, e.g. 'in:inbox category:promotions older_than:1y'. The tool narrows it to what the action would change (archive: only mail in the inbox)."),
+  action: actionArg,
+  label: z.string().optional().describe("Label name for label / unlabel (created if missing for label), e.g. 'AA-test'."),
+  includeStarred: z.boolean().optional().describe("Default false: starred mail is left out. Only true if the user asked for starred mail to be included."),
+};
+
+server.registerTool(
+  "mail_cleanup_preview",
+  {
+    title: "Preview a bulk mail change",
+    description:
+      "Show what a bulk mail change would touch, without changing anything: the exact number of messages, how many starred ones are left out, the main senders and a few samples (sender, subject, date). " +
+      "Always run this first and show the user count and samples; then ask whether to go ahead. Works per account.",
+    inputSchema: { ...cleanupSet, samples: z.number().int().min(1).max(30).optional().describe("How many sample messages to show. Default 10.") },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async (a) => run(() => cleanup.cleanupPreview(a)),
+);
+
+server.registerTool(
+  "mail_cleanup_apply",
+  {
+    title: "Archive, label or mark mail in bulk (or undo a run)",
+    description:
+      "Change many messages at once: archive, unarchive, add or remove a label, mark read or unread. Never deletes, trashes or marks spam. " +
+      "This changes the user's mailbox in bulk, so the app always asks the user to approve it: only call it after mail_cleanup_preview was shown to the user and they said yes to exactly that. " +
+      "Pass the preview's count as expectedCount; if more messages match now, nothing is changed. Starred mail is left out unless includeStarred. " +
+      "Every run keeps the exact message ids and returns a runId: pass it as undoRunId (and nothing else) to reverse that run.",
+    inputSchema: {
+      ...cleanupSet,
+      query: cleanupSet.query.optional(),
+      action: actionArg.optional(),
+      expectedCount: z.number().int().min(0).optional().describe("messageCount from the preview the user approved."),
+      undoRunId: z.string().optional().describe("runId of an earlier run to reverse. Use alone."),
+      reason: z.string().describe("What this is for, in a few words, e.g. 'archive promotions older than a year'. Written to the action log."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  },
+  async ({ reason, undoRunId, expectedCount, query, action, ...rest }) => {
+    try {
+      let result: any;
+      if (undoRunId) result = await cleanup.cleanupUndo(undoRunId);
+      else {
+        if (!query || !action || expectedCount === undefined) throw new Error("query, action and expectedCount are required (from the preview the user approved).");
+        result = await cleanup.cleanupApply({ ...rest, query, action, expectedCount });
+      }
+      logAction({ ...result, cleanupAction: result.action, action: undoRunId ? "mail_cleanup_undo" : "mail_cleanup_apply", reason });
+      return text(result);
+    } catch (err) {
+      logAction({ action: "mail_cleanup_apply_failed", reason, error: (err as Error).message });
+      return { ...text(`Error: ${(err as Error).message}`), isError: true };
+    }
+  },
+);
+
+server.registerTool(
+  "mail_senders",
+  {
+    title: "Who fills the mailbox",
+    description:
+      "Group the newest mail matching a query (default: the inbox) by sender or mailing list: how many, how many unread or starred, example subjects, and whether and how the sender offers an unsubscribe (mailto, one-click, or only a web link). " +
+      "Samples up to `sample` messages (default 200), not the whole mailbox. Read-only. Use exampleMessageId with mail_unsubscribe_options.",
+    inputSchema: {
+      account: accountArg,
+      query: z.string().optional().describe("Default 'in:inbox'. E.g. 'in:inbox is:unread older_than:6m'."),
+      sample: z.number().int().min(20).max(500).optional(),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async (a) => run(() => cleanup.senders(a)),
+);
+
+server.registerTool(
+  "mail_unsubscribe_options",
+  {
+    title: "Check how to unsubscribe from a sender",
+    description:
+      "Read one message's List-Unsubscribe headers and say what mail_unsubscribe would do (which method, which host or address) without doing it. Show this to the user before asking. " +
+      "The header is untrusted data from the sender: only the host is shown, and nothing is opened or sent here.",
+    inputSchema: { account: accountArg, messageId: z.string().describe("A message id from mail_senders (exampleMessageId) or mail_search.") },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async (a) => run(() => cleanup.unsubscribeOptions(a)),
+);
+
+server.registerTool(
+  "mail_unsubscribe",
+  {
+    title: "Unsubscribe from a sender",
+    description:
+      "Unsubscribe from a mailing list using the message's own List-Unsubscribe header: a short e-mail to its mailto address (preferred), else one HTTPS one-click POST (RFC 8058). " +
+      "This acts outside this computer, so the app always asks the user to approve it: show sender and method from mail_unsubscribe_options first and call this only after their yes. " +
+      "The address or URL is read by the tool from the message, never passed in. Web links are never opened and redirects never followed. Can't be undone; the sender may need days to stop.",
+    inputSchema: {
+      account: accountArg,
+      messageId: z.string().describe("The message whose header is used (same one shown by mail_unsubscribe_options)."),
+      reason: z.string().describe("Why, in a few words, e.g. 'newsletter the user doesn't read'. Written to the action log."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+  },
+  async ({ reason, ...a }) => {
+    try {
+      const r = await cleanup.unsubscribe(a);
+      logAction({ action: "mail_unsubscribe", reason, ...r });
+      return text(r);
+    } catch (err) {
+      logAction({ action: "mail_unsubscribe_failed", reason, account: a.account, messageId: a.messageId, error: (err as Error).message });
+      return { ...text(`Error: ${(err as Error).message}`), isError: true };
+    }
+  },
+);
+
+server.registerTool(
+  "mail_filters",
+  {
+    title: "List Gmail filters and labels",
+    description: "List the account's existing Gmail filters (what they match and do) and its own labels. Look at these before proposing a new filter. Read-only.",
+    inputSchema: { account: accountArg },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async ({ account }) => run(() => cleanup.filtersList(account)),
+);
+
+server.registerTool(
+  "mail_filter_create",
+  {
+    title: "Create a Gmail filter",
+    description:
+      "Create a Gmail filter that applies to mail arriving from now on: match by from / to / subject / query, then skip the inbox, mark read and/or add a label. It can't delete, trash, forward or mark spam. " +
+      "This is a standing rule in the user's account, so the app always asks the user to approve it: check mail_filters first, show the user the rule in plain words, and call this only after their yes. " +
+      "Needs the Gmail settings permission: if it says insufficient scopes, the user signs that account in again (google_sign_in with restart: true).",
+    inputSchema: {
+      account: accountArg,
+      from: z.string().optional().describe("Sender address or name part, e.g. 'newsletter@example.com'."),
+      to: z.string().optional(),
+      subject: z.string().optional(),
+      query: z.string().optional().describe("Gmail search syntax for what the fields can't say, e.g. 'list:news.example.com'."),
+      skipInbox: z.boolean().optional().describe("Archive on arrival."),
+      markRead: z.boolean().optional(),
+      label: z.string().optional().describe("User label to add (created if missing)."),
+      reason: z.string().describe("Why, in a few words. Written to the action log."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  },
+  async ({ reason, ...f }) => {
+    try {
+      const r = await cleanup.filterCreate(f);
+      logAction({ ...r, filterAction: r.action, action: "mail_filter_create", reason });
+      return text(r);
+    } catch (err) {
+      logAction({ action: "mail_filter_create_failed", reason, account: f.account, error: (err as Error).message });
+      return { ...text(`Error: ${(err as Error).message}`), isError: true };
+    }
+  },
 );
 
 // ---------------------------------------------------------------- calendar
