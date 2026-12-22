@@ -29,6 +29,8 @@ summary: <two sentences, in English>
 file name: <YYYY-MM-DD Sender Subject.pdf, using the letter's date, sender short name and a 2-5 word subject in the letter's language>
 entity: <which of the given entities this belongs to, and why in 5 words; "unclear: A or B" or "none" if it fits none>
 matter: <an existing matter folder of that entity, or "new: <name>"; "unclear" if unsure>
+expense: <yes if this is an invoice/receipt/Rechnung/Quittung charging for goods or services bought; no otherwise>
+expense fields: <only if expense is yes: vendor: ...; invoice number: ...; amount: <gross total as printed, dot decimal>; currency: <as printed>; vat: <as printed, or none>; billed to: <name on the document>>
 matches organisation: <yes / no / mentions only> (only if an organisation was given: is the letter from it, or does it just mention it?)
 ```
 

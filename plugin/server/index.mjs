@@ -265795,6 +265795,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.16.0 (2026-12-22)
+
+- New: invoices and receipts for your companies are filed by themselves. From scans and mail attachments the assistant puts them into the right company's \`Expenses/<year>\` folder (named like \`2026-12-19 Hetzner 42.84 EUR.pdf\`), adds a line to that year's expense list (vendor, invoice number, amount and currency as printed) and asks only when it is unclear which company was billed. It never pays, deletes or moves your mail; unsure documents go to a "to check" list.
+
 ## 0.15.1 (2026-12-21)
 
 - Changed: when an assistant tool fails twice in a row with the same error, the assistant now tells you that you can say "report a problem" so the developer hears about it.
@@ -265908,6 +265912,10 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.16.0 (2026-12-22)
+
+- New: invoices and receipts for your companies are filed by themselves. From scans and mail attachments the assistant puts them into the right company's \`Expenses/<year>\` folder (named like \`2026-12-19 Hetzner 42.84 EUR.pdf\`), adds a line to that year's expense list (vendor, invoice number, amount and currency as printed) and asks only when it is unclear which company was billed. It never pays, deletes or moves your mail; unsure documents go to a "to check" list.
 
 ## 0.15.1 (2026-12-21)
 
@@ -266730,7 +266738,7 @@ async function fileIssue(r) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.15.1";
+var VERSION = "0.16.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };

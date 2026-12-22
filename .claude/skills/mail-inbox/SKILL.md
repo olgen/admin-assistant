@@ -16,6 +16,7 @@ Goal: every relevant new mail in this account reaches the session responsible fo
 
 For each thread, one of:
 - **Routine** (newsletters, promotions, notifications, receipts that need nothing): count it, mention it in one line at most.
+- **Invoice or receipt for a company** (attachment or body): file it with the `expenses` skill (it saves the attachment, files it in `Expenses/<year>`, writes the index row). Do this here, no handover needed, unless the matter session is already working on that invoice.
 - **Belongs to a matter:** decide entity (who it is for; the content decides, not only the address) and matter (usually the sender organisation, or the topic, e.g. Liquidation). Reuse existing matter folders (`notes_list` the entity's `Matters`).
 - **Unclear or new entity:** ask the user in one short question with your suggestion.
 
