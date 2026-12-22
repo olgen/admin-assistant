@@ -265795,6 +265795,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.15.1 (2026-12-21)
+
+- Changed: when an assistant tool fails twice in a row with the same error, the assistant now tells you that you can say "report a problem" so the developer hears about it.
+
 ## 0.15.0 (2026-12-21)
 
 - New: say "report a problem" (or "I have an idea") and the assistant writes a short report for the developer, without your personal details, and shows it to you. After your yes it files it on GitHub, with your assistant's version. You need a free GitHub account and the GitHub command-line tool; the setup check helps you install it (including the short code you type into the browser to log in). Without it, you get a link with the report filled in.
@@ -265904,6 +265908,10 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.15.1 (2026-12-21)
+
+- Changed: when an assistant tool fails twice in a row with the same error, the assistant now tells you that you can say "report a problem" so the developer hears about it.
 
 ## 0.15.0 (2026-12-21)
 
@@ -266722,7 +266730,7 @@ async function fileIssue(r) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.15.0";
+var VERSION = "0.15.1";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
