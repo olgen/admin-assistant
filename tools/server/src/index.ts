@@ -1,9 +1,9 @@
 // admin-assistant local tool server (MCP over stdio).
 //
 // Runs on the user's computer. Talks to the user's own Google account (Gmail,
-// Drive) with a token from the google_sign_in tool, keeps files it downloads in
+// Drive, Calendar) with a token from the google_sign_in tool, keeps files it downloads in
 // ~/.admin-assistant/files, and logs every outbound action. Tools that act on
-// the user's behalf outside this computer (send_*, sign_*, post_*) always stop for the
+// the user's behalf outside this computer (send_*, sign_*, post_*, calendar_create_*) always stop for the
 // user's approval: Claude Code via the approval hook, Cowork because they are
 // marked destructive (it then asks before every call).
 
@@ -43,6 +43,7 @@ import * as bank from "./bank.ts";
 import * as bankExport from "./bank-export.ts";
 import * as payments from "./payments.ts";
 import * as feedback from "./feedback.ts";
+import * as calendar from "./calendar.ts";
 
 // The version lives in package.json. The plugin build writes it into the bundle
 // (and into plugin.json); run from source, it is read from package.json.
@@ -403,7 +404,7 @@ server.registerTool(
   {
     title: "Sign in to Google",
     description:
-      "Connect a Google account (Gmail and Drive) to the assistant, or add another one: each account the user signs in with is kept, " +
+      "Connect a Google account (Gmail, Drive and Calendar) to the assistant, or add another one: each account the user signs in with is kept, " +
       "and the first one is the main account (Drive, notes and settings belong to it; see google_accounts). Signing in again with an account " +
       "already there renews its sign-in. Opens Google's sign-in page in the default browser and " +
       "returns the link too, in case the right Google account is signed in to another browser. Waits up to two minutes for the user to finish; " +
@@ -643,6 +644,58 @@ server.registerTool(
         return { status: "sent", ...summary, ...res };
       } catch (err) {
         logAction({ action: "send_mail_draft_failed", draftId, ...summary, error: (err as Error).message });
+        throw err;
+      }
+    }),
+);
+
+// ---------------------------------------------------------------- calendar
+
+server.registerTool(
+  "calendar_list_events",
+  {
+    title: "List calendar events",
+    description:
+      "List the events between two dates (both included) in the primary Google calendar of every signed-in account, or of one `account`. " +
+      "Use it to check for conflicts before suggesting or booking an appointment. Times come with their UTC offset; an all-day event's end is the day after its last day. " +
+      "Other calendars (shared, subscribed) are not included. An account that reports an `error` was not checked: say so.",
+    inputSchema: {
+      from: z.string().describe("First day, YYYY-MM-DD."),
+      to: z.string().optional().describe("Last day, YYYY-MM-DD. Default: the same day as `from`."),
+      query: z.string().optional().describe("Only events whose title, description, location or guests contain these words."),
+      account: z.string().optional().describe("Only this Google account (address). Default: all accounts."),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  async (q) => run(() => calendar.listEvents(q)),
+);
+
+server.registerTool(
+  "calendar_create_event",
+  {
+    title: "Add a calendar event",
+    description:
+      "Add an event to the primary Google calendar of one account. This changes the user's calendar, so the app always asks the user to approve it: " +
+      "first show account, title, date and time, place and note, and call it only after they agree. Check calendar_list_events for the day first. " +
+      "No guests are added and nobody gets a mail. It can't change or delete events.",
+    inputSchema: {
+      summary: z.string().min(1).describe("Title, e.g. 'Dr. Muster: check-up'."),
+      start: z.string().describe("Local time in the calendar's time zone, YYYY-MM-DDTHH:MM (no offset, no Z); or YYYY-MM-DD for an all-day event."),
+      end: z.string().optional().describe("Same form as `start`; for all-day events the last day. Default: one hour after `start`, or the same day."),
+      location: z.string().optional(),
+      description: z.string().optional().describe("Note, e.g. what to bring or the booking reference."),
+      account: z.string().optional().describe("Google account (address) whose calendar gets the event. Default: the main account."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  },
+  async (e) =>
+    run(async () => {
+      try {
+        const res = await calendar.createEvent(e);
+        logAction({ action: "calendar_create_event", ...res });
+        return { status: "added to the calendar", ...res };
+      } catch (err) {
+        logAction({ action: "calendar_create_event_failed", account: e.account, summary: e.summary, start: e.start, error: (err as Error).message });
         throw err;
       }
     }),

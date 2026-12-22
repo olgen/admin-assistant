@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__.*admin-assistant.*__(send_|sign_|post_|fax_).*",
+        "matcher": "mcp__.*admin-assistant.*__(send_|sign_|post_|fax_|calendar_create_).*",
         "hooks": [
           {
             "type": "command",

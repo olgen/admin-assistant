@@ -4,6 +4,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.18.0 (2026-12-22)
+
+- New: the assistant can use your Google Calendar. It checks your appointments for clashes and, after your OK, adds booked ones (for example a doctor's visit) to the calendar of the account you choose. It can't change or delete events and invites nobody.
+- Action needed: sign in to Google again for each account whose calendar it should use. Say "sign me in to Google again" and tick every permission. If you use your own Google app, also enable the Google Calendar API and the Calendar MCP API (docs/setup-google.md, step 5).
+
 ## 0.17.1 (2026-12-22)
 
 - Fixed: the bank history could miss transactions. When two payments looked identical (two tram tickets on one day) or a refund came back under its payment's reference, only one of them was saved. Now every transaction is kept. If you built a history with 0.17.0, ask "update my bank history" once with the start date you want, so the missing ones are added.

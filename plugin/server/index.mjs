@@ -7019,10 +7019,10 @@ var require_formats = __commonJS({
     function isLeapYear(year) {
       return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
     }
-    var DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
+    var DATE2 = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
     var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     function date5(str) {
-      const matches = DATE.exec(str);
+      const matches = DATE2.exec(str);
       if (!matches)
         return false;
       const year = +matches[1];
@@ -148399,10 +148399,10 @@ var require_decode = __commonJS({
             if (copy_length >= BrotliDictionary.minDictionaryWordLength && copy_length <= BrotliDictionary.maxDictionaryWordLength) {
               var offset = BrotliDictionary.offsetsByLength[copy_length];
               var word_id = distance - max_distance - 1;
-              var shift = BrotliDictionary.sizeBitsByLength[copy_length];
-              var mask = (1 << shift) - 1;
+              var shift2 = BrotliDictionary.sizeBitsByLength[copy_length];
+              var mask = (1 << shift2) - 1;
               var word_idx = word_id & mask;
-              var transform_idx = word_id >> shift;
+              var transform_idx = word_id >> shift2;
               offset += word_idx * copy_length;
               if (transform_idx < Transform.kNumTransforms) {
                 var len = Transform.transformDictionaryWord(ringbuffer, copy_dst, offset, copy_length, transform_idx);
@@ -190943,7 +190943,7 @@ var require_source = __commonJS({
       function getXHeight(font, size) {
         return (font.xHeight || 0.5 * (font.ascender - font.descender)) * size / 1e3;
       }
-      function getBaseline(font, size, baseline, shift) {
+      function getBaseline(font, size, baseline, shift2) {
         let dy1, dy2;
         switch (baseline) {
           case "middle":
@@ -190975,7 +190975,7 @@ var require_source = __commonJS({
             dy1 = 0;
             break;
         }
-        switch (shift) {
+        switch (shift2) {
           case "baseline":
             dy2 = 0;
             break;
@@ -190986,7 +190986,7 @@ var require_source = __commonJS({
             dy2 = -0.6 * size;
             break;
           default:
-            dy2 = shift;
+            dy2 = shift2;
             break;
         }
         return dy1 - dy2;
@@ -239327,11 +239327,11 @@ var inflt = function(dat, st, buf, dict) {
           cbuf(bt + 131072);
         var end = bt + add;
         if (bt < dt) {
-          var shift = dl - dt, dend = Math.min(dt, end);
-          if (shift + bt < 0)
+          var shift2 = dl - dt, dend = Math.min(dt, end);
+          if (shift2 + bt < 0)
             err(3);
           for (; bt < dend; ++bt)
-            buf[bt] = dict[shift + bt];
+            buf[bt] = dict[shift2 + bt];
         }
         for (; bt < end; ++bt)
           buf[bt] = buf[bt - dt];
@@ -264659,6 +264659,8 @@ var SCOPES = [
   "https://mail.google.com/",
   // read, send, label; needed for some MCP tools
   "https://www.googleapis.com/auth/drive",
+  "https://www.googleapis.com/auth/calendar.events",
+  // calendar_list_events, calendar_create_event
   "openid",
   "email"
 ];
@@ -265795,6 +265797,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.18.0 (2026-12-22)
+
+- New: the assistant can use your Google Calendar. It checks your appointments for clashes and, after your OK, adds booked ones (for example a doctor's visit) to the calendar of the account you choose. It can't change or delete events and invites nobody.
+- Action needed: sign in to Google again for each account whose calendar it should use. Say "sign me in to Google again" and tick every permission. If you use your own Google app, also enable the Google Calendar API and the Calendar MCP API (docs/setup-google.md, step 5).
+
 ## 0.17.1 (2026-12-22)
 
 - Fixed: the bank history could miss transactions. When two payments looked identical (two tram tickets on one day) or a refund came back under its payment's reference, only one of them was saved. Now every transaction is kept. If you built a history with 0.17.0, ask "update my bank history" once with the start date you want, so the missing ones are added.
@@ -265921,6 +265928,11 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.18.0 (2026-12-22)
+
+- New: the assistant can use your Google Calendar. It checks your appointments for clashes and, after your OK, adds booked ones (for example a doctor's visit) to the calendar of the account you choose. It can't change or delete events and invites nobody.
+- Action needed: sign in to Google again for each account whose calendar it should use. Say "sign me in to Google again" and tick every permission. If you use your own Google app, also enable the Google Calendar API and the Calendar MCP API (docs/setup-google.md, step 5).
 
 ## 0.17.1 (2026-12-22)
 
@@ -266897,8 +266909,111 @@ async function fileIssue(r) {
   return { status: "filed", url: stdout.trim().split("\n").pop() ?? "", as: cli.login };
 }
 
+// tools/server/src/calendar.ts
+var CALENDAR_SCOPES = ["https://www.googleapis.com/auth/calendar.events", "https://www.googleapis.com/auth/calendar"];
+function requireCalendarAccess(email3) {
+  const scopes = googleStatus().accounts.find((a) => a.email === email3)?.scopes ?? [];
+  if (!CALENDAR_SCOPES.some((s) => scopes.includes(s)))
+    throw new GoogleError(
+      `The sign-in of ${email3} has no calendar permission yet. Sign in again with google_sign_in (restart: true), choose ${email3} and tick every permission.`
+    );
+}
+var DATE = /^\d{4}-\d{2}-\d{2}$/;
+var DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
+function shift(local, { days = 0, hours = 0 }) {
+  const isDate = DATE.test(local);
+  const d = /* @__PURE__ */ new Date(`${isDate ? `${local}T00:00:00` : local}Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  d.setUTCHours(d.getUTCHours() + hours);
+  return d.toISOString().slice(0, isDate ? 10 : 19);
+}
+function checkDate(value) {
+  const day = value.slice(0, 10);
+  const d = /* @__PURE__ */ new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== day) throw new Error(`Not a real date: ${value}`);
+}
+var when = (t) => t?.dateTime ?? t?.date;
+var MAX_PAGES = 4;
+async function accountEvents(email3, from, to, query) {
+  requireCalendarAccess(email3);
+  const events = [];
+  let pageToken;
+  let timeZone;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const res = await call(
+      "calendar",
+      "list_events",
+      { startTime: `${from}T00:00:00`, endTime: `${shift(to, { days: 1 })}T00:00:00`, orderBy: "startTime", pageSize: 250, ...query ? { fullText: query } : {}, ...pageToken ? { pageToken } : {} },
+      email3
+    );
+    timeZone ??= res.timeZone;
+    for (const e4 of res.events ?? []) {
+      events.push({
+        start: when(e4.start),
+        end: when(e4.end),
+        allDay: e4.start?.date ? true : void 0,
+        // an all-day end date is the day after the last day
+        summary: e4.summary,
+        location: e4.location,
+        description: e4.description?.slice(0, 500),
+        status: e4.status,
+        showsAs: e4.availability,
+        link: e4.htmlLink,
+        id: e4.id
+      });
+    }
+    pageToken = res.nextPageToken;
+    if (!pageToken) break;
+  }
+  return { account: email3, timeZone, events, truncated: pageToken ? true : void 0 };
+}
+async function listEvents(opts) {
+  const to = opts.to ?? opts.from;
+  for (const d of [opts.from, to]) {
+    if (!DATE.test(d)) throw new Error(`Use dates as YYYY-MM-DD, not "${d}".`);
+    checkDate(d);
+  }
+  if (to < opts.from) throw new Error("`to` is before `from`.");
+  if (opts.account) return { calendars: [await accountEvents(resolveAccount(opts.account), opts.from, to, opts.query)] };
+  const accounts2 = listAccounts();
+  if (!accounts2.length) resolveAccount(void 0);
+  const calendars = await Promise.all(
+    accounts2.map((a) => accountEvents(a, opts.from, to, opts.query).catch((err2) => ({ account: a, error: err2.message })))
+  );
+  return { calendars };
+}
+async function createEvent(e4) {
+  const email3 = resolveAccount(e4.account);
+  requireCalendarAccess(email3);
+  const allDay = DATE.test(e4.start);
+  if (!allDay && !DATE_TIME.test(e4.start)) throw new Error(`Use \`start\` as YYYY-MM-DDTHH:MM (local time) or YYYY-MM-DD (all day), not "${e4.start}".`);
+  const end = e4.end ?? (allDay ? e4.start : shift(e4.start, { hours: 1 }));
+  if (!(allDay ? DATE : DATE_TIME).test(end)) throw new Error("`end` must have the same form as `start`.");
+  checkDate(e4.start);
+  checkDate(end);
+  const full = (t) => t.length === 16 ? `${t}:00` : t;
+  if (allDay ? end < e4.start : full(end) <= full(e4.start)) throw new Error("`end` must be after `start`.");
+  const res = await call(
+    "calendar",
+    "create_event",
+    {
+      summary: e4.summary,
+      // All day: Google's end is the day after the last day.
+      startTime: allDay ? `${e4.start}T00:00:00` : full(e4.start),
+      endTime: allDay ? `${shift(end, { days: 1 })}T00:00:00` : full(end),
+      allDay,
+      useDefaultReminders: true,
+      notificationLevel: "NONE",
+      ...e4.location ? { location: e4.location } : {},
+      ...e4.description ? { description: e4.description } : {}
+    },
+    email3
+  );
+  return { account: email3, id: res.id, link: res.htmlLink, summary: res.summary, start: when(res.start), end: when(res.end), location: res.location };
+}
+
 // tools/server/src/index.ts
-var VERSION = "0.17.1";
+var VERSION = "0.18.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -267189,7 +267304,7 @@ server.registerTool(
   "google_sign_in",
   {
     title: "Sign in to Google",
-    description: "Connect a Google account (Gmail and Drive) to the assistant, or add another one: each account the user signs in with is kept, and the first one is the main account (Drive, notes and settings belong to it; see google_accounts). Signing in again with an account already there renews its sign-in. Opens Google's sign-in page in the default browser and returns the link too, in case the right Google account is signed in to another browser. Waits up to two minutes for the user to finish; if they need longer, call it again to keep waiting for the same sign-in. Google shows a warning that the app isn't verified: that is expected (click 'Advanced'/'Go to admin-assistant (unsafe)'), then 'Select all' and 'Continue'.",
+    description: "Connect a Google account (Gmail, Drive and Calendar) to the assistant, or add another one: each account the user signs in with is kept, and the first one is the main account (Drive, notes and settings belong to it; see google_accounts). Signing in again with an account already there renews its sign-in. Opens Google's sign-in page in the default browser and returns the link too, in case the right Google account is signed in to another browser. Waits up to two minutes for the user to finish; if they need longer, call it again to keep waiting for the same sign-in. Google shows a warning that the app isn't verified: that is expected (click 'Advanced'/'Go to admin-assistant (unsafe)'), then 'Select all' and 'Continue'.",
     inputSchema: {
       openBrowser: external_exports.boolean().optional().describe("Open the link in the default browser when a new sign-in starts. Default true."),
       restart: external_exports.boolean().optional().describe("Start a new sign-in even if one just finished, e.g. to add a second account right after the first. Default false.")
@@ -267379,6 +267494,47 @@ server.registerTool(
       return { status: "sent", ...summary, ...res };
     } catch (err2) {
       logAction({ action: "send_mail_draft_failed", draftId, ...summary, error: err2.message });
+      throw err2;
+    }
+  })
+);
+server.registerTool(
+  "calendar_list_events",
+  {
+    title: "List calendar events",
+    description: "List the events between two dates (both included) in the primary Google calendar of every signed-in account, or of one `account`. Use it to check for conflicts before suggesting or booking an appointment. Times come with their UTC offset; an all-day event's end is the day after its last day. Other calendars (shared, subscribed) are not included. An account that reports an `error` was not checked: say so.",
+    inputSchema: {
+      from: external_exports.string().describe("First day, YYYY-MM-DD."),
+      to: external_exports.string().optional().describe("Last day, YYYY-MM-DD. Default: the same day as `from`."),
+      query: external_exports.string().optional().describe("Only events whose title, description, location or guests contain these words."),
+      account: external_exports.string().optional().describe("Only this Google account (address). Default: all accounts.")
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true }
+  },
+  async (q2) => run2(() => listEvents(q2))
+);
+server.registerTool(
+  "calendar_create_event",
+  {
+    title: "Add a calendar event",
+    description: "Add an event to the primary Google calendar of one account. This changes the user's calendar, so the app always asks the user to approve it: first show account, title, date and time, place and note, and call it only after they agree. Check calendar_list_events for the day first. No guests are added and nobody gets a mail. It can't change or delete events.",
+    inputSchema: {
+      summary: external_exports.string().min(1).describe("Title, e.g. 'Dr. Muster: check-up'."),
+      start: external_exports.string().describe("Local time in the calendar's time zone, YYYY-MM-DDTHH:MM (no offset, no Z); or YYYY-MM-DD for an all-day event."),
+      end: external_exports.string().optional().describe("Same form as `start`; for all-day events the last day. Default: one hour after `start`, or the same day."),
+      location: external_exports.string().optional(),
+      description: external_exports.string().optional().describe("Note, e.g. what to bring or the booking reference."),
+      account: external_exports.string().optional().describe("Google account (address) whose calendar gets the event. Default: the main account.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }
+  },
+  async (e4) => run2(async () => {
+    try {
+      const res = await createEvent(e4);
+      logAction({ action: "calendar_create_event", ...res });
+      return { status: "added to the calendar", ...res };
+    } catch (err2) {
+      logAction({ action: "calendar_create_event_failed", account: e4.account, summary: e4.summary, start: e4.start, error: err2.message });
       throw err2;
     }
   })

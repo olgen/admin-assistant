@@ -163,7 +163,8 @@ _Will become a guided setup step; for now these are the manual commands._
      **Continue**. The note that unverified apps may lose access can be
      ignored for personal use.
    - Tick **Select all**, then **Continue**. This grants full access to
-     Gmail, Drive and Calendar.
+     Gmail and Drive, and
+     lets it read and add calendar events.
    - The browser shows "admin-assistant is signed in" and the terminal prints
      the granted permissions. The token is saved in
      `~/.admin-assistant/google/token.json`, readable only by your user.

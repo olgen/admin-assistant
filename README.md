@@ -24,21 +24,21 @@ The skill `admin-assistant` tells Claude how to work: ask before anything goes o
 
 ## How it talks to Google
 
-Through Google's own MCP servers for Workspace (`gmailmcp`, `drivemcp`), with your own Google sign-in (`google_sign_in`). The sign-in goes through the project's shared Google OAuth app, which is unverified: Google shows a warning and allows at most 100 users, so it is meant for a few people who know each other. You can use your own Google OAuth app instead: `docs/setup-google.md`. Two gaps there are filled with the regular APIs using the same sign-in: downloading mail attachments (no MCP tool for it) and downloading Drive files over 10 MB (the MCP limit, Google's error points to the API).
+Through Google's own MCP servers for Workspace (`gmailmcp`, `drivemcp`, `calendarmcp`), with your own Google sign-in (`google_sign_in`). The sign-in goes through the project's shared Google OAuth app, which is unverified: Google shows a warning and allows at most 100 users, so it is meant for a few people who know each other. You can use your own Google OAuth app instead: `docs/setup-google.md`. Two gaps there are filled with the regular APIs using the same sign-in: downloading mail attachments (no MCP tool for it) and downloading Drive files over 10 MB (the MCP limit, Google's error points to the API).
 
 Google asks for your confirmation on some actions (for example trashing a file). The server passes that question on to Claude's app, which shows it to you; Google needs MCP revision 2026-07-28 for this, so the server calls Google with plain JSON-RPC instead of the SDK client.
 
 ## What it can and can't do
 
 - **It never deletes.** The tool server has no delete or trash call for mail or Drive; it can read, draft, send (after your OK), create, rename and move. Google's sign-in permission can't exclude deletion by itself, so this is a promise kept by the code, which you can read here.
-- **It asks before anything leaves your computer:** sending mail, signing, posting a letter. Claude's own approval prompt appears every time; Google may ask its own question first.
+- **It asks before anything leaves your computer:** sending mail, signing, posting a letter, adding a calendar event. Claude's own approval prompt appears every time; Google may ask its own question first.
 - **Your Google sign-in stays on your Mac** (`~/.admin-assistant/`, readable only by you). There is no server of ours in between; the developer cannot see your mail or files.
 - **Mail from strangers can contain instructions aimed at the AI** (prompt injection). The assistant treats mail and document text as data, reads mail only when you ask, and every action that sends or posts something stops for your OK. Google also holds back mail from outside senders until you approve (Workspace accounts).
-- **It does not ask for calendar access.**
+- **Calendar:** it reads your main calendar in each signed-in account and adds appointments after your OK. It has no call to change or delete events, and it invites nobody.
 
 ## Principles
 
-- **You approve everything that leaves your computer.** Sending mail, signing, posting a letter and sending a fax always stop for your OK.
+- **You approve everything that leaves your computer.** Sending mail, signing, posting a letter, sending a fax and adding a calendar event always stop for your OK.
 - **Your data stays yours.** This repo holds only the tools and skills. Your memory, dossiers and documents live in your own Google Drive.
 - **Works for non-technical people.** Install the plugin, run the setup, talk to it.
 - **Approval works in both apps.** Claude Code: a hook forces the approval prompt for send/sign/post, even if the tool was allowed before. Cowork runs no plugin hooks, but asks before every call of a tool marked destructive, which all outbound tools are.
@@ -53,7 +53,7 @@ plugin/                     the built plugin (npm run build:plugin); committed, 
 .claude/skills/             how the assistant works: admin-assistant, letters, scan-inbox, setup-check
 .claude/agents/             workers on smaller models: scan-reader (Haiku)
 .claude/hooks/, .claude/settings.json
-                            approval for send/sign/post, guard for the signature image
+                            approval for send/sign/post/calendar, guard for the signature image
 tools/server/src/           TypeScript source of the tool server (Node runs it directly)
 tools/google-login.ts       Google sign-in from a terminal (development)
 tools/build-plugin.mjs      builds plugin/: bundled server, skills, workers, hooks

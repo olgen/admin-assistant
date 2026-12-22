@@ -4,7 +4,7 @@
 // ~/.admin-assistant/google/accounts/<address>.json (mode 600) when Google
 // redirects back. Signing in with another account adds it.
 //
-// Asks for full Gmail and Drive access (no Calendar: no tool uses it): the assistant must be able to
+// Asks for calendar events (read and add) and full Gmail and Drive access: the assistant must be able to
 // move and rename existing files (for example scans), which the narrower
 // "drive.file" scope does not allow, and every Gmail scope that reads mail is
 // "restricted" anyway.
@@ -18,6 +18,7 @@ import { oauthClient } from "./google.ts";
 export const SCOPES = [
   "https://mail.google.com/", // read, send, label; needed for some MCP tools
   "https://www.googleapis.com/auth/drive",
+  "https://www.googleapis.com/auth/calendar.events", // calendar_list_events, calendar_create_event
   "openid",
   "email",
 ];
