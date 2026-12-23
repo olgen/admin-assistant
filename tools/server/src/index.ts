@@ -46,6 +46,8 @@ import * as payments from "./payments.ts";
 import * as feedback from "./feedback.ts";
 import * as calendar from "./calendar.ts";
 import * as cleanup from "./mail-cleanup.ts";
+import { registerMatterTools } from "./matters-tools.ts";
+import { registerMigrationTools } from "./migrate-tools.ts";
 
 // The version lives in package.json. The plugin build writes it into the bundle
 // (and into plugin.json); run from source, it is read from package.json.
@@ -628,6 +630,9 @@ server.registerTool(
   },
   async ({ path, content }) => run(() => drive.notesWrite(path, content)),
 );
+
+registerMatterTools(server, run);
+registerMigrationTools(server, run);
 
 // ---------------------------------------------------------------- mail
 

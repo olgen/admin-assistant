@@ -10,6 +10,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "node --test \"tools/server/test/*.test.ts\"",
     "server": "node tools/server/src/index.ts",
     "inspect": "npx @modelcontextprotocol/inspector node tools/server/src/index.ts",
     "usage": "node tools/usage-report.mjs",
