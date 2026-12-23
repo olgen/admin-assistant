@@ -60,13 +60,14 @@ async function readMaybe(path: string): Promise<string | undefined> {
 
 // ---------------------------------------------------------------- finding the notes
 
-type FoundNote = { ref: MatterRef; read: () => Promise<string> };
-type Scan = { entities: string[]; notes: FoundNote[]; failed: { path: string; reason: string }[] };
+/** modified: when notes.md was last written (every matter_update writes it), as a local date. */
+type FoundNote = { ref: MatterRef; modified?: string; read: () => Promise<string> };
+type Scan = { entities: string[]; notes: FoundNote[]; withoutNote: string[]; failed: { path: string; reason: string }[] };
 
 const wanted = (name: string, only?: string) => !only || name.toLowerCase() === only.toLowerCase();
 
 function scanDisk(root: string, only?: string): Scan {
-  const out: Scan = { entities: [], notes: [], failed: [] };
+  const out: Scan = { entities: [], notes: [], withoutNote: [], failed: [] };
   const base = join(root, "Entities");
   if (!existsSync(base)) return out;
   const folders = (dir: string) => local.listDir(dir).filter((e) => e.kind === "folder").map((e) => e.name);
@@ -78,7 +79,8 @@ function scanDisk(root: string, only?: string): Scan {
       if (!existsSync(matters)) continue;
       for (const matter of folders(matters)) {
         const file = join(matters, matter, "notes.md");
-        if (existsSync(file)) out.notes.push({ ref: { entity, matter }, read: async () => local.readText(file).content });
+        if (existsSync(file)) out.notes.push({ ref: { entity, matter }, modified: today(statSync(file).mtime), read: async () => local.readText(file).content });
+        else out.withoutNote.push(matterFolder({ entity, matter }));
       }
     } catch (e) {
       out.failed.push({ path: `Entities/${entity}/Matters`, reason: `can't be listed: ${msg(e)}` });
@@ -89,7 +91,7 @@ function scanDisk(root: string, only?: string): Scan {
 
 /** Through the connector: list the folders, then find all notes.md with one search. */
 async function scanDrive(only?: string): Promise<Scan> {
-  const out: Scan = { entities: [], notes: [], failed: [] };
+  const out: Scan = { entities: [], notes: [], withoutNote: [], failed: [] };
   const isFolder = (f: drive.DriveFile) => f.mimeType === "application/vnd.google-apps.folder";
   const top = await drive.listFolder(await drive.resolveFolder("Entities", false));
   const matterFolders = new Map<string, MatterRef>();
@@ -107,8 +109,11 @@ async function scanDrive(only?: string): Promise<Scan> {
   if (!matterFolders.size) return out;
   for (const file of await drive.search("title = 'notes.md'", 2000)) {
     const ref = file.parentId ? matterFolders.get(file.parentId) : undefined;
-    if (ref) out.notes.push({ ref, read: async () => local.readText((await drive.downloadFile(file.id)).path).content });
+    if (!ref) continue;
+    matterFolders.delete(file.parentId!);
+    out.notes.push({ ref, modified: file.modifiedTime ? today(new Date(file.modifiedTime)) : undefined, read: async () => local.readText((await drive.downloadFile(file.id)).path).content });
   }
+  out.withoutNote = [...matterFolders.values()].map(matterFolder).sort((a, b) => a.localeCompare(b));
   return out;
 }
 
@@ -157,8 +162,9 @@ function row(ref: MatterRef, data: Record<string, unknown>, now: string): Row {
   };
 }
 
-export async function mattersOverview(opts: { entity?: string; include?: "active" | "all"; writeIndex?: boolean } = {}) {
+export async function mattersOverview(opts: { entity?: string; include?: "active" | "all"; writeIndex?: boolean; changedSince?: string } = {}) {
   const now = today();
+  if (opts.changedSince && !isDate(opts.changedSince)) throw new Error(`changedSince must be a date like 2026-12-31 (is "${opts.changedSince}").`);
   // The index always covers everything, whatever is asked for.
   const found = await scan(opts.writeIndex ? undefined : opts.entity);
   if (opts.entity && !found.entities.some((e) => wanted(e, opts.entity))) {
@@ -166,14 +172,16 @@ export async function mattersOverview(opts: { entity?: string; include?: "active
   }
 
   const rows: Row[] = [];
+  const modified = new Map<string, string | undefined>();
   const problems: { path: string; title?: string; problems: string[] }[] = found.failed.map((f) => ({ path: f.path, problems: [f.reason] }));
   const notMigrated: { path: string; entity: string; matter: string }[] = [];
 
   // A few at a time: through the connector each note is a download.
   for (let i = 0; i < found.notes.length; i += 6) {
     await Promise.all(
-      found.notes.slice(i, i + 6).map(async ({ ref, read }) => {
+      found.notes.slice(i, i + 6).map(async ({ ref, modified: day, read }) => {
         const path = matterFolder(ref);
+        modified.set(path, day);
         try {
           const note = parseNote(await read());
           if (note.error) return problems.push({ path, problems: [`front matter can't be read: ${note.error}`] });
@@ -211,6 +219,10 @@ export async function mattersOverview(opts: { entity?: string; include?: "active
     },
     problems: mine(problems),
     notMigrated: mine(notMigrated).map((n) => n.path),
+    withoutNote: mine(found.withoutNote.map((path) => ({ path }))).map((n) => n.path),
+    ...(opts.changedSince
+      ? { changed: shown.filter((r) => (modified.get(r.path) ?? "") >= opts.changedSince!).map(({ path, title, matter_status }) => ({ path, title, matter_status })) }
+      : {}),
     ...(index ? { index } : {}),
   };
 }
@@ -358,7 +370,6 @@ export async function matterUpdate(args: { path: string; fields?: Record<string,
   for (const [k, v] of Object.entries(args.fields ?? {})) if (v !== undefined) changes[k] = v === "" ? null : v;
   if (changes.matter_status === "closed") throw new Error("matter_update doesn't close matters: use matter_close, which needs evidence. Nothing was written.");
   if ("type" in changes) throw new Error("type can't be changed. Nothing was written.");
-  if (changes.checked === undefined) changes.checked = today();
 
   return inTurn(async () => {
     let text = await readMaybe(path);
@@ -367,7 +378,7 @@ export async function matterUpdate(args: { path: string; fields?: Record<string,
       const title = str(changes.title);
       if (!title || !str(changes.matter_status)) throw new Error(`There is no note at ${path}. To create the matter, give fields.title and fields.matter_status.`);
       if (!(await entityExists(ref.entity))) throw new Error(`There is no entity folder "Entities/${ref.entity}". Check the name (notes_list 'Entities'). Nothing was written.`);
-      const all: Record<string, unknown> = { type: "Matter", entity: ref.entity, ...changes };
+      const all: Record<string, unknown> = { type: "Matter", entity: ref.entity, checked: today(), ...changes };
       const ordered = Object.fromEntries(FIELD_ORDER.filter((k) => all[k] !== undefined).map((k) => [k, all[k]]));
       text = updateFrontMatter(`# ${oneLine(title)}\n`, ordered);
     } else {
@@ -514,7 +525,7 @@ const fieldsSchema = z
     amount: clearable(z.number().describe("EUR.")),
     payment: clearable(z.enum(PAYMENT)),
     question: clearable(z.string().describe("The one thing the user must answer; null once answered.")),
-    checked: clearable(z.string().describe("YYYY-MM-DD. Default: today.")),
+    checked: clearable(z.string().describe("YYYY-MM-DD: when the fields were last verified against mail, scans or the bank. Set it only after such a check.")),
     tags: clearable(z.array(z.string())),
     verified: clearable(z.array(z.object({ by: z.string(), at: z.string() }))),
   })
@@ -528,11 +539,12 @@ export function registerMatterTools(server: McpServer, run: Run) {
     {
       title: "Overview of matters",
       description:
-        "What is open, from the fields of every matter's notes.md: matters by due date, numbered questions for the user, bills to pay, notes with invalid fields (problems) and notes without fields (notMigrated). " +
+        "What is open, from the fields of every matter's notes.md: matters by due date, numbered questions for the user, bills to pay, notes with invalid fields (problems), notes without fields (notMigrated) and matter folders without a note (withoutNote). " +
         "Start here for any question about what is open or due.",
       inputSchema: {
         entity: z.string().optional().describe("Only this entity (folder name). Default: all."),
         include: z.enum(["active", "all"]).optional().describe("active (default): open and waiting matters. all: also info and closed."),
+        changedSince: z.string().optional().describe("YYYY-MM-DD: also list the matters (closed ones too) changed on or after this day; read their log.md for what happened."),
         writeIndex: z.boolean().optional().describe("Also write the generated index.md (top and per entity)."),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
@@ -546,7 +558,7 @@ export function registerMatterTools(server: McpServer, run: Run) {
       title: "Update a matter",
       description:
         "Change single fields of a matter's notes.md (the body stays) and add a line to its log.md. Use it instead of notes_write for state and history. " +
-        "Creates the matter's note when title and matter_status are given. Refuses invalid results. Sets checked to today.",
+        "Creates the matter's note when title and matter_status are given. Refuses invalid results.",
       inputSchema: {
         path: pathSchema,
         fields: fieldsSchema.optional(),

@@ -1,6 +1,6 @@
 ---
 name: migrate-notes
-description: Convert matter notes from before the front-matter format (free-text Status and History) into the new one, so that open matters show up in the overview. Use when the user asks to migrate or convert their notes, or when the overview reports notes that are not migrated.
+description: Convert matter notes from before the front-matter format (free-text Status and History) into the new one, so that open matters show up in the overview. Use when the user asks to migrate or convert their notes ("convert my notes"), or when the overview reports notes that are not migrated.
 ---
 
 # Migrate notes

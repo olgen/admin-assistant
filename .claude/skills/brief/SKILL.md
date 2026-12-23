@@ -9,7 +9,7 @@ One short overview built from the files, in the user's language, never from memo
 
 ## 1. Gather
 
-1. `matters_overview` with `writeIndex: true`. Read `brief-state.md` (`notes_read`; may not exist): when the last brief was and which numbers it used.
+1. Read `brief-state.md` (`notes_read`; may not exist): when the last brief was and which numbers it used. Then `matters_overview` with `writeIndex: true` and `changedSince` = the date of the last brief.
 2. Bills: if a bank account is connected, check each entry in `toPay` with `bill_status`. Only `paid` counts: then close the matter with the transaction (`matter_close`), or set `payment: paid` if more is open. For `ambiguous` or `possible`, say it may already be paid.
 
 ## 2. Show
@@ -20,7 +20,7 @@ Only the sections that have something, in this order. One line per item: entity 
 2. **To pay:** every unpaid bill in one list with the total. Offer once to prepare the payment codes.
 3. **Your decisions:** each `question`, numbered 1, 2, 3 in the overview's order, each understandable on its own, with your suggestion where you have one. End with how to answer: "1 yes, 2 later, 3 no".
 4. **Waiting on others:** who, and when you follow up.
-5. **New since last time:** documents filed and things that happened since the last brief (the log lines of matters checked since then). Leave it out on the first brief.
+5. **New since last time:** documents filed and things that happened since the last brief (the new `log.md` lines of the matters in `changed`). Leave it out on the first brief.
 
 Then, briefly, only if it applies:
 - Open or waiting matters not checked for 30 days or more: "not checked since …", and offer to check them against mail, scans and the bank.

@@ -4,6 +4,14 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.21.0 (2026-12-23)
+
+- New: ask "what's open?" and get one short overview: what is urgent, which bills to pay, what you need to decide (numbered, so you can answer "1 yes, 2 later"), who still owes you an answer, and what is new.
+- Changed: you now talk to one session only. The assistant opens a separate one just for bigger topics, and puts it away when the topic is done. The old set of sessions per company, topic and inbox is no longer needed; the assistant helps you move and changes nothing without your OK.
+- Changed: each topic's note now says at the top what is open, whose turn it is and when it is due, and its history is in a file of its own (`log.md`). A topic is only closed with proof: the payment in your bank, a document, or your word.
+- Action needed: say "convert my notes" once. The assistant shows you a table to check first and keeps a copy of every old note. Until then, older notes are missing from the overview.
+- The notes follow an open standard (plain text files), so you can also read them in other apps, for example Obsidian.
+
 ## 0.20.0 (2026-12-23)
 
 - New: the assistant can fill in PDF forms. It finds where the printed labels are on a page (for example "Ort, Datum" or "Unterschrift"), writes your text there (place and date, name, customer number) into a new copy, and shows you the page to check. Your original is never changed and nothing is sent. Umlauts and ß work; characters the font cannot write are reported instead of dropped.

@@ -176,3 +176,16 @@ test("payment suggestion: folder path, plain name, unknown, not migrated", async
   assert.match((await matterSuggestion("Entities/Ben/Matters/Strom & Co (alt)", paid)).note, /not migrated/);
   assert.equal(parseNote(get(`${P}/notes.md`)).data.payment, "unpaid");
 });
+
+test("checked changes only when given; changes and folders without a note are listed", async () => {
+  openBill(P, "\nchecked: 2020-01-01");
+  mkdirSync(file("Entities/Anna Muster/Matters/Only documents"));
+  const r = await matterUpdate({ path: P, fields: { question: null }, log: "User said: later" });
+  assert.equal(r.fields.checked, "2020-01-01");
+  const o = await mattersOverview({ changedSince: today() });
+  assert.deepEqual(o.changed?.map((c) => c.path), [P]);
+  assert.deepEqual(o.withoutNote, ["Entities/Anna Muster/Matters/Only documents"]);
+  assert.deepEqual((await mattersOverview({ changedSince: "2999-01-01" })).changed, []);
+  assert.equal((await mattersOverview()).changed, undefined);
+  await assert.rejects(mattersOverview({ changedSince: "yesterday" }), /changedSince/);
+});

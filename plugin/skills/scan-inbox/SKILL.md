@@ -1,13 +1,13 @@
 ---
 name: scan-inbox
-description: Process the scan inbox: go through scanned letters newest first, work out whose they are (entity) and what they belong to (matter), rename and file them into Entities/<Entity>/Matters/<Matter>, pull in related scans from the inbox, and hand the new documents to that matter's session. Use when the user asks to process, sort or file their post or scans ("go through my new post", "process the inbox", "what came in this week?", "sort my AOK letters").
+description: Process the scan inbox: go through scanned letters newest first, work out whose they are (entity) and what they belong to (matter), rename and file them into Entities/<Entity>/Matters/<Matter>, pull in related scans from the inbox, and record what is now open in each matter. Use when the user asks to process, sort or file their post or scans ("go through my new post", "process the inbox", "what came in this week?", "sort my AOK letters").
 ---
 
 # Scan inbox
 
-Goal: every scan in the inbox ends up with a clear name in the right `Entities/<Entity>/Matters/<Matter>` folder, and the session responsible for that matter knows it arrived. This skill **files**; working on the content (notes, deadlines, replies) is the matter session's job.
+Goal: every scan in the inbox ends up with a clear name in the right `Entities/<Entity>/Matters/<Matter>` folder, and the matter shows what it means: deadline, amount, next step. This skill **files and records**; replies and other work on the content come after.
 
-Read the `admin-assistant` skill first (entities, matters, sessions tree, ground rules).
+Read the `admin-assistant` skill first (entities, matters, ground rules).
 
 Work token-efficiently: each step of this conversation re-reads everything loaded in it. Let the `scan-reader` worker (small model) read letters; don't read letter texts here.
 
@@ -36,7 +36,7 @@ Take the newest scan not yet processed or skipped. Start the `scan-reader` worke
 
 - Name: `YYYY-MM-DD Sender Subject.pdf`: the letter's own date (ISO first), sender's short name, then a 2–5 word subject in the letter's language, e.g. `2026-12-12 AOK Beitragsbescheid.pdf`. If the name exists already, add a distinguishing word.
 - `drive_file` with `folderPath: Entities/<Entity>/Matters/<Matter>` (missing folders are created). File a group in one call.
-- A scan with several letters (`letters` > 1): file it under its main letter and say so in the handover ("contains 3 letters: …"). Don't split it.
+- A scan with several letters (`letters` > 1): file it under its main letter and say so in the log line ("contains 3 letters: …"). Don't split it.
 - Moving and renaming can be undone; no yes is needed for clear cases. Report what you filed.
 
 ## 4. Pull in related scans
@@ -46,27 +46,20 @@ For each entity/matter you just filed into, look for more of its scans in the in
 - leave out what is already filed or skipped; read the hits with one `scan-reader` run;
 - file those that clearly belong to the same entity and matter (step 3); anything else waits for its own turn in step 1.
 
-## 5. Hand over to the matter session
+## 5. Record in the matter
 
-Skip this step if this session is itself that matter's session.
+For each matter that received documents, read its note first, then from the scan-reader records:
+- `matter_update`: a `log` line per document (date, sender, subject, file; "contains N letters" if so) and the fields as they now are: `next_action`, `turn`, `due`, `amount`, `payment`, `checked`, and the status (`info` if nothing is to be done). A new matter gets `title`, `matter_status` and `description`.
+- A more urgent item already open stays in the fields; add the new one to the task list in the note.
+- Anything the user must decide goes into `question`. If the record isn't enough to tell, read the letter before writing.
+- Contact and reference numbers go into the note's body, identifiers of the entity into its `profile.md`.
 
-Otherwise, for each entity/matter that received documents:
-1. Find its session as the `admin-assistant` skill describes ("Finding a session": Entities → entity → matter, by `startedBy`).
-2. If it doesn't exist, find the entity session (title `<Entity>`) and message it to start the matter session; if there is no entity session either, start it (title `<Entity>`, folder `Entities/<Entity>`) and ask it to start the matter session. Session briefs follow the "Sessions: one tree" section of the `admin-assistant` skill.
-3. Message the matter session (via its entity session if you had to have it started) with the handover:
-
-   ```
-   New documents in Entities/<Entity>/Matters/<Matter>:
-   - <new file name> (date, sender, subject; deadline/action if any; "contains N letters" if so)
-   Please read them, update notes.md (History, Status, References; identifiers of the entity into its profile.md), and tell the user about deadlines and what needs doing.
-   ```
-
-   Include the scan-reader records for those files, so the handler doesn't have to read them again unless it needs details.
+A matter whose note is not converted yet can't be updated: say what arrived and offer `migrate-notes`. If a work session exists for the matter, message it after recording.
 
 ## 6. Next scan, then report
 
-Go back to step 1 until the stop condition. Then report in a few lines: how many filed, into which matters (with links to their sessions), questions still open, how many scans are left in the inbox, how many were skipped.
+Go back to step 1 until the stop condition. Then report in a few lines: how many filed and into which matters, deadlines and questions first, how many scans are left in the inbox, how many were skipped.
 
-## Without workers or sessions
+## Without workers
 
-If the app can't start a worker: `drive_read_text` with `maxChars: 1500` per scan is enough for letterhead, addressee, date and subject. If sessions can't be started (e.g. Cowork): after filing, update the matter's `notes.md` yourself (History line per document, Status with deadlines) and report.
+If the app can't start a worker: `drive_read_text` with `maxChars: 1500` per scan is enough for letterhead, addressee, date and subject.

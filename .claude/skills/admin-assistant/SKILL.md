@@ -56,7 +56,7 @@ Customer number 000-111, service@example.org
 - `matter_status`: `open` (something to do), `waiting` (the other side's turn; `due` is when to follow up), `closed` (done, with proof), `info` (documents only).
 - `turn`: `user`, `assistant` or `other`. `payment`: `unpaid`, `prepared`, `paid`, `none` (`none` also for direct debits: nothing to transfer).
 - `question`: the one thing the user must answer. It feeds their list of decisions; remove it once answered.
-- `checked`: when the fields were last verified against mail, scans or the bank. Set it whenever you verify them.
+- `checked`: when the fields were last verified against mail, scans or the bank. Set it to today whenever you verify them, never just because you changed something.
 - Several open items in one matter: the most urgent goes into `next_action` and `due`, the rest into a task list in the body.
 - Field names and fixed values stay as above; free text is in the user's language. Talking to the user, don't use field names or words like "front matter": say "open", "waiting for them", "done", "the note".
 
@@ -65,7 +65,7 @@ Customer number 000-111, service@example.org
 - **History** is `log.md` next to the note, newest first, written through `log`; name or link the filed document. Add a line after every meaningful step.
 - **Body and profiles:** `notes_read` / `notes_write`. It replaces the whole file, so read right before writing and keep the fields at the top exactly as they are.
 - **Overview:** `matters_overview` lists open and waiting matters, questions, bills to pay and problems; `writeIndex` regenerates `index.md`. Never edit those `index.md` files by hand.
-- **Old notes** (no fields; listed as `notMigrated`) can't be updated this way: offer the `migrate-notes` skill.
+- **Old notes** (no fields; listed as `notMigrated`) can't be updated this way: offer the `migrate-notes` skill. A folder in `withoutNote` holds documents only: give it a note (`info`, or `open` if something is due) when you next work on it.
 
 - `entities.md`: read it first in every task for the entities and their exact folder names. `preferences.md`: read it too, if it exists.
 - `profile.md` (`type: Profile`): for a person: name, addresses with their purpose (e.g. a credit card's billing address), mail accounts and what each is for, date of birth, sign-off, insurance and customer numbers, who helps them. For a company: legal name, address, register and tax numbers, who signs and in which role, which mail account it writes from. Read it before writing a letter or filling a form.

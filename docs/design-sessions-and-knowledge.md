@@ -1,6 +1,6 @@
 # Design proposal: sessions, knowledge and the daily interaction
 
-Status: agreed by Eugen on 2026-12-23, including the recommendations in section 8. The format is implemented in `tools/server/src/matters.ts`; the rest is being built.
+Status: agreed by Eugen on 2026-12-23, including the recommendations in section 8. Built in 0.21.0 (`matters.ts`, `matters-tools.ts`, `migrate-tools.ts`, skills `brief` and `migrate-notes`).
 
 ## 1. Why change
 
