@@ -22,6 +22,8 @@ export type MatterFields = {
   turn?: (typeof TURN)[number];
   /** YYYY-MM-DD. For `waiting`, the follow-up date. */
   due?: string;
+  /** YYYY-MM-DD: the last day something can still be done (cancel, object, answer), when that isn't `due`. */
+  deadline?: string;
   /** EUR. */
   amount?: number;
   payment?: (typeof PAYMENT)[number];
@@ -98,14 +100,26 @@ export function validateMatter(data: Record<string, unknown>): string[] {
   oneOf("matter_status", MATTER_STATUS);
   oneOf("turn", TURN);
   oneOf("payment", PAYMENT);
-  for (const k of ["due", "checked"]) if (has(k) && !isDate(data[k])) problems.push(`${k} must be a date like 2026-12-31`);
+  for (const k of ["due", "deadline", "checked"]) if (has(k) && !isDate(data[k])) problems.push(`${k} must be a date like 2026-12-31`);
   if (has("amount") && (typeof data.amount !== "number" || !Number.isFinite(data.amount))) problems.push("amount must be a number in EUR, like 229.58");
   if (data.matter_status === "open" && !has("next_action")) problems.push("an open matter needs next_action");
   if (data.matter_status === "waiting" && !has("due")) problems.push("a waiting matter needs due (the follow-up date)");
   if (data.matter_status === "closed" || data.matter_status === "info") {
-    for (const k of ["next_action", "question"]) if (has(k)) problems.push(`a matter that is ${data.matter_status} can't have ${k}`);
+    for (const k of ["next_action", "question", "deadline"]) if (has(k)) problems.push(`a matter that is ${data.matter_status} can't have ${k}`);
   }
   return problems;
+}
+
+// ---- Old status text ----
+
+const OLD_STATUS = /^(## Status before migration \(\d{4}-\d{2}-\d{2}\)[ \t]*)(\r?\n)/gm;
+export const HISTORY_ONLY = "> History only: what was open when this note was converted. It may be done by now; the fields at the top and log.md say what holds.";
+
+/** Say under a migrated "Status" heading that it is old, so nobody takes its "open" for today's. */
+export function markOldStatus(text: string): string {
+  return text.replace(OLD_STATUS, (all, heading: string, eol: string, at: number, whole: string) =>
+    whole.slice(at + all.length).trimStart().startsWith(HISTORY_ONLY) ? all : `${heading}${eol}${eol}${HISTORY_ONLY}${eol}`,
+  );
 }
 
 // ---- log.md: "## YYYY-MM-DD" headings, newest first, bullets below ----

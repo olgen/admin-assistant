@@ -7,7 +7,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import * as drive from "./drive.ts";
-import { addLogEntries, isDate, logPath, matterRef, parseNote, today, updateFrontMatter, validateMatter, type LogEntry } from "./matters.ts";
+import { addLogEntries, isDate, logPath, markOldStatus, matterRef, parseNote, today, updateFrontMatter, validateMatter, type LogEntry } from "./matters.ts";
 
 /** Runs a tool body and turns its result or error into an MCP result (from index.ts). */
 type Run = (fn: () => Promise<unknown>) => Promise<any>;
@@ -170,7 +170,7 @@ function newBody(text: string, old: OldNote, day: string): string {
   if (!old.entries.length && !old.undated.length && old.historyHeadings.length) {
     blocks.push(old.historyHeadings.map((h) => `Original heading: ${h}`).join("\n"));
   }
-  return `${blocks.join("\n\n")}\n`;
+  return markOldStatus(`${blocks.join("\n\n")}\n`);
 }
 
 /** The bullets of a log.md, per day. */
@@ -296,7 +296,7 @@ export async function migrationPlan(entity?: string, io: NotesIO = driveIO) {
 
 // ---------------------------------------------------------------- migrate
 
-const FIELD_ORDER = ["title", "description", "entity", "matter_status", "next_action", "turn", "due", "amount", "payment", "question", "checked", "tags", "verified"];
+const FIELD_ORDER = ["title", "description", "entity", "matter_status", "next_action", "turn", "due", "deadline", "amount", "payment", "question", "checked", "tags", "verified"];
 const PROFILE = /^Entities\/([^/]+)\/profile\.md$/;
 
 export type MigrationItem = { path: string; fields: Record<string, unknown> };
@@ -447,7 +447,7 @@ export function registerMigrationTools(server: McpServer, run: Run) {
         "Each original is first copied to Archive/notes-before-migration-<date>/ and the copy checked. Already migrated notes are skipped. " +
         "dryRun is true unless set to false; write only after the user has seen the fields and agreed. " +
         "Fields of a matter (type and entity come from the path): title, description, matter_status (open|waiting|closed|info), next_action (needed if open), turn (user|assistant|other), " +
-        "due (YYYY-MM-DD, needed if waiting), amount (number, EUR), payment (unpaid|prepared|paid|none), question, checked (YYYY-MM-DD), tags (list). For a profile.md: title, description.",
+        "due (YYYY-MM-DD, needed if waiting), deadline (YYYY-MM-DD), amount (number, EUR), payment (unpaid|prepared|paid|none), question, checked (YYYY-MM-DD), tags (list). For a profile.md: title, description.",
       inputSchema: {
         notes: z
           .array(z.object({ path: z.string().describe("Path of a notes.md or profile.md, as notes_migration_plan gives it."), fields: z.record(z.string(), z.unknown()) }))

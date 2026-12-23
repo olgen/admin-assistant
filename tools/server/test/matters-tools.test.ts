@@ -189,3 +189,13 @@ test("checked changes only when given; changes and folders without a note are li
   assert.equal((await mattersOverview()).changed, undefined);
   await assert.rejects(mattersOverview({ changedSince: "yesterday" }), /changedSince/);
 });
+
+test("a deadline sorts before a later date, and closing removes it", async () => {
+  openBill();
+  put("Entities/Anna Muster/Matters/Cancel/notes.md", note("title: Cancel\nmatter_status: waiting\ndue: 2031-01-01\ndeadline: 2029-01-01"));
+  const o = await mattersOverview();
+  assert.deepEqual(o.matters.map((m) => m.title), ["Cancel", "Strom"]);
+  assert.equal(o.matters[0].deadline, "2029-01-01");
+  const r = await matterClose({ path: "Entities/Anna Muster/Matters/Cancel", evidence: { kind: "user", detail: "cancelled" } });
+  assert.equal("deadline" in r.fields, false);
+});

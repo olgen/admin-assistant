@@ -265914,6 +265914,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.22.0 (2026-12-23)
+
+- New: a topic can have a deadline besides its next date, for example the last day to cancel a contract or to answer a court. The overview sorts by whichever comes first, and the brief lists deadlines in the next two weeks as urgent. Older topics get one when the assistant next works on them.
+- Fixed: the old status text kept from before the note conversion could still read as "open" after a topic was done. It is now treated, and marked when a note changes, as history only.
+
 ## 0.21.0 (2026-12-23)
 
 - New: ask "what's open?" and get one short overview: what is urgent, which bills to pay, what you need to decide (numbered, so you can answer "1 yes, 2 later"), who still owes you an answer, and what is new.
@@ -266065,6 +266070,11 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.22.0 (2026-12-23)
+
+- New: a topic can have a deadline besides its next date, for example the last day to cancel a contract or to answer a court. The overview sorts by whichever comes first, and the brief lists deadlines in the next two weeks as urgent. Older topics get one when the assistant next works on them.
+- Fixed: the old status text kept from before the note conversion could still read as "open" after a topic was done. It is now treated, and marked when a note changes, as history only.
 
 ## 0.21.0 (2026-12-23)
 
@@ -267544,14 +267554,22 @@ function validateMatter(data) {
   oneOf("matter_status", MATTER_STATUS);
   oneOf("turn", TURN);
   oneOf("payment", PAYMENT);
-  for (const k4 of ["due", "checked"]) if (has(k4) && !isDate(data[k4])) problems.push(`${k4} must be a date like 2026-12-31`);
+  for (const k4 of ["due", "deadline", "checked"]) if (has(k4) && !isDate(data[k4])) problems.push(`${k4} must be a date like 2026-12-31`);
   if (has("amount") && (typeof data.amount !== "number" || !Number.isFinite(data.amount))) problems.push("amount must be a number in EUR, like 229.58");
   if (data.matter_status === "open" && !has("next_action")) problems.push("an open matter needs next_action");
   if (data.matter_status === "waiting" && !has("due")) problems.push("a waiting matter needs due (the follow-up date)");
   if (data.matter_status === "closed" || data.matter_status === "info") {
-    for (const k4 of ["next_action", "question"]) if (has(k4)) problems.push(`a matter that is ${data.matter_status} can't have ${k4}`);
+    for (const k4 of ["next_action", "question", "deadline"]) if (has(k4)) problems.push(`a matter that is ${data.matter_status} can't have ${k4}`);
   }
   return problems;
+}
+var OLD_STATUS = /^(## Status before migration \(\d{4}-\d{2}-\d{2}\)[ \t]*)(\r?\n)/gm;
+var HISTORY_ONLY = "> History only: what was open when this note was converted. It may be done by now; the fields at the top and log.md say what holds.";
+function markOldStatus(text2) {
+  return text2.replace(
+    OLD_STATUS,
+    (all, heading, eol, at, whole) => whole.slice(at + all.length).trimStart().startsWith(HISTORY_ONLY) ? all : `${heading}${eol}${eol}${HISTORY_ONLY}${eol}`
+  );
 }
 function addLogEntries(log, entries) {
   const firstDay = log.search(/^## \d{4}-\d{2}-\d{2}[ \t]*$/m);
@@ -267663,9 +267681,11 @@ async function scan(only) {
   return onDisk((root) => scanDisk(root, only))?.value ?? scanDrive(only);
 }
 var daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5);
-var byDue = (a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999") || a.path.localeCompare(b.path);
+var nextDate = (r) => [r.due, r.deadline].filter(Boolean).sort()[0] ?? "9999";
+var byDue = (a, b) => nextDate(a).localeCompare(nextDate(b)) || a.path.localeCompare(b.path);
 function row(ref, data, now) {
   const due = isDate(data.due) ? data.due : void 0;
+  const deadline = isDate(data.deadline) ? data.deadline : void 0;
   const status2 = str(data.matter_status);
   return {
     path: matterFolder(ref),
@@ -267677,6 +267697,8 @@ function row(ref, data, now) {
     turn: str(data.turn),
     due,
     daysLeft: due ? daysBetween(now, due) : void 0,
+    deadline,
+    deadlineDaysLeft: deadline ? daysBetween(now, deadline) : void 0,
     amount: typeof data.amount === "number" && Number.isFinite(data.amount) ? data.amount : void 0,
     payment: str(data.payment),
     question: str(data.question),
@@ -267763,7 +267785,7 @@ async function writeIndexes(rows, problems, notMigrated) {
   };
   const listed = new Set(rows.map((r) => r.path));
   const entries = [
-    // rows are sorted by due date already
+    // rows are sorted by date already
     ...rows.map((r) => entry2(r.path, r.title, !invalid.has(r.path) && SECTION_OF[r.matter_status ?? ""] || "Needs fixing", r.description)),
     // unreadable notes; a failed folder listing has no matter to link to
     ...problems.filter((p4) => !listed.has(p4.path) && p4.path.split("/").length === 4).map((p4) => entry2(p4.path, p4.title, "Needs fixing")),
@@ -267855,7 +267877,7 @@ async function entityExists(entity) {
     throw e4;
   }
 }
-var FIELD_ORDER = ["type", "title", "description", "entity", "matter_status", "next_action", "turn", "due", "amount", "payment", "question", "checked", "tags", "verified"];
+var FIELD_ORDER = ["type", "title", "description", "entity", "matter_status", "next_action", "turn", "due", "deadline", "amount", "payment", "question", "checked", "tags", "verified"];
 async function matterUpdate(args) {
   const ref = matterOf(args.path);
   const path = notePath(ref);
@@ -267878,7 +267900,7 @@ async function matterUpdate(args) {
 `, ordered);
     } else {
       changeable(text2, path);
-      text2 = updateFrontMatter(text2, changes2);
+      text2 = markOldStatus(updateFrontMatter(text2, changes2));
     }
     const fields = checkFields(text2, path);
     await notesWrite(path, text2);
@@ -267922,11 +267944,12 @@ async function matterClose(args) {
     if (note.data.matter_status === "closed") throw new Error(`${matterFolder(ref)} is closed already; nothing was changed.`);
     const before = note.data.verified;
     const paid = kind !== "document" && (note.data.payment === "unpaid" || note.data.payment === "prepared");
-    const text2 = updateFrontMatter(old, {
+    const text2 = updateFrontMatter(markOldStatus(old), {
       matter_status: "closed",
       next_action: null,
       turn: null,
       due: null,
+      deadline: null,
       question: null,
       payment: paid ? "paid" : void 0,
       checked: today(),
@@ -267993,6 +268016,7 @@ var fieldsSchema = external_exports.strictObject({
   next_action: clearable(external_exports.string()),
   turn: clearable(external_exports.enum(TURN)),
   due: clearable(external_exports.string().describe("YYYY-MM-DD; for waiting, the follow-up date.")),
+  deadline: clearable(external_exports.string().describe("YYYY-MM-DD: the last day something can still be done (cancel, object, answer), when that isn't due.")),
   amount: clearable(external_exports.number().describe("EUR.")),
   payment: clearable(external_exports.enum(PAYMENT)),
   question: clearable(external_exports.string().describe("The one thing the user must answer; null once answered.")),
@@ -268006,7 +268030,7 @@ function registerMatterTools(server2, run3) {
     "matters_overview",
     {
       title: "Overview of matters",
-      description: "What is open, from the fields of every matter's notes.md: matters by due date, numbered questions for the user, bills to pay, notes with invalid fields (problems), notes without fields (notMigrated) and matter folders without a note (withoutNote). Start here for any question about what is open or due.",
+      description: "What is open, from the fields of every matter's notes.md: matters by next date (due or deadline), numbered questions for the user, bills to pay, notes with invalid fields (problems), notes without fields (notMigrated) and matter folders without a note (withoutNote). Start here for any question about what is open or due.",
       inputSchema: {
         entity: external_exports.string().optional().describe("Only this entity (folder name). Default: all."),
         include: external_exports.enum(["active", "all"]).optional().describe("active (default): open and waiting matters. all: also info and closed."),
@@ -268036,7 +268060,7 @@ function registerMatterTools(server2, run3) {
     "matter_close",
     {
       title: "Close a matter",
-      description: "Close a matter, only with evidence that nothing is open any more: a bank transaction, a document in the matter folder, or the user's own word. Removes next_action, turn, due and question, records who confirmed and logs the evidence.",
+      description: "Close a matter, only with evidence that nothing is open any more: a bank transaction, a document in the matter folder, or the user's own word. Removes next_action, turn, due, deadline and question, records who confirmed and logs the evidence.",
       inputSchema: {
         path: pathSchema,
         evidence: external_exports.object({
@@ -268167,8 +268191,8 @@ function newBody(text2, old, day) {
   if (!old.entries.length && !old.undated.length && old.historyHeadings.length) {
     blocks.push(old.historyHeadings.map((h) => `Original heading: ${h}`).join("\n"));
   }
-  return `${blocks.join("\n\n")}
-`;
+  return markOldStatus(`${blocks.join("\n\n")}
+`);
 }
 function logBlocks(log) {
   const days = /* @__PURE__ */ new Map();
@@ -268277,7 +268301,7 @@ async function migrationPlan(entity, io = driveIO) {
   }
   return { notes, profiles, foldersWithoutNotes, alreadyMigrated: migrated, ...unreadable.length ? { unreadable } : {} };
 }
-var FIELD_ORDER2 = ["title", "description", "entity", "matter_status", "next_action", "turn", "due", "amount", "payment", "question", "checked", "tags", "verified"];
+var FIELD_ORDER2 = ["title", "description", "entity", "matter_status", "next_action", "turn", "due", "deadline", "amount", "payment", "question", "checked", "tags", "verified"];
 var PROFILE = /^Entities\/([^/]+)\/profile\.md$/;
 async function exists(io, path) {
   let parent = "";
@@ -268402,7 +268426,7 @@ function registerMigrationTools(server2, run3) {
     "notes_migrate",
     {
       title: "Migrate notes",
-      description: "Converts old notes: `fields` become the front matter, History moves to log.md, the Status text stays in the note under 'Status before migration'. Each original is first copied to Archive/notes-before-migration-<date>/ and the copy checked. Already migrated notes are skipped. dryRun is true unless set to false; write only after the user has seen the fields and agreed. Fields of a matter (type and entity come from the path): title, description, matter_status (open|waiting|closed|info), next_action (needed if open), turn (user|assistant|other), due (YYYY-MM-DD, needed if waiting), amount (number, EUR), payment (unpaid|prepared|paid|none), question, checked (YYYY-MM-DD), tags (list). For a profile.md: title, description.",
+      description: "Converts old notes: `fields` become the front matter, History moves to log.md, the Status text stays in the note under 'Status before migration'. Each original is first copied to Archive/notes-before-migration-<date>/ and the copy checked. Already migrated notes are skipped. dryRun is true unless set to false; write only after the user has seen the fields and agreed. Fields of a matter (type and entity come from the path): title, description, matter_status (open|waiting|closed|info), next_action (needed if open), turn (user|assistant|other), due (YYYY-MM-DD, needed if waiting), deadline (YYYY-MM-DD), amount (number, EUR), payment (unpaid|prepared|paid|none), question, checked (YYYY-MM-DD), tags (list). For a profile.md: title, description.",
       inputSchema: {
         notes: external_exports.array(external_exports.object({ path: external_exports.string().describe("Path of a notes.md or profile.md, as notes_migration_plan gives it."), fields: external_exports.record(external_exports.string(), external_exports.unknown()) })).min(1),
         dryRun: external_exports.boolean().optional().describe("Default true: check and report only.")
@@ -268414,7 +268438,7 @@ function registerMigrationTools(server2, run3) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.21.0";
+var VERSION = "0.22.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };

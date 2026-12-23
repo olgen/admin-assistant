@@ -49,7 +49,7 @@ For each entity/matter you just filed into, look for more of its scans in the in
 ## 5. Record in the matter
 
 For each matter that received documents, read its note first, then from the scan-reader records:
-- `matter_update`: a `log` line per document (date, sender, subject, file; "contains N letters" if so) and the fields as they now are: `next_action`, `turn`, `due`, `amount`, `payment`, `checked`, and the status (`info` if nothing is to be done). A new matter gets `title`, `matter_status` and `description`.
+- `matter_update`: a `log` line per document (date, sender, subject, file; "contains N letters" if so) and the fields as they now are: `next_action`, `turn`, `due`, `deadline`, `amount`, `payment`, `checked`, and the status (`info` if nothing is to be done). A new matter gets `title`, `matter_status` and `description`.
 - A more urgent item already open stays in the fields; add the new one to the task list in the note.
 - Anything the user must decide goes into `question`. If the record isn't enough to tell, read the letter before writing.
 - Contact and reference numbers go into the note's body, identifiers of the entity into its `profile.md`.

@@ -16,9 +16,9 @@ One short overview built from the files, in the user's language, never from memo
 
 Only the sections that have something, in this order. One line per item: entity and matter, what, date, amount.
 
-1. **Urgent:** overdue or due within 3 days. A waiting matter past its date: "time to follow up".
+1. **Urgent:** overdue or due within 3 days, or a `deadline` within 14 days (name what runs out). A waiting matter past its date: "time to follow up".
 2. **To pay:** every unpaid bill in one list with the total. Offer once to prepare the payment codes.
-3. **Your decisions:** each `question`, numbered 1, 2, 3 in the overview's order, each understandable on its own, with your suggestion where you have one. End with how to answer: "1 yes, 2 later, 3 no".
+3. **Your decisions:** each `question` (with its `deadline` date, if it has one), numbered 1, 2, 3 in the overview's order, each understandable on its own, with your suggestion where you have one. End with how to answer: "1 yes, 2 later, 3 no".
 4. **Waiting on others:** who, and when you follow up.
 5. **New since last time:** documents filed and things that happened since the last brief (the new `log.md` lines of the matters in `changed`). Leave it out on the first brief.
 

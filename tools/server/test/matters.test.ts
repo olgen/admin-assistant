@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addLogEntries, isDate, matterRef, parseNote, updateFrontMatter, validateMatter } from "../src/matters.ts";
+import { HISTORY_ONLY, addLogEntries, isDate, markOldStatus, matterRef, parseNote, updateFrontMatter, validateMatter } from "../src/matters.ts";
 
 const NOTE = `---
 type: Matter
@@ -72,4 +72,11 @@ test("matter paths", () => {
 test("dashes at the end of a value don't end the front matter; empty front matter works", () => {
   assert.equal(parseNote("---\ntitle: a---\nx: 1\n---\nb").data.x, 1);
   assert.deepEqual(parseNote("---\n---\nb"), { hasFrontMatter: true, data: {}, body: "b" });
+});
+
+test("markOldStatus marks a migrated Status section once", () => {
+  const note = "---\ntype: Matter\n---\n# X\n\n## Status before migration (2026-12-23)\n\n**OPEN:** 1 EUR\n";
+  const marked = markOldStatus(note);
+  assert.ok(marked.includes(`## Status before migration (2026-12-23)\n\n${HISTORY_ONLY}\n\n**OPEN:** 1 EUR\n`));
+  assert.equal(markOldStatus(marked), marked);
 });

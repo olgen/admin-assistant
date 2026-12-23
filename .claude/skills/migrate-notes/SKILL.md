@@ -29,6 +29,7 @@ For each note, read `status`, `questions` and, where the Status doesn't settle i
 | Anything else | `open` |
 
 - `open` needs `next_action`: one short line, in the user's language. Add `turn`, `due`, `amount` (number in EUR), `payment` when the note says so.
+- `deadline`: the last day something can still be done (cancel, object, answer), when that isn't `due`.
 - `closed` and `info` have no `next_action` and no `question`.
 - A dated, newer statement beats an older one, also a leftover "nothing to do" line next to an open claim.
 - **If unsure, use `open` and put the doubt into `question`.** Closing something that is still open is the worst mistake here.

@@ -4,6 +4,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.22.0 (2026-12-23)
+
+- New: a topic can have a deadline besides its next date, for example the last day to cancel a contract or to answer a court. The overview sorts by whichever comes first, and the brief lists deadlines in the next two weeks as urgent. Older topics get one when the assistant next works on them.
+- Fixed: the old status text kept from before the note conversion could still read as "open" after a topic was done. It is now treated, and marked when a note changes, as history only.
+
 ## 0.21.0 (2026-12-23)
 
 - New: ask "what's open?" and get one short overview: what is urgent, which bills to pay, what you need to decide (numbered, so you can answer "1 yes, 2 later"), who still owes you an answer, and what is new.

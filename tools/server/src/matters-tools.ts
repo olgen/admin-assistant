@@ -15,6 +15,7 @@ import {
   addLogEntries,
   isDate,
   logPath,
+  markOldStatus,
   matterFolder,
   matterRef,
   notePath,
@@ -133,6 +134,8 @@ type Row = {
   turn?: string;
   due?: string;
   daysLeft?: number;
+  deadline?: string;
+  deadlineDaysLeft?: number;
   amount?: number;
   payment?: string;
   question?: string;
@@ -140,10 +143,13 @@ type Row = {
 };
 
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-const byDue = (a: Row, b: Row) => (a.due ?? "9999").localeCompare(b.due ?? "9999") || a.path.localeCompare(b.path);
+/** The earlier of the next step's date and the deadline. */
+const nextDate = (r: Row) => [r.due, r.deadline].filter(Boolean).sort()[0] ?? "9999";
+const byDue = (a: Row, b: Row) => nextDate(a).localeCompare(nextDate(b)) || a.path.localeCompare(b.path);
 
 function row(ref: MatterRef, data: Record<string, unknown>, now: string): Row {
   const due = isDate(data.due) ? data.due : undefined;
+  const deadline = isDate(data.deadline) ? data.deadline : undefined;
   const status = str(data.matter_status);
   return {
     path: matterFolder(ref),
@@ -155,6 +161,8 @@ function row(ref: MatterRef, data: Record<string, unknown>, now: string): Row {
     turn: str(data.turn),
     due,
     daysLeft: due ? daysBetween(now, due) : undefined,
+    deadline,
+    deadlineDaysLeft: deadline ? daysBetween(now, deadline) : undefined,
     amount: typeof data.amount === "number" && Number.isFinite(data.amount) ? data.amount : undefined,
     payment: str(data.payment),
     question: str(data.question),
@@ -259,7 +267,7 @@ async function writeIndexes(rows: Row[], problems: { path: string; title?: strin
   };
   const listed = new Set(rows.map((r) => r.path));
   const entries = [
-    // rows are sorted by due date already
+    // rows are sorted by date already
     ...rows.map((r) => entry(r.path, r.title, (!invalid.has(r.path) && SECTION_OF[r.matter_status ?? ""]) || "Needs fixing", r.description)),
     // unreadable notes; a failed folder listing has no matter to link to
     ...problems.filter((p) => !listed.has(p.path) && p.path.split("/").length === 4).map((p) => entry(p.path, p.title, "Needs fixing")),
@@ -359,7 +367,7 @@ async function entityExists(entity: string): Promise<boolean> {
   }
 }
 
-const FIELD_ORDER = ["type", "title", "description", "entity", "matter_status", "next_action", "turn", "due", "amount", "payment", "question", "checked", "tags", "verified"];
+const FIELD_ORDER = ["type", "title", "description", "entity", "matter_status", "next_action", "turn", "due", "deadline", "amount", "payment", "question", "checked", "tags", "verified"];
 
 export async function matterUpdate(args: { path: string; fields?: Record<string, unknown>; log?: string; logDate?: string }) {
   const ref = matterOf(args.path);
@@ -383,7 +391,7 @@ export async function matterUpdate(args: { path: string; fields?: Record<string,
       text = updateFrontMatter(`# ${oneLine(title)}\n`, ordered);
     } else {
       changeable(text!, path);
-      text = updateFrontMatter(text!, changes);
+      text = markOldStatus(updateFrontMatter(text!, changes));
     }
     const fields = checkFields(text, path);
     await drive.notesWrite(path, text);
@@ -434,11 +442,12 @@ export async function matterClose(args: { path: string; evidence: Evidence; log?
     if (note.data.matter_status === "closed") throw new Error(`${matterFolder(ref)} is closed already; nothing was changed.`);
     const before = note.data.verified;
     const paid = kind !== "document" && (note.data.payment === "unpaid" || note.data.payment === "prepared");
-    const text = updateFrontMatter(old, {
+    const text = updateFrontMatter(markOldStatus(old), {
       matter_status: "closed",
       next_action: null,
       turn: null,
       due: null,
+      deadline: null,
       question: null,
       payment: paid ? "paid" : undefined,
       checked: today(),
@@ -522,6 +531,7 @@ const fieldsSchema = z
     next_action: clearable(z.string()),
     turn: clearable(z.enum(TURN)),
     due: clearable(z.string().describe("YYYY-MM-DD; for waiting, the follow-up date.")),
+    deadline: clearable(z.string().describe("YYYY-MM-DD: the last day something can still be done (cancel, object, answer), when that isn't due.")),
     amount: clearable(z.number().describe("EUR.")),
     payment: clearable(z.enum(PAYMENT)),
     question: clearable(z.string().describe("The one thing the user must answer; null once answered.")),
@@ -539,7 +549,7 @@ export function registerMatterTools(server: McpServer, run: Run) {
     {
       title: "Overview of matters",
       description:
-        "What is open, from the fields of every matter's notes.md: matters by due date, numbered questions for the user, bills to pay, notes with invalid fields (problems), notes without fields (notMigrated) and matter folders without a note (withoutNote). " +
+        "What is open, from the fields of every matter's notes.md: matters by next date (due or deadline), numbered questions for the user, bills to pay, notes with invalid fields (problems), notes without fields (notMigrated) and matter folders without a note (withoutNote). " +
         "Start here for any question about what is open or due.",
       inputSchema: {
         entity: z.string().optional().describe("Only this entity (folder name). Default: all."),
@@ -576,7 +586,7 @@ export function registerMatterTools(server: McpServer, run: Run) {
       title: "Close a matter",
       description:
         "Close a matter, only with evidence that nothing is open any more: a bank transaction, a document in the matter folder, or the user's own word. " +
-        "Removes next_action, turn, due and question, records who confirmed and logs the evidence.",
+        "Removes next_action, turn, due, deadline and question, records who confirmed and logs the evidence.",
       inputSchema: {
         path: pathSchema,
         evidence: z.object({

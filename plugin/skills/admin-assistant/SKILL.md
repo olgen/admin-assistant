@@ -54,6 +54,7 @@ Customer number 000-111, service@example.org
 ```
 
 - `matter_status`: `open` (something to do), `waiting` (the other side's turn; `due` is when to follow up), `closed` (done, with proof), `info` (documents only).
+- `due` is when the next step happens. `deadline` is the last day something can still be done (cancel, object, answer a court or office), when that is another day: a direct debit on the 6th and a cancellation right until February are both dates. Set it whenever a document gives or implies such a limit; if you calculated it, say so in the body. If something threatens with no date at all (a fine announced), set `due` to today so it isn't listed last.
 - `turn`: `user`, `assistant` or `other`. `payment`: `unpaid`, `prepared`, `paid`, `none` (`none` also for direct debits: nothing to transfer).
 - `question`: the one thing the user must answer. It feeds their list of decisions; remove it once answered.
 - `checked`: when the fields were last verified against mail, scans or the bank. Set it to today whenever you verify them, never just because you changed something.
@@ -65,6 +66,7 @@ Customer number 000-111, service@example.org
 - **History** is `log.md` next to the note, newest first, written through `log`; name or link the filed document. Add a line after every meaningful step.
 - **Body and profiles:** `notes_read` / `notes_write`. It replaces the whole file, so read right before writing and keep the fields at the top exactly as they are.
 - **Overview:** `matters_overview` lists open and waiting matters, questions, bills to pay and problems; `writeIndex` regenerates `index.md`. Never edit those `index.md` files by hand.
+- A "Status before migration" section in a note is history: the fields and `log.md` win, also where its text still says open.
 - **Old notes** (no fields; listed as `notMigrated`) can't be updated this way: offer the `migrate-notes` skill. A folder in `withoutNote` holds documents only: give it a note (`info`, or `open` if something is due) when you next work on it.
 
 - `entities.md`: read it first in every task for the entities and their exact folder names. `preferences.md`: read it too, if it exists.
