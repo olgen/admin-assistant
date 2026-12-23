@@ -46,7 +46,7 @@ import * as payments from "./payments.ts";
 import * as feedback from "./feedback.ts";
 import * as calendar from "./calendar.ts";
 import * as cleanup from "./mail-cleanup.ts";
-import { registerMatterTools } from "./matters-tools.ts";
+import { matterSuggestion, registerMatterTools } from "./matters-tools.ts";
 import { registerMigrationTools } from "./migrate-tools.ts";
 
 // The version lives in package.json. The plugin build writes it into the bundle
@@ -1304,13 +1304,26 @@ server.registerTool(
     }),
 );
 
+/** What to do with the matter of a payment that was just marked paid; nothing is changed here. */
+async function suggestFor(rec: payments.PaymentRecord) {
+  if (!rec.matter || !rec.paid) return undefined;
+  const { how, date, transactionId, account } = rec.paid;
+  const detail =
+    how === "bank"
+      ? `${transactionId}: ${rec.paid.amount ?? rec.amount} EUR to ${rec.payee} on ${date}${account ? ` from ${account}` : ""}`
+      : `paid ${rec.amount} EUR to ${rec.payee}`;
+  // The log entry carries its own date, so the line goes without the bullet and date.
+  const line = payments.noteLine(rec).replace(/^- \S+ /, "");
+  return matterSuggestion(rec.matter, { how, date, detail, line });
+}
+
 server.registerTool(
   "payment_check",
   {
     title: "Check a payment the user made",
     description:
       "When the user says they paid a bill (from a GiroCode made with payment_prepare), look for the transfer in the bank (fresh read) and mark the bill as paid. " +
-      "Without paymentId it checks every open payment and lists them. Returns per payment: paid (with the transaction and a line for the matter's notes), not_booked_yet, or candidates to confirm. " +
+      "Without paymentId it checks every open payment and lists them. Returns per payment: paid (with the transaction, a line for the matter's notes and, if it belongs to a matter, a matterSuggestion), not_booked_yet, or candidates to confirm. " +
       "If the bank doesn't show it yet, say so and check again later (instant transfers book within minutes, standard ones by the next working day). " +
       "Only on the user's word: confirm a candidate with transactionId, mark paid without proof with markPaidWithoutProof, or cancel (not paid with this code).",
     inputSchema: {
@@ -1335,7 +1348,7 @@ server.registerTool(
           ? payments.updatePayment(paymentId, { status: "cancelled", note: `cancelled ${today}` })
           : payments.updatePayment(paymentId, { status: "paid", paid: { date: today, how: "user", confirmedAt: now } });
         logAction({ action: cancel ? "payment_cancelled" : "payment_marked_paid", paymentId, payee: rec.payee, amount: rec.amount });
-        return { paymentId, status: rec.status, payee: rec.payee, amount: rec.amount, matter: rec.matter, noteLine: cancel ? undefined : payments.noteLine(rec) };
+        return { paymentId, status: rec.status, payee: rec.payee, amount: rec.amount, matter: rec.matter, noteLine: cancel ? undefined : payments.noteLine(rec), matterSuggestion: cancel ? undefined : await suggestFor(rec) };
       }
       const from = list.map((p) => p.preparedAt.slice(0, 10)).sort()[0];
       const { transactions, sources } = await bank.transactions({ from, refresh: refresh !== false });
@@ -1356,7 +1369,7 @@ server.registerTool(
             paid: { date: tx.date, amount: -tx.amount, account: tx.accountIban ? `…${tx.accountIban.slice(-4)}` : undefined, transactionId: tx.id, how: "bank", confirmedAt: now },
           });
           logAction({ action: "payment_confirmed", paymentId: rec.id, payee: rec.payee, amount: rec.amount, date: tx.date });
-          results.push({ paymentId: rec.id, status: "paid", payee: rec.payee, amount: rec.amount, bill: rec.bill, matter: rec.matter, transaction: { date: tx.date, amount: tx.amount, counterparty: tx.counterparty, text: tx.text }, reasons: r?.match?.reasons ?? ["confirmed by the user"], noteLine: payments.noteLine(done) });
+          results.push({ paymentId: rec.id, status: "paid", payee: rec.payee, amount: rec.amount, bill: rec.bill, matter: rec.matter, transaction: { date: tx.date, amount: tx.amount, counterparty: tx.counterparty, text: tx.text }, reasons: r?.match?.reasons ?? ["confirmed by the user"], noteLine: payments.noteLine(done), matterSuggestion: await suggestFor(done) });
         } else {
           results.push({
             paymentId: rec.id,
@@ -1372,7 +1385,7 @@ server.registerTool(
         results,
         bank: sources,
         next:
-          "If bank says a cache was used because of a rate limit, tell the user the bank can't be read again right now. For each paid one: tell the user, and add its noteLine to the History of the matter's notes.md (in the matter's own session; from elsewhere, send it to that session). " +
+          "If bank says a cache was used because of a rate limit, tell the user the bank can't be read again right now. For each paid one: tell the user; if it has a matterSuggestion follow it (matter_close or matter_update), otherwise record its noteLine with matter_update once you know the matter. " +
           "For not_booked_yet: say it isn't in the bank yet and offer to check again later. For candidates: ask the user which transaction it is.",
       };
     }),
