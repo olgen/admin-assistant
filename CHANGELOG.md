@@ -4,6 +4,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.20.0 (2026-12-23)
+
+- New: the assistant can fill in PDF forms. It finds where the printed labels are on a page (for example "Ort, Datum" or "Unterschrift"), writes your text there (place and date, name, customer number) into a new copy, and shows you the page to check. Your original is never changed and nothing is sent. Umlauts and ß work; characters the font cannot write are reported instead of dropped.
+- New: before signing, the assistant now always looks at the whole page for fields that need filling too (place and date, name in print, checkboxes, customer number), and either fills them or tells you which ones stay empty.
+
 ## 0.19.0 (2026-12-23)
 
 - New: the assistant can help clean up a messy mailbox. It shows who fills your inbox, and after you have seen the number of mails and a few examples and said yes, it archives mails or puts a label on them, by search (for example "all promotions older than a year"). Starred mail is left out unless you say otherwise, every run can be undone, and nothing is ever deleted.

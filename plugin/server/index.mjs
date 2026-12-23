@@ -179136,12 +179136,12 @@ var require_pdfkit = __commonJS({
       }
     };
     var PDFRadialGradient = class _PDFRadialGradient extends PDFGradient {
-      constructor(doc, x1, y1, r1, x2, y2, r2) {
+      constructor(doc, x1, y1, r12, x2, y2, r2) {
         super(doc);
         this.doc = doc;
         this.x1 = x1;
         this.y1 = y1;
-        this.r1 = r1;
+        this.r1 = r12;
         this.x2 = x2;
         this.y2 = y2;
         this.r2 = r2;
@@ -179371,8 +179371,8 @@ var require_pdfkit = __commonJS({
       linearGradient(x1, y1, x2, y2) {
         return new PDFLinearGradient$1(this, x1, y1, x2, y2);
       },
-      radialGradient(x1, y1, r1, x2, y2, r2) {
-        return new PDFRadialGradient$1(this, x1, y1, r1, x2, y2, r2);
+      radialGradient(x1, y1, r12, x2, y2, r2) {
+        return new PDFRadialGradient$1(this, x1, y1, r12, x2, y2, r2);
       },
       pattern(bbox, xStep, yStep, stream3) {
         return new PDFTilingPattern$1(this, bbox, xStep, yStep, stream3);
@@ -179966,17 +179966,17 @@ var require_pdfkit = __commonJS({
         this.bezierCurveTo(x2, y + c2, x2 + c2, y, x2 + r, y);
         return this.closePath();
       },
-      ellipse(x2, y, r1, r2) {
+      ellipse(x2, y, r12, r2) {
         if (r2 == null) {
-          r2 = r1;
+          r2 = r12;
         }
-        x2 -= r1;
+        x2 -= r12;
         y -= r2;
-        const ox = r1 * KAPPA2;
+        const ox = r12 * KAPPA2;
         const oy = r2 * KAPPA2;
-        const xe = x2 + r1 * 2;
+        const xe = x2 + r12 * 2;
         const ye = y + r2 * 2;
-        const xm = x2 + r1;
+        const xm = x2 + r12;
         const ym = y + r2;
         this.moveTo(x2, ym);
         this.bezierCurveTo(x2, ym - oy, xm - ox, y, xm, y);
@@ -234867,7 +234867,7 @@ var StdioServerTransport = class {
 };
 
 // tools/server/src/index.ts
-import { existsSync as existsSync16, readFileSync as readFileSync15, readdirSync as readdirSync3, unlinkSync } from "node:fs";
+import { existsSync as existsSync17, readFileSync as readFileSync16, readdirSync as readdirSync3, unlinkSync } from "node:fs";
 import { createHash as createHash4 } from "node:crypto";
 
 // tools/server/src/local.ts
@@ -235091,7 +235091,7 @@ function localPathOf(id) {
 
 // tools/server/src/index.ts
 import { homedir as homedir4, hostname as hostname3, platform, release, userInfo } from "node:os";
-import { join as join15 } from "node:path";
+import { join as join16 } from "node:path";
 
 // node_modules/culori/src/rgb/parseNumber.js
 var parseNumber = (color, len) => {
@@ -237701,9 +237701,9 @@ function find_gamut_intersection(a, b, L1, C12, L0, cusp = null) {
         let mdt2 = 6 * m_dt * m_dt * m_;
         let sdt2 = 6 * s_dt * s_dt * s_;
         let r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s - 1;
-        let r1 = 4.0767416621 * ldt - 3.3077115913 * mdt + 0.2309699292 * sdt;
+        let r12 = 4.0767416621 * ldt - 3.3077115913 * mdt + 0.2309699292 * sdt;
         let r2 = 4.0767416621 * ldt2 - 3.3077115913 * mdt2 + 0.2309699292 * sdt2;
-        let u_r = r1 / (r1 * r1 - 0.5 * r * r2);
+        let u_r = r12 / (r12 * r12 - 0.5 * r * r2);
         let t_r = -r * u_r;
         let g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s - 1;
         let g1 = -1.2684380046 * ldt + 2.6097574011 * mdt - 0.3413193965 * sdt;
@@ -246259,11 +246259,11 @@ function framize(bufs, w, h, alwaysBlend, evenCrd, forbidPrev) {
       if (frm.blend === 1)
         continue;
       const r0 = frm.rect;
-      const r1 = frms[j - 1].rect;
-      const miX = Math.min(r0.x, r1.x);
-      const miY = Math.min(r0.y, r1.y);
-      const maX = Math.max(r0.x + r0.width, r1.x + r1.width);
-      const maY = Math.max(r0.y + r0.height, r1.y + r1.height);
+      const r12 = frms[j - 1].rect;
+      const miX = Math.min(r0.x, r12.x);
+      const miY = Math.min(r0.y, r12.y);
+      const maX = Math.max(r0.x + r0.width, r12.x + r12.width);
+      const maY = Math.max(r0.y + r0.height, r12.y + r12.height);
       const r = { x: miX, y: miY, width: maX - miX, height: maY - miY };
       frms[j - 1].dispose = 1;
       if (j - 1 !== 0)
@@ -264329,11 +264329,113 @@ async function signPdf(signaturePath, req) {
   };
 }
 
-// tools/server/src/signature-setup.ts
-import { chmodSync, existsSync as existsSync4, mkdirSync as mkdirSync3, mkdtempSync, readFileSync as readFileSync4, renameSync as renameSync2, rmSync, statSync as statSync2, writeFileSync as writeFileSync4 } from "node:fs";
+// tools/server/src/pdf-fill.ts
 import { execFileSync } from "node:child_process";
-import { homedir as homedir3, tmpdir } from "node:os";
-import { dirname as dirname3, extname as extname2, join as join4, resolve as resolve2 } from "node:path";
+import { existsSync as existsSync4, mkdtempSync, readFileSync as readFileSync4, writeFileSync as writeFileSync4 } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename as basename2, dirname as dirname3, extname as extname2, join as join4 } from "node:path";
+var MM_TO_PT2 = 72 / 25.4;
+var r1 = (n) => Math.round(n * 10) / 10;
+function defaultFilledPath(inputPath) {
+  const ext = extname2(inputPath);
+  return join4(dirname3(inputPath), `${basename2(inputPath, ext)}-filled${ext || ".pdf"}`);
+}
+async function fillText(req) {
+  if (!existsSync4(req.inputPath)) throw new Error(`File not found: ${req.inputPath}`);
+  if (!req.entries.length) throw new Error("No entries to write.");
+  const outputPath = req.outputPath ?? defaultFilledPath(req.inputPath);
+  if (outputPath === req.inputPath) throw new Error("The filled copy must not overwrite the original.");
+  if (existsSync4(outputPath)) throw new Error(`Output already exists: ${outputPath}. Choose another name.`);
+  const pdf = await PDFDocument.load(readFileSync4(req.inputPath));
+  const pageCount = pdf.getPageCount();
+  const pageNo = req.page ?? pageCount;
+  if (pageNo < 1 || pageNo > pageCount) throw new Error(`Page ${pageNo} doesn't exist; the PDF has ${pageCount}.`);
+  const page = pdf.getPage(pageNo - 1);
+  if (page.getRotation().angle % 360 !== 0) throw new Error("This page is rotated; filling rotated pages is not supported.");
+  const { width: pageW, height: pageH } = page.getSize();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const placed = req.entries.map((e4) => {
+    if (/[\r\n\t]/.test(e4.text) || !e4.text.trim()) throw new Error(`Entry "${e4.text}" must be one non-empty line.`);
+    const bad = [...new Set([...e4.text].filter((ch) => {
+      try {
+        return ch !== "?" && font.encodeText(ch).toString() === "<3F>";
+      } catch {
+        return true;
+      }
+    }))];
+    if (bad.length) throw new Error(`The font can't write ${bad.map((c2) => `"${c2}"`).join(", ")} (in "${e4.text}"). Use plain Latin letters.`);
+    const size = e4.size ?? 10;
+    const widthPt = font.widthOfTextAtSize(e4.text, size);
+    const x2 = e4.xMm * MM_TO_PT2;
+    const y = pageH - e4.yMm * MM_TO_PT2;
+    if (e4.xMm < 0 || e4.yMm < 0 || x2 + widthPt > pageW + 0.5 || y > pageH || y < 0) {
+      throw new Error(`"${e4.text}" at x ${e4.xMm} mm, y ${e4.yMm} mm (${r1(widthPt / MM_TO_PT2)} mm wide) doesn't fit on the page (${r1(pageW / MM_TO_PT2)}x${r1(pageH / MM_TO_PT2)} mm).`);
+    }
+    return { e: e4, size, x: x2, y, widthPt };
+  });
+  for (const p4 of placed) page.drawText(p4.e.text, { x: p4.x, y: p4.y, size: p4.size, font, color: rgb2(0, 0, 0) });
+  writeFileSync4(outputPath, await pdf.save());
+  return {
+    outputPath,
+    page: pageNo,
+    pageCount,
+    written: placed.map((p4) => ({ text: p4.e.text, xMm: r1(p4.e.xMm), yMm: r1(p4.e.yMm), size: p4.size, widthMm: r1(p4.widthPt / MM_TO_PT2) }))
+  };
+}
+var READ_SCRIPT = `
+ObjC.import('PDFKit'); ObjC.import('Foundation');
+function run(argv) {
+  const doc = $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(argv[0]));
+  if (!doc || doc.isNil()) return JSON.stringify({ error: 'cannot open' });
+  const i = parseInt(argv[1]) - 1;
+  if (i < 0 || i >= doc.pageCount) return JSON.stringify({ error: 'no such page', pages: doc.pageCount });
+  const p = doc.pageAtIndex(i);
+  const box = p.boundsForBox(0);
+  const out = [];
+  if (p.numberOfCharacters > 0) {
+    const ls = p.selectionForRange($.NSMakeRange(0, p.numberOfCharacters)).selectionsByLine;
+    for (let k = 0; k < ls.count; k++) {
+      const l = ls.objectAtIndex(k), b = l.boundsForPage(p);
+      out.push([ObjC.unwrap(l.string), b.origin.x, b.origin.x + b.size.width, b.origin.y, b.origin.y + b.size.height]);
+    }
+  }
+  return JSON.stringify({ w: box.size.width, h: box.size.height, pages: doc.pageCount, lines: out });
+}`;
+function pageText(pdfPath, page) {
+  if (!existsSync4(pdfPath)) throw new Error(`File not found: ${pdfPath}`);
+  const dir = mkdtempSync(join4(tmpdir(), "pdf-text-"));
+  const script = join4(dir, "read.js");
+  writeFileSync4(script, READ_SCRIPT);
+  let raw;
+  try {
+    raw = execFileSync("/usr/bin/osascript", ["-l", "JavaScript", script, pdfPath, String(page)], { encoding: "utf8", timeout: 6e4, stdio: ["ignore", "pipe", "pipe"] });
+  } catch (err2) {
+    throw new Error(`Couldn't read the page's text (needs macOS): ${err2.message}`);
+  }
+  const d = JSON.parse(raw);
+  if (d.error) throw new Error(d.error === "no such page" ? `Page ${page} doesn't exist; the PDF has ${d.pages}.` : `Couldn't open ${pdfPath}.`);
+  const segments2 = d.lines.map(([t, x0, x1, y0, y1]) => ({ text: t.trim(), xMm: r1(x0 / MM_TO_PT2), rightMm: r1(x1 / MM_TO_PT2), topMm: r1((d.h - y1) / MM_TO_PT2), bottomMm: r1((d.h - y0) / MM_TO_PT2) })).filter((s) => s.text).sort((a, b) => a.topMm - b.topMm || a.xMm - b.xMm);
+  return { page, pageCount: d.pages, pageMm: { width: r1(d.w / MM_TO_PT2), height: r1(d.h / MM_TO_PT2) }, segments: segments2 };
+}
+async function pagePng(pdfPath, page, widthPx = 1e3) {
+  const src = await PDFDocument.load(readFileSync4(pdfPath));
+  if (page < 1 || page > src.getPageCount()) throw new Error(`Page ${page} doesn't exist; the PDF has ${src.getPageCount()}.`);
+  const one = await PDFDocument.create();
+  const [copied] = await one.copyPages(src, [page - 1]);
+  one.addPage(copied);
+  const dir = mkdtempSync(join4(tmpdir(), "pdf-page-"));
+  const pdfOut = join4(dir, "page.pdf");
+  const png = join4(dir, "page.png");
+  writeFileSync4(pdfOut, await one.save());
+  execFileSync("/usr/bin/sips", ["-s", "format", "png", "--resampleWidth", String(widthPx), pdfOut, "--out", png], { stdio: "ignore", timeout: 6e4 });
+  return readFileSync4(png);
+}
+
+// tools/server/src/signature-setup.ts
+import { chmodSync, existsSync as existsSync5, mkdirSync as mkdirSync3, mkdtempSync as mkdtempSync2, readFileSync as readFileSync5, renameSync as renameSync2, rmSync, statSync as statSync2, writeFileSync as writeFileSync5 } from "node:fs";
+import { execFileSync as execFileSync2 } from "node:child_process";
+import { homedir as homedir3, tmpdir as tmpdir2 } from "node:os";
+import { dirname as dirname4, extname as extname3, join as join5, resolve as resolve2 } from "node:path";
 import { crc32 as crc322, deflateSync } from "node:zlib";
 var DEFAULT_INK = "#1f3a93";
 var INPUT_EXTENSIONS = /* @__PURE__ */ new Set([".pdf", ".png", ".jpg", ".jpeg", ".heic"]);
@@ -264443,34 +264545,34 @@ function extractInk(width, height, grey, rgb3) {
 function setUpSignature(inputPath, signatureFile, colour) {
   const rgb3 = parseColour(colour);
   const input2 = resolve2(inputPath);
-  if (!INPUT_EXTENSIONS.has(extname2(input2).toLowerCase())) {
+  if (!INPUT_EXTENSIONS.has(extname3(input2).toLowerCase())) {
     throw new Error("Give the PDF or image (PNG, JPEG, HEIC) with your signature on it.");
   }
   if (input2 === STATE_DIR || input2.startsWith(STATE_DIR + "/")) {
     throw new Error("Save the signature page outside the .admin-assistant folder, e.g. on the Desktop or in Downloads.");
   }
-  if (!existsSync4(input2) || !statSync2(input2).isFile()) throw new Error(`File not found: ${input2}`);
+  if (!existsSync5(input2) || !statSync2(input2).isFile()) throw new Error(`File not found: ${input2}`);
   if (statSync2(input2).size > MAX_INPUT_BYTES) throw new Error("That file is too large for a signature page.");
   if (process.platform !== "darwin") throw new Error("Signature setup uses macOS's built-in image tools and only works on a Mac.");
-  const work = mkdtempSync(join4(tmpdir(), "aa-signature-"));
+  const work = mkdtempSync2(join5(tmpdir2(), "aa-signature-"));
   try {
-    const bmpPath = join4(work, "page.bmp");
-    const isPdf = extname2(input2).toLowerCase() === ".pdf";
+    const bmpPath = join5(work, "page.bmp");
+    const isPdf = extname3(input2).toLowerCase() === ".pdf";
     const args = ["-s", "format", "bmp", input2, "--out", bmpPath];
     if (isPdf) args.unshift("--resampleWidth", String(WORK_WIDTH));
     else args.unshift("--resampleHeightWidthMax", String(WORK_WIDTH));
     try {
-      execFileSync("/usr/bin/sips", args, { stdio: "pipe", timeout: 6e4 });
+      execFileSync2("/usr/bin/sips", args, { stdio: "pipe", timeout: 6e4 });
     } catch (err2) {
       throw new Error(`macOS could not open that file as a page or image: ${err2.message.split("\n")[0]}`);
     }
-    const { width, height, grey } = bmpToGrey(readFileSync4(bmpPath));
+    const { width, height, grey } = bmpToGrey(readFileSync5(bmpPath));
     const ink = extractInk(width, height, grey, rgb3);
     if (ink.coverage < 2e-3) throw new Error("The signature is very faint or tiny. Sign larger and darker, then try again.");
-    mkdirSync3(dirname3(signatureFile), { recursive: true, mode: 448 });
-    const replaced = existsSync4(signatureFile);
+    mkdirSync3(dirname4(signatureFile), { recursive: true, mode: 448 });
+    const replaced = existsSync5(signatureFile);
     if (replaced) renameSync2(signatureFile, signatureFile.replace(/\.png$/, ".previous.png"));
-    writeFileSync4(signatureFile, ink.png, { mode: 384 });
+    writeFileSync5(signatureFile, ink.png, { mode: 384 });
     chmodSync(signatureFile, 384);
     return {
       signatureFile,
@@ -264487,15 +264589,15 @@ function setUpSignature(inputPath, signatureFile, colour) {
 async function prepareSignaturePage() {
   const pdf = await PDFDocument.create();
   pdf.addPage([595.28, 841.89]);
-  const dir = join4(homedir3(), "Desktop");
+  const dir = join5(homedir3(), "Desktop");
   mkdirSync3(dir, { recursive: true });
-  let path = join4(dir, "Signature page.pdf");
-  for (let i2 = 2; existsSync4(path); i2++) path = join4(dir, `Signature page ${i2}.pdf`);
-  writeFileSync4(path, await pdf.save());
+  let path = join5(dir, "Signature page.pdf");
+  for (let i2 = 2; existsSync5(path); i2++) path = join5(dir, `Signature page ${i2}.pdf`);
+  writeFileSync5(path, await pdf.save());
   let opened = false;
   if (process.platform === "darwin") {
     try {
-      execFileSync("/usr/bin/open", ["-a", "Preview", path], { stdio: "ignore", timeout: 15e3 });
+      execFileSync2("/usr/bin/open", ["-a", "Preview", path], { stdio: "ignore", timeout: 15e3 });
       opened = true;
     } catch {
     }
@@ -264504,7 +264606,7 @@ async function prepareSignaturePage() {
 }
 
 // tools/server/src/google.ts
-import { existsSync as existsSync5, readFileSync as readFileSync5, writeFileSync as writeFileSync5 } from "node:fs";
+import { existsSync as existsSync6, readFileSync as readFileSync6, writeFileSync as writeFileSync6 } from "node:fs";
 
 // tools/server/src/oauth-client.ts
 var SHARED_OAUTH_CLIENT = {
@@ -264514,8 +264616,8 @@ var SHARED_OAUTH_CLIENT = {
 
 // tools/server/src/google.ts
 function oauthClient() {
-  if (existsSync5(OAUTH_CLIENT_FILE)) {
-    const { client_id, client_secret } = JSON.parse(readFileSync5(OAUTH_CLIENT_FILE, "utf8")).installed;
+  if (existsSync6(OAUTH_CLIENT_FILE)) {
+    const { client_id, client_secret } = JSON.parse(readFileSync6(OAUTH_CLIENT_FILE, "utf8")).installed;
     return { client_id, client_secret, own: true };
   }
   return { ...SHARED_OAUTH_CLIENT, own: false };
@@ -264531,7 +264633,7 @@ function googleStatus() {
   return { signedIn: accounts2.length > 0, email: main, accounts: accounts2 };
 }
 function readToken(email3) {
-  return JSON.parse(readFileSync5(accountFile(email3), "utf8"));
+  return JSON.parse(readFileSync6(accountFile(email3), "utf8"));
 }
 var refreshing = /* @__PURE__ */ new Map();
 async function refresh(email3, token2) {
@@ -264548,7 +264650,7 @@ async function refresh(email3, token2) {
     throw new GoogleError(`Refreshing the Google sign-in of ${email3} failed: ${body.error ?? r.status}.${hint}`);
   }
   const next = { ...token2, access_token: body.access_token, expiry: new Date(Date.now() + (body.expires_in ?? 3600) * 1e3).toISOString() };
-  writeFileSync5(accountFile(email3), JSON.stringify(next, null, 2), { mode: 384 });
+  writeFileSync6(accountFile(email3), JSON.stringify(next, null, 2), { mode: 384 });
   return next;
 }
 async function accessToken(account, force = false) {
@@ -264667,7 +264769,7 @@ async function call(service, tool, args, account) {
 // tools/server/src/login.ts
 import { createServer } from "node:http";
 import { randomBytes, createHash } from "node:crypto";
-import { chmodSync as chmodSync2, mkdirSync as mkdirSync4, writeFileSync as writeFileSync6 } from "node:fs";
+import { chmodSync as chmodSync2, mkdirSync as mkdirSync4, writeFileSync as writeFileSync7 } from "node:fs";
 var SCOPES = [
   "https://mail.google.com/",
   // read, send, label; needed for some MCP tools
@@ -264721,7 +264823,7 @@ async function startSignIn() {
       const first = listAccounts().length === 0;
       mkdirSync4(ACCOUNTS_DIR, { recursive: true, mode: 448 });
       const file2 = accountFile(email3);
-      writeFileSync6(
+      writeFileSync7(
         file2,
         JSON.stringify(
           {
@@ -264776,8 +264878,8 @@ async function startSignIn() {
 import { spawn } from "node:child_process";
 
 // tools/server/src/drive.ts
-import { copyFileSync as copyFileSync3, existsSync as existsSync6, mkdirSync as mkdirSync5, readFileSync as readFileSync6, statSync as statSync3, writeFileSync as writeFileSync7 } from "node:fs";
-import { basename as basename2, extname as extname3, join as join5 } from "node:path";
+import { copyFileSync as copyFileSync3, existsSync as existsSync7, mkdirSync as mkdirSync5, readFileSync as readFileSync7, statSync as statSync3, writeFileSync as writeFileSync8 } from "node:fs";
+import { basename as basename3, extname as extname4, join as join6 } from "node:path";
 var ASSISTANT_FOLDER = "Admin Assistant";
 var ENTITIES_FOLDER = "Entities";
 var DEFAULT_SCAN_FOLDER = "Document Scans";
@@ -264797,7 +264899,7 @@ var MIME_BY_EXT = {
   ".ics": "text/calendar"
 };
 function mimeFor(path) {
-  return MIME_BY_EXT[extname3(path).toLowerCase()] ?? "application/octet-stream";
+  return MIME_BY_EXT[extname4(path).toLowerCase()] ?? "application/octet-stream";
 }
 function q(s) {
   return `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
@@ -264895,7 +264997,7 @@ async function notesList(path = "") {
   const ld = localDrive();
   if (ld) {
     const dir = path ? inside(ld.assistant, ...segments(path)) : ld.assistant;
-    const hit = tryLocal(() => existsSync6(dir) ? listDir(dir).map((f3) => ({ ...f3, source: "local" })) : void 0);
+    const hit = tryLocal(() => existsSync7(dir) ? listDir(dir).map((f3) => ({ ...f3, source: "local" })) : void 0);
     if (hit) return hit;
   }
   const folderId = await resolveFolder(path, false);
@@ -264912,7 +265014,7 @@ async function notesRead(path) {
   const ld = localDrive();
   if (ld) {
     const p4 = inside(ld.assistant, ...segments(path));
-    const hit = tryLocal(() => existsSync6(p4) ? { path, ...readText(p4), source: "local" } : void 0);
+    const hit = tryLocal(() => existsSync7(p4) ? { path, ...readText(p4), source: "local" } : void 0);
     if (hit) return hit;
   }
   const { file: file2 } = await noteFile(path, false);
@@ -264950,10 +265052,10 @@ async function downloadText(fileId) {
 async function downloadFile(fileId) {
   const known = localPathOf(fileId);
   if (known) {
-    const name2 = basename2(known.abs).replace(/[/\\:]/g, "-");
-    const dir2 = join5(FILES_DIR, "drive");
+    const name2 = basename3(known.abs).replace(/[/\\:]/g, "-");
+    const dir2 = join6(FILES_DIR, "drive");
     mkdirSync5(dir2, { recursive: true, mode: 448 });
-    const path2 = join5(dir2, `${fileId.slice(0, 8)}-${name2}`);
+    const path2 = join6(dir2, `${fileId.slice(0, 8)}-${name2}`);
     copyFileSync3(known.abs, path2);
     return { path: path2, title: name2, mimeType: mimeFor(name2), bytes: statSync3(path2).size, source: "local" };
   }
@@ -264966,11 +265068,11 @@ async function downloadFile(fileId) {
     bytes = (await downloadBytes(fileId)).bytes;
   }
   let name = String(meta3?.title ?? fileId).replace(/[/\\:]/g, "-");
-  if (!extname3(name) && mimeType === "application/pdf") name += ".pdf";
-  const dir = join5(FILES_DIR, "drive");
+  if (!extname4(name) && mimeType === "application/pdf") name += ".pdf";
+  const dir = join6(FILES_DIR, "drive");
   mkdirSync5(dir, { recursive: true, mode: 448 });
-  const path = join5(dir, `${fileId.slice(0, 8)}-${name}`);
-  writeFileSync7(path, bytes, { mode: 384 });
+  const path = join6(dir, `${fileId.slice(0, 8)}-${name}`);
+  writeFileSync8(path, bytes, { mode: 384 });
   return { path, title: meta3?.title, mimeType, bytes: bytes.length };
 }
 async function readFileText(fileId, maxChars = 2e4, fromChar = 0) {
@@ -265039,9 +265141,9 @@ function fileLocally(it) {
   const known = localPathOf(it.fileId);
   if (!ld || !known) return null;
   if (!it.newTitle && !it.folderPath) throw new Error("Nothing to change: give a new title, a folder, or both.");
-  const title = (it.newTitle ?? basename2(known.abs)).replace(/\//g, "-");
-  const destDir = it.folderPath ? inside(ld.assistant, ...segments(it.folderPath)) : join5(known.abs, "..");
-  const dest = join5(destDir, title);
+  const title = (it.newTitle ?? basename3(known.abs)).replace(/\//g, "-");
+  const destDir = it.folderPath ? inside(ld.assistant, ...segments(it.folderPath)) : join6(known.abs, "..");
+  const dest = join6(destDir, title);
   if (dest !== known.abs) moveNew(known.abs, dest);
   forgetOrMove(it.fileId, dest.slice(ld.myDrive.length + 1));
   return { id: it.fileId, title, folder: it.folderPath, source: "local" };
@@ -265071,7 +265173,7 @@ async function uploadFile(localPath, folderPath, title) {
   const size = statSync3(localPath).size;
   const ld = localDrive();
   if (ld) {
-    const name = (title ?? basename2(localPath)).replace(/\//g, "-");
+    const name = (title ?? basename3(localPath)).replace(/\//g, "-");
     const dest = inside(ld.assistant, ...segments(folderPath), name);
     copyNew(localPath, dest);
     return { title: name, folder: folderPath, path: dest, bytes: size, source: "local (Google Drive for desktop syncs it)" };
@@ -265079,9 +265181,9 @@ async function uploadFile(localPath, folderPath, title) {
   if (size > 8 * 1024 * 1024) throw new Error("File is larger than about 8 MB, which the Drive connector rejects; copy it into the synced Drive folder instead.");
   const parentId = await resolveFolder(folderPath, true);
   const res = await call("drive", "create_file", {
-    title: title ?? basename2(localPath),
+    title: title ?? basename3(localPath),
     parentId,
-    base64Content: readFileSync6(localPath).toString("base64"),
+    base64Content: readFileSync7(localPath).toString("base64"),
     contentMimeType: mimeFor(localPath),
     disableConversionToGoogleType: true
   });
@@ -265089,8 +265191,8 @@ async function uploadFile(localPath, folderPath, title) {
 }
 
 // tools/server/src/mail.ts
-import { existsSync as existsSync7, mkdirSync as mkdirSync6, readFileSync as readFileSync7, statSync as statSync4, writeFileSync as writeFileSync8 } from "node:fs";
-import { basename as basename3, extname as extname4, join as join6 } from "node:path";
+import { existsSync as existsSync8, mkdirSync as mkdirSync6, readFileSync as readFileSync8, statSync as statSync4, writeFileSync as writeFileSync9 } from "node:fs";
+import { basename as basename4, extname as extname5, join as join7 } from "node:path";
 var MAX_ATTACH_TOTAL = 24 * 1024 * 1024;
 function shortAttachments(atts) {
   return (atts ?? []).map((a, i2) => ({ index: i2 + 1, filename: a.filename, mimeType: a.mimeType }));
@@ -265180,17 +265282,17 @@ async function mailSaveAttachments(messageId, which, account) {
     return a;
   }) : atts;
   const day = String(msg.date ?? (/* @__PURE__ */ new Date()).toISOString()).slice(0, 10);
-  const dir = join6(FILES_DIR, "mail", `${day}-${messageId.slice(-8)}`);
+  const dir = join7(FILES_DIR, "mail", `${day}-${messageId.slice(-8)}`);
   mkdirSync6(dir, { recursive: true, mode: 448 });
   const saved = [];
   for (const a of picked) {
     const bytes = await gmailAttachment(messageId, a.id, account);
-    let path = join6(dir, safeName(a.filename));
-    for (let n = 2; existsSync7(path); n++) {
-      const ext = extname4(a.filename);
-      path = join6(dir, `${safeName(basename3(a.filename, ext))} (${n})${ext}`);
+    let path = join7(dir, safeName(a.filename));
+    for (let n = 2; existsSync8(path); n++) {
+      const ext = extname5(a.filename);
+      path = join7(dir, `${safeName(basename4(a.filename, ext))} (${n})${ext}`);
     }
-    writeFileSync8(path, bytes, { mode: 384 });
+    writeFileSync9(path, bytes, { mode: 384 });
     saved.push({ filename: a.filename, mimeType: a.mimeType, bytes: bytes.length, path });
   }
   return { messageId, subject: msg.subject, from: msg.sender, saved };
@@ -265198,9 +265300,9 @@ async function mailSaveAttachments(messageId, which, account) {
 async function mailCreateDraft(d) {
   let total = 0;
   const attachments = (d.attachments ?? []).map((p4) => {
-    if (!existsSync7(p4)) throw new Error(`Attachment not found: ${p4}`);
+    if (!existsSync8(p4)) throw new Error(`Attachment not found: ${p4}`);
     total += statSync4(p4).size;
-    return { filename: basename3(p4), mimeType: mimeFor(p4), content: readFileSync7(p4).toString("base64") };
+    return { filename: basename4(p4), mimeType: mimeFor(p4), content: readFileSync8(p4).toString("base64") };
   });
   if (total > MAX_ATTACH_TOTAL) throw new Error("Attachments exceed Gmail's 25 MB limit; share large files as a Drive link instead.");
   const account = resolveAccount(d.account);
@@ -265221,7 +265323,7 @@ async function mailCreateDraft(d) {
     to: d.to,
     cc: d.cc,
     subject: d.subject,
-    attachments: (d.attachments ?? []).map((p4) => basename3(p4))
+    attachments: (d.attachments ?? []).map((p4) => basename4(p4))
   };
 }
 async function mailDraftSummary(draftId, account) {
@@ -265258,10 +265360,10 @@ var import_pdfmake = __toESM(require_printer(), 1);
 var import_vfs_fonts = __toESM(require_vfs_fonts(), 1);
 var import_yaml = __toESM(require_dist2(), 1);
 import { createHash as createHash2 } from "node:crypto";
-import { execFileSync as execFileSync2 } from "node:child_process";
-import { existsSync as existsSync8, mkdirSync as mkdirSync7, mkdtempSync as mkdtempSync2, readFileSync as readFileSync8, statSync as statSync5, writeFileSync as writeFileSync9 } from "node:fs";
-import { tmpdir as tmpdir2 } from "node:os";
-import { basename as basename4, dirname as dirname4, extname as extname5, isAbsolute, join as join7, resolve as resolve3 } from "node:path";
+import { execFileSync as execFileSync3 } from "node:child_process";
+import { existsSync as existsSync9, mkdirSync as mkdirSync7, mkdtempSync as mkdtempSync3, readFileSync as readFileSync9, statSync as statSync5, writeFileSync as writeFileSync10 } from "node:fs";
+import { tmpdir as tmpdir3 } from "node:os";
+import { basename as basename5, dirname as dirname5, extname as extname6, isAbsolute, join as join8, resolve as resolve3 } from "node:path";
 var MM = 72 / 25.4;
 var mm = (v) => v * MM;
 var LAYOUT = {
@@ -265355,13 +265457,13 @@ function letterPaths(path) {
     if (ld) {
       source = inside(ld.assistant, path);
       inDrive = true;
-    } else source = inside(join7(FILES_DIR, "letters"), path);
+    } else source = inside(join8(FILES_DIR, "letters"), path);
   }
-  const ext = extname5(source).toLowerCase();
+  const ext = extname6(source).toLowerCase();
   if (ext === ".pdf") source = source.replace(/(-signed)?\.pdf$/i, ".md");
   else if (ext !== ".md") throw new Error("A letter path ends in .md (the source) or .pdf.");
   const stem = source.slice(0, -3);
-  return { source, pdf: `${stem}.pdf`, signedPdf: `${stem}-signed.pdf`, folder: dirname4(source), inDrive };
+  return { source, pdf: `${stem}.pdf`, signedPdf: `${stem}-signed.pdf`, folder: dirname5(source), inDrive };
 }
 function inlineMarkdown(s) {
   const out = [];
@@ -265408,8 +265510,8 @@ function attachmentList(meta3) {
   return (meta3.attachments ?? []).map((a) => typeof a === "string" ? { label: a, file: void 0 } : a);
 }
 function pngAspect(path) {
-  if (!path || !existsSync8(path)) return void 0;
-  const head = readFileSync8(path).subarray(0, 24);
+  if (!path || !existsSync9(path)) return void 0;
+  const head = readFileSync9(path).subarray(0, 24);
   if (head.toString("latin1", 12, 16) !== "IHDR") return void 0;
   const w = head.readUInt32BE(16);
   const h = head.readUInt32BE(20);
@@ -265490,9 +265592,9 @@ async function renderLetter(src, folder, signatureAspect) {
   for (const a of attachments) {
     if (!a.file) continue;
     const file2 = isAbsolute(a.file) ? a.file : resolve3(folder, a.file);
-    if (!existsSync8(file2)) throw new Error(`Attachment not found: ${a.file} (looked at ${file2}).`);
-    if (extname5(file2).toLowerCase() !== ".pdf") throw new Error(`Attachments must be PDFs: ${a.file}.`);
-    const att = await PDFDocument.load(readFileSync8(file2), { ignoreEncryption: true });
+    if (!existsSync9(file2)) throw new Error(`Attachment not found: ${a.file} (looked at ${file2}).`);
+    if (extname6(file2).toLowerCase() !== ".pdf") throw new Error(`Attachments must be PDFs: ${a.file}.`);
+    const att = await PDFDocument.load(readFileSync9(file2), { ignoreEncryption: true });
     const pages = await letter.copyPages(att, att.getPageIndices());
     for (const p4 of pages) letter.addPage(p4);
     appended.push({ label: a.label, file: file2, pages: pages.length });
@@ -265500,13 +265602,13 @@ async function renderLetter(src, folder, signatureAspect) {
   if (appended.length) pdf = Buffer.from(await letter.save());
   const s = pos.signer;
   if (!s) throw new Error("Internal: signature position not found.");
-  const r1 = (n) => Math.round(n * 10) / 10;
+  const r12 = (n) => Math.round(n * 10) / 10;
   return {
     pdf,
     letterPages,
     totalPages: letterPages + appended.reduce((n, a) => n + a.pages, 0),
     // The signature sits on a line just above the typed name.
-    signature: { page: s.page, xMm: LAYOUT.left, lineYMm: r1(s.top / MM - 0.5), widthMm: signatureWidthMm(signatureAspect) },
+    signature: { page: s.page, xMm: LAYOUT.left, lineYMm: r12(s.top / MM - 0.5), widthMm: signatureWidthMm(signatureAspect) },
     appended
   };
 }
@@ -265544,13 +265646,13 @@ function checkSource(src, folder, today = /* @__PURE__ */ new Date()) {
   for (const a of attachmentList(meta3)) {
     if (!a.file) continue;
     const file2 = isAbsolute(a.file) ? a.file : resolve3(folder, a.file);
-    if (!existsSync8(file2)) err2("attachments", `Attachment file not found: ${a.file}.`);
+    if (!existsSync9(file2)) err2("attachments", `Attachment file not found: ${a.file}.`);
   }
   if (lang === "de" && /\bAnlage/.test(body) && !meta3.attachments?.length) warn("attachments", "The text mentions an Anlage but no attachments are listed.");
   return f3;
 }
 async function inspectPdf(path) {
-  const bytes = readFileSync8(path);
+  const bytes = readFileSync9(path);
   const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const findings = [];
   let sizesOk = true;
@@ -265580,36 +265682,36 @@ async function inspectPdf(path) {
 }
 function previewPng(pdfPath, widthPx = 900) {
   try {
-    const dir = mkdtempSync2(join7(tmpdir2(), "letter-preview-"));
-    const out = join7(dir, "page1.png");
-    execFileSync2("sips", ["-s", "format", "png", "--resampleWidth", String(widthPx), pdfPath, "--out", out], { stdio: "ignore", timeout: 3e4 });
-    return readFileSync8(out);
+    const dir = mkdtempSync3(join8(tmpdir3(), "letter-preview-"));
+    const out = join8(dir, "page1.png");
+    execFileSync3("sips", ["-s", "format", "png", "--resampleWidth", String(widthPx), pdfPath, "--out", out], { stdio: "ignore", timeout: 3e4 });
+    return readFileSync9(out);
   } catch {
     return null;
   }
 }
 function readLetterSource(paths) {
-  if (!existsSync8(paths.source)) throw new Error(`Letter source not found: ${paths.source}`);
-  return parseLetter(readFileSync8(paths.source, "utf8"));
+  if (!existsSync9(paths.source)) throw new Error(`Letter source not found: ${paths.source}`);
+  return parseLetter(readFileSync9(paths.source, "utf8"));
 }
 async function renderToFiles(path, content, signaturePath) {
   const paths = letterPaths(path);
-  if (existsSync8(paths.source)) {
-    const old = parseLetterLoose(readFileSync8(paths.source, "utf8"));
+  if (existsSync9(paths.source)) {
+    const old = parseLetterLoose(readFileSync9(paths.source, "utf8"));
     if (old?.post?.token)
       throw new Error("This letter has already been posted; write a new letter instead of changing it.");
   }
   if (content !== void 0) {
     parseLetter(content);
     mkdirSync7(paths.folder, { recursive: true });
-    writeFileSync9(paths.source, content);
+    writeFileSync10(paths.source, content);
   }
   const src = readLetterSource(paths);
   const findings = checkSource(src, paths.folder);
   if (findings.some((f3) => f3.level === "error")) return { paths, rendered: false, findings };
   const res = await renderLetter(src, paths.folder, pngAspect(signaturePath));
-  writeFileSync9(paths.pdf, res.pdf);
-  const staleSigned = existsSync8(paths.signedPdf);
+  writeFileSync10(paths.pdf, res.pdf);
+  const staleSigned = existsSync9(paths.signedPdf);
   return {
     paths,
     rendered: true,
@@ -265632,7 +265734,7 @@ async function checkLetter(path) {
   const paths = letterPaths(path);
   const findings = [];
   let src;
-  if (existsSync8(paths.source)) {
+  if (existsSync9(paths.source)) {
     try {
       src = readLetterSource(paths);
       findings.push(...checkSource(src, paths.folder));
@@ -265640,18 +265742,18 @@ async function checkLetter(path) {
       findings.push({ level: "error", check: "source", message: e4.message });
     }
   } else findings.push({ level: "warning", check: "source", message: "No Markdown source next to the PDF; only the PDF was checked." });
-  const named2 = extname5(path).toLowerCase() === ".pdf" ? /-signed\.pdf$/i.test(path) ? paths.signedPdf : paths.pdf : void 0;
-  const pdfPath = named2 ?? (existsSync8(paths.signedPdf) ? paths.signedPdf : paths.pdf);
+  const named2 = extname6(path).toLowerCase() === ".pdf" ? /-signed\.pdf$/i.test(path) ? paths.signedPdf : paths.pdf : void 0;
+  const pdfPath = named2 ?? (existsSync9(paths.signedPdf) ? paths.signedPdf : paths.pdf);
   let info;
   let preview = null;
-  if (!existsSync8(pdfPath)) findings.push({ level: "error", check: "pdf", message: `No PDF yet (${basename4(pdfPath)}); render the letter first.` });
+  if (!existsSync9(pdfPath)) findings.push({ level: "error", check: "pdf", message: `No PDF yet (${basename5(pdfPath)}); render the letter first.` });
   else {
     const r = await inspectPdf(pdfPath);
     info = r.info;
     findings.push(...r.findings);
     if (src && info.sourceHash && info.sourceHash !== sourceHash(src.raw))
       findings.push({ level: "error", check: "pdf", message: "The source was changed after this PDF was made; render (and sign) again." });
-    if (pdfPath === paths.pdf && existsSync8(paths.signedPdf) && statSync5(paths.pdf).mtimeMs > statSync5(paths.signedPdf).mtimeMs + 1e3)
+    if (pdfPath === paths.pdf && existsSync9(paths.signedPdf) && statSync5(paths.pdf).mtimeMs > statSync5(paths.signedPdf).mtimeMs + 1e3)
       findings.push({ level: "warning", check: "signature", message: "The signed copy is older than the rendered PDF; sign the new one again." });
     preview = previewPng(pdfPath);
   }
@@ -265660,9 +265762,9 @@ async function checkLetter(path) {
   const ok = !findings.some((f3) => f3.level === "error");
   return {
     ok,
-    pdf: existsSync8(pdfPath) ? pdfPath : void 0,
+    pdf: existsSync9(pdfPath) ? pdfPath : void 0,
     signed,
-    source: existsSync8(paths.source) ? paths.source : void 0,
+    source: existsSync9(paths.source) ? paths.source : void 0,
     pages: info?.pages,
     sizeKb: info ? Math.round(info.bytes / 1024) : void 0,
     recipient: src?.meta.to,
@@ -265675,36 +265777,36 @@ async function checkLetter(path) {
   };
 }
 function recordPost(paths, post) {
-  if (!existsSync8(paths.source)) return false;
-  const raw = readFileSync8(paths.source, "utf8");
-  writeFileSync9(paths.source, setFrontMatterKey(raw, "post", post));
+  if (!existsSync9(paths.source)) return false;
+  const raw = readFileSync9(paths.source, "utf8");
+  writeFileSync10(paths.source, setFrontMatterKey(raw, "post", post));
   return true;
 }
 
 // tools/server/src/emailbrief.ts
-import { existsSync as existsSync9, readFileSync as readFileSync9 } from "node:fs";
-import { basename as basename5, dirname as dirname5, join as join8 } from "node:path";
+import { existsSync as existsSync10, readFileSync as readFileSync10 } from "node:fs";
+import { basename as basename6, dirname as dirname6, join as join9 } from "node:path";
 import { fileURLToPath } from "node:url";
-var CREDENTIALS_FILE = join8(STATE_DIR, "emailbrief.json");
+var CREDENTIALS_FILE = join9(STATE_DIR, "emailbrief.json");
 var API = "https://api.emailbrief.de/public_v1";
 var PRECHECK = "https://precheck.api.emailbrief.de/upload";
 function credentials() {
   const env = { username: process.env.EMAILBRIEF_USERNAME, apiKey: process.env.EMAILBRIEF_API_KEY };
   if (env.username && env.apiKey) return env;
-  if (!existsSync9(CREDENTIALS_FILE)) {
+  if (!existsSync10(CREDENTIALS_FILE)) {
     throw new Error(
       `emailbrief.de isn't set up: no credentials at ${CREDENTIALS_FILE}. Follow "Setting up emailbrief.de" in the letters skill; the user saves username and API key with the one Terminal command from assistant_diagnostics (letterPosting.saveCredentialsCommand). Never ask for the key in the chat.`
     );
   }
-  const c2 = JSON.parse(readFileSync9(CREDENTIALS_FILE, "utf8"));
+  const c2 = JSON.parse(readFileSync10(CREDENTIALS_FILE, "utf8"));
   if (!c2.username || !c2.apiKey) throw new Error(`${CREDENTIALS_FILE} needs "username" and "apiKey".`);
   return c2;
 }
 function setupCommand() {
-  const here = dirname5(fileURLToPath(import.meta.url));
-  for (const dir of [here, join8(here, "..", "..", "plugin-files", "server")]) {
-    const f3 = join8(dir, "emailbrief-setup.sh");
-    if (existsSync9(f3)) return `sh '${f3.replace(/'/g, "'\\''")}'`;
+  const here = dirname6(fileURLToPath(import.meta.url));
+  for (const dir of [here, join9(here, "..", "..", "plugin-files", "server")]) {
+    const f3 = join9(dir, "emailbrief-setup.sh");
+    if (existsSync10(f3)) return `sh '${f3.replace(/'/g, "'\\''")}'`;
   }
   return null;
 }
@@ -265798,19 +265900,24 @@ function jobState(job) {
   };
 }
 function jobFilename(pdfPath) {
-  return basename5(pdfPath);
+  return basename6(pdfPath);
 }
 
 // tools/server/src/changelog.ts
-import { existsSync as existsSync10, mkdirSync as mkdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync10 } from "node:fs";
-import { join as join9 } from "node:path";
-var SEEN_FILE = join9(STATE_DIR, "seen-version.json");
+import { existsSync as existsSync11, mkdirSync as mkdirSync8, readFileSync as readFileSync11, writeFileSync as writeFileSync11 } from "node:fs";
+import { join as join10 } from "node:path";
+var SEEN_FILE = join10(STATE_DIR, "seen-version.json");
 function changelogText() {
   if (`# Changelog
 
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.20.0 (2026-12-23)
+
+- New: the assistant can fill in PDF forms. It finds where the printed labels are on a page (for example "Ort, Datum" or "Unterschrift"), writes your text there (place and date, name, customer number) into a new copy, and shows you the page to check. Your original is never changed and nothing is sent. Umlauts and \xDF work; characters the font cannot write are reported instead of dropped.
+- New: before signing, the assistant now always looks at the whole page for fields that need filling too (place and date, name in print, checkboxes, customer number), and either fills them or tells you which ones stay empty.
 
 ## 0.19.0 (2026-12-23)
 
@@ -265951,6 +266058,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.20.0 (2026-12-23)
+
+- New: the assistant can fill in PDF forms. It finds where the printed labels are on a page (for example "Ort, Datum" or "Unterschrift"), writes your text there (place and date, name, customer number) into a new copy, and shows you the page to check. Your original is never changed and nothing is sent. Umlauts and \xDF work; characters the font cannot write are reported instead of dropped.
+- New: before signing, the assistant now always looks at the whole page for fields that need filling too (place and date, name in print, checkboxes, customer number), and either fills them or tells you which ones stay empty.
+
 ## 0.19.0 (2026-12-23)
 
 - New: the assistant can help clean up a messy mailbox. It shows who fills your inbox, and after you have seen the number of mails and a few examples and said yes, it archives mails or puts a label on them, by search (for example "all promotions older than a year"). Starred mail is left out unless you say otherwise, every run can be undone, and nothing is ever deleted.
@@ -266086,7 +266198,7 @@ The first version shared with others.
 - If your Google account is a company (Workspace) account whose admin keeps your mail from the assistant, it now says so instead of showing an empty inbox.
 `;
   try {
-    return readFileSync10(new URL("../../../CHANGELOG.md", import.meta.url), "utf8");
+    return readFileSync11(new URL("../../../CHANGELOG.md", import.meta.url), "utf8");
   } catch {
     return "";
   }
@@ -266103,7 +266215,7 @@ function sections(source = changelogText()) {
 function whatsNew(current) {
   let lastSeen = null;
   try {
-    if (existsSync10(SEEN_FILE)) lastSeen = JSON.parse(readFileSync10(SEEN_FILE, "utf8")).version ?? null;
+    if (existsSync11(SEEN_FILE)) lastSeen = JSON.parse(readFileSync11(SEEN_FILE, "utf8")).version ?? null;
   } catch {
     lastSeen = null;
   }
@@ -266112,7 +266224,7 @@ function whatsNew(current) {
   if (lastSeen !== current) {
     try {
       mkdirSync8(STATE_DIR, { recursive: true, mode: 448 });
-      writeFileSync10(SEEN_FILE, JSON.stringify({ version: current }) + "\n", { mode: 384 });
+      writeFileSync11(SEEN_FILE, JSON.stringify({ version: current }) + "\n", { mode: 384 });
     } catch {
     }
   }
@@ -266122,13 +266234,13 @@ function whatsNew(current) {
     changelog: "https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md"
   };
 }
-var UPDATE_FILE = join9(STATE_DIR, "update-check.json");
+var UPDATE_FILE = join10(STATE_DIR, "update-check.json");
 var LATEST_URL = "https://raw.githubusercontent.com/olgen/admin-assistant/main/package.json";
 var DAY_MS = 24 * 60 * 60 * 1e3;
 async function latestVersion() {
   try {
-    if (existsSync10(UPDATE_FILE)) {
-      const c2 = JSON.parse(readFileSync10(UPDATE_FILE, "utf8"));
+    if (existsSync11(UPDATE_FILE)) {
+      const c2 = JSON.parse(readFileSync11(UPDATE_FILE, "utf8"));
       if (typeof c2.latest === "string" && Date.now() - Date.parse(c2.checkedAt) < DAY_MS) return c2.latest;
     }
   } catch {
@@ -266140,7 +266252,7 @@ async function latestVersion() {
     if (typeof latest !== "string" || !/^\d+\.\d+\.\d+$/.test(latest)) return null;
     try {
       mkdirSync8(STATE_DIR, { recursive: true, mode: 448 });
-      writeFileSync10(UPDATE_FILE, JSON.stringify({ latest, checkedAt: (/* @__PURE__ */ new Date()).toISOString() }) + "\n", { mode: 384 });
+      writeFileSync11(UPDATE_FILE, JSON.stringify({ latest, checkedAt: (/* @__PURE__ */ new Date()).toISOString() }) + "\n", { mode: 384 });
     } catch {
     }
     return latest;
@@ -266179,15 +266291,15 @@ async function changesAfter(current, latest) {
 // tools/server/src/bank.ts
 import { createHash as createHash3, createSign, randomBytes as randomBytes2 } from "node:crypto";
 import { createServer as createServer2 } from "node:http";
-import { chmodSync as chmodSync3, existsSync as existsSync11, mkdirSync as mkdirSync9, readFileSync as readFileSync11, rmSync as rmSync2, writeFileSync as writeFileSync11 } from "node:fs";
-import { join as join10 } from "node:path";
+import { chmodSync as chmodSync3, existsSync as existsSync12, mkdirSync as mkdirSync9, readFileSync as readFileSync12, rmSync as rmSync2, writeFileSync as writeFileSync12 } from "node:fs";
+import { join as join11 } from "node:path";
 import { networkInterfaces } from "node:os";
-var BANK_DIR = join10(STATE_DIR, "bank");
-var CONFIG_FILE2 = join10(BANK_DIR, "enablebanking.json");
-var KEY_FILE = join10(BANK_DIR, "enablebanking.pem");
-var SESSIONS_FILE = join10(BANK_DIR, "sessions.json");
-var TX_DIR = join10(BANK_DIR, "transactions");
-var PENDING_FILE = join10(BANK_DIR, "pending.json");
+var BANK_DIR = join11(STATE_DIR, "bank");
+var CONFIG_FILE2 = join11(BANK_DIR, "enablebanking.json");
+var KEY_FILE = join11(BANK_DIR, "enablebanking.pem");
+var SESSIONS_FILE = join11(BANK_DIR, "sessions.json");
+var TX_DIR = join11(BANK_DIR, "transactions");
+var PENDING_FILE = join11(BANK_DIR, "pending.json");
 var API2 = "https://api.enablebanking.com";
 var CACHE_MS = 6 * 36e5;
 var WAIT_MS2 = 15 * 6e4;
@@ -266195,16 +266307,16 @@ function ensureDir(dir) {
   mkdirSync9(dir, { recursive: true, mode: 448 });
 }
 function writePrivate(file2, data) {
-  writeFileSync11(file2, data, { mode: 384 });
+  writeFileSync12(file2, data, { mode: 384 });
   chmodSync3(file2, 384);
 }
 function readJson(file2, fallback) {
-  if (!existsSync11(file2)) return fallback;
-  return JSON.parse(readFileSync11(file2, "utf8"));
+  if (!existsSync12(file2)) return fallback;
+  return JSON.parse(readFileSync12(file2, "utf8"));
 }
 function readBankConfig() {
   const c2 = readJson(CONFIG_FILE2, null);
-  return c2?.applicationId && existsSync11(KEY_FILE) ? c2 : null;
+  return c2?.applicationId && existsSync12(KEY_FILE) ? c2 : null;
 }
 function b64url(data) {
   return Buffer.from(data).toString("base64url");
@@ -266213,7 +266325,7 @@ function token(cfg) {
   const now = Math.floor(Date.now() / 1e3);
   const head = b64url(JSON.stringify({ typ: "JWT", alg: "RS256", kid: cfg.applicationId }));
   const body = b64url(JSON.stringify({ iss: "enablebanking.com", aud: "api.enablebanking.com", iat: now, exp: now + 3600 }));
-  const sig = createSign("RSA-SHA256").update(`${head}.${body}`).sign(readFileSync11(KEY_FILE, "utf8"));
+  const sig = createSign("RSA-SHA256").update(`${head}.${body}`).sign(readFileSync12(KEY_FILE, "utf8"));
   return `${head}.${body}.${b64url(sig)}`;
 }
 async function api(method, path, body, extraHeaders = {}) {
@@ -266242,11 +266354,11 @@ async function api(method, path, body, extraHeaders = {}) {
 async function configure(opts) {
   ensureDir(BANK_DIR);
   if (opts.privateKeyPath) {
-    const key = readFileSync11(opts.privateKeyPath, "utf8");
+    const key = readFileSync12(opts.privateKeyPath, "utf8");
     if (!/-----BEGIN (RSA )?PRIVATE KEY-----/.test(key)) throw new Error(`${opts.privateKeyPath} isn't a PEM private key.`);
     writePrivate(KEY_FILE, key);
   }
-  if (!existsSync11(KEY_FILE)) throw new Error("No private key yet: pass privateKeyPath (the .pem file Enable Banking's control panel downloaded).");
+  if (!existsSync12(KEY_FILE)) throw new Error("No private key yet: pass privateKeyPath (the .pem file Enable Banking's control panel downloaded).");
   const prev = readJson(CONFIG_FILE2, {});
   writePrivate(CONFIG_FILE2, JSON.stringify({ ...prev, applicationId: opts.applicationId, redirectUrl: opts.redirectUrl ?? prev.redirectUrl }, null, 2));
   const app = await api("GET", "/application");
@@ -266489,7 +266601,7 @@ async function transactions(opts) {
   const all = [];
   const sources = {};
   for (const acc of accs) {
-    const file2 = join10(TX_DIR, `${acc.uid.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
+    const file2 = join11(TX_DIR, `${acc.uid.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
     const cache = readJson(file2, null);
     const fresh = cache && Date.now() - Date.parse(cache.fetchedAt) < CACHE_MS && cache.from <= opts.from;
     let txs;
@@ -266522,8 +266634,8 @@ function daysAgo(n) {
 }
 
 // tools/server/src/bank-export.ts
-import { existsSync as existsSync12, readFileSync as readFileSync12 } from "node:fs";
-import { join as join11 } from "node:path";
+import { existsSync as existsSync13, readFileSync as readFileSync13 } from "node:fs";
+import { join as join12 } from "node:path";
 var FIRST_RUN_FROM = "2023-01-01";
 var OVERLAP_DAYS = 21;
 var COLUMNS = ["date", "amount", "currency", "counterparty", "counterparty_iban", "text", "status", "account", "id"];
@@ -266556,8 +266668,8 @@ function parseCsv(text2) {
   return rows;
 }
 function readRows(file2) {
-  if (!existsSync12(file2)) return [];
-  const [head, ...body] = parseCsv(readFileSync12(file2, "utf8"));
+  if (!existsSync13(file2)) return [];
+  const [head, ...body] = parseCsv(readFileSync13(file2, "utf8"));
   if (!head || head.join(",") !== COLUMNS.join(",")) throw new Error(`${file2} has unexpected columns; not touching it.`);
   return body.map((r) => Object.fromEntries(COLUMNS.map((c2, i2) => [c2, r[i2] ?? ""])));
 }
@@ -266598,7 +266710,7 @@ async function exportCsv(opts) {
   const ld = localDrive();
   if (!ld) throw new Error(localDriveProblem() ?? "The Google Drive folder is not synced to this Mac, so the CSV files can't be written. Install Google Drive for desktop and let it sync the Admin Assistant folder.");
   const dir = inside(ld.assistant, ...opts.folder.split("/").filter(Boolean));
-  const all = join11(dir, "transactions.csv");
+  const all = join12(dir, "transactions.csv");
   const existing = readRows(all);
   const known = new Set(existing.map((r) => rowKey(r.id, r.date, r.amount)));
   const accs = pickAccounts(opts.account);
@@ -266645,7 +266757,7 @@ async function exportCsv(opts) {
     const rows2 = sortRows([...existing, ...added]);
     writeText(all, toCsv(rows2));
     const months = [...new Set(added.map((r) => r.date.slice(0, 7)))].sort();
-    for (const m of months) writeText(join11(dir, `${m}.csv`), toCsv(rows2.filter((r) => r.date.startsWith(m))));
+    for (const m of months) writeText(join12(dir, `${m}.csv`), toCsv(rows2.filter((r) => r.date.startsWith(m))));
     monthsWritten = months;
   }
   const rows = existing.length + added.length;
@@ -266664,10 +266776,10 @@ async function exportCsv(opts) {
 
 // tools/server/src/payments.ts
 var import_qrcode = __toESM(require_lib3(), 1);
-import { chmodSync as chmodSync4, existsSync as existsSync13, mkdirSync as mkdirSync10, readFileSync as readFileSync13, writeFileSync as writeFileSync12 } from "node:fs";
+import { chmodSync as chmodSync4, existsSync as existsSync14, mkdirSync as mkdirSync10, readFileSync as readFileSync14, writeFileSync as writeFileSync13 } from "node:fs";
 import { randomBytes as randomBytes3 } from "node:crypto";
-import { join as join12 } from "node:path";
-var PAYMENTS_DIR = join12(FILES_DIR, "payments");
+import { join as join13 } from "node:path";
+var PAYMENTS_DIR = join13(FILES_DIR, "payments");
 function normIban(iban3) {
   return iban3.replace(/\s+/g, "").toUpperCase();
 }
@@ -266721,7 +266833,7 @@ function escapeHtml2(s) {
 async function renderGiroCode(t, opts) {
   const { payload, remittance } = epcPayload(t);
   mkdirSync10(PAYMENTS_DIR, { recursive: true, mode: 448 });
-  const base = join12(PAYMENTS_DIR, `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)} ${normIban(t.iban).slice(-4)}`);
+  const base = join13(PAYMENTS_DIR, `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)} ${normIban(t.iban).slice(-4)}`);
   const qr = { errorCorrectionLevel: "M", margin: 4 };
   await import_qrcode.default.toFile(`${base}.png`, payload, { ...qr, type: "png", width: 600 });
   const svg = await import_qrcode.default.toString(payload, { ...qr, type: "svg" });
@@ -266746,7 +266858,7 @@ ${opts.warnings.map((w) => `<div class="warn">${escapeHtml2(w)}</div>`).join("\n
 <p class="note">Scan this code in your banking app (N26: Transfer \u2192 scan the code; most German banking apps: "GiroCode" or "Foto-\xDCberweisung").
 Check payee, IBAN, amount and reference against the invoice before you confirm. The bank then checks the payee's name against the IBAN.</p>
 </body></html>`;
-  writeFileSync12(`${base}.html`, html);
+  writeFileSync13(`${base}.html`, html);
   return { png: `${base}.png`, page: `${base}.html`, payload, remittance };
 }
 function normRef(s) {
@@ -266829,14 +266941,14 @@ function payeeHistory(iban3, payee, txs) {
     otherIbansForThisName: [...new Set(sameNameOtherIban.map((t) => formatIban(t.counterpartyIban)))]
   };
 }
-var LEDGER_FILE = join12(PAYMENTS_DIR, "payments.json");
+var LEDGER_FILE = join13(PAYMENTS_DIR, "payments.json");
 function readLedger() {
-  if (!existsSync13(LEDGER_FILE)) return [];
-  return JSON.parse(readFileSync13(LEDGER_FILE, "utf8"));
+  if (!existsSync14(LEDGER_FILE)) return [];
+  return JSON.parse(readFileSync14(LEDGER_FILE, "utf8"));
 }
 function writeLedger(list) {
   mkdirSync10(PAYMENTS_DIR, { recursive: true, mode: 448 });
-  writeFileSync12(LEDGER_FILE, JSON.stringify(list, null, 2), { mode: 384 });
+  writeFileSync13(LEDGER_FILE, JSON.stringify(list, null, 2), { mode: 384 });
   chmodSync4(LEDGER_FILE, 384);
 }
 function recordPayment(p4) {
@@ -266885,8 +266997,8 @@ function noteLine(rec) {
 
 // tools/server/src/feedback.ts
 import { execFile } from "node:child_process";
-import { existsSync as existsSync14 } from "node:fs";
-import { delimiter, join as join13 } from "node:path";
+import { existsSync as existsSync15 } from "node:fs";
+import { delimiter, join as join14 } from "node:path";
 import { promisify } from "node:util";
 var run = promisify(execFile);
 var REPO = "olgen/admin-assistant";
@@ -266894,7 +267006,7 @@ var ISSUES_NEW = `https://github.com/${REPO}/issues/new`;
 function findBinary(name) {
   const dirs = [...(process.env.PATH ?? "").split(delimiter), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"];
   for (const d of dirs) {
-    if (d && existsSync14(join13(d, name))) return join13(d, name);
+    if (d && existsSync15(join14(d, name))) return join14(d, name);
   }
   return null;
 }
@@ -267042,11 +267154,11 @@ async function createEvent(e4) {
 }
 
 // tools/server/src/mail-cleanup.ts
-import { existsSync as existsSync15, mkdirSync as mkdirSync11, readFileSync as readFileSync14, writeFileSync as writeFileSync13 } from "node:fs";
-import { join as join14 } from "node:path";
+import { existsSync as existsSync16, mkdirSync as mkdirSync11, readFileSync as readFileSync15, writeFileSync as writeFileSync14 } from "node:fs";
+import { join as join15 } from "node:path";
 import { lookup as lookup3 } from "node:dns/promises";
 import { isIP } from "node:net";
-var RUNS_DIR = join14(STATE_DIR, "mail-cleanup");
+var RUNS_DIR = join15(STATE_DIR, "mail-cleanup");
 var MAX_MESSAGES = 25e3;
 var BATCH = 1e3;
 async function mapLimit(items, limit, fn5) {
@@ -267155,13 +267267,13 @@ async function cleanupPreview(o) {
 }
 function saveRun(run3) {
   mkdirSync11(RUNS_DIR, { recursive: true, mode: 448 });
-  writeFileSync13(join14(RUNS_DIR, `${run3.runId}.json`), JSON.stringify(run3), { mode: 384 });
+  writeFileSync14(join15(RUNS_DIR, `${run3.runId}.json`), JSON.stringify(run3), { mode: 384 });
 }
 function loadRun(runId) {
   if (!/^[\w-]+$/.test(runId)) throw new Error("Invalid run id.");
-  const f3 = join14(RUNS_DIR, `${runId}.json`);
-  if (!existsSync15(f3)) throw new Error(`No cleanup run "${runId}" on this computer.`);
-  return JSON.parse(readFileSync14(f3, "utf8"));
+  const f3 = join15(RUNS_DIR, `${runId}.json`);
+  if (!existsSync16(f3)) throw new Error(`No cleanup run "${runId}" on this computer.`);
+  return JSON.parse(readFileSync15(f3, "utf8"));
 }
 function changes(action, labelIdValue, inverse) {
   const pair = {
@@ -267362,7 +267474,7 @@ async function filterCreate(o) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.19.0";
+var VERSION = "0.20.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -267396,7 +267508,7 @@ server.registerTool(
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
   async () => {
-    const cloudStorage = join15(homedir4(), "Library", "CloudStorage");
+    const cloudStorage = join16(homedir4(), "Library", "CloudStorage");
     return text({
       server: { name: "admin-assistant", version: VERSION },
       whatsNew: whatsNew(VERSION),
@@ -267413,7 +267525,7 @@ server.registerTool(
       canReadHome: canRead(homedir4()),
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
       config: readConfig(),
-      signatureSetUp: existsSync16(SIGNATURE_FILE),
+      signatureSetUp: existsSync17(SIGNATURE_FILE),
       letterPosting: isConfigured() ? "emailbrief.de set up" : { status: `emailbrief.de not set up (${CREDENTIALS_FILE})`, saveCredentialsCommand: setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
       bank: status(),
       githubCli: await githubCliStatus(),
@@ -267483,6 +267595,82 @@ server.registerTool(
     }
   }
 );
+var pdfPathArg = external_exports.string().describe("Absolute path of the PDF (a local file, e.g. from drive_download or mail_save_attachments).");
+server.registerTool(
+  "pdf_page_text",
+  {
+    title: "Text on a PDF page, with positions",
+    description: "List the text on one page of a PDF with its position in millimetres from the page's top-left corner (the same system as sign_pdf and pdf_fill_text): each piece has xMm (left), rightMm, topMm, bottomMm. Use it to find labels like 'Ort, Datum' or 'Unterschrift' without guessing: a form field usually sits on the same line, just above its label. Also returns a picture of the page. Reads only; changes nothing. Needs macOS.",
+    inputSchema: { inputPath: pdfPathArg, page: external_exports.number().int().min(1).describe("1-based page number.") },
+    annotations: { readOnlyHint: true, openWorldHint: false }
+  },
+  async ({ inputPath, page }) => {
+    try {
+      const result = pageText(inputPath, page);
+      const content = [{ type: "text", text: JSON.stringify(result, null, 1) }];
+      try {
+        content.push({ type: "image", data: (await pagePng(inputPath, page)).toString("base64"), mimeType: "image/png" });
+      } catch {
+      }
+      return { content };
+    } catch (err2) {
+      return { ...text(`Error: ${err2.message}`), isError: true };
+    }
+  }
+);
+server.registerTool(
+  "pdf_page_image",
+  {
+    title: "Picture of a PDF page",
+    description: "Render one page of a PDF as a picture to look at (e.g. to check a filled-in or signed form). Reads only; changes nothing. Needs macOS.",
+    inputSchema: { inputPath: pdfPathArg, page: external_exports.number().int().min(1).describe("1-based page number.") },
+    annotations: { readOnlyHint: true, openWorldHint: false }
+  },
+  async ({ inputPath, page }) => {
+    try {
+      return { content: [{ type: "image", data: (await pagePng(inputPath, page)).toString("base64"), mimeType: "image/png" }] };
+    } catch (err2) {
+      return { ...text(`Error: ${err2.message}`), isError: true };
+    }
+  }
+);
+server.registerTool(
+  "pdf_fill_text",
+  {
+    title: "Write text into a PDF form",
+    description: "Write one or more lines of text onto a page of a PDF at given positions (for form fields such as 'Ort, Datum', name in print, customer number) and save a NEW copy ('<name>-filled.pdf' next to the original); the original is never changed and nothing is sent. Position in millimetres from the page's top-left corner, like sign_pdf: xMm is the text's left edge, yMm its baseline (the line the letters sit on, so a little above the printed field line or label). Find the positions with pdf_page_text first. Font: Helvetica; umlauts, \xDF and \u20AC work, other characters give an error. Returns a picture of the page: look at it, and show the user the filled form before it goes anywhere. A filled form is a statement in the user's name, so only write what the user or the documents gave you. Filling and sign_pdf work in either order (fill, then sign the '-filled' copy, then look at the page again).",
+    inputSchema: {
+      inputPath: pdfPathArg,
+      outputPath: external_exports.string().optional().describe("Absolute path for the filled copy. Default: '<name>-filled.pdf' next to the original."),
+      page: external_exports.number().int().min(1).optional().describe("1-based page number. Default: last page."),
+      entries: external_exports.array(external_exports.object({
+        text: external_exports.string().describe("One line of text."),
+        xMm: external_exports.number().min(0).describe("Left edge in mm from the page's left edge."),
+        yMm: external_exports.number().min(0).describe("Baseline in mm from the page's top edge."),
+        size: external_exports.number().min(4).max(40).optional().describe("Font size in pt. Default 10.")
+      })).min(1).max(40),
+      reason: external_exports.string().describe("What is being filled in and why, in a few words, e.g. 'Heimstaden Zustimmung: Ort, Datum'. Written to the action log.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
+  },
+  async ({ reason, ...req }) => {
+    try {
+      const result = await fillText(req);
+      logAction({ action: "pdf_fill_text", reason, input: req.inputPath, output: result.outputPath, page: result.page, entries: result.written.length });
+      const content = [
+        { type: "text", text: JSON.stringify({ status: "filled copy saved", ...result, next: "Look at the picture; correct the position if needed (write again from the original) and show the user before the document goes anywhere." }, null, 2) }
+      ];
+      try {
+        content.push({ type: "image", data: (await pagePng(result.outputPath, result.page)).toString("base64"), mimeType: "image/png" });
+      } catch {
+      }
+      return { content };
+    } catch (err2) {
+      logAction({ action: "pdf_fill_text_failed", reason, input: req.inputPath, error: err2.message });
+      return { ...text(`Filling failed: ${err2.message}`), isError: true };
+    }
+  }
+);
 var letterPath = external_exports.string().describe(
   "The letter's source (.md) or PDF: absolute, or relative to the assistant folder, e.g. 'Entities/Anna Muster/Matters/AOK/Letters/2026-12-19 Widerspruch Beitragsbescheid.md'."
 );
@@ -267518,7 +267706,7 @@ server.registerTool(
 );
 var PREVIEW_VALID_MS = 6 * 60 * 60 * 1e3;
 var previewSteps = /* @__PURE__ */ new Map();
-var pdfHash = (file2) => createHash4("sha256").update(readFileSync15(file2)).digest("hex");
+var pdfHash = (file2) => createHash4("sha256").update(readFileSync16(file2)).digest("hex");
 function noteStep(file2, step) {
   const h = pdfHash(file2);
   previewSteps.set(h, { ...previewSteps.get(h), [step]: Date.now() });
@@ -267581,7 +267769,7 @@ server.registerTool(
           note: "Do these for this exact PDF, show the results to the user, get their yes, then post. If the PDF changed since, start again at letter_check."
         };
     }
-    const pdf = readFileSync15(check2.pdf);
+    const pdf = readFileSync16(check2.pdf);
     const filename = jobFilename(check2.pdf);
     const pre = await precheck(pdf, filename);
     const problems = precheckProblems(pre, check2.pages ?? 0);

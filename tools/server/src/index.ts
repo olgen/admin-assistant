@@ -16,6 +16,7 @@ import { localDrive, localDriveProblem } from "./local.ts";
 import { homedir, hostname, platform, release, userInfo } from "node:os";
 import { join } from "node:path";
 import { signPdf } from "./signing.ts";
+import { fillText, pageText, pagePng } from "./pdf-fill.ts";
 import { setUpSignature, prepareSignaturePage, DEFAULT_INK } from "./signature-setup.ts";
 import { googleStatus, oauthClient, setElicitHandler } from "./google.ts";
 import { lastSignIn, startSignIn } from "./login.ts";
@@ -196,6 +197,91 @@ server.registerTool(
     } catch (err) {
       logAction({ action: "sign_pdf_failed", reason, input: req.inputPath, error: (err as Error).message });
       return { ...text(`Signing failed: ${(err as Error).message}`), isError: true };
+    }
+  },
+);
+
+const pdfPathArg = z.string().describe("Absolute path of the PDF (a local file, e.g. from drive_download or mail_save_attachments).");
+
+server.registerTool(
+  "pdf_page_text",
+  {
+    title: "Text on a PDF page, with positions",
+    description:
+      "List the text on one page of a PDF with its position in millimetres from the page's top-left corner (the same system as sign_pdf and pdf_fill_text): " +
+      "each piece has xMm (left), rightMm, topMm, bottomMm. Use it to find labels like 'Ort, Datum' or 'Unterschrift' without guessing: a form field usually sits on the same line, just above its label. " +
+      "Also returns a picture of the page. Reads only; changes nothing. Needs macOS.",
+    inputSchema: { inputPath: pdfPathArg, page: z.number().int().min(1).describe("1-based page number.") },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async ({ inputPath, page }) => {
+    try {
+      const result = pageText(inputPath, page);
+      const content: ({ type: "text"; text: string } | { type: "image"; data: string; mimeType: string })[] = [{ type: "text", text: JSON.stringify(result, null, 1) }];
+      try { content.push({ type: "image", data: (await pagePng(inputPath, page)).toString("base64"), mimeType: "image/png" }); } catch { /* picture is optional */ }
+      return { content };
+    } catch (err) {
+      return { ...text(`Error: ${(err as Error).message}`), isError: true };
+    }
+  },
+);
+
+server.registerTool(
+  "pdf_page_image",
+  {
+    title: "Picture of a PDF page",
+    description: "Render one page of a PDF as a picture to look at (e.g. to check a filled-in or signed form). Reads only; changes nothing. Needs macOS.",
+    inputSchema: { inputPath: pdfPathArg, page: z.number().int().min(1).describe("1-based page number.") },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async ({ inputPath, page }) => {
+    try {
+      return { content: [{ type: "image" as const, data: (await pagePng(inputPath, page)).toString("base64"), mimeType: "image/png" }] };
+    } catch (err) {
+      return { ...text(`Error: ${(err as Error).message}`), isError: true };
+    }
+  },
+);
+
+server.registerTool(
+  "pdf_fill_text",
+  {
+    title: "Write text into a PDF form",
+    description:
+      "Write one or more lines of text onto a page of a PDF at given positions (for form fields such as 'Ort, Datum', name in print, customer number) and save a NEW copy ('<name>-filled.pdf' next to the original); the original is never changed and nothing is sent. " +
+      "Position in millimetres from the page's top-left corner, like sign_pdf: xMm is the text's left edge, yMm its baseline (the line the letters sit on, so a little above the printed field line or label). " +
+      "Find the positions with pdf_page_text first. Font: Helvetica; umlauts, ß and € work, other characters give an error. " +
+      "Returns a picture of the page: look at it, and show the user the filled form before it goes anywhere. A filled form is a statement in the user's name, so only write what the user or the documents gave you. " +
+      "Filling and sign_pdf work in either order (fill, then sign the '-filled' copy, then look at the page again).",
+    inputSchema: {
+      inputPath: pdfPathArg,
+      outputPath: z.string().optional().describe("Absolute path for the filled copy. Default: '<name>-filled.pdf' next to the original."),
+      page: z.number().int().min(1).optional().describe("1-based page number. Default: last page."),
+      entries: z
+        .array(z.object({
+          text: z.string().describe("One line of text."),
+          xMm: z.number().min(0).describe("Left edge in mm from the page's left edge."),
+          yMm: z.number().min(0).describe("Baseline in mm from the page's top edge."),
+          size: z.number().min(4).max(40).optional().describe("Font size in pt. Default 10."),
+        }))
+        .min(1)
+        .max(40),
+      reason: z.string().describe("What is being filled in and why, in a few words, e.g. 'Heimstaden Zustimmung: Ort, Datum'. Written to the action log."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  },
+  async ({ reason, ...req }) => {
+    try {
+      const result = await fillText(req);
+      logAction({ action: "pdf_fill_text", reason, input: req.inputPath, output: result.outputPath, page: result.page, entries: result.written.length });
+      const content: ({ type: "text"; text: string } | { type: "image"; data: string; mimeType: string })[] = [
+        { type: "text", text: JSON.stringify({ status: "filled copy saved", ...result, next: "Look at the picture; correct the position if needed (write again from the original) and show the user before the document goes anywhere." }, null, 2) },
+      ];
+      try { content.push({ type: "image", data: (await pagePng(result.outputPath, result.page)).toString("base64"), mimeType: "image/png" }); } catch { /* picture is optional */ }
+      return { content };
+    } catch (err) {
+      logAction({ action: "pdf_fill_text_failed", reason, input: req.inputPath, error: (err as Error).message });
+      return { ...text(`Filling failed: ${(err as Error).message}`), isError: true };
     }
   },
 );
