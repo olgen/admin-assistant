@@ -4,6 +4,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.23.0 (2026-12-23)
+
+- New: the assistant can help with doctor's appointments on Doctolib, in the browser with your own sign-in. It searches practices for a suitable time, goes through the booking steps to spot private fees before you commit, and books or messages a practice only after your OK. It knows that a second appointment at a new practice may be refused, so it helps you pick the right one first.
+
 ## 0.22.0 (2026-12-23)
 
 - New: a topic can have a deadline besides its next date, for example the last day to cancel a contract or to answer a court. The overview sorts by whichever comes first, and the brief lists deadlines in the next two weeks as urgent. Older topics get one when the assistant next works on them.
