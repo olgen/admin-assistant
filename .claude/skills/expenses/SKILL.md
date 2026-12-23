@@ -29,7 +29,7 @@ Yes: a document that charges for goods or services bought (invoice, Rechnung, re
 1. The billed-to name or address on the document decides. The mail account or card is only a hint.
 2. Vendor rules: `Entities/<Company>/profile.md` has a section `## Expenses` with lines `- <Vendor>: billed to this company`. Read the profiles of all companies; a vendor listed in one is billed there.
 3. Clear (one company named or a vendor rule matches): file without asking.
-4. Unclear or two companies plausible: ask the user once, with your suggestion. When they answer, hand the entity session a line for its `profile.md` `## Expenses` ("<Vendor>: billed to this company") so it's never asked again.
+4. Unclear or two companies plausible: ask the user once, with your suggestion. When they answer, add a line to that company's `profile.md` under `## Expenses` ("<Vendor>: billed to this company") so it's never asked again.
 
 ## Reading
 
@@ -50,8 +50,8 @@ Use the `scan-reader` worker (Haiku). For an expense it fills `expense: yes` and
 | Date | Vendor | Invoice no. | Amount | Currency | VAT (as printed) | File | Source | Status |
 ```
 
-`Source` is `scan` or `mail <account>`. `Status` is `unpaid` / `paid` / `unknown` (from `bill_status` only if asked; otherwise `unknown`). Read the file right before writing it back (`notes_write` replaces the whole file). Only one session writes an index at a time: the inbox session filing the document, or the entity session if it is running. `to-check.md` is a list: `- <date> | <vendor> | <amount> | <source/thread id> | <what is unclear>`.
+`Source` is `scan` or `mail <account>`. `Status` is `unpaid` / `paid` / `unknown` (from `bill_status` only if asked; otherwise `unknown`). Read the file right before writing it back (`notes_write` replaces the whole file). This table is kept by hand; it is not the generated overview. `to-check.md` is a list: `- <date> | <vendor> | <amount> | <source/thread id> | <what is unclear>`.
 
 ## Report
 
-Say per run: how many filed into which company and year (vendor, amount, currency), duplicates, what is in `to-check.md`, questions about the company. Unpaid invoices are only mentioned; paying stays in the `admin-assistant` skill (the user decides). Never delete, archive or reply to the mail.
+Say per run: how many filed into which company and year (vendor, amount, currency), duplicates, what is in `to-check.md`, questions about the company. An invoice the user still has to pay (not collected or paid by card) also goes into a matter so it shows up as open: `matter_update` on `Entities/<Company>/Matters/<Vendor>` with `amount`, `payment: unpaid`, `due`, `next_action`, `turn: user` and a `log` line. A question only the user can answer goes into that matter's `question`. Paying stays in the `admin-assistant` skill (the user decides). Never delete, archive or reply to the mail.

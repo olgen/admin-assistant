@@ -9,7 +9,8 @@ A personal admin assistant for Claude (on a Mac; **Claude Code is the supported 
 | Area | Tools |
 |---|---|
 | Setup | `assistant_diagnostics`, `google_sign_in`, `google_accounts` (several Google accounts; the main one holds Drive and notes), `assistant_setup` (creates "Admin Assistant" in your Drive, finds your scan folder) |
-| Memory | `notes_list`, `notes_read`, `notes_write`: markdown notes in Drive, sorted by entity (a person or company) and matter (`Entities/<Entity>/Matters/AOK/notes.md`) |
+| Memory | `notes_list`, `notes_read`, `notes_write`: markdown notes in Drive, sorted by entity (a person or company) and matter (`Entities/<Entity>/Matters/AOK/notes.md`, history in `log.md` next to it) |
+| What's open | `matters_overview` (open matters by date, your pending decisions, bills to pay), `matter_update` (changes what is open and adds to the history), `matter_close` (only with proof: bank, document or your word), `notes_migration_plan` and `notes_migrate` (convert older notes) |
 | Mail (all signed-in accounts) | `mail_search`, `mail_read_thread`, `mail_save_attachments`, `mail_create_draft`, `send_mail_draft` (asks first) |
 | Mail cleanup | `mail_senders`, `mail_cleanup_preview`, `mail_cleanup_apply` (archive, label, mark read in bulk by Gmail query; asks first; undoable; never deletes), `mail_unsubscribe_options`, `mail_unsubscribe` (asks first), `mail_filters`, `mail_filter_create` (asks first) |
 | Scans and files | `scans_list`, `drive_read_text`, `drive_download`, `drive_file` (rename, move into an entity's matter), `drive_upload` |
@@ -17,7 +18,11 @@ A personal admin assistant for Claude (on a Mac; **Claude Code is the supported 
 | Letters | `letter_render` (Markdown → DIN 5008 PDF for a window envelope), `letter_check` (format checks and a preview), `post_letter` (prints and posts through emailbrief.de; asks first), `letter_status` |
 | Bank and bills | `bank_sign_in`, `bank_accounts`, `bank_transactions` (read-only, through Enable Banking), `bank_export` (keeps a searchable CSV history of your transactions in Drive, in total and per month), `bill_status` (is a bill paid?), `payment_prepare` (a GiroCode to scan and confirm in your banking app; never pays itself), `payment_check` (finds the transfer once you paid and marks the bill paid) |
 
-The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per entity and matter. `letters` covers writing, signing and posting letters. `setup-check` walks through the setup.
+The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per entity and matter. `brief` answers "what's open?". `letters` covers writing, signing and posting letters. `setup-check` walks through the setup.
+
+## How you use it
+
+You talk to **one session**. Ask "what's open?" for a short brief: what is urgent, what to pay, numbered decisions you can answer in one line ("1 yes, 2 later"), and what others still owe you. It reads this from the notes in your Drive, so you can start a new session at any time without losing anything. A bigger topic may get its own work session, which is archived when the topic is done. A yes in the brief never sends, signs or posts anything by itself.
 
 **Posting letters** uses [emailbrief.de](https://www.emailbrief.de) (print and post through Deutsche Post, paid per letter). Ask the assistant to set it up (the `letters` skill walks through the sign-up); you save the username and API key with one Terminal command (`emailbrief-setup.sh`, shipped in the plugin) that writes `~/.admin-assistant/emailbrief.json`, readable only by you. Letters are rendered with pdfmake and its Roboto font (Apache-2.0); the layout follows the one Kindergeld.Plus posts through emailbrief.de.
 
@@ -51,7 +56,7 @@ Google asks for your confirmation on some actions (for example trashing a file).
                             the GitHub marketplace: one plugin, in plugin/
 plugin/                     the built plugin (npm run build:plugin); committed, installed by users
 .mcp.json                   starts the tool server (from source) in sessions opened in this folder
-.claude/skills/             how the assistant works: admin-assistant, letters, scan-inbox, setup-check
+.claude/skills/             how the assistant works: admin-assistant, brief, mail-inbox, scan-inbox, letters, setup-check, …
 .claude/agents/             workers on smaller models: scan-reader (Haiku)
 .claude/hooks/, .claude/settings.json
                             approval for send/sign/post/calendar, guard for the signature image
@@ -61,7 +66,7 @@ tools/build-plugin.mjs      builds plugin/: bundled server, skills, workers, hoo
 tools/plugin-files/         plugin-only files: .mcp.json, hooks.json, server start script
 tools/extract-signature.py  turns a signed blank PDF into the signature image
 tools/usage-report.mjs      token use of a session, per model and worker
-docs/                       using your own Google OAuth app
+docs/                       design notes; using your own Google OAuth app
 CHANGELOG.md                what changed in each version (shipped in the plugin)
 ```
 

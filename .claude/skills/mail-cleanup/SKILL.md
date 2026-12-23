@@ -15,7 +15,7 @@ Goal: a quiet inbox that holds only what needs the user's attention, without eve
 
 - `mail_senders` (account, default query `in:inbox`; use `sample` 300–500 for more) groups the newest mail by sender or mailing list: counts, unread, starred, example subjects, and whether the sender offers an unsubscribe. For exact counts use `mail_cleanup_preview`, e.g. with `in:inbox category:promotions older_than:1y`.
 - `mail_filters` shows the existing filters and labels. **Read them before proposing anything**: don't duplicate a rule, and point out filters that already send mail to the Trash.
-- Report in a short table: the biggest senders, what kind of mail they are, your suggestion per group (archive, unsubscribe, filter, keep). Anything that could be paperwork (authorities, insurers, banks, landlords, invoices, anything about money or deadlines) is **never** suggested for bulk archiving: those belong to the `mail-inbox` routing.
+- Report in a short table: the biggest senders, what kind of mail they are, your suggestion per group (archive, unsubscribe, filter, keep). Anything that could be paperwork (authorities, insurers, banks, landlords, invoices, anything about money or deadlines) is **never** suggested for bulk archiving: those go through the `mail-inbox` skill, which records them in their matter.
 
 ## 2. Bulk archive or label
 
