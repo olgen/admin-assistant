@@ -58,7 +58,7 @@ Bitte bestätigen Sie mir den Eingang.
 
 ## Flow
 
-1. **Write.** Read the entity's `profile.md` and the matter's `notes.md`. Draft the text and show it to the user in the conversation (recipient, subject, text, attachments). Change it until they're happy.
+1. **Write.** Read the entity's `profile.md` and the matter's `notes.md` and `log.md`. Draft the text and show it to the user in the conversation (recipient, subject, text, attachments). Change it until they're happy.
 2. **Render.** `letter_render` with `path` and `content` (the full source). It writes the `.md` and the `.pdf`. If it reports errors, fix the source and render again.
 3. **Check.** `letter_check` with the path. Show the user the preview picture and mention every warning in plain words. Fix and render again if needed.
 4. **Sign** (only if the user wants it signed, and only after their yes). `sign_pdf` with `inputPath` = the PDF, and `page`, `xMm`, `lineYMm`, `widthMm` from `letter_render`'s `signature` (the width is sized so the signature fits between closing and name; use it as given). Before signing any document that is not one of our own rendered letters (a form, a reply slip, a consent), look at the whole page for fields that must be filled too (Ort/Datum, name in print, date, checkboxes, customer number); fill them with `pdf_fill_text` (see the `admin-assistant` skill), or tell the user which ones stay empty, before and after signing. Then `letter_check` the path again (it checks the signed copy) and look at the preview. If the text changes later, render and sign again.
@@ -69,7 +69,7 @@ Bitte bestätigen Sie mir den Eingang.
    d. `post_letter` with `simulate: false`. It posts the signed copy. Black and white unless the user asks for colour. The tool refuses a real post unless this exact PDF passed `letter_check` and a simulation in this session; if the PDF changes (render, sign again), start again at a.
    - If emailbrief.de isn't set up (the tool says so), stop and follow "Setting up emailbrief.de" below. Never ask for the key in the chat and never write it anywhere. Offer the PDF for printing and posting themselves instead.
 6. **Follow up.** `letter_status` with the path: a few minutes after posting it should say "accepted", after about a working day "handed to Deutsche Post". Tell the user the expected delivery date if there is one. On an error, tell the user; don't post again without their yes (`postAgain: true`).
-7. **Notes.** Add a dated line to the matter's History ("2026-12-19 Widerspruch gegen Beitragsbescheid per Post (emailbrief.de) verschickt, Letters/2026-12-19 Widerspruch Beitragsbescheid.pdf") and any deadline or expected answer to Status.
+7. **Record.** `matter_update`: a `log` line ("Widerspruch gegen Beitragsbescheid per Post (emailbrief.de) verschickt, Letters/2026-12-19 Widerspruch Beitragsbescheid.pdf"), `matter_status: waiting`, `turn: other`, `due` = when to follow up, `next_action`, and remove `question`. If a draft is left waiting for the user's yes, put that into `question` instead.
 
 ## Setting up emailbrief.de
 

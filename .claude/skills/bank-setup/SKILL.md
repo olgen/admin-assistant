@@ -29,6 +29,7 @@ Give the user one step at a time and wait for "done".
 
 ## Afterwards
 
+- Record the account in its matter (`Entities/<Entity>/Matters/<Bank>`): account facts in the note, and with `matter_update` a log line, a `title`, `matter_status: open`, `next_action: Renew the bank consent`, `turn: user`, `due` = the day the consent ends.
 - The bank's consent lasts up to 180 days (`daysLeft`). When it runs out, tools say so; renew with step 5 (the same call).
 - Transactions are cached on this Mac for 6 hours, because banks allow only a few reads a day without the user. Pass `refresh: true` only right after a payment.
 - To disconnect: the user removes the application or its linked accounts in Enable Banking's control panel, or revokes the access in the bank's app. Then delete `~/.admin-assistant/bank/` with the user's yes.
