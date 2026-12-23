@@ -4,6 +4,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.20.0 (2026-12-23)
+
+- New: the assistant can fill in PDF forms. It finds where the printed labels are on a page (for example "Ort, Datum" or "Unterschrift"), writes your text there (place and date, name, customer number) into a new copy, and shows you the page to check. Your original is never changed and nothing is sent. Umlauts and ß work; characters the font cannot write are reported instead of dropped.
+- New: before signing, the assistant now always looks at the whole page for fields that need filling too (place and date, name in print, checkboxes, customer number), and either fills them or tells you which ones stay empty.
+
 ## 0.17.1 (2026-12-22)
 
 - Fixed: the bank history could miss transactions. When two payments looked identical (two tram tickets on one day) or a refund came back under its payment's reference, only one of them was saved. Now every transaction is kept. If you built a history with 0.17.0, ask "update my bank history" once with the start date you want, so the missing ones are added.

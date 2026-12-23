@@ -12,7 +12,7 @@ A personal admin assistant for Claude (on a Mac; **Claude Code is the supported 
 | Memory | `notes_list`, `notes_read`, `notes_write`: markdown notes in Drive, sorted by entity (a person or company) and matter (`Entities/<Entity>/Matters/AOK/notes.md`) |
 | Mail (all signed-in accounts) | `mail_search`, `mail_read_thread`, `mail_save_attachments`, `mail_create_draft`, `send_mail_draft` (asks first) |
 | Scans and files | `scans_list`, `drive_read_text`, `drive_download`, `drive_file` (rename, move into an entity's matter), `drive_upload` |
-| Signing | `sign_pdf` (asks first; the signature image is only reachable through this tool) |
+| Signing and forms | `sign_pdf` (asks first; the signature image is only reachable through this tool), `pdf_page_text` (text on a page with positions in mm, e.g. to find "Ort, Datum"), `pdf_fill_text` (writes text into a form at a position, into a new copy), `pdf_page_image` (a picture of a page to check the result) |
 | Letters | `letter_render` (Markdown → DIN 5008 PDF for a window envelope), `letter_check` (format checks and a preview), `post_letter` (prints and posts through emailbrief.de; asks first), `letter_status` |
 | Bank and bills | `bank_sign_in`, `bank_accounts`, `bank_transactions` (read-only, through Enable Banking), `bank_export` (keeps a searchable CSV history of your transactions in Drive, in total and per month), `bill_status` (is a bill paid?), `payment_prepare` (a GiroCode to scan and confirm in your banking app; never pays itself), `payment_check` (finds the transfer once you paid and marks the bill paid) |
 
