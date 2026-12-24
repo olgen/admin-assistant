@@ -24,6 +24,8 @@ type: <one of: notice, invoice, reminder, request, confirmation, contract, infor
 references: <customer/insurance/case/invoice numbers as "label: value", comma-separated; "none">
 amounts: <money amounts with what they are for; "none">
 deadline: <YYYY-MM-DD and what must happen by then; "none">
+quotes: <the exact words from the text that each reference, amount and deadline above was taken from, one per line as `  - "…"`, each at most one line; "none">
+parties: <other organisations or people the letter gives a role: who it collects for, landlord, lawyer, tax advisor, bank, who took over a contract; one per line as `  - <name>: <role>, "<exact words>"`; "none">
 action: <what the user is asked to do, one sentence; "none">
 summary: <two sentences, in English>
 file name: <YYYY-MM-DD Sender Subject.pdf, using the letter's date, sender short name and a 2-5 word subject in the letter's language>
@@ -35,6 +37,8 @@ matches organisation: <yes / no / mentions only> (only if an organisation was gi
 ```
 
 Rules:
+- `quotes` and the words under `parties` are copied letter by letter from the text you read, never reworded, translated or corrected. They are checked against the document. If you can't quote a value, it isn't in the letter: leave the value out.
+- Report only what the letter says. If something is missing or unclear, write "unknown" or "(unclear)"; don't fill the gap with what would be likely.
 - Copy numbers, dates and amounts exactly as printed. If you are not sure, write the value followed by "(unclear)". Never invent a value.
 - If a scan contains several letters, give the date, sender and subject of the main one, set `letters` accordingly, and list the others in the summary.
 - Insurance numbers, IBANs and similar are reported only under `references`, and only those printed in the letter.

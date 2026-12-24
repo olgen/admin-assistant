@@ -11,6 +11,7 @@ One short overview built from the files, in the user's language, never from memo
 
 1. Read `brief-state.md` (`notes_read`; may not exist): when the last brief was and which numbers it used. Then `matters_overview` with `writeIndex: true` and `changedSince` = the date of the last brief.
 2. Bills: if a bank account is connected, check each entry in `toPay` with `bill_status`. Only `paid` counts: then close the matter with the transaction (`matter_close`), or set `payment: paid` if more is open. For `ambiguous` or `possible`, say it may already be paid.
+3. `graph_gaps`: only `relation to confirm` matters here. Without the synced folder, skip it.
 
 ## 2. Show
 
@@ -18,7 +19,7 @@ Only the sections that have something, in this order. One line per item: entity 
 
 1. **Urgent:** overdue or due within 3 days, or a `deadline` within 14 days (name what runs out). A waiting matter past its date: "time to follow up".
 2. **To pay:** every unpaid bill in one list with the total. Offer once to prepare the payment codes.
-3. **Your decisions:** each `question` (with its `deadline` date, if it has one), numbered 1, 2, 3 in the overview's order, each understandable on its own, with your suggestion where you have one. End with how to answer: "1 yes, 2 later, 3 no".
+3. **Your decisions:** each `question` (with its `deadline` date, if it has one), numbered 1, 2, 3 in the overview's order, each understandable on its own, with your suggestion where you have one. After them, at most three relations to confirm, as plain questions ("Is Inkasso Nord collecting for Stadtstrom?"). End with how to answer: "1 yes, 2 later, 3 no".
 4. **Waiting on others:** who, and when you follow up.
 5. **New since last time:** documents filed and things that happened since the last brief (the new `log.md` lines of the matters in `changed`). Leave it out on the first brief.
 
@@ -56,6 +57,7 @@ Map the numbers to the list the user saw (in this conversation, else `brief-stat
 For each answer, **write it into the files first** (`matter_update`): a log line with what the user said, `question` removed (or replaced by the next one), and `next_action`, `turn`, `due` as they now are.
 
 - **yes / no:** record it and do the next step, or start a work session if it takes several (see `admin-assistant`). Message an existing work session.
+- **A relation:** `matter_update` with `relations` and `answer` (`path` is the note named in the finding). A no is kept, so it isn't asked again.
 - **later:** leave it as it is; it comes back next time. A date ("after the 10th") goes into the log and the question, not over a real deadline.
 - **"paid", "done":** check the bank or the document; without proof, close on the user's word (`matter_close`, `user`).
 - **Unclear:** a "yes" to an either/or question, a number that isn't on the list, a bare "yes" with several questions, an answer that contradicts the files, or a question that changed since the brief. Carry out the clear ones, then ask once about the rest, naming them by matter rather than number. What isn't answered stays open.

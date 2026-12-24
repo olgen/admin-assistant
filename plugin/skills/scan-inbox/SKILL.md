@@ -26,6 +26,7 @@ Take the newest scan not yet processed or skipped. Start the `scan-reader` worke
 ## 2. Identify entity and matter
 
 - **Entity:** whose paperwork it is. The content decides, not only the name on the envelope: AOK writing to Eugen about Thunder Labs' employer contributions belongs to Thunder Labs.
+- **Look up the numbers first:** `graph_search` with a customer, contract, case or meter number from the record. A number that already stands in a matter's note is a stronger hint than the sender's name; if number and name point to different matters, ask.
 - **Matter:** usually the sending organisation (`AOK`, `Heimstaden`, `Finanzamt`), or the topic for a company (`Liquidation`). Reuse an existing folder's exact name.
 - **Invoice or receipt** (the record says `expense: yes`, entity is a company): follow the `expenses` skill instead of the matter folder: it files into the company's `Expenses/<year>` folder and index. A person's private bills and non-purchase documents stay matters.
 - **Clear** (entity obvious, matter exists or a new matter folder is the obvious choice): go on without asking.
@@ -49,9 +50,11 @@ For each entity/matter you just filed into, look for more of its scans in the in
 ## 5. Record in the matter
 
 For each matter that received documents, read its note first, then from the scan-reader records:
-- `matter_update`: a `log` line per document (date, sender, subject, file; "contains N letters" if so) and the fields as they now are: `next_action`, `turn`, `due`, `deadline`, `amount`, `payment`, `checked`, and the status (`info` if nothing is to be done). A new matter gets `title`, `matter_status` and `description`.
+- `matter_update`, one call per document: `documents` with its file name and the `quotes` from the record (they are checked, and the document is linked in the log), a `log` line (date, sender, subject; "contains N letters" if so) and the fields as they now are: `next_action`, `turn`, `due`, `deadline`, `amount`, `payment`, `checked`, and the status (`info` if nothing is to be done). A new matter gets `title`, `matter_status` and `description`.
 - A more urgent item already open stays in the fields; add the new one to the task list in the note.
 - Anything the user must decide goes into `question`. If the record isn't enough to tell, read the letter before writing.
+- `relations`: what the record names under `parties`, and the sender as `COUNTERPARTY` if the matter has none yet, with the quote. Don't repeat what the note already has, and don't derive relations the letter doesn't state.
+- If it refuses a quote, read that letter yourself (`drive_read_text`) and correct the value; never just drop the quote. A warning about the amount means the same: check it.
 - Contact and reference numbers go into the note's body, identifiers of the entity into its `profile.md`.
 
 A matter whose note is not converted yet can't be updated: say what arrived and offer `migrate-notes`. If a work session exists for the matter, message it after recording.

@@ -4,6 +4,8 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.25.0 (2026-12-24)
+
 - New: the assistant can see how your topics hang together, across you and your companies. Ask "what do we have to do with X?" or "where does this customer number appear?", and it finds related topics, companies and people, for example two topics that share the same meter number.
 - New: the assistant can find a letter by what is written in it, also after it was filed, for example "which letter mentions the price increase?". For this it keeps the text of your documents in a file on your Mac that only your user account can read (`~/.admin-assistant/text`; you can delete it at any time). New documents in the assistant folder are added in the background while you use Claude Code, a few at a time; to get all older ones at once, ask "update the document index" until nothing is left. Nothing outside the assistant folder is read.
 - New: when a letter is filed, the topic's history now links to it, so you can open it from there. Numbers, amounts and dates taken from a letter are checked against its text before they are written down, and in Claude Code the assistant is reminded if it filed a letter without noting it.
