@@ -66,15 +66,19 @@ function demoFiles(letters, reply) {
   return files;
 }
 
-/** The topic folders of the demo, as a file window shows them. */
-function folderIcons(files, icon) {
-  const groups = {};
+/** The folders of the demo as a tree: person or company, topics, files. */
+function folderTree(files, icon) {
+  const tree = {};
   for (const p of files.keys()) {
-    const m = /^Entities\/([^/]+)\/(?:Matters\/([^/]+)|(Expenses\/\d+))\//.exec(p);
-    if (m) (groups[m[1]] ??= {})[m[2] ?? m[3].replace("/", " ")] = (groups[m[1]]?.[m[2] ?? m[3].replace("/", " ")] ?? 0) + 1;
+    const m = /^Entities\/([^/]+)\/(?:Matters\/)?(.+\/.+)$/.exec(p);
+    if (m) [m[1], ...m[2].split("/")].reduce((at, part, i, all) => (at[part] ??= i === all.length - 1 ? null : {}), tree);
   }
-  return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b, "de")).map(([who, all]) => `<h4>${esc(who)}</h4><ul>${Object.entries(all).sort(([a], [b]) => a.localeCompare(b, "de"))
-    .map(([name, n]) => `<li>${icon("folder")}<b>${esc(name)}</b><span>${n} ${n === 1 ? "file" : "files"}</span></li>`).join("")}</ul>`).join("\n");
+  const count = (x) => Object.values(x).reduce((n, y) => n + (y ? count(y) : 1), 0);
+  const OPEN = ["Anna Muster", "Kasse Nord", "Muster Ventures", "Expenses"];
+  const draw = (node) => `<ul>${Object.entries(node).sort(([a, x], [b, y]) => !x - !y || a.localeCompare(b, "de")).map(([name, x]) => x
+    ? `<li><details${OPEN.includes(name) ? " open" : ""}><summary>${icon("folder")}<b>${esc(name)}</b><span>${count(x)} ${count(x) === 1 ? "file" : "files"}</span></summary>${draw(x)}</details></li>`
+    : `<li class="leaf">${icon(extname(name).slice(1))}<span>${esc(name)}</span></li>`).join("")}</ul>`;
+  return draw(tree);
 }
 
 function folder(files, open, icon) {
@@ -91,6 +95,30 @@ function folder(files, open, icon) {
     pane: files.get(open),
     templates: [...files].map(([p, html]) => `<template data-file="${esc(p)}">${html}</template>`).join("\n"),
   };
+}
+
+// ---- The red pill: the real thing, from the source ----
+
+function noteSource(path) {
+  const [, head, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(read(SITE, "demo/Admin Assistant", path));
+  const yaml = esc(head).replace(/^(\s*-?\s*\{?)?([\w-]+)(:)/gm, "$1<b>$2</b>$3");
+  return `<pre class="fields">---\n${yaml}\n---\n${esc(body.trim()).replace(/^(#+ .*)$/gm, "<strong>$1</strong>")}</pre>`;
+}
+
+function schema() {
+  const graph = read(ROOT, "tools/graph/build.ts"), text = read(ROOT, "tools/server/src/text-store.ts");
+  const show = [[graph, "table nodes"], [graph, "table edges"], [graph, "table matters"], [graph, "table bills"], [graph, "view open_bills"], [text, "table if not exists texts"], [text, "virtual table if not exists text_search"]];
+  const sql = show.map(([src, what]) => {
+    const found = new RegExp(`^create ${what}\\b[\\s\\S]*?;`, "m").exec(src.replace(/ *-- .*$/gm, ""))?.[0];
+    if (!found) throw new Error(`The source has no "create ${what}" any more. Change schema() in site/build.mjs.`);
+    if (what.includes("view")) return found;
+    // One column per line; commas inside brackets stay.
+    const open = found.indexOf("("), inner = found.slice(open + 1, found.lastIndexOf(")"));
+    const parts = []; let depth = 0, part = "";
+    for (const c of inner.replace(/\s+/g, " ")) { depth += (c === "(") - (c === ")"); if (c === "," && !depth) { parts.push(part.trim()); part = ""; } else part += c; }
+    return `${found.slice(0, open).trim()} (\n${[...parts, part.trim()].map((p) => `  ${p}`).join(",\n")}\n);`;
+  }).join("\n\n");
+  return `<pre class="fields">${esc(sql).replace(/\b(create|virtual|table|view|if not exists|using|primary key|not null|references|unique|default|as|select|from|left join|on|where|in|order by|is null)\b/g, "<b>$1</b>")}</pre>`;
 }
 
 // ---- Changelog ----
@@ -114,6 +142,7 @@ export async function build() {
   const { letters, payment, reply } = await fresh("demo/letters.mjs");
   const { icon } = await fresh("src/film.mjs");
   const { NAME, REPO, SITE_URL, CONTACT_EMAIL, XMAS } = await fresh("config.mjs");
+  const { elves, tree: tannenbaum, poster } = await fresh("src/drawings.mjs");
   const { cases, period } = await fresh("cases.mjs");
   const start = "Entities/Anna Muster/Matters/Kasse Nord/notes.md";
   const files = demoFiles(letters, reply);
@@ -125,6 +154,13 @@ export async function build() {
     reference: payment.reference,
     period,
     xmas: XMAS ? ' class="xmas"' : "",
+    bank_first: XMAS ? "Ho-ho-hopefully that’s paid already" : "It checks the bank first",
+    show_folder: XMAS ? "A folder structure you’d even show Santa" : "A folder structure you’d even show your mother",
+    tannenbaum: XMAS ? `<section class="oh"><div><h2>O&nbsp;Tannenbaum, O&nbsp;Tannenbaum, how official are thy letters</h2><p class="intro">Decorated with unopened post. Under the tree: more post.</p></div>${tannenbaum()}</section>` : "",
+    call: `<section class="call">${XMAS ? poster() : '<img src="assets/logo.svg" width="180" height="180" alt="">'}<div><h2>${XMAS ? "Santa wants YOU to deal with your mail" : "Deal with your mail"}</h2><p class="intro">${XMAS ? "Get off the naughty list. " : ""}Deal with your paperwork today!</p><p class="actions"><a class="button" href="#install">Install it</a><a class="button quiet" href="${REPO}">See it on GitHub</a></p></div></section>`,
+    elves: elves(),
+    note_source: noteSource(start),
+    schema: schema(),
     merry: XMAS ? ' Merry&nbsp;Xmas! <span aria-hidden="true">🎄</span>' : "",
     cases: cases.map(([n, what]) => `<li><b>${esc(n)}</b> <span>${esc(what)}</span></li>`).join("\n"),
     version: JSON.parse(read(ROOT, "package.json")).version,
@@ -140,7 +176,7 @@ export async function build() {
     tools: readdirSync(join(ROOT, "tools/server/src")).reduce((n, f) => n + [...read(ROOT, "tools/server/src", f).matchAll(/\.registerTool\(/g)].length, 0),
     skills: readdirSync(join(ROOT, ".claude/skills")).length,
     tree, pane, templates,
-    folders: folderIcons(files, icon),
+    folders: folderTree(files, icon),
     icon_pdf: icon("pdf"),
     icon_md: icon("md"),
     news: news(),

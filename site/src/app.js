@@ -1,7 +1,7 @@
 const root = document.documentElement;
 const $ = (s) => document.querySelector(s);
 
-// ---- Theme: follows the system until you choose ----
+// ---- Theme: dark until you choose ----
 const video = $("video");
 function filmTheme() {
   const file = video.dataset[root.dataset.theme];
@@ -10,15 +10,9 @@ function filmTheme() {
   video.poster = file.replace(".mp4", ".webp");
   video.src = file;
 }
-const saved = () => { try { return localStorage.getItem("theme"); } catch { return null; } };
 $("#theme").addEventListener("click", () => {
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
   try { localStorage.setItem("theme", root.dataset.theme); } catch { /* private window: lasts for this visit */ }
-  filmTheme();
-});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-  if (saved()) return;
-  root.dataset.theme = e.matches ? "dark" : "light";
   filmTheme();
 });
 filmTheme();
@@ -67,4 +61,33 @@ $("#copy").addEventListener("click", async (e) => {
     e.target.textContent = "Press ⌘C";
   }
   setTimeout(() => (e.target.textContent = "Copy"), 2000);
+});
+
+// ---- The drawer with the two pills ----
+const drawer = $("#drawer");
+function show(view) {
+  drawer.dataset.view = view;
+  drawer.scrollTop = 0;
+  drawer.querySelector(`.${view === "ask" ? "choice" : view} h2`).focus({ preventScroll: true });
+}
+document.addEventListener("click", (e) => {
+  const pill = e.target.closest("[data-pill]");
+  if (pill) return show(pill.dataset.pill);
+  const opener = e.target.closest("[data-drawer]");
+  if (!opener) return;
+  e.preventDefault();
+  drawer.showModal();
+  if (!opener.dataset.drawer) return show("ask");
+  // A link to something behind the red pill goes straight there.
+  show("red");
+  const target = document.getElementById(opener.dataset.drawer);
+  target.scrollIntoView({ block: "start", behavior: "instant" });
+  target.querySelector("h3").focus({ preventScroll: true });
+});
+drawer.querySelector(".shut").addEventListener("click", () => drawer.close());
+// A click beside the drawer closes it.
+drawer.addEventListener("click", (e) => { if (e.target === drawer && e.clientY < drawer.getBoundingClientRect().top) drawer.close(); });
+drawer.querySelector(".rest").addEventListener("click", (e) => {
+  const resting = drawer.classList.toggle("resting");
+  e.target.textContent = resting ? "Back to work" : "Give them a break";
 });
