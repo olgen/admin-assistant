@@ -27,7 +27,9 @@ section { padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 72px) 0; max-width: 
 
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; padding-top: clamp(32px, 4vw, 56px); }
 .lead { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; color: var(--ink2); max-width: 34em; margin: 28px 0 32px; }
+.steps { list-style: none; margin: 0 0 34px; padding: 0; max-width: 34em; } .steps li { display: grid; grid-template-columns: 7.2em 1fr; gap: 14px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); } .steps a { font: 540 23px/1.3 var(--serif); color: var(--ink); text-decoration-color: var(--accent); } .steps span { color: var(--ink2); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.xmas { margin: 22px 0 0; font: 480 19px/1.4 var(--serif); }
 .button { display: inline-block; padding: 12px 22px; border-radius: 10px; background: var(--button); color: var(--on-accent); font-weight: 550; text-decoration: none; border: 1px solid var(--button); }
 .button:hover { filter: brightness(1.08); } .button.quiet { background: none; color: var(--ink); border-color: var(--line); } .button.quiet:hover { background: var(--sunk); filter: none; }
 .pile { margin-right: calc(-.6 * clamp(20px, 5vw, 72px)); } .pile figcaption { max-width: 44ch; margin: 6px 0 0 6%; }
@@ -54,6 +56,29 @@ section { padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 72px) 0; max-width: 
 .chat .it { font: 18px/1.5 var(--serif); margin: 6px 0 20px; } .chat .it p, .chat ol { margin: 0; color: var(--ink) !important; } .chat ol { padding-left: 1.3em; }
 .chat h4 { font: 600 15px/1.4 var(--sans); margin: 16px 0 3px; }
 .reply figure { max-width: 560px; } .reply img { box-shadow: var(--shadow); } figcaption { font-size: 14.5px; color: var(--ink2); margin-top: 14px; }
+
+/* The scan and the mail */
+.inputs { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: clamp(24px, 3vw, 44px); align-items: center; }
+.phone { position: relative; height: 452px; padding: 12px; border-radius: 36px; background: #1b1a19; box-shadow: var(--shadow), inset 0 0 0 1px #55534c; }
+.phone div { position: relative; height: 364px; border-radius: 25px 25px 8px 8px; background: linear-gradient(150deg, #8c6a4a, #6e5038); overflow: hidden; } .phone img { position: absolute; left: 26px; top: 52px; width: 160px; transform: rotate(-3deg); box-shadow: 0 6px 18px rgb(0 0 0/.4); }
+.phone i { position: absolute; inset: 40px 14px 72px; --c: linear-gradient(#ffd98a, #ffd98a); background: var(--c) 0 0/26px 4px, var(--c) 0 0/4px 26px, var(--c) 100% 0/26px 4px, var(--c) 100% 0/4px 26px, var(--c) 0 100%/26px 4px, var(--c) 0 100%/4px 26px, var(--c) 100% 100%/26px 4px, var(--c) 100% 100%/4px 26px; background-repeat: no-repeat; }
+.phone b { position: absolute; left: 50%; bottom: 17px; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #1b1a19, 0 0 0 6px #fff; }
+.mails { list-style: none; margin: 0; padding: 6px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; } .mails li { position: relative; padding: 15px 0; border-top: 1px solid var(--line); } .mails li:first-child { border: 0; } .mails b { display: block; font-weight: 600; } .mails span { color: var(--ink2); } .mails em { position: absolute; right: 0; top: 17px; padding: 1px 8px; border-radius: 5px; background: var(--sunk); font: 600 12.5px/1.6 var(--sans); } .mails .dull b { font-weight: 400; color: var(--ink2); }
+/* The letter, read */
+.read { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(24px, 3vw, 44px); align-items: center; } .read img { box-shadow: var(--shadow); } .read dl { margin: 0; } .read dl div { padding: 13px 0; border-top: 1px solid var(--line); } .read dt { font-size: 14.5px; color: var(--ink2); } .read dd { margin: 0; font: 520 20px/1.35 var(--serif); } .read .todo { margin-top: 6px; padding: 13px 16px; border: 0; border-radius: 10px; background: var(--mark); } .read .todo dt { color: inherit; }
+.tick::before, .done li::before { content: "✓"; color: var(--ok); font-weight: 700; } .tick::before { margin-right: 7px; }
+/* The tidy Drive */
+.drive { padding: clamp(18px, 2.4vw, 30px); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; } .drive h4, .board h4 { margin: 0 0 14px; font: 540 20px/1.3 var(--serif); } .drive ul + h4 { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+.drive ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 20px 12px; } .drive li { text-align: center; line-height: 1.35; } .drive svg { display: block; width: 76px; height: 72px; margin: 0 auto; } .drive b { display: block; font-size: 15px; font-weight: 560; } .drive span { font-size: 13.5px; color: var(--ink2); }
+/* Open and done */
+.board { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(24px, 3vw, 44px); align-items: start; padding: clamp(18px, 2.4vw, 30px); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; } .board ul { list-style: none; margin: 0; padding: 0; }
+.board li { position: relative; padding: 11px 0 11px 34px; border-top: 1px solid var(--line); line-height: 1.4; } .board li::before { position: absolute; left: 0; top: 12px; width: 20px; height: 20px; border-radius: 6px; text-align: center; font-size: 14px; line-height: 20px; } .board ul:not(.done) li::before { content: ""; box-shadow: inset 0 0 0 2px var(--accent); } .board .wait::before { opacity: .45; } .done li::before { background: color-mix(in srgb, var(--ok) 18%, transparent); }
+.board b { display: block; font-weight: 560; } .board span { font-size: 14.5px; color: var(--ink2); } .done b { color: var(--ink2); }
+/* A long envelope (220 x 110 mm, window 90 x 45, 20 from the left, 15 from below) with an A4 letter folded to 105 mm, pushed to the bottom, 5 mm in. Percentages are millimetres. */
+.din { position: relative; aspect-ratio: 220 / 110; max-width: 720px; border-radius: 5px; box-shadow: var(--shadow); background: #d9d2c0; } .din span { position: absolute; display: block; overflow: hidden; } .din img { position: absolute; max-width: none; }
+.din .front { inset: 0; border-radius: 5px; background: linear-gradient(168deg, rgb(255 255 255/.55), transparent 45%, rgb(90 70 30/.07)), #f4f1ea; box-shadow: inset 0 0 0 1px rgb(80 65 35/.2); }
+.din .pane-win { left: 9.09%; bottom: 13.64%; width: 40.91%; height: 40.91%; border-radius: 7px; background: #fff; } .din .pane-win img { width: 233.33%; left: -16.67%; top: -100%; } .din .pane-win::after { content: ""; position: absolute; inset: 0; border-radius: 7px; background: linear-gradient(115deg, transparent 66%, rgb(120 110 90/.09) 67% 80%, transparent 81%, rgb(120 110 90/.07) 86%); box-shadow: inset 0 2px 5px rgb(50 40 20/.35); }
+.din svg { position: absolute; right: 5%; top: 10%; width: 11%; }
 
 .transfer { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: center; padding: clamp(18px, 2.4vw, 30px); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; } .transfer img { background: #fff; border-radius: 8px; }
 .transfer dl, .who dl { margin: 0; } .transfer dl div { padding: 8px 0; } .transfer dt, .who dt { font-size: 14.5px; color: var(--ink2); } .transfer dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; }
@@ -134,6 +159,7 @@ footer p:first-child { display: flex; flex-wrap: wrap; gap: 8px 26px; } footer p
   .versus td::before { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink2); } .versus td:nth-child(2)::before { content: "Claude on its own"; } .versus td:nth-child(3)::before { content: attr(data-with); }
   .facts { columns: 1; } .format .fields { white-space: pre; overflow-x: auto; overflow-wrap: normal; font-size: 12.5px; padding: 18px; }
   .who, .how { grid-template-columns: 1fr; } .transfer { grid-template-columns: 1fr; gap: 12px; } .transfer img { margin: 0 auto; }
+  .inputs, .read, .board { grid-template-columns: minmax(0, 1fr); } .phone { width: 236px; margin: 0 auto; } .steps li { grid-template-columns: 1fr; gap: 0; }
   .uses dl { columns: 1; } .limits ul { grid-template-columns: 1fr; } .news li { grid-template-columns: 1fr; gap: 6px; }
   .renames li { grid-template-columns: 1fr; } .renames span { grid-column: 1; }
   .code pre { padding: 58px 18px 18px; font-size: 13.5px; }

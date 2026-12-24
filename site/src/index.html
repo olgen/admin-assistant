@@ -33,9 +33,15 @@
 <main id="main">
 <section class="hero">
   <div>
-    <h1>Scared of your post?<br>Let Claude open it.</h1>
-    <p class="lead">{{name}} is for expats in Germany, for expats with a company here, and for anyone with a pile of unopened envelopes. It tells you in your language what a letter wants and by when. Then it helps you deal with it: pay the bill, fill in the form, book the appointment, or send a real letter back. Nothing goes out without your yes.</p>
+    <h1>Scared of your post?<br>Let {{name}} handle&nbsp;it.</h1>
+    <p class="lead">For expats in Germany, for expats with a company here, and for anyone with a pile of unopened envelopes. Nothing goes out without your yes.</p>
+    <ol class="steps">
+      <li><a href="#analyze">Analyze</a><span>What does it want, and by when?</span></li>
+      <li><a href="#organize">Organize</a><span>Clear names, right folder, one list.</span></li>
+      <li><a href="#deal">Deal with it</a><span>Pay, reply, object, file, book.</span></li>
+    </ol>
     <p class="actions"><a class="button" href="#install">Install it</a><a class="button quiet" href="#film">Watch the film, 1 minute</a></p>
+    <p class="xmas">It’s open source and free forever. Merry&nbsp;Xmas! <span aria-hidden="true">🎄</span></p>
   </div>
   <figure class="pile">
     <img src="assets/media/pile.webp" width="1672" height="1320" alt="A pile of unopened envelopes from invented German senders: a health insurance, a tax office, an electricity company with a payment reminder. On top lies a yellow one from a court.">
@@ -93,17 +99,92 @@
   <h2>From the letterbox to done</h2>
 
   <article>
-    <div><h3>You scan, it reads and files</h3>
-      <p>You only have to open the envelope. Put your scans into a Google Drive folder, however your phone names them. The assistant reads each one, works out whose it is and what it belongs to, gives it a name you can find again, and moves it there.</p></div>
+    <div><h3>It comes in</h3>
+      <p>Paper: open the envelope and scan the page with the Google Drive app on your phone. It lands in your scan folder, whatever your phone calls it.</p>
+      <p>Email: nothing to do. The assistant looks through your Gmail accounts when you ask.</p></div>
+    <figure class="inputs">
+      <div class="phone" role="img" aria-label="A phone scanning the letter from the health insurance."><div><img src="assets/media/kasse-nord.webp" width="992" height="1404" loading="lazy" alt=""><i></i></div><b></b></div>
+      <ul class="mails" aria-label="New mail">
+        <li><b>Wolkenhost</b><span>Your invoice WH-26-1207</span><em>PDF</em></li>
+        <li><b>Beispiel Wohnen</b><span>Extending your office lease</span></li>
+        <li><b>Praxis Dr. Beispiel</b><span>Your appointment on 3 March</span></li>
+        <li class="dull"><b>Schuhparadies</b><span>LAST CHANCE! 20% off boots</span></li>
+      </ul>
+    </figure>
+  </article>
+</section>
+
+<section id="analyze" class="story">
+  <h2>Analyze</h2>
+
+  <article>
+    <div><h3>It reads, so you don’t have to</h3>
+      <p>Who is writing, about what, how much, by when? You get the answer in your language, and what has to happen goes on your list.</p>
+      <p>Amounts and dates are compared with the text of the letter before they are written down.</p></div>
+    <div class="read"><img src="assets/media/kasse-nord-marked.webp" width="992" height="1404" loading="lazy" alt="The German letter with the income, the new contribution and the time limit for an objection highlighted.">
+      <dl><div><dt>From</dt><dd>Kasse Nord, your health insurance</dd></div><div><dt>In short</dt><dd>You pay 484.80 EUR a month from January. They used your 2024 income.</dd></div><div><dt>Deadline</dt><dd>Object by 12 February</dd></div><div class="todo"><dt>On your list</dt><dd>Decide: write an objection?</dd></div></dl></div>
+  </article>
+
+  <article>
+    <div><h3>It checks the bank first</h3>
+      <p>A reminder doesn’t mean you forgot to pay. If you connect your bank, the assistant looks for the payment. What is paid gets ticked off. Only the rest becomes a to-do.</p>
+      <p>The connection can only read.</p></div>
+    <figure class="scroll sheet"><table>
+      <thead><tr><th scope="col">Bill</th><th scope="col">On the bank statement</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Dentist, 40.00 EUR</td><td>Transfer on 5 January</td><td><span class="tick">Paid</span></td></tr>
+        <tr><td>Wolkenhost, 42.84 EUR</td><td>Direct debit on 4 January</td><td><span class="tick">Paid</span></td></tr>
+        <tr class="you"><td>Stadtstrom, 84.20 EUR</td><td>Nothing found</td><td>To pay by 20 January</td></tr>
+      </tbody></table></figure>
+  </article>
+</section>
+
+<section id="organize" class="story">
+  <h2>Organize all the things</h2>
+
+  <article>
+    <div><h3>Every scan gets a real name</h3>
+      <p>Date, sender, subject. The assistant works out whose letter it is and what it belongs to, and moves it there.</p></div>
     <ul class="renames">
 {{renames}}
     </ul>
   </article>
 
   <article>
-    <div><h3>You ask what’s open</h3>
-      <p>You get bills, decisions and the replies you are waiting for in one short list. Decisions are numbered, so one line answers them.</p>
-      <p>A yes here only starts the work. Sending, signing and posting are asked about separately.</p></div>
+    <div><h3>A Drive you’d show your mother</h3>
+      <p>One folder per person or company, one per topic. Letters, replies and notes about the same thing sit together, in your own Google Drive.</p>
+      <p>You can <a href="#folder">click through this one</a> further down.</p></div>
+    <div class="drive">
+{{folders}}
+    </div>
+  </article>
+
+  <article>
+    <div><h3>What’s open, what’s done</h3>
+      <p>Every topic knows its next step, its date and whose turn it is: yours, the assistant’s, or theirs. Ask, and you get one list for everything.</p></div>
+    <div class="board">
+      <div><h4>Open</h4><ul>
+        <li><b>Pay Stadtstrom, 84.20 EUR</b><span>You, by 20 January</span></li>
+        <li><b>Object to the Kasse Nord notice?</b><span>You, by 12 February</span></li>
+        <li><b>Extend the office lease?</b><span>You</span></li>
+        <li><b>Collect December receipts</b><span>Assistant, by 28 February</span></li>
+        <li><b>Check the rent increase</b><span>Assistant, by 31 March</span></li>
+        <li class="wait"><b>Meter reading confirmed?</b><span>Netz Musterstadt. Follow up on 1 February</span></li></ul></div>
+      <div><h4>Done</h4><ul class="done">
+        <li><b>Dentist, 40.00 EUR</b><span>Paid, seen in the bank</span></li>
+        <li><b>Meter reading</b><span>Sent to Netz Musterstadt</span></li>
+        <li><b>Wolkenhost invoice</b><span>Filed with the 2026 receipts</span></li>
+        <li><b>5 scans</b><span>Renamed and filed</span></li></ul></div>
+    </div>
+  </article>
+</section>
+
+<section id="deal" class="story">
+  <h2>Deal with it</h2>
+
+  <article>
+    <div><h3>You decide in one line</h3>
+      <p>Decisions are numbered, so a short answer is enough. A yes here only starts the work. Sending, signing and posting are asked about separately.</p></div>
     <div class="chat" role="group" aria-label="Example conversation">
       <p class="me">What’s open?</p>
       <div class="it"><h4>To pay (84.20 EUR)</h4><p>Stadtstrom, by Wed 20 Jan. Shall I prepare the payment code?</p>
@@ -124,10 +205,31 @@
 
   <article class="reply">
     <div><h3>It writes, you sign off</h3>
-      <p>You discuss it in your language, the letter goes out in German. It follows the German standard for business letters (DIN 5008), so the address sits in the envelope window. You read it first. Then you decide twice: whether your signature goes on it, and whether it gets posted.</p>
-      <p><a href="https://www.emailbrief.de">emailbrief.de</a> prints the letter and hands it to Deutsche Post. You pay per letter, and you see the price before you say yes.</p></div>
+      <p>You discuss it in your language, the letter goes out in German. You read it first. Then you decide twice: whether your signature goes on it, and whether it gets posted.</p></div>
     <figure><img src="assets/media/widerspruch-signed.webp" width="992" height="1404" loading="lazy" alt="The finished objection to the health insurance, in German, with a handwritten signature.">
       <figcaption>Made with the assistant’s own letter and signing tools.</figcaption></figure>
+  </article>
+
+  <article class="post">
+    <div><h3>It fits the envelope window</h3>
+      <p>Of course there is a DIN for this. There are two: DIN 5008 says where the address goes on the letter, DIN 680 says where the window goes on the envelope.</p>
+      <p>Then it leaves as a real letter, on paper. <a href="https://www.emailbrief.de">emailbrief.de</a> prints it and hands it to Deutsche Post. You pay per letter, and you see the price before you say yes.</p></div>
+    <figure><div class="din" role="img" aria-label="An envelope. The address of Kasse Nord on the letter inside sits exactly in the window."><span class="front"></span><span class="pane-win"><img src="assets/media/widerspruch-signed.webp" loading="lazy" alt=""></span><svg viewBox="0 0 62 74" fill="none" stroke="#a34a2b" stroke-width="2.5"><rect x="2" y="2" width="58" height="70" stroke-dasharray="4 4"/><circle cx="31" cy="37" r="17"/></svg></div>
+      <figcaption>The letter from above, folded into a standard long envelope and drawn to scale.</figcaption></figure>
+  </article>
+
+  <article>
+    <div><h3>It answers mail and clears the inbox</h3>
+      <p>It drafts the reply from the right account and sends it after your OK.</p>
+      <p>It also finds what piles up: archives it in bulk, unsubscribes you, and sets up filters so it stays quiet. Each step asks first, and nothing is deleted.</p></div>
+    <figure class="scroll sheet"><table>
+      <thead><tr><th scope="col">In your inbox</th><th scope="col">Messages</th><th scope="col">Suggestion</th></tr></thead>
+      <tbody>
+        <tr><td>Offers older than a year</td><td>3,180</td><td>Archive</td></tr>
+        <tr><td>Schuhparadies newsletter</td><td>412</td><td>Unsubscribe, archive</td></tr>
+        <tr><td>Parcel notifications</td><td>268</td><td>Filter to a label</td></tr>
+        <tr class="you"><td>Beispiel Wohnen</td><td>2</td><td>Keep. This is about your lease.</td></tr>
+      </tbody></table></figure>
   </article>
 
   <article>
@@ -175,8 +277,9 @@
 </section>
 
 <section class="wide">
-  <h2>It notices what belongs together</h2>
-  <p class="intro">The landlord of your flat also rents the office to your company. The meter number on the electricity bill turns up in a letter from the grid operator. Ask “what do we have to do with Beispiel Wohnen?” and you get the connections, with the letters they come from.</p>
+  <h2>It organizes all your documents and knowledge, locally on your machine</h2>
+  <p class="intro">Your papers sync between your Mac and your own Google Drive. The search index and the map of who belongs to what are built and kept on your Mac. We run no server and see none of it. Claude gets to read only what it needs for your question.</p>
+  <p class="intro">And it notices what belongs together. The landlord of your flat also rents the office to your company. The meter number on the electricity bill turns up in a letter from the grid operator. Ask “what do we have to do with Beispiel Wohnen?” and you get the connections, with the letters they come from.</p>
   <figure class="shot">
     <img class="on-light" src="assets/media/graph-light.webp" width="1904" height="1148" loading="lazy" alt="A map with the landlord Beispiel Wohnen in the middle, connected to the flat, the company's office and the letter about the rent.">
     <img class="on-dark" src="assets/media/graph-dark.webp" width="1904" height="1148" loading="lazy" alt="">
@@ -262,7 +365,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
 </main>
 
 <footer>
-  <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
+  <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Add a feature wish or report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
   <p>An independent project, not made or endorsed by Anthropic. All people, companies, letters and amounts on this page are invented. Only the totals under “Cases handled” are real.</p>
 </footer>
 <script src="app.js"></script>
