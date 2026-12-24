@@ -73,10 +73,16 @@ function show(view) {
 document.addEventListener("click", (e) => {
   const pill = e.target.closest("[data-pill]");
   if (pill) return show(pill.dataset.pill);
-  if (!e.target.closest("[data-drawer]")) return;
+  const opener = e.target.closest("[data-drawer]");
+  if (!opener) return;
   e.preventDefault();
   drawer.showModal();
-  show("ask");
+  if (!opener.dataset.drawer) return show("ask");
+  // A link to something behind the red pill goes straight there.
+  show("red");
+  const target = document.getElementById(opener.dataset.drawer);
+  target.scrollIntoView({ block: "start", behavior: "instant" });
+  target.querySelector("h3").focus({ preventScroll: true });
 });
 drawer.querySelector(".shut").addEventListener("click", () => drawer.close());
 // A click beside the drawer closes it.

@@ -26,7 +26,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="name" href="#main"><img src="assets/logo.svg" width="34" height="34" alt=""><span>{{name}}</span></a>
-  <nav aria-label="Page"><a href="#uses">What it does</a><a href="#why">Why</a><a href="#letter">Step by step</a><a href="#entities">You and your company</a><a href="#folder">The folder</a><a href="#limits">Limits</a><a href="#install">Install</a><a href="#nerds" data-drawer>How it works</a></nav>
+  <nav aria-label="Page"><a href="#uses">What it does</a><a href="#why">Why</a><a href="#letter">Step by step</a><a href="#entities">You and your company</a><a href="#limits">Limits</a><a href="#install">Install</a><a href="#nerds" data-drawer>How it works</a></nav>
   <a class="gh" href="{{repo}}">GitHub</a>
   <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </header>
@@ -154,7 +154,7 @@
   <article>
     <div><h3>{{show_folder}}</h3>
       <p>One folder per topic, for you and for each company.</p>
-      <p>Open one. You can <a href="#folder">read the files</a> further down.</p></div>
+      <p>Open one. You can <a href="#nerds" data-drawer="folder">read the files</a>, too.</p></div>
     <div class="drive">
 {{folders}}
     </div>
@@ -276,16 +276,6 @@
   </dl>
 </section>
 
-<section id="folder" class="wide">
-  <h2>All notes and memories are stored on your machine</h2>
-  <p class="intro">Plain files in a folder on your Mac, synced with your own Google Drive. They stay yours, even without the assistant. This is the folder of Anna Muster, who doesn’t exist. Click around.</p>
-  <div class="finder">
-    <div class="tree" aria-label="Files">{{tree}}</div>
-    <div class="reader"><p class="path" id="path">{{start}}</p><div id="pane" class="pane" tabindex="-1" aria-live="polite">{{pane}}</div></div>
-  </div>
-  {{templates}}
-</section>
-
 <section id="search" class="wide find">
   <div>
     <h2>Find any text in any scanned document</h2>
@@ -372,6 +362,16 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
     <li><h3>Local index</h3><p>SQLite. Delete it and it comes back.</p></li>
   </ol>
 
+
+<div id="folder">
+  <h3 tabindex="-1">All notes and memories are stored on your machine</h3>
+  <p class="intro">Plain files in a folder on your Mac, synced with your own Google Drive. They stay yours, even without the assistant. This is the folder of Anna Muster, who doesn’t exist. Click around.</p>
+  <div class="finder">
+    <div class="tree" aria-label="Files">{{tree}}</div>
+    <div class="reader"><p class="path" id="path">{{start}}</p><div id="pane" class="pane" tabindex="-1" aria-live="polite">{{pane}}</div></div>
+  </div>
+  {{templates}}
+</div>
 
   <div class="format">
     <div>
