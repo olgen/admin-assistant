@@ -125,6 +125,7 @@ export async function build() {
     reference: payment.reference,
     period,
     xmas: XMAS ? ' class="xmas"' : "",
+    bank_first: XMAS ? "Ho-ho-hopefully that’s paid already" : "It checks the bank first",
     merry: XMAS ? ' Merry&nbsp;Xmas! <span aria-hidden="true">🎄</span>' : "",
     cases: cases.map(([n, what]) => `<li><b>${esc(n)}</b> <span>${esc(what)}</span></li>`).join("\n"),
     version: JSON.parse(read(ROOT, "package.json")).version,

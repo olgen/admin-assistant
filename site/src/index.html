@@ -126,8 +126,8 @@
   </article>
 
   <article>
-    <div><h3>It checks the bank first</h3>
-      <p>Maybe you paid already. What’s paid is ticked off, the rest goes on your list.</p>
+    <div><h3>{{bank_first}}</h3>
+      <p>It looks at your bank statement first. What’s paid is ticked off, the rest goes on your list.</p>
       <p>Optional, and read-only.</p></div>
     <figure class="scroll sheet"><table>
       <thead><tr><th scope="col">Bill</th><th scope="col">On the bank statement</th><th scope="col">Result</th></tr></thead>
@@ -181,16 +181,26 @@
 
 <section id="deal" class="story">
   <h2>Deal with it</h2>
+  <p class="intro">We take the work out of paperwork.</p>
 
   <article>
-    <div><h3>You decide in one line</h3>
-      <p>Short answers are enough. Sending, signing and posting always ask again.</p></div>
-    <div class="chat" role="group" aria-label="Example conversation">
+    <div><h3>You decide with one click</h3>
+      <p>It checks first, then asks. Pick an answer or type your own.</p>
+      <p>Sending, signing and posting always ask again.</p></div>
+    <div class="session" role="group" aria-label="Example session">
       <p class="me">What’s open?</p>
-      <div class="it"><h4>To pay (84.20 EUR)</h4><p>Stadtstrom, by Wed 20 Jan. Shall I prepare the payment code?</p>
-        <h4>Your decisions</h4><ol><li>Kasse Nord uses your 2024 income. Shall I write an objection? The deadline is 12 February. I’d say yes.</li><li>Extend the office lease by a year?</li></ol>
-        <h4>Waiting on others</h4><p>Netz Musterstadt. I’ll follow up on 1 February.</p></div>
-      <p class="me">1 yes, 2 later</p>
+      <ul class="did"><li>Read the notes of 5 open matters</li><li>Checked the bank: Stadtstrom isn’t paid</li></ul>
+      <table class="sheet"><thead><tr><th>Open</th><th>What</th><th>By</th></tr></thead><tbody>
+        <tr><td>To pay</td><td>Stadtstrom, 84.20 EUR</td><td>20 Jan</td></tr>
+        <tr><td>To decide</td><td>Kasse Nord, Office lease</td><td>12 Feb</td></tr>
+        <tr><td>Waiting</td><td>Netz Musterstadt</td><td>1 Feb</td></tr></tbody></table>
+      <form class="ask"><fieldset>
+        <legend><small><b>Kasse Nord</b> Question 1 of 2</small>They used your 2024 income. Shall I write an objection?</legend>
+        <label><input type="radio" name="objection" value="yes" checked><span><b>Yes, write it</b> <i>Recommended</i><small>You earned less in 2025. The deadline is 12 February.</small></span></label>
+        <label><input type="radio" name="objection" value="later"><span><b>Later</b><small>It comes back in your next brief.</small></span></label>
+        <label><input type="radio" name="objection" value="no"><span><b>No</b><small>You keep paying 484.80 EUR a month.</small></span></label>
+      </fieldset></form>
+      <div class="then"><p class="yes">I’ll draft it. You read it before anything is signed or posted.</p><p class="later">OK. The deadline stays on your list.</p><p class="no">Noted. I won’t ask again.</p></div>
     </div>
   </article>
 
