@@ -142,22 +142,58 @@ export function normRef(s: string): string {
 
 const LEGAL_FORMS = new Set(["gmbh", "mbh", "ag", "kg", "ug", "ohg", "ev", "se", "co", "und", "the", "ltd", "inc", "bank", "deutschland", "germany", "haftungsbeschrankt"]);
 
-function nameTokens(s: string): Set<string> {
-  return new Set(
-    s
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .split(/[^a-z0-9]+/)
-      .filter((w) => w.length >= 3 && !LEGAL_FORMS.has(w)),
-  );
+/** Lower case without accents; "Müller" and the bank's "MUELLER" come out the same. For comparing only. */
+function fold(s: string): string {
+  return s.toLowerCase().replace(/ß/g, "ss").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/([aou])e/g, "$1");
 }
 
-function sameName(a?: string, b?: string): boolean {
+function wordSet(words: string): string[] {
+  return words.trim().split(/\s+/).map(fold);
+}
+
+const PLACES = wordSet(`
+  berlin hamburg münchen köln frankfurt stuttgart düsseldorf leipzig dortmund essen bremen dresden hannover nürnberg
+  duisburg bochum wuppertal bielefeld bonn münster mannheim karlsruhe augsburg wiesbaden mönchengladbach gelsenkirchen
+  aachen braunschweig chemnitz kiel halle magdeburg freiburg krefeld mainz lübeck erfurt oberhausen rostock kassel hagen
+  potsdam saarbrücken hamm ludwigshafen mülheim oldenburg osnabrück leverkusen heidelberg solingen darmstadt herne neuss
+  regensburg paderborn ingolstadt offenbach würzburg fürth ulm heilbronn pforzheim wolfsburg göttingen bottrop reutlingen
+  koblenz bremerhaven bergisch erlangen remscheid jena trier salzgitter moers siegen hildesheim cottbus gütersloh schwerin
+  bayern sachsen anhalt hessen thüringen brandenburg niedersachsen saarland westfalen nordrhein rheinland pfalz holstein
+  schleswig mecklenburg vorpommern baden württemberg wien zürich europa europe`);
+
+/** Words many unrelated payees share: kinds of organisation, fillers. */
+const GENERIC = wordSet(`
+  der die das des dem den für von vom zum zur bei and for deutsche deutscher deutsches german international
+  stadt landeshauptstadt gemeinde landkreis kreis bezirk bezirksamt land bund amt behörde finanzamt hauptzollamt
+  landeshauptkasse bundeskasse stadtkasse gerichtskasse amtsgericht landgericht justizkasse
+  industrie handel handelskammer handwerkskammer kammer verband verein stiftung universität hochschule schule
+  stadtwerke wasserwerke wasserbetriebe stadtreinigung energie strom gas wasser
+  sparkasse volksbank versicherung versicherungen krankenkasse krankenversicherung kasse
+  immobilien hausverwaltung verwaltung verwaltungs wohnen wohnungsbau wohnungsbaugesellschaft vermietung
+  praxis zahnarztpraxis arztpraxis apotheke klinik klinikum kanzlei rechtsanwalt rechtsanwälte steuerberater notar
+  service services kundenservice dienstleistungen gesellschaft beteiligungs holding gruppe group company
+  handels vertrieb vertriebs online shop store`);
+
+const NOT_DISTINCTIVE = new Set([...PLACES, ...PLACES.map((w) => `${w}er`), "bremer", "munchner", ...GENERIC]);
+
+function nameTokens(s: string): Set<string> {
+  return new Set(fold(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !LEGAL_FORMS.has(w)));
+}
+
+/**
+ * Same payee? One shared distinctive word is enough ("Vattenfall"); a shared city or a word like
+ * "Service" is not. A name made only of such words ("Stadtwerke München") must appear as a whole.
+ */
+export function sameName(a?: string, b?: string): boolean {
   if (!a || !b) return false;
   const ta = nameTokens(a);
-  for (const w of nameTokens(b)) if (ta.has(w)) return true;
-  return false;
+  const tb = nameTokens(b);
+  const shared = [...ta].filter((w) => tb.has(w));
+  if (shared.some((w) => !NOT_DISTINCTIVE.has(w))) return true;
+  const onlyGeneric = (t: Set<string>) => [...t].every((w) => NOT_DISTINCTIVE.has(w));
+  const [small, large] = ta.size <= tb.size ? [ta, tb] : [tb, ta];
+  if (!onlyGeneric(small) || shared.length !== small.size) return false;
+  return small.size >= 2 || (small.size === 1 && large.size === 1);
 }
 
 export type Candidate = { tx: Tx; score: number; reasons: string[] };
@@ -227,6 +263,48 @@ export function matchBill(bill: Bill, txs: Tx[]) {
   else if (best.score >= 4) status = "ambiguous";
   else status = "possible";
   return { status, match: status === "paid" ? best : undefined, candidates: cands.slice(0, 5) };
+}
+
+const LOOK_BACK_DAYS = 365;
+
+/** First day of the transactions a bill is checked against: a week before the invoice (at most two years back), or a year back. */
+export function billFrom(invoiceDate?: string): string {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!invoiceDate) return shiftDay(today, -LOOK_BACK_DAYS);
+  const from = shiftDay(invoiceDate, -7);
+  const oldest = shiftDay(today, -730);
+  return from < oldest ? oldest : from;
+}
+
+/**
+ * Transactions for preparing a payment: `bill` (from a week before the invoice) for the paid check,
+ * `history` (at least a year) for what is known about the payee. One read covers both, because banks
+ * allow only a few a day. If the bank refuses the long period, both are the short one.
+ */
+export async function transactionsForPayment(invoiceDate: string | undefined, read: (opts: { from: string }) => Promise<{ transactions: Tx[] }>) {
+  const from = billFrom(invoiceDate);
+  const yearBack = billFrom();
+  if (from <= yearBack) {
+    const { transactions } = await read({ from });
+    return { bill: transactions, history: transactions };
+  }
+  try {
+    const { transactions } = await read({ from: yearBack });
+    return { bill: transactions.filter((t) => t.date >= from), history: transactions };
+  } catch {
+    const { transactions } = await read({ from });
+    return { bill: transactions, history: transactions };
+  }
+}
+
+/** The warning about the payee's IBAN, if one is due. */
+export function ibanWarning(iban: string, payee: string, history: Tx[]): string | undefined {
+  const h = payeeHistory(iban, payee, history);
+  if (h.paymentsToThisIban) return undefined;
+  if (h.otherIbansForThisName.length)
+    return `Earlier payments to "${payee}" went to another IBAN (${h.otherIbansForThisName.join(", ")}). A changed IBAN is a common fraud: confirm it with the payee by phone before paying.`;
+  const oldest = history.reduce((min, t) => (t.date && (!min || t.date < min) ? t.date : min), "");
+  return `No earlier payment to this IBAN${oldest ? ` (bank transactions checked back to ${oldest})` : ""}: check it against the invoice.`;
 }
 
 /** What earlier payments say about a payee: seen this IBAN before? Paid the same name to another IBAN? */

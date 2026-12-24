@@ -19,7 +19,7 @@ A personal admin assistant for Claude (on a Mac; **Claude Code is the supported 
 | Letters | `letter_render` (Markdown → DIN 5008 PDF for a window envelope), `letter_check` (format checks and a preview), `post_letter` (prints and posts through emailbrief.de; asks first), `letter_status` |
 | Bank and bills | `bank_sign_in`, `bank_accounts`, `bank_transactions` (read-only, through Enable Banking), `bank_export` (keeps a searchable CSV history of your transactions in Drive, in total and per month), `bill_status` (is a bill paid?), `payment_prepare` (a GiroCode to scan and confirm in your banking app; never pays itself), `payment_check` (finds the transfer once you paid and marks the bill paid) |
 
-The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per entity and matter. `brief` answers "what's open?". `letters` covers writing, signing and posting letters. `doctolib` finds and books doctor's appointments on Doctolib in the browser, checking for private fees before you book. `setup-check` walks through the setup.
+The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per entity and matter. `brief` answers "what's open?". `letters` covers writing, signing and posting letters. `doctolib` finds and books doctor's appointments on Doctolib in the browser, checking for private fees before you book. `online-forms` prepares official forms on websites such as ELSTER, where you type the secret numbers and send it yourself. `setup-check` walks through the setup.
 
 ## How you use it
 

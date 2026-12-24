@@ -194616,16 +194616,16 @@ var require_foldFlowLines = __commonJS({
         onFold();
       let res = text2.slice(0, folds[0]);
       for (let i3 = 0; i3 < folds.length; ++i3) {
-        const fold = folds[i3];
+        const fold2 = folds[i3];
         const end2 = folds[i3 + 1] || text2.length;
-        if (fold === 0)
+        if (fold2 === 0)
           res = `
 ${indent}${text2.slice(0, end2)}`;
         else {
-          if (mode === FOLD_QUOTED && escapedFolds[fold])
-            res += `${text2[fold]}\\`;
+          if (mode === FOLD_QUOTED && escapedFolds[fold2])
+            res += `${text2[fold2]}\\`;
           res += `
-${indent}${text2.slice(fold + 1, end2)}`;
+${indent}${text2.slice(fold2 + 1, end2)}`;
         }
       }
       return res;
@@ -198264,8 +198264,8 @@ var require_resolve_flow_scalar = __commonJS({
         if (ch === "\r" && source[i2 + 1] === "\n")
           continue;
         if (ch === "\n") {
-          const { fold, offset } = foldNewline(source, i2);
-          res += fold;
+          const { fold: fold2, offset } = foldNewline(source, i2);
+          res += fold2;
           i2 = offset;
         } else if (ch === "\\") {
           let next = source[++i2];
@@ -198305,19 +198305,19 @@ var require_resolve_flow_scalar = __commonJS({
       return res;
     }
     function foldNewline(source, offset) {
-      let fold = "";
+      let fold2 = "";
       let ch = source[offset + 1];
       while (ch === " " || ch === "	" || ch === "\n" || ch === "\r") {
         if (ch === "\r" && source[offset + 2] !== "\n")
           break;
         if (ch === "\n")
-          fold += "\n";
+          fold2 += "\n";
         offset += 1;
         ch = source[offset + 1];
       }
-      if (!fold)
-        fold = " ";
-      return { fold, offset };
+      if (!fold2)
+        fold2 = " ";
+      return { fold: fold2, offset };
     }
     var escapeCodes = {
       "0": "\0",
@@ -265914,6 +265914,21 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.24.2 (2026-12-24)
+
+- Fixed: when preparing a payment, the assistant no longer warns about a changed IBAN just because another payee has the same city or a common word like "Service" in its name. If a payee you have paid before really shows up with a different IBAN, it still warns.
+- Fixed: "No earlier payment to this IBAN" no longer appears for someone you paid shortly before the invoice was written. The assistant now looks back a year where your bank allows it, and the warning says how far back it looked.
+
+## 0.24.1 (2026-12-24)
+
+- Changed: if you signed in to Google before mail filters or the calendar were added, the setup check and the mail cleanup now offer the new sign-in right at the start, instead of only when something fails.
+
+## 0.24.0 (2026-12-24)
+
+- New: the assistant can prepare official forms on websites, above all ELSTER (for example registering freelance work with the tax office). It collects your answers with their sources, fills in the form in the browser and runs the site's own check. You type passwords, tax and bank numbers yourself, and you press send yourself. Afterwards it checks on the page that the form really went out and files the confirmation and the transmission record with your documents.
+- Changed: before you take over a form, the assistant lists every choice it made for you, including options the form had preselected, and shows you the wording that matters (profession, description of your work, start date) early, so nothing has to be changed at the last minute.
+- Changed: facts that took effort to find and will be needed again (tax numbers, degrees, shares in companies) now go into your profile, and something that turns up along the way but belongs to another topic gets a topic of its own.
+
 ## 0.23.0 (2026-12-23)
 
 - New: the assistant can help with doctor's appointments on Doctolib, in the browser with your own sign-in. It searches practices for a suitable time, goes through the booking steps to spot private fees before you commit, and books or messages a practice only after your OK. It knows that a second appointment at a new practice may be refused, so it helps you pick the right one first.
@@ -266074,6 +266089,21 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.24.2 (2026-12-24)
+
+- Fixed: when preparing a payment, the assistant no longer warns about a changed IBAN just because another payee has the same city or a common word like "Service" in its name. If a payee you have paid before really shows up with a different IBAN, it still warns.
+- Fixed: "No earlier payment to this IBAN" no longer appears for someone you paid shortly before the invoice was written. The assistant now looks back a year where your bank allows it, and the warning says how far back it looked.
+
+## 0.24.1 (2026-12-24)
+
+- Changed: if you signed in to Google before mail filters or the calendar were added, the setup check and the mail cleanup now offer the new sign-in right at the start, instead of only when something fails.
+
+## 0.24.0 (2026-12-24)
+
+- New: the assistant can prepare official forms on websites, above all ELSTER (for example registering freelance work with the tax office). It collects your answers with their sources, fills in the form in the browser and runs the site's own check. You type passwords, tax and bank numbers yourself, and you press send yourself. Afterwards it checks on the page that the form really went out and files the confirmation and the transmission record with your documents.
+- Changed: before you take over a form, the assistant lists every choice it made for you, including options the form had preselected, and shows you the wording that matters (profession, description of your work, start date) early, so nothing has to be changed at the last minute.
+- Changed: facts that took effort to find and will be needed again (tax numbers, degrees, shares in companies) now go into your profile, and something that turns up along the way but belongs to another topic gets a topic of its own.
 
 ## 0.23.0 (2026-12-23)
 
@@ -266899,16 +266929,46 @@ function normRef(s) {
   return s.toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 var LEGAL_FORMS = /* @__PURE__ */ new Set(["gmbh", "mbh", "ag", "kg", "ug", "ohg", "ev", "se", "co", "und", "the", "ltd", "inc", "bank", "deutschland", "germany", "haftungsbeschrankt"]);
+function fold(s) {
+  return s.toLowerCase().replace(/ß/g, "ss").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/([aou])e/g, "$1");
+}
+function wordSet(words) {
+  return words.trim().split(/\s+/).map(fold);
+}
+var PLACES = wordSet(`
+  berlin hamburg m\xFCnchen k\xF6ln frankfurt stuttgart d\xFCsseldorf leipzig dortmund essen bremen dresden hannover n\xFCrnberg
+  duisburg bochum wuppertal bielefeld bonn m\xFCnster mannheim karlsruhe augsburg wiesbaden m\xF6nchengladbach gelsenkirchen
+  aachen braunschweig chemnitz kiel halle magdeburg freiburg krefeld mainz l\xFCbeck erfurt oberhausen rostock kassel hagen
+  potsdam saarbr\xFCcken hamm ludwigshafen m\xFClheim oldenburg osnabr\xFCck leverkusen heidelberg solingen darmstadt herne neuss
+  regensburg paderborn ingolstadt offenbach w\xFCrzburg f\xFCrth ulm heilbronn pforzheim wolfsburg g\xF6ttingen bottrop reutlingen
+  koblenz bremerhaven bergisch erlangen remscheid jena trier salzgitter moers siegen hildesheim cottbus g\xFCtersloh schwerin
+  bayern sachsen anhalt hessen th\xFCringen brandenburg niedersachsen saarland westfalen nordrhein rheinland pfalz holstein
+  schleswig mecklenburg vorpommern baden w\xFCrttemberg wien z\xFCrich europa europe`);
+var GENERIC = wordSet(`
+  der die das des dem den f\xFCr von vom zum zur bei and for deutsche deutscher deutsches german international
+  stadt landeshauptstadt gemeinde landkreis kreis bezirk bezirksamt land bund amt beh\xF6rde finanzamt hauptzollamt
+  landeshauptkasse bundeskasse stadtkasse gerichtskasse amtsgericht landgericht justizkasse
+  industrie handel handelskammer handwerkskammer kammer verband verein stiftung universit\xE4t hochschule schule
+  stadtwerke wasserwerke wasserbetriebe stadtreinigung energie strom gas wasser
+  sparkasse volksbank versicherung versicherungen krankenkasse krankenversicherung kasse
+  immobilien hausverwaltung verwaltung verwaltungs wohnen wohnungsbau wohnungsbaugesellschaft vermietung
+  praxis zahnarztpraxis arztpraxis apotheke klinik klinikum kanzlei rechtsanwalt rechtsanw\xE4lte steuerberater notar
+  service services kundenservice dienstleistungen gesellschaft beteiligungs holding gruppe group company
+  handels vertrieb vertriebs online shop store`);
+var NOT_DISTINCTIVE = /* @__PURE__ */ new Set([...PLACES, ...PLACES.map((w) => `${w}er`), "bremer", "munchner", ...GENERIC]);
 function nameTokens(s) {
-  return new Set(
-    s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !LEGAL_FORMS.has(w))
-  );
+  return new Set(fold(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !LEGAL_FORMS.has(w)));
 }
 function sameName(a, b) {
   if (!a || !b) return false;
   const ta = nameTokens(a);
-  for (const w of nameTokens(b)) if (ta.has(w)) return true;
-  return false;
+  const tb = nameTokens(b);
+  const shared = [...ta].filter((w) => tb.has(w));
+  if (shared.some((w) => !NOT_DISTINCTIVE.has(w))) return true;
+  const onlyGeneric = (t) => [...t].every((w) => NOT_DISTINCTIVE.has(w));
+  const [small, large] = ta.size <= tb.size ? [ta, tb] : [tb, ta];
+  if (!onlyGeneric(small) || shared.length !== small.size) return false;
+  return small.size >= 2 || small.size === 1 && large.size === 1;
 }
 function scoreTx(bill, tx) {
   if (tx.amount >= 0) return null;
@@ -266963,6 +267023,37 @@ function matchBill(bill, txs) {
   else if (best.score >= 4) status2 = "ambiguous";
   else status2 = "possible";
   return { status: status2, match: status2 === "paid" ? best : void 0, candidates: cands.slice(0, 5) };
+}
+var LOOK_BACK_DAYS = 365;
+function billFrom(invoiceDate) {
+  const today2 = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  if (!invoiceDate) return shiftDay(today2, -LOOK_BACK_DAYS);
+  const from = shiftDay(invoiceDate, -7);
+  const oldest = shiftDay(today2, -730);
+  return from < oldest ? oldest : from;
+}
+async function transactionsForPayment(invoiceDate, read) {
+  const from = billFrom(invoiceDate);
+  const yearBack = billFrom();
+  if (from <= yearBack) {
+    const { transactions: transactions2 } = await read({ from });
+    return { bill: transactions2, history: transactions2 };
+  }
+  try {
+    const { transactions: transactions2 } = await read({ from: yearBack });
+    return { bill: transactions2.filter((t) => t.date >= from), history: transactions2 };
+  } catch {
+    const { transactions: transactions2 } = await read({ from });
+    return { bill: transactions2, history: transactions2 };
+  }
+}
+function ibanWarning(iban3, payee, history) {
+  const h = payeeHistory(iban3, payee, history);
+  if (h.paymentsToThisIban) return void 0;
+  if (h.otherIbansForThisName.length)
+    return `Earlier payments to "${payee}" went to another IBAN (${h.otherIbansForThisName.join(", ")}). A changed IBAN is a common fraud: confirm it with the payee by phone before paying.`;
+  const oldest = history.reduce((min, t) => t.date && (!min || t.date < min) ? t.date : min, "");
+  return `No earlier payment to this IBAN${oldest ? ` (bank transactions checked back to ${oldest})` : ""}: check it against the invoice.`;
 }
 function payeeHistory(iban3, payee, txs) {
   const want = normIban(iban3);
@@ -268446,7 +268537,7 @@ function registerMigrationTools(server2, run3) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.23.0";
+var VERSION = "0.24.2";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -269292,8 +269383,7 @@ var billShape = {
   mandateReference: external_exports.string().optional().describe("For a direct debit: the mandate reference.")
 };
 async function billTransactions(invoiceDate, refresh2) {
-  const from = invoiceDate ? new Date(Date.parse(invoiceDate) - 7 * 864e5).toISOString().slice(0, 10) : daysAgo(365);
-  return transactions({ from: from < daysAgo(730) ? daysAgo(730) : from, refresh: refresh2 });
+  return transactions({ from: billFrom(invoiceDate), refresh: refresh2 });
 }
 server.registerTool(
   "bank_sign_in",
@@ -269438,7 +269528,7 @@ server.registerTool(
     let paidCheck = "no bank account connected: not checked";
     if (accounts().some((a) => !a.expired)) {
       try {
-        const { transactions: transactions2 } = await billTransactions(invoiceDate);
+        const { bill: transactions2, history } = await transactionsForPayment(invoiceDate, transactions);
         const r = matchBill({ payee, iban: iban3, amount, references: refs, invoiceDate, dueDate }, transactions2);
         paidCheck = { status: r.status, candidates: r.candidates.map((c2) => ({ ...c2.tx, score: c2.score, reasons: c2.reasons })) };
         if (r.status === "paid" && !evenIfPaid)
@@ -269446,10 +269536,8 @@ server.registerTool(
         const best = r.candidates[0];
         if (r.status === "ambiguous" || r.status === "possible" && best && best.reasons.some((x2) => !x2.startsWith("same amount") && !x2.startsWith("paid on")))
           warnings.push(`A payment that might be this bill was found (${best.tx.date}, ${best.tx.amount} EUR, ${best.tx.counterparty ?? ""}); check it before paying again.`);
-        const h = payeeHistory(iban3, payee, transactions2);
-        if (!h.paymentsToThisIban && h.otherIbansForThisName.length)
-          warnings.push(`Earlier payments to "${payee}" went to another IBAN (${h.otherIbansForThisName.join(", ")}). A changed IBAN is a common fraud: confirm it with the payee by phone before paying.`);
-        else if (!h.paymentsToThisIban) warnings.push("No earlier payment to this IBAN: check it against the invoice.");
+        const ibanNote = ibanWarning(iban3, payee, history);
+        if (ibanNote) warnings.push(ibanNote);
       } catch (err2) {
         paidCheck = `not checked: ${err2.message}`;
       }

@@ -10,6 +10,21 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 - New: a topic's note can say who and what it is connected to: the other side, the debt collector, the landlord, the tax advisor. What a letter states word for word is noted with that quote; what the assistant only concludes, it asks you about, a few at a time in your brief. Organisations and people that matter in several topics get a note of their own in a new `Parties` folder.
 - New: ask "what is missing in my notes?" to find topics without a note, references that lead nowhere, and documents no note mentions. This needs the Google Drive app on your Mac; looking for gaps never changes your notes.
 
+## 0.24.2 (2026-12-24)
+
+- Fixed: when preparing a payment, the assistant no longer warns about a changed IBAN just because another payee has the same city or a common word like "Service" in its name. If a payee you have paid before really shows up with a different IBAN, it still warns.
+- Fixed: "No earlier payment to this IBAN" no longer appears for someone you paid shortly before the invoice was written. The assistant now looks back a year where your bank allows it, and the warning says how far back it looked.
+
+## 0.24.1 (2026-12-24)
+
+- Changed: if you signed in to Google before mail filters or the calendar were added, the setup check and the mail cleanup now offer the new sign-in right at the start, instead of only when something fails.
+
+## 0.24.0 (2026-12-24)
+
+- New: the assistant can prepare official forms on websites, above all ELSTER (for example registering freelance work with the tax office). It collects your answers with their sources, fills in the form in the browser and runs the site's own check. You type passwords, tax and bank numbers yourself, and you press send yourself. Afterwards it checks on the page that the form really went out and files the confirmation and the transmission record with your documents.
+- Changed: before you take over a form, the assistant lists every choice it made for you, including options the form had preselected, and shows you the wording that matters (profession, description of your work, start date) early, so nothing has to be changed at the last minute.
+- Changed: facts that took effort to find and will be needed again (tax numbers, degrees, shares in companies) now go into your profile, and something that turns up along the way but belongs to another topic gets a topic of its own.
+
 ## 0.23.0 (2026-12-23)
 
 - New: the assistant can help with doctor's appointments on Doctolib, in the browser with your own sign-in. It searches practices for a suitable time, goes through the booking steps to spot private fees before you commit, and books or messages a practice only after your OK. It knows that a second appointment at a new practice may be refused, so it helps you pick the right one first.

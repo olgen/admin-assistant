@@ -73,11 +73,13 @@ Customer number 000-111, service@example.org
 - **Old notes** (no fields; listed as `notMigrated`) can't be updated this way: offer the `migrate-notes` skill. A folder in `withoutNote` holds documents only: give it a note (`info`, or `open` if something is due) when you next work on it.
 
 - `entities.md`: read it first in every task for the entities and their exact folder names. `preferences.md`: read it too, if it exists.
-- `profile.md` (`type: Profile`): for a person: name, addresses with their purpose (e.g. a credit card's billing address), mail accounts and what each is for, date of birth, sign-off, insurance and customer numbers, who helps them. For a company: legal name, address, register and tax numbers, who signs and in which role, which mail account it writes from. Read it before writing a letter or filling a form.
+- `profile.md` (`type: Profile`): for a person: name, addresses with their purpose (e.g. a credit card's billing address), mail accounts and what each is for, date of birth, sign-off, insurance and customer numbers, who helps them; tax office, tax number and tax ID; degrees and other qualifications with their dates; shares and roles in companies (share, since when). For a company: legal name, address, register and tax numbers, who signs and in which role, which mail account it writes from. Read it before writing a letter or filling a form.
 - The same organisation can be a matter under several entities (the user's own AOK insurance and a company's AOK employer account are two matters).
 - **Addresses.** If a letter is addressed to an address the profile doesn't list, ask what it is for and add it with its purpose, instead of treating it as a mistake.
 - **Whose is it?** Decide the entity from the addressee or sender of a document (a letter to "Muster GmbH" belongs to that company, not to the person running it). If unclear, ask. A new entity gets a folder, a `profile.md` and a line in `entities.md`; ask the user before creating one.
 - Before working on a matter, read its note and `log.md`. A lasting preference or fact the user states ("always sign as Dr. …", "my AOK number is …") goes into `preferences.md`, the profile or the matter note.
+- **Facts worth keeping.** A fact about the entity that took effort to find and will be asked again (a tax number, a degree, who holds which share) goes into its `profile.md`, with where it comes from, not only into the matter where it came up.
+- **Side findings.** Something that turns up while working on one matter but belongs to another topic or entity (a missing contract addendum, a wrong old invoice) gets a matter of its own with `matter_update`; say so in one line and carry on with the task.
 
 ## Sessions: one front desk
 
@@ -105,6 +107,7 @@ For users who have sessions from the earlier layout. Show which sessions are aff
 - Drive has the recognised text of every scan: `drive_read_text` reads it (`maxChars: 1500` is enough for letterhead, date and subject), and `scans_list` with `textContains` searches it. Download and look at a file only when the layout matters (forms, signature lines).
 - Reading many letters in full is the expensive part. Leave it to the `scan-reader` worker (see the `scan-inbox` skill), which runs on a smaller model and returns short records.
 - File documents into `Entities/<Entity>/Matters/<Organisation>` with `drive_file` (move or rename a file already in Drive) or, for files from this Mac, by copying into the local Drive folder (see below); `drive_upload` only for a single small file. Name them `YYYY-MM-DD Organisation Subject.pdf`, using the document's own date, e.g. `2026-12-12 AOK Beitragsbescheid.pdf`.
+- A download in the browser raises a save dialog you cannot see or answer. Ask the user to save into Downloads, then read the file and move it into the matter folder under its proper name.
 
 ## Local Drive folder (Google Drive for desktop)
 
@@ -145,6 +148,8 @@ Rules for the local folder:
 **Signing.** Get the file locally, look at the page to find the signature line, show which document and page will be signed, then `sign_pdf`. Look at the signed page afterwards to check placement. **Before signing, always look at the whole page for fields that must be filled too (Ort/Datum, name in print, date, checkboxes, customer number), especially in documents we did not create; fill them, or tell the user which ones stay empty, before and after signing.**
 
 **Filling in forms.** `pdf_page_text` lists a page's text with positions in mm from the top-left (the same system as `sign_pdf`) and shows the page, so labels like "Ort, Datum" or "Unterschrift" can be found without guessing; the field usually sits on the same line, just above its label. `pdf_fill_text` writes one or more lines (`xMm` left edge, `yMm` baseline, `size` default 10 pt) into a new `-filled` copy, never the original, and shows the result: look at it, fix the position if needed (write again from the original), and show the user the filled form before the document goes anywhere, since a filled form is a statement in their name. Take values only from the user and the entity's `profile.md` (name, customer number) and never guess; characters Helvetica cannot write (anything beyond Latin letters, umlauts, ß, €) give an error. Fill and sign in either order (the signing tools work on the `-filled` copy); afterwards check the page with `pdf_page_image`. Mention that a stamped signature image does not satisfy legal written form (e.g. some terminations) where a handwritten signature is required.
+
+**Forms on websites (ELSTER and other authorities).** Registering with the tax office, a tax form, an application on an authority's or insurer's site: follow the `online-forms` skill. You prepare and check the form in the browser; the user types passwords, tax and bank numbers and presses send themselves. Afterwards check on the page that it really went out, and file the proof.
 
 **Expenses.** Invoices and receipts of a company go into its `Expenses/<year>` folder with an index: follow the `expenses` skill (from scans and mail).
 
