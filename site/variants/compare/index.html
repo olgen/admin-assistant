@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{name}}: three versions side by side</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<style>
+:root { color-scheme: dark; } * { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: #17130f; color: #f6efe2; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 12px 18px; } h1 { margin: 0; font-size: 19px; }
+fieldset { display: flex; gap: 6px; border: 0; margin: 0; padding: 0; } label { padding: 6px 14px; border-radius: 8px; background: #33291f; cursor: pointer; } label:has(:checked) { background: #f5c51f; color: #17130f; } label:has(:focus-visible) { outline: 3px solid #fff; } input { position: absolute; opacity: 0; }
+main { min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 18px 18px; }
+section { min-height: 0; min-width: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; } h2 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; gap: 10px; } a { color: #f5c51f; font-weight: 400; }
+.view { position: relative; overflow: hidden; border-radius: 8px; background: #000; } iframe { position: absolute; top: 0; left: 50%; border: 0; transform-origin: 0 0; background: #17130f; }
+@media (max-width: 800px) { main { overflow-x: auto; grid-template-columns: repeat(3, 84vw); scroll-snap-type: x mandatory; } section { scroll-snap-align: center; } }
+</style>
+</head>
+<body>
+<header><h1>Which one?</h1><fieldset><legend hidden>Screen size</legend><label><input type="radio" name="w" value="1280" checked>Computer</label><label><input type="radio" name="w" value="390">Phone</label></fieldset></header>
+<main>
+  <section><h2>Now online <a href="../">Open</a></h2><div class="view"><iframe src="../" title="The current page"></iframe></div></section>
+  <section><h2>EINHUHN 3000 <a href="../arcade/">Open</a></h2><div class="view"><iframe src="../arcade/" title="The arcade version"></iframe></div></section>
+  <section><h2>Feed the Monster <a href="../monster/">Open</a></h2><div class="view"><iframe src="../monster/" title="The monster version"></iframe></div></section>
+</main>
+<script>
+// Each page gets a real screen size and is scaled to fit its column.
+function fit() {
+  const w = Number(document.querySelector("input:checked").value), h = w > 500 ? 800 : 844;
+  for (const v of document.querySelectorAll(".view")) {
+    const f = v.firstElementChild, k = Math.min(1, v.clientWidth / w, w < 500 ? v.clientHeight / h : 9), tall = Math.max(w > 500 ? h : 0, v.clientHeight / k);
+    f.style.cssText = `width:${w}px;height:${tall}px;transform:scale(${k}) translateX(-50%)`;
+  }
+}
+addEventListener("resize", fit); document.querySelector("fieldset").addEventListener("change", fit); fit();
+</script>
+</body>
+</html>
