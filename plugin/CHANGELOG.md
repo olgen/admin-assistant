@@ -4,6 +4,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.24.1 (2026-12-24)
+
+- Changed: if you signed in to Google before mail filters or the calendar were added, the setup check and the mail cleanup now offer the new sign-in right at the start, instead of only when something fails.
+
 ## 0.24.0 (2026-12-24)
 
 - New: the assistant can prepare official forms on websites, above all ELSTER (for example registering freelance work with the tax office). It collects your answers with their sources, fills in the form in the browser and runs the site's own check. You type passwords, tax and bank numbers yourself, and you press send yourself. Afterwards it checks on the page that the form really went out and files the confirmation and the transmission record with your documents.
