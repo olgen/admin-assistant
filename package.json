@@ -1,6 +1,6 @@
 {
   "name": "admin-assistant",
-  "version": "0.24.2",
+  "version": "0.25.0",
   "private": true,
   "description": "Personal admin assistant for Claude Code: tools, skills and workers, run from this folder.",
   "license": "MIT",
@@ -13,6 +13,8 @@
     "test": "node --test \"tools/server/test/*.test.ts\"",
     "server": "node tools/server/src/index.ts",
     "inspect": "npx @modelcontextprotocol/inspector node tools/server/src/index.ts",
+    "graph": "node tools/graph/cli.ts",
+    "check:index": "node tools/graph/cli.ts check",
     "usage": "node tools/usage-report.mjs",
     "build:plugin": "node tools/build-plugin.mjs",
     "login": "node tools/google-login.ts"

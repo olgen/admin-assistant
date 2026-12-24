@@ -24,7 +24,7 @@ For each thread, one of:
 
 For each matter with relevant mail:
 1. Read the thread and the matter's note. Save attachments that are documents into the matter folder (`mail_save_attachments`, named `YYYY-MM-DD Sender Subject.pdf`); several in one run can be read by workers once they are in Drive.
-2. `matter_update`: a `log` line (date, sender, what it is, account and thread id, file), and the fields as they now are: status, `next_action`, `turn`, `due`, `deadline`, `amount`, `payment`, `checked`. A new matter gets `title`, `matter_status` and `description`. Don't replace a more urgent open item; add the new one to the task list in the note.
+2. `matter_update`: a `log` line (date, sender, what it is, account and thread id), `documents` with the attachments you put into the matter folder (they get linked), and the fields as they now are: status, `next_action`, `turn`, `due`, `deadline`, `amount`, `payment`, `checked`. A new matter gets `title`, `matter_status` and `description`. Don't replace a more urgent open item; add the new one to the task list in the note.
 3. Anything the user must decide goes into `question`.
 
 A matter whose note is not converted yet can't be updated: tell the user what came in and offer `migrate-notes`. If a work session exists for the matter, message it after recording.

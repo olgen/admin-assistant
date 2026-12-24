@@ -19,6 +19,10 @@
           }
         ]
       }
-    ]
+    ],
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/index-documents.mjs\"" }] }],
+    "PostToolUse": [{ "matcher": "Bash|mcp__.*admin-assistant.*__drive_(file|upload)$", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/record-filed.mjs\"" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/record-filed.mjs\"" }, { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/index-documents.mjs\"" }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/index-documents.mjs\"" }] }]
   }
 }

@@ -7,6 +7,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import * as drive from "./drive.ts";
+import { indexNote } from "./index-check.ts";
 import * as local from "./local.ts";
 import {
   MATTER_STATUS,
@@ -25,6 +26,23 @@ import {
   validateMatter,
   type MatterRef,
 } from "./matters.ts";
+
+import { MIN_QUOTE, amountIn, quoteIn, quoteLongEnough, withLinks, type LinkedDocument } from "./recording.ts";
+import {
+  RELATIONS_KEY,
+  partyNote,
+  RELATION_TYPES,
+  TYPE_NAMES,
+  isUntil,
+  linkedPath,
+  noteRelations,
+  putRelation,
+  rootLink,
+  spellings,
+  type NoteRelation,
+  type RelationType,
+} from "./relations.ts";
+import { liveStore, sync, textOf } from "./text-store.ts";
 
 /** Runs a tool body and turns its result or error into an MCP result (from index.ts). */
 type Run = (fn: () => Promise<unknown>) => Promise<any>;
@@ -369,17 +387,229 @@ async function entityExists(entity: string): Promise<boolean> {
 
 const FIELD_ORDER = ["type", "title", "description", "entity", "matter_status", "next_action", "turn", "due", "deadline", "amount", "payment", "question", "checked", "tags", "verified"];
 
-export async function matterUpdate(args: { path: string; fields?: Record<string, unknown>; log?: string; logDate?: string }) {
+export type DocumentInput = { file: string; quotes?: string[] };
+
+/**
+ * Check the documents of an update before anything is written: they exist, and what was
+ * quoted from them is in their text. Text that isn't stored yet can't be checked; that is reported.
+ */
+async function checkDocuments(ref: MatterRef, documents: DocumentInput[], amount: unknown) {
+  const folder = matterFolder(ref);
+  const links: LinkedDocument[] = [];
+  const texts: string[] = [];
+  const notChecked: string[] = [];
+  const wrong: string[] = [];
+  const store = documents.length ? liveStore() : null;
+  if (store) await sync(store);
+  for (const d of documents) {
+    const parts = await fileIn(folder, d.file.startsWith(`${folder}/`) ? d.file.slice(folder.length + 1) : d.file);
+    if (!parts) throw new Error(`There is no file "${d.file}" in ${folder}. File it there first, then give its name as it is in that folder. Nothing was written.`);
+    const name = parts.at(-1)!;
+    links.push({ name, link: `[${linkText(name)}](${linkTarget(...parts)})` });
+    const text = store ? textOf(store, `${store.roots[0].replace(/\/Entities$/, "")}/${folder}/${parts.join("/")}`) : undefined;
+    if (!text?.trim()) {
+      if (d.quotes?.length || typeof amount === "number") notChecked.push(name);
+      continue;
+    }
+    texts.push(text);
+    for (const q of d.quotes ?? []) {
+      if (!quoteLongEnough(q)) wrong.push(`"${q}" is too short to check (at least ${MIN_QUOTE} letters or digits)`);
+      else if (!quoteIn(text, q)) wrong.push(`"${oneLine(q).slice(0, 120)}" is not in the text of ${name}`);
+    }
+  }
+  if (wrong.length) {
+    throw new Error(`Nothing was written: what was quoted can't be confirmed.\n- ${wrong.join("\n- ")}\nRead the document again (drive_read_text) and correct the quote and the value taken from it. Don't just leave the quote out.`);
+  }
+  const amountMissing = typeof amount === "number" && texts.length > 0 && !notChecked.length && !texts.some((t) => amountIn(t, amount));
+  return {
+    links,
+    report: {
+      ...(notChecked.length ? { notChecked: `No stored text yet, so quotes and amount were not checked: ${notChecked.join(", ")}` } : {}),
+      ...(amountMissing ? { warning: `The amount ${(amount as number).toFixed(2)} is not in the text of the given documents. Check it against the document; if it is right (a sum, or misread text), leave it and say where it comes from in the log.` } : {}),
+    },
+  };
+}
+
+// ---------------------------------------------------------------- relations
+
+export type RelationInput = {
+  type: RelationType;
+  to: string;
+  kind?: "Organisation" | "Person";
+  aliases?: string[];
+  until?: string;
+  file?: string;
+  quote?: string;
+  answer?: "yes" | "no";
+};
+
+type Named = { path: string; names: string[] };
+
+/** The notes a relation can point to by name: entities' profiles and Parties/, with their spellings. */
+async function namedNotes(): Promise<Named[]> {
+  const fromText = (path: string, name: string, text: string): Named => {
+    const { data } = parseNote(text);
+    return { path, names: [name, ...spellings(str(data.title) ?? name), ...(Array.isArray(data.aliases) ? data.aliases.map(String) : [])] };
+  };
+  const hit = onDisk((root) => {
+    const list = (dir: string) => (existsSync(join(root, dir)) ? local.listDir(join(root, dir)) : []);
+    const entities = list("Entities").filter((e) => e.kind === "folder").map((e) => ({ path: `Entities/${e.name}/profile.md`, name: e.name }));
+    const parties = list("Parties").filter((e) => e.name.endsWith(".md") && e.name !== "index.md").map((e) => ({ path: `Parties/${e.name}`, name: e.name.slice(0, -3) }));
+    return [...entities, ...parties].filter((n) => existsSync(join(root, n.path))).map((n) => fromText(n.path, n.name, local.readText(join(root, n.path)).content));
+  });
+  if (hit) return hit.value;
+  const list = async (dir: string) => {
+    try {
+      return await drive.notesList(dir);
+    } catch (e) {
+      if (/^Folder not found/.test(msg(e))) return [];
+      throw e;
+    }
+  };
+  return [
+    ...(await list("Entities")).filter((e) => e.kind === "folder").map((e) => ({ path: `Entities/${e.name}/profile.md`, names: [e.name] })),
+    ...(await list("Parties")).filter((e) => e.name.endsWith(".md")).map((e) => ({ path: `Parties/${e.name}`, names: [e.name.slice(0, -3)] })),
+  ];
+}
+
+/** What `to` is: a matter, an entity or a party with a note (as a link), else the name itself. */
+async function relationTarget(to: string, named: Named[]): Promise<string> {
+  const given = (linkedPath(to) ?? to).normalize().trim().replace(/\/+$/, "");
+  const matter = /^(Entities\/[^/]+\/Matters\/[^/]+)(\/notes\.md)?$/.exec(given)?.[1];
+  if (matter) {
+    const path = `${matter}/notes.md`;
+    if ((await readMaybe(path)) === undefined) throw new Error(`There is no note at ${path}. Nothing was written.`);
+    return rootLink(path);
+  }
+  const same = (a: string) => a.normalize().toLowerCase() === given.toLowerCase();
+  const note = named.find((n) => same(n.path) || same(n.path.replace(/\/profile\.md$|\.md$/, "")) || n.names.some(same));
+  if (note) return rootLink(note.path);
+  if (given.includes("/") && /^(\/|Entities\/|Parties\/)/.test(to)) throw new Error(`There is no note at ${given}. Give the organisation's or person's name, or a matter folder. Nothing was written.`);
+  return oneLine(given);
+}
+
+/** The stored text of a filed document, by its path from the assistant folder. */
+async function documentText(path: string): Promise<string | undefined> {
+  const store = liveStore();
+  if (!store) return undefined;
+  await sync(store);
+  return textOf(store, `${store.roots[0].replace(/\/Entities$/, "")}/${path}`)?.trim() || undefined;
+}
+
+/**
+ * Work out the relations for the note at `path`, before anything is written. With a quote that is
+ * in the document the relation is stated; with the user's answer confirmed or rejected; else proposed.
+ */
+async function prepareRelations(path: string, inputs: RelationInput[], onlyDocument?: string) {
+  if (!inputs.length) return undefined;
+  const named = await namedNotes();
+  const folder = path.slice(0, path.lastIndexOf("/"));
+  const key = (to: string) => {
+    const at = linkedPath(to)?.toLowerCase();
+    if (at) return at;
+    const name = to.normalize().toLowerCase();
+    return (named.find((n) => n.names.some((x) => x.normalize().toLowerCase() === name))?.path ?? name).toLowerCase();
+  };
+  const relations: NoteRelation[] = [];
+  const notChecked: string[] = [];
+  for (const r of inputs) {
+    const to = await relationTarget(r.to, named);
+    const what = `${r.type} → ${linkedPath(to) ?? to}`;
+    if (linkedPath(to) === path.normalize()) throw new Error(`${what}: a note can't have a relation to itself. Nothing was written.`);
+    if (r.until && !isUntil(r.until)) throw new Error(`${what}: until must be a day (2026-12-31), a year or unknown. Nothing was written.`);
+    let status: NoteRelation["status"] = "proposed";
+    let source: string | undefined;
+    const file = r.file ?? (r.quote ? onlyDocument : undefined);
+    if (r.quote && !file) throw new Error(`${what}: say in \`file\` which document the quote is from. Nothing was written.`);
+    if (file) {
+      const own = !file.startsWith("Entities/") || file.startsWith(`${folder}/`);
+      const at = own ? folder : file.slice(0, file.lastIndexOf("/"));
+      const parts = await fileIn(at, own && file.startsWith(`${folder}/`) ? file.slice(folder.length + 1) : own ? file : file.slice(at.length + 1));
+      if (!parts) throw new Error(`${what}: there is no file "${file}"${own ? ` in ${folder}` : ""}. Nothing was written.`);
+      source = own ? linkTarget(...parts) : rootLink(`${at}/${parts.join("/")}`);
+      if (r.quote) {
+        if (!quoteLongEnough(r.quote)) throw new Error(`${what}: "${r.quote}" is too short to check. Nothing was written.`);
+        const text = await documentText(`${at}/${parts.join("/")}`);
+        if (!text) notChecked.push(what);
+        else if (quoteIn(text, r.quote)) status = "stated";
+        else throw new Error(`${what}: "${oneLine(r.quote).slice(0, 120)}" is not in the text of ${parts.at(-1)}. Read the document again. Nothing was written.`);
+      }
+    }
+    if (r.answer) status = r.answer === "yes" ? "confirmed" : "rejected";
+    relations.push({
+      type: r.type,
+      to,
+      ...(!to.startsWith("/") && r.kind === "Person" ? { kind: "Person" as const } : {}),
+      ...(!to.startsWith("/") && r.aliases?.length ? { aliases: r.aliases } : {}),
+      ...(r.until ? { until: r.until } : {}),
+      status,
+      ...(source ? { source } : {}),
+      ...(r.quote ? { quote: oneLine(r.quote) } : {}),
+      ...(r.answer ? { by: "human:user", at: new Date().toISOString().replace(/\.\d+Z$/, "Z") } : {}),
+    });
+  }
+  const results: Record<string, string> = {};
+  return {
+    apply(note: string): string {
+      for (const r of relations) {
+        const put = putRelation(note, r, key);
+        note = put.note;
+        const why = put.result === "rejected before" ? "not written: the user said no to this before" : put.result === "kept" ? "nothing new: known already" : `${put.result} (${r.status})`;
+        results[`${r.type} → ${linkedPath(r.to) ?? r.to}`] = why;
+      }
+      return note;
+    },
+    report: { relations: results, ...(notChecked.length ? { relationsNotChecked: `No stored text yet, so only proposed: ${notChecked.join(", ")}` } : {}) },
+  };
+}
+
+/** For an entity's profile or a note in Parties/: only its relations. */
+async function updateOtherRelations(path: string, inputs: RelationInput[]) {
+  return inTurn(async () => {
+    const old = await readMaybe(path);
+    const party = /^Parties\/(.+)\.md$/.exec(path)?.[1];
+    if (old === undefined && !party) throw new Error(`There is no note at ${path}. Nothing was written.`);
+    const before = old ?? partyNote({ name: party! });
+    if (noteRelations(changeable(before, path).data).problems.some((p) => p.includes("not a list"))) throw new Error(`The relations in ${path} can't be read; nothing was changed.`);
+    const prepared = (await prepareRelations(path, inputs))!;
+    const text = prepared.apply(before);
+    if (text !== old) await drive.notesWrite(path, text);
+    return { path, status: old === undefined ? "created" : text === old ? "unchanged" : "updated", ...prepared.report };
+  });
+}
+
+/** An entity's or party's note, if the path names one rather than a matter. */
+function otherNote(path: string): string | undefined {
+  const parts = path.split("/").map((s) => s.trim()).filter(Boolean);
+  if (parts.some((p) => p === "." || p === "..")) return undefined;
+  if (parts[0] === "Entities" && (parts.length === 2 || (parts.length === 3 && parts[2] === "profile.md"))) return `Entities/${parts[1]}/profile.md`;
+  if (parts[0] === "Parties" && parts.length === 2) return `Parties/${parts[1].replace(/\.md$/, "")}.md`;
+  return undefined;
+}
+
+type UpdateArgs = Parameters<typeof matterUpdate>[0];
+
+/** The tool: a matter, or only the relations of an entity or party. */
+export async function noteUpdate(args: UpdateArgs) {
+  const other = args.relations?.length ? otherNote(args.path) : undefined;
+  if (!other) return matterUpdate(args);
+  if (args.fields || args.log || args.documents?.length) throw new Error(`${other} is not a matter: only relations can be set there. Nothing was written.`);
+  return updateOtherRelations(other, args.relations!);
+}
+
+export async function matterUpdate(args: { path: string; fields?: Record<string, unknown>; log?: string; logDate?: string; documents?: DocumentInput[]; relations?: RelationInput[] }) {
   const ref = matterOf(args.path);
   const path = notePath(ref);
   const logDate = args.logDate ?? today();
-  if (args.log !== undefined && !isDate(logDate)) throw new Error(`logDate must be a date like 2026-12-31 (is "${logDate}"). Nothing was written.`);
+  const documents = args.documents ?? [];
+  if ((args.log !== undefined || documents.length) && !isDate(logDate)) throw new Error(`logDate must be a date like 2026-12-31 (is "${logDate}"). Nothing was written.`);
   const changes: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(args.fields ?? {})) if (v !== undefined) changes[k] = v === "" ? null : v;
   if (changes.matter_status === "closed") throw new Error("matter_update doesn't close matters: use matter_close, which needs evidence. Nothing was written.");
   if ("type" in changes) throw new Error("type can't be changed. Nothing was written.");
 
   return inTurn(async () => {
+    const { links, report } = await checkDocuments(ref, documents, changes.amount);
     let text = await readMaybe(path);
     const created = text === undefined;
     if (created) {
@@ -393,22 +623,23 @@ export async function matterUpdate(args: { path: string; fields?: Record<string,
       changeable(text!, path);
       text = markOldStatus(updateFrontMatter(text!, changes));
     }
-    const fields = checkFields(text, path);
+    const related = await prepareRelations(path, args.relations ?? [], documents.length === 1 ? documents[0].file : undefined);
+    if (related) text = related.apply(text);
+    const { [RELATIONS_KEY]: _relations, ...fields } = checkFields(text, path);
     await drive.notesWrite(path, text);
-    const logged = args.log?.trim() ? await appendLog(ref, logDate, args.log) : {};
-    return { path: matterFolder(ref), status: created ? "created" : "updated", fields, ...logged };
+    const entry = links.length ? withLinks(args.log ?? "", links) : args.log?.trim();
+    const logged = entry ? await appendLog(ref, logDate, entry) : {};
+    return { path: matterFolder(ref), status: created ? "created" : "updated", fields, ...logged, ...report, ...related?.report };
   });
 }
 
 export type Evidence = { kind: "bank" | "document" | "user"; detail: string };
 
-/** Check that the named file is in the matter folder; returns its path below it. */
-async function evidenceFile(ref: MatterRef, detail: string): Promise<string> {
+/** The parts of a document's path below `folder`, or null if there is no such file. */
+async function fileIn(folder: string, detail: string): Promise<string[] | null> {
   const parts = detail.split("/").map((s) => s.trim()).filter(Boolean);
   const name = parts.at(-1);
-  const folder = matterFolder(ref);
-  const missing = () => new Error(`There is no file "${detail}" in ${folder}, so the matter was not closed. Give the file's name as it is in that folder.`);
-  if (!name || parts.some((p) => p === "." || p === "..") || /^(notes|log|index)\.md$/i.test(name)) throw missing();
+  if (!name || parts.some((p) => p === "." || p === "..") || /^(notes|log|index)\.md$/i.test(name)) return null;
   const hit = onDisk((root) => {
     const file = local.inside(root, ...folder.split("/"), ...parts);
     // Exact spelling: the Mac's file system ignores case, links don't.
@@ -423,7 +654,13 @@ async function evidenceFile(ref: MatterRef, detail: string): Promise<string> {
       if (!/^Folder not found/.test(msg(e))) throw e;
     }
   }
-  if (!found) throw missing();
+  return found ? parts : null;
+}
+
+/** Check that the named file is in the matter folder; returns its path below it. */
+async function evidenceFile(ref: MatterRef, detail: string): Promise<string> {
+  const parts = await fileIn(matterFolder(ref), detail);
+  if (!parts) throw new Error(`There is no file "${detail}" in ${matterFolder(ref)}, so the matter was not closed. Give the file's name as it is in that folder.`);
   return parts.join("/");
 }
 
@@ -549,7 +786,7 @@ export function registerMatterTools(server: McpServer, run: Run) {
     {
       title: "Overview of matters",
       description:
-        "What is open, from the fields of every matter's notes.md: matters by next date (due or deadline), numbered questions for the user, bills to pay, notes with invalid fields (problems), notes without fields (notMigrated) and matter folders without a note (withoutNote). " +
+        "What is open, from the fields of every matter's notes.md: matters by next date (due or deadline), numbered questions for the user, bills to pay, notes with invalid fields (problems), notes without fields (notMigrated) and matter folders without a note (withoutNote), and whether documents are missing from the search (documentIndex). " +
         "Start here for any question about what is open or due.",
       inputSchema: {
         entity: z.string().optional().describe("Only this entity (folder name). Default: all."),
@@ -559,7 +796,13 @@ export function registerMatterTools(server: McpServer, run: Run) {
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
-    async (a) => run(() => mattersOverview(a)),
+    async (a) =>
+      run(async () => {
+        const overview = await mattersOverview(a);
+        // Never at the cost of the overview.
+        const documentIndex = await indexNote().catch(() => undefined);
+        return { ...overview, ...(documentIndex ? { documentIndex } : {}) };
+      }),
   );
 
   server.registerTool(
@@ -568,16 +811,41 @@ export function registerMatterTools(server: McpServer, run: Run) {
       title: "Update a matter",
       description:
         "Change single fields of a matter's notes.md (the body stays) and add a line to its log.md. Use it instead of notes_write for state and history. " +
+        "Give the documents it is about in `documents`: they get linked, and quotes from them are checked. " +
         "Creates the matter's note when title and matter_status are given. Refuses invalid results.",
       inputSchema: {
         path: pathSchema,
         fields: fieldsSchema.optional(),
-        log: z.string().optional().describe("What happened, one entry for log.md; link the filed document."),
+        log: z.string().optional().describe("What happened, one entry for log.md."),
         logDate: z.string().optional().describe("YYYY-MM-DD of the log entry. Default: today."),
+        documents: z
+          .array(
+            z.object({
+              file: z.string().describe("File name as it is in the matter folder (or 'Subfolder/name.pdf')."),
+              quotes: z.array(z.string()).optional().describe("The exact words the reference numbers, amounts and dates were taken from, one line each. Checked against the document's text; a quote that isn't there stops the update."),
+            }),
+          )
+          .optional()
+          .describe("The documents this update is about, already filed in the matter folder. They are linked in the log entry."),
+        relations: z
+          .array(
+            z.object({
+              type: z.enum(TYPE_NAMES).describe(`Read as "this matter … to": ${TYPE_NAMES.map((t) => `${t} (${RELATION_TYPES[t]})`).join(", ")}.`),
+              to: z.string().min(2).describe("The organisation's or person's name, an entity's name, or a matter folder."),
+              kind: z.enum(["Organisation", "Person"]).optional().describe("Person if `to` is one."),
+              aliases: z.array(z.string()).optional().describe("Other spellings of a name that has no note of its own."),
+              until: z.string().optional().describe("Only if it is over: YYYY-MM-DD, a year, or unknown."),
+              file: z.string().optional().describe("The document that says so: a file name in this folder or 'Entities/…/name.pdf'."),
+              quote: z.string().optional().describe("Its exact words. Found in the document's text, the relation counts as stated; without a quote it is only proposed."),
+              answer: z.enum(["yes", "no"]).optional().describe("Only the user's own answer about this relation."),
+            }),
+          )
+          .optional()
+          .describe("Who and what this is connected to. For relations of a company or person themselves (shareholder, bank, contact), set path to 'Entities/Muster GmbH' or 'Parties/Stadtstrom GmbH' and give only relations."),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
-    async (a) => run(() => matterUpdate(a)),
+    async (a) => run(() => noteUpdate(a)),
   );
 
   server.registerTool(
