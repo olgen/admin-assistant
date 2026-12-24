@@ -5,3 +5,6 @@ export const REPO = "https://github.com/olgen/scaryletters";
 export const SITE_URL = "https://olgen.github.io/scaryletters/";
 /** Shown as "Write to us" for people without a GitHub account. Empty: not shown. */
 export const CONTACT_EMAIL = "";
+
+// Christmas: the hats, the snow and "Merry Xmas". Set to false in January.
+export const XMAS = true;

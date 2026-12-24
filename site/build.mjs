@@ -113,7 +113,7 @@ export async function build() {
   const fresh = (f) => import(`${pathToFileURL(join(SITE, f)).href}?${statSync(join(SITE, f)).mtimeMs}`);
   const { letters, payment, reply } = await fresh("demo/letters.mjs");
   const { icon } = await fresh("src/film.mjs");
-  const { NAME, REPO, SITE_URL, CONTACT_EMAIL } = await fresh("config.mjs");
+  const { NAME, REPO, SITE_URL, CONTACT_EMAIL, XMAS } = await fresh("config.mjs");
   const { cases, period } = await fresh("cases.mjs");
   const start = "Entities/Anna Muster/Matters/Kasse Nord/notes.md";
   const files = demoFiles(letters, reply);
@@ -124,6 +124,8 @@ export async function build() {
     amount: payment.amount.toFixed(2),
     reference: payment.reference,
     period,
+    xmas: XMAS ? ' class="xmas"' : "",
+    merry: XMAS ? ' Merry&nbsp;Xmas! <span aria-hidden="true">🎄</span>' : "",
     cases: cases.map(([n, what]) => `<li><b>${esc(n)}</b> <span>${esc(what)}</span></li>`).join("\n"),
     version: JSON.parse(read(ROOT, "package.json")).version,
     repo: REPO,
