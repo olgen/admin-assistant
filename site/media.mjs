@@ -172,6 +172,13 @@ async function makeFilm(theme) {
 
 async function makeCards() {
   console.log("Cards"); // link preview, and the picture in the README
+  // The logo as a picture, on the site's paper color: phone home screens, Google's sign-in page.
+  const icon = pageFile("logo", '<body style="margin:0;background:#faf9f5"><img src="assets/logo.svg" style="display:block;width:432px;margin:40px">');
+  const square = await browser.newPage({ viewport: { width: 512, height: 512 } });
+  await square.goto(icon.url);
+  await square.screenshot({ path: join(MEDIA, "logo.png") });
+  await square.close();
+  icon.done();
   for (const theme of ["light", "dark"]) {
     const { url, done } = pageFile(`card-${theme}`, cardHtml(theme));
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });

@@ -1,4 +1,4 @@
-# ScaryLetters
+# <img src="site/assets/logo.svg" width="44" height="44" alt=""> ScaryLetters
 
 <a href="https://olgen.github.io/scaryletters/">
   <picture>

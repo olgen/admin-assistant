@@ -55,7 +55,7 @@ img.paper { width: 794px; }
 #s6 .hot { stroke: var(--accent); stroke-width: 5; }
 #s7 .code { position: absolute; left: 80px; top: 385px; width: 210px; border-radius: 10px; box-shadow: var(--shadow); }
 .uses { position: absolute; left: 560px; top: 118px; width: 640px; margin: 0; } .uses div { padding: 19px 0 21px; border-top: 1px solid var(--line); } .uses dt { font: 520 29px/1.25 var(--serif); } .uses dd { margin: 5px 0 0; font-size: 19px; color: var(--ink2); }
-#s8 { display: grid; place-content: center; text-align: center; } #s8 h2 { font-size: 84px; } #s8 p { margin: 22px 0 0; font-size: 25px; color: var(--ink2); } #s8 .url { color: var(--accent-ink); font-weight: 550; }
+#s8 { display: grid; place-content: center; text-align: center; } #s8 img { width: 170px; margin: 0 auto 18px; } #s8 h2 { font-size: 84px; } #s8 p { margin: 22px 0 0; font-size: 25px; color: var(--ink2); } #s8 .url { color: var(--accent-ink); font-weight: 550; }
 #note { position: absolute; left: 80px; bottom: 34px; font-size: 14px; color: var(--ink2); }
 </style>
 <div class="scene" id="s1"><h2>The pile grows. And now a yellow one.</h2>
@@ -84,7 +84,7 @@ img.paper { width: 794px; }
 <div class="scene" id="s7">${caption("Not just letters.", "Any paperwork, in your own words.")}
   <img class="code" src="assets/media/girocode.svg">
   <dl class="uses"><div><dt>“Pay the electricity bill.”</dt><dd>You scan a code with your banking app.</dd></div><div><dt>“Register me with ELSTER.”</dt><dd>It prepares the form, you press send.</dd></div><div><dt>“Find me a dermatologist.”</dt><dd>It searches Doctolib and books after your OK.</dd></div><div><dt>“Send it as a real letter.”</dt><dd>Printed and posted. No stamp needed.</dd></div></dl></div>
-<div class="scene" id="s8"><h2>${NAME}</h2><p>Free and open source, for Claude Code on the Mac.</p><p class="url">${SITE_LABEL}</p></div>
+<div class="scene" id="s8"><img src="assets/logo.svg"><h2>${NAME}</h2><p>Free and open source, for Claude Code on the Mac.</p><p class="url">${SITE_LABEL}</p></div>
 <div id="note">All names, letters and amounts are invented.</div>
 <script>
 const NODES = ${JSON.stringify(NODES)};
@@ -149,7 +149,7 @@ const draw = {
     rise($("#s6 .caption p"), t, 3.6);
   },
   s7(t) { rise($("#s7 .code"), t, 1.1); $$(".uses div").forEach((e, i) => rise(e, t, 0.7 + i * 1.1)); },
-  s8(t) { rise($("#s8 h2"), t, 0.2, 0.8); rise($$("#s8 p")[0], t, 0.7, 0.8); rise($$("#s8 p")[1], t, 1.1, 0.8); },
+  s8(t) { rise($("#s8 img"), t, 0.1, 0.8); rise($("#s8 h2"), t, 0.2, 0.8); rise($$("#s8 p")[0], t, 0.7, 0.8); rise($$("#s8 p")[1], t, 1.1, 0.8); },
 };
 window.seek = (t) => {
   for (const [id, [from, to]] of Object.entries(SCENES)) {
@@ -178,6 +178,7 @@ export function cardHtml(theme) {
 body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; background: var(--page); color: var(--ink); }
 h1.t { position: absolute; left: 64px; top: 165px; width: 500px; margin: 0; font: 480 54px/1.08 var(--serif); letter-spacing: -.025em; }
 p.t { position: absolute; left: 64px; top: 310px; width: 400px; margin: 0; font: 25px/1.45 var(--sans); color: var(--ink2); }
-</style><h1 class="t">Scared of your post?<br>Let Claude open it.</h1><p class="t">${NAME} handles your German paperwork: letters, bills, forms, appointments.</p>
+.brand { position: absolute; left: 64px; top: 62px; display: flex; align-items: center; gap: 14px; font: 560 32px/1 var(--serif); } .brand img { width: 62px; } .brand span { position: relative; top: 6px; }
+</style><div class="brand"><img src="assets/logo.svg"><span>${NAME}</span></div><h1 class="t">Scared of your post?<br>Let Claude open it.</h1><p class="t">It handles your German paperwork: letters, bills, forms, appointments.</p>
 <div style="position:absolute;transform:translate(545px,68px) scale(.47);transform-origin:0 0">${pileHtml()}</div></html>`;
 }
