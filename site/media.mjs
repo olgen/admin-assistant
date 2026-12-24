@@ -3,10 +3,11 @@
 // the assistant's own code. Run on a Mac with Google Chrome and ffmpeg:
 //
 //   npm run site:media                all of it
-//   npm run site:media -- letters     only some: pile, letters, graph, film, cards
+//   npm run site:media -- letters     only some: pile, code, letters, graph, film, cards
 //
 // The results are committed (site/assets/media), so building the site needs none of this.
 
+import QRCode from "qrcode";
 import { chromium } from "playwright-core";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
@@ -17,8 +18,9 @@ import { pathToFileURL } from "node:url";
 import { build as buildGraph } from "../tools/graph/build.ts";
 import { serve } from "../tools/graph/server.ts";
 import { parseLetter, renderLetter } from "../tools/server/src/letters.ts";
+import { epcPayload } from "../tools/server/src/payments.ts";
 import { signPdf } from "../tools/server/src/signing.ts";
-import { letters, reply } from "./demo/letters.mjs";
+import { letters, payment, reply } from "./demo/letters.mjs";
 import { PILE_CSS, pileHtml } from "./src/envelopes.mjs";
 import { cardHtml, filmHtml } from "./src/film.mjs";
 import { LETTER_CSS, letterHtml } from "./src/letter.mjs";
@@ -66,6 +68,12 @@ async function makePile() {
   await page.setContent(`<style>body{margin:70px 60px}${PILE_CSS}</style>${pileHtml()}`);
   await webp(await page.screenshot({ omitBackground: true }), "pile.webp", 0.88);
   await page.close();
+}
+
+async function makeCode() {
+  console.log("Payment code"); // the same GiroCode the assistant would make
+  const svg = await QRCode.toString(epcPayload(payment).payload, { errorCorrectionLevel: "M", margin: 4, type: "svg" });
+  writeFileSync(join(MEDIA, "girocode.svg"), svg);
 }
 
 async function makeLetters() {
@@ -177,6 +185,7 @@ async function makeCards() {
 
 try {
   if (doing("pile")) await makePile();
+  if (doing("code")) await makeCode();
   if (doing("letters")) await makeLetters();
   if (doing("graph")) await makeGraph();
   if (doing("film")) await Promise.all(["light", "dark"].map(makeFilm)); // side by side: half the time

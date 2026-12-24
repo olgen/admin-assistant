@@ -53,6 +53,7 @@ img.paper { width: 794px; }
 #envelope svg { position: absolute; right: 26px; top: 24px; width: 62px; }
 #s6 svg { position: absolute; inset: 0; } #s6 text { font: 500 16px var(--sans); fill: var(--ink); text-anchor: middle; } #s6 line { stroke: var(--line); stroke-width: 2.5; }
 #s6 .hot { stroke: var(--accent); stroke-width: 5; }
+#s7 .code { position: absolute; left: 80px; top: 385px; width: 210px; border-radius: 10px; box-shadow: var(--shadow); }
 .uses { position: absolute; left: 560px; top: 118px; width: 640px; margin: 0; } .uses div { padding: 19px 0 21px; border-top: 1px solid var(--line); } .uses dt { font: 520 29px/1.25 var(--serif); } .uses dd { margin: 5px 0 0; font-size: 19px; color: var(--ink2); }
 #s8 { display: grid; place-content: center; text-align: center; } #s8 h2 { font-size: 84px; } #s8 p { margin: 22px 0 0; font-size: 25px; color: var(--ink2); } #s8 .url { color: var(--accent-ink); font-weight: 550; }
 #note { position: absolute; left: 80px; bottom: 34px; font-size: 14px; color: var(--ink2); }
@@ -81,6 +82,7 @@ img.paper { width: 794px; }
   <svg viewBox="0 0 1280 720">${EDGES.map(([a, b]) => `<line data-a="${a}" data-b="${b}" class="${b === "landlord" ? "hotline" : ""}"/>`).join("")}
   ${Object.entries(NODES).map(([id, [, , name, kind]]) => `<g data-id="${id}"><circle r="${{ me: 30, matter: 16, party: 18 }[kind]}" fill="var(${{ me: "--ink", matter: "--accent", party: "--ok" }[kind]})"/><text y="${id === "landlord" ? -30 : { me: 54, matter: 40, party: 43 }[kind]}">${name}</text></g>`).join("")}</svg></div>
 <div class="scene" id="s7">${caption("Not just letters.", "Any paperwork, in your own words.")}
+  <img class="code" src="assets/media/girocode.svg">
   <dl class="uses"><div><dt>“Pay the electricity bill.”</dt><dd>You scan a code with your banking app.</dd></div><div><dt>“Register me with ELSTER.”</dt><dd>It prepares the form, you press send.</dd></div><div><dt>“Find me a dermatologist.”</dt><dd>It searches Doctolib and books after your OK.</dd></div><div><dt>“Send it as a real letter.”</dt><dd>Printed and posted. No stamp needed.</dd></div></dl></div>
 <div class="scene" id="s8"><h2>${NAME}</h2><p>Free and open source, for Claude Code on the Mac.</p><p class="url">${SITE_LABEL}</p></div>
 <div id="note">All names, letters and amounts are invented.</div>
@@ -146,7 +148,7 @@ const draw = {
     });
     rise($("#s6 .caption p"), t, 3.6);
   },
-  s7(t) { $$(".uses div").forEach((e, i) => rise(e, t, 0.7 + i * 1.1)); },
+  s7(t) { rise($("#s7 .code"), t, 1.1); $$(".uses div").forEach((e, i) => rise(e, t, 0.7 + i * 1.1)); },
   s8(t) { rise($("#s8 h2"), t, 0.2, 0.8); rise($$("#s8 p")[0], t, 0.7, 0.8); rise($$("#s8 p")[1], t, 1.1, 0.8); },
 };
 window.seek = (t) => {

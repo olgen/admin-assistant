@@ -24,7 +24,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="name" href="#main">{{name}}</a>
-  <nav aria-label="Page"><a href="#uses">What it does</a><a href="#why">Why</a><a href="#letter">One letter</a><a href="#folder">The folder</a><a href="#limits">Limits</a><a href="#install">Install</a><a href="#nerds">For nerds</a></nav>
+  <nav aria-label="Page"><a href="#uses">What it does</a><a href="#why">Why</a><a href="#letter">How it works</a><a href="#entities">You and your company</a><a href="#folder">The folder</a><a href="#limits">Limits</a><a href="#install">Install</a><a href="#nerds">For nerds</a></nav>
   <a class="gh" href="{{repo}}">GitHub</a>
   <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </header>
@@ -49,7 +49,7 @@
     <div><dt>“What does this letter want from me?”</dt><dd>Reads the scan, explains it in your language, files it, and puts the deadline on your list.</dd></div>
     <div><dt>“Send them an objection, on paper.”</dt><dd>Writes the letter in German, signs it and has it printed and posted. No printer, no stamp, no post office.</dd></div>
     <div><dt>“Pay the electricity bill.”</dt><dd>Checks whether it’s already paid, if you connect your bank. If not, you get a code to scan with your banking app.</dd></div>
-    <div><dt>“Register me as a freelancer with ELSTER.”</dt><dd>Fills in the tax office’s online form with you and checks it. You type the secret numbers and press send.</dd></div>
+    <div><dt>“Prepare my tax return in ELSTER.”</dt><dd>Collects the figures, fills in the form and checks it. Also for registering a business or writing to the tax office. You press send.</dd></div>
     <div><dt>“Find me a dermatologist this month.”</dt><dd>Searches many practices on Doctolib, looks out for private fees, and books after your OK.</dd></div>
     <div><dt>“What came in by mail?”</dt><dd>Goes through your Gmail accounts, drafts replies, and clears out the newsletters.</dd></div>
     <div><dt>“Fill in this PDF and sign it.”</dt><dd>Puts your details in the right places, shows you the page, and signs after your yes.</dd></div>
@@ -60,7 +60,7 @@
 <section id="film" class="film">
   <video controls playsinline preload="none" width="1920" height="1080" poster="assets/media/film-light.webp" data-light="assets/media/film-light.mp4" data-dark="assets/media/film-dark.mp4" aria-describedby="film-text"><source src="assets/media/film-light.mp4" type="video/mp4"></video>
   <details id="film-text"><summary>What the film shows (it has no sound)</summary>
-    <p>Unopened envelopes pile up, and a yellow one from a court lands on top. Claude reads the letter from the health insurance and picks out the sender, the new contribution and the date to object. The scan gets a clear name and lands in the right folder. Asked “What’s open?”, the assistant lists one bill, two decisions and one reply it is waiting for. The answer is “1 yes, 2 later”. It writes the objection, asks before signing it, asks again before posting it, and the envelope leaves. A map shows that the flat and the office have the same landlord. Last come other things it does: bills, ELSTER, doctor’s appointments and real letters.</p></details>
+    <p>Unopened envelopes pile up, and a yellow one from a court lands on top. Claude reads the letter from the health insurance and picks out the sender, the new contribution and the date to object. The scan gets a clear name and lands in the right folder. Asked “What’s open?”, the assistant lists one bill, two decisions and one reply it is waiting for. The answer is “1 yes, 2 later”. It writes the objection, asks before signing it, asks again before posting it, and the envelope leaves. A map shows that the flat and the office have the same landlord. Last come other things it does: bills with a payment code, ELSTER, doctor’s appointments and real letters.</p></details>
 </section>
 
 <section id="why">
@@ -73,7 +73,7 @@
       <tr><th scope="row">Keeping track</th><td>Has a memory, but no fixed place for deadlines, case numbers and whose turn it is.</td><td data-with="With {{name}}">One note per topic, always in the same form. “What’s open?” reads them all.</td></tr>
       <tr><th scope="row">Paper letters</th><td>Writes the text. Printing, signing and the post office are up to you.</td><td data-with="With {{name}}">Lays it out for the envelope window, signs it and posts it, after your yes.</td></tr>
       <tr><th scope="row">Bills</th><td>Doesn’t know whether you paid.</td><td data-with="With {{name}}">Looks it up in your bank, if you connect it.</td></tr>
-      <tr><th scope="row">You and your company</th><td>Several Google accounts are possible in Claude’s apps, in beta.</td><td data-with="With {{name}}">Several Google accounts in Claude Code, and separate folders for you and each company.</td></tr>
+      <tr><th scope="row">You and your company</th><td>Several Google accounts are possible in Claude’s apps, in beta.</td><td data-with="With {{name}}">Several Google accounts and banks in Claude Code, and <a href="#entities">separate folders</a> for you and each company.</td></tr>
       <tr><th scope="row">German bureaucracy</th><td>Knows a lot about it.</td><td data-with="With {{name}}">Has written procedures for objections, ELSTER, Doctolib and receipts.</td></tr>
     </tbody>
   </table></div>
@@ -81,7 +81,7 @@
 </section>
 
 <section id="letter" class="story">
-  <h2>One letter, from the letterbox to the reply</h2>
+  <h2>From the letterbox to done</h2>
 
   <article>
     <div><h3>You scan, it reads and files</h3>
@@ -104,6 +104,15 @@
     </div>
   </article>
 
+  <article class="pay">
+    <div><h3>You pay with one scan</h3>
+      <p>For a bill, the assistant first looks in your bank, if you connected it: is this paid already? Has this company used another account number before? Then it makes a payment code.</p>
+      <p>Scan it with your banking app, check the transfer, confirm it there. The assistant can’t move money itself. Later it looks for the payment and ticks off the bill.</p></div>
+    <figure><div class="transfer"><img src="assets/media/girocode.svg" width="260" height="260" loading="lazy" alt="Payment code (GiroCode) for the transfer to {{payee}}.">
+      <dl><div><dt>Payee</dt><dd>{{payee}}</dd></div><div><dt>IBAN</dt><dd>{{iban}}</dd></div><div><dt>Amount</dt><dd>{{amount}} EUR</dd></div><div><dt>Reference</dt><dd>{{reference}}</dd></div></dl></div>
+      <figcaption>A real GiroCode, made by the assistant’s own code. Try scanning it: the bank in this account number doesn’t exist, so nothing can be paid.</figcaption></figure>
+  </article>
+
   <article class="reply">
     <div><h3>It writes, you sign off</h3>
       <p>You discuss it in your language, the letter goes out in German. It follows the German standard for business letters (DIN 5008), so the address sits in the envelope window. You read it first. Then you decide twice: whether your signature goes on it, and whether it gets posted.</p>
@@ -111,6 +120,39 @@
     <figure><img src="assets/media/widerspruch-signed.webp" width="992" height="1404" loading="lazy" alt="The finished objection to the health insurance, in German, with a handwritten signature.">
       <figcaption>Made with the assistant’s own letter and signing tools.</figcaption></figure>
   </article>
+
+  <article>
+    <div><h3>Tax returns and other declarations</h3>
+      <p>For ELSTER and other official portals, it first writes an answer sheet: every figure, and where it comes from. You approve the statements that matter. Then it fills in the form in the browser, reads every page back and runs ELSTER’s own check.</p>
+      <p>You log in, type the secret numbers and press send. Afterwards it files the transmission record with your papers.</p></div>
+    <figure class="scroll sheet"><table>
+      <thead><tr><th scope="col">Income tax return 2026</th><th scope="col">Answer</th><th scope="col">Where it comes from</th></tr></thead>
+      <tbody>
+        <tr><td>Income as an illustrator</td><td>28,940.00 EUR</td><td>31 invoices, by date of payment</td></tr>
+        <tr><td>Work equipment</td><td>1,312.60 EUR</td><td>9 receipts in your folder</td></tr>
+        <tr><td>Health insurance</td><td>4,920.00 EUR</td><td>Yearly statement, Kasse Nord</td></tr>
+        <tr><td>Days worked at home</td><td>140</td><td>Your answer</td></tr>
+        <tr class="you"><td>Tax ID and IBAN</td><td>You type them</td><td></td></tr>
+        <tr class="you"><td>“Absenden”</td><td>You press it</td><td></td></tr>
+      </tbody></table>
+      <figcaption>An example with invented figures. The steps were worked out on a real business registration in ELSTER. Tax returns follow the same steps but are newer ground, so check them with extra care. It isn’t tax advice.</figcaption></figure>
+  </article>
+</section>
+
+<section id="entities" class="entities">
+  <h2>You are more than one person on paper</h2>
+  <p class="intro">There is you, there is your company, and maybe a second one, or a parent whose post you handle. Each gets its own folder, and the assistant keeps them apart: it works out whose letter it is and answers in the right name, from the right mail account.</p>
+  <div class="who">
+    <article><p class="kind">Private person</p><h3>Anna Muster</h3>
+      <dl><div><dt>Mail</dt><dd>anna@example.org</dd></div><div><dt>Bank</dt><dd>Her own account at one bank</dd></div><div><dt>Topics</dt><dd>Health insurance, flat, electricity, dentist</dd></div><div><dt>Tax</dt><dd>Her own return, through ELSTER</dd></div></dl></article>
+    <article><p class="kind">Company</p><h3>Muster Ventures UG</h3>
+      <dl><div><dt>Mail</dt><dd>office@ventures.example</dd></div><div><dt>Bank</dt><dd>Business account at another bank</dd></div><div><dt>Topics</dt><dd>Office lease, contracts, hosting</dd></div><div><dt>Tax</dt><dd>Receipts by year, ready for the tax advisor</dd></div></dl></article>
+  </div>
+  <dl class="how">
+    <div><dt>Several Google accounts</dt><dd>Sign in to as many as you need. One is the main account and holds your folder; mail works in all of them.</dd></div>
+    <div><dt>Several banks</dt><dd>Connect accounts at different banks, read-only. When it checks a bill, it looks in all of them, so it notices if you paid the company’s bill from your own account.</dd></div>
+    <div><dt>One list</dt><dd>“What’s open?” covers everyone. You don’t have to remember which hat you had on.</dd></div>
+  </dl>
 </section>
 
 <section id="folder" class="wide">
