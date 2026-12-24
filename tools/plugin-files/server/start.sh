@@ -22,19 +22,19 @@ if [ -z "$NODE" ]; then
   case "$(uname -m)" in
     arm64) ARCH=arm64; SHA=$SHA_ARM64 ;;
     x86_64) ARCH=x64; SHA=$SHA_X64 ;;
-    *) echo "admin-assistant: Node.js not found, and no build for $(uname -m). Install it from https://nodejs.org" >&2; exit 1 ;;
+    *) echo "scaryletters: Node.js not found, and no build for $(uname -m). Install it from https://nodejs.org" >&2; exit 1 ;;
   esac
   NAME="node-$NODE_VERSION-darwin-$ARCH"
-  echo "admin-assistant: Node.js not found; downloading $NAME from nodejs.org (once, about 30 MB)" >&2
-  TMP="$(mktemp -d "${TMPDIR:-/tmp}/admin-assistant-node.XXXXXX")" || exit 1
+  echo "scaryletters: Node.js not found; downloading $NAME from nodejs.org (once, about 30 MB)" >&2
+  TMP="$(mktemp -d "${TMPDIR:-/tmp}/scaryletters-node.XXXXXX")" || exit 1
   trap 'rm -rf "$TMP"' EXIT
   if ! curl -fsSL --retry 2 -o "$TMP/$NAME.tar.xz" "https://nodejs.org/dist/$NODE_VERSION/$NAME.tar.xz"; then
-    echo "admin-assistant: couldn't download Node.js. Check the internet connection, or install it from https://nodejs.org" >&2
+    echo "scaryletters: couldn't download Node.js. Check the internet connection, or install it from https://nodejs.org" >&2
     exit 1
   fi
   GOT="$(shasum -a 256 "$TMP/$NAME.tar.xz" | cut -d' ' -f1)"
   if [ "$GOT" != "$SHA" ]; then
-    echo "admin-assistant: the Node.js download didn't match its checksum; not using it. Install Node from https://nodejs.org" >&2
+    echo "scaryletters: the Node.js download didn't match its checksum; not using it. Install Node from https://nodejs.org" >&2
     exit 1
   fi
   tar -xJf "$TMP/$NAME.tar.xz" -C "$TMP" "$NAME/bin/node" || exit 1

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { letters } from "../demo/letters.mjs";
 import { NAME, SITE_URL } from "../config.mjs";
+import { PILE_CSS, pileHtml } from "./envelopes.mjs";
 import { LETTER_CSS, esc, letterHtml } from "./letter.mjs";
 
 const tokens = readFileSync(join(import.meta.dirname, "tokens.css"), "utf8");
@@ -24,7 +25,7 @@ const caption = (title, sub = "") => `<div class="caption"><h2>${title}</h2>${su
 
 export function filmHtml(theme) {
   return `<!doctype html><html lang="en" data-theme="${theme}"><meta charset="utf-8"><title>Film</title><style>
-${tokens}${LETTER_CSS}
+${tokens}${LETTER_CSS}${PILE_CSS}
 * { box-sizing: border-box; }
 body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: var(--page); color: var(--ink); font: 19px/1.5 var(--sans); }
 .scene { position: absolute; inset: 0; }
@@ -33,7 +34,7 @@ h2 { margin: 0; font: 480 50px/1.1 var(--serif); letter-spacing: -.02em; text-wr
 .caption p { margin: 20px 0 0; font-size: 21px; color: var(--ink2); }
 .paper { position: absolute; transform-origin: 0 0; box-shadow: var(--shadow); }
 img.paper { width: 794px; }
-#s1 h2 { position: absolute; left: 80px; top: 250px; width: 480px; font-size: 68px; }
+#s1 h2 { position: absolute; left: 80px; top: 235px; width: 440px; font-size: 68px; } #s1 .pile { position: absolute; left: 500px; top: 72px; transform: scale(.56); transform-origin: 0 0; }
 .facts { position: absolute; left: 80px; top: 345px; width: 400px; margin: 0; }
 .facts div { border-top: 1px solid var(--line); padding: 11px 0; } .facts dt { font-size: 15px; color: var(--ink2); } .facts dd { margin: 0; font: 520 24px/1.3 var(--serif); }
 .window { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
@@ -52,11 +53,12 @@ img.paper { width: 794px; }
 #envelope svg { position: absolute; right: 26px; top: 24px; width: 62px; }
 #s6 svg { position: absolute; inset: 0; } #s6 text { font: 500 16px var(--sans); fill: var(--ink); text-anchor: middle; } #s6 line { stroke: var(--line); stroke-width: 2.5; }
 #s6 .hot { stroke: var(--accent); stroke-width: 5; }
-#s7 { display: grid; place-content: center; text-align: center; } #s7 h2 { font-size: 84px; } #s7 p { margin: 22px 0 0; font-size: 25px; color: var(--ink2); } #s7 .url { color: var(--accent-ink); font-weight: 550; }
+.uses { position: absolute; left: 560px; top: 118px; width: 640px; margin: 0; } .uses div { padding: 19px 0 21px; border-top: 1px solid var(--line); } .uses dt { font: 520 29px/1.25 var(--serif); } .uses dd { margin: 5px 0 0; font-size: 19px; color: var(--ink2); }
+#s8 { display: grid; place-content: center; text-align: center; } #s8 h2 { font-size: 84px; } #s8 p { margin: 22px 0 0; font-size: 25px; color: var(--ink2); } #s8 .url { color: var(--accent-ink); font-weight: 550; }
 #note { position: absolute; left: 80px; bottom: 34px; font-size: 14px; color: var(--ink2); }
 </style>
-<div class="scene" id="s1"><h2>Another letter. In German.</h2>
-  <div class="paper p1">${letterHtml(letter("beispiel-wohnen"))}</div><div class="paper p2">${letterHtml(letter("stadtstrom"))}</div><div class="paper p3">${letterHtml(letter("kasse-nord"))}</div></div>
+<div class="scene" id="s1"><h2>The pile grows. And now a yellow one.</h2>
+  ${pileHtml()}</div>
 <div class="scene" id="s2">${caption("Let Claude open it.")}
   <dl class="facts"><div><dt>From</dt><dd>Kasse Nord, health insurance</dd></div><div><dt>New contribution</dt><dd>484.80 EUR a month</dd></div><div><dt>Object by</dt><dd>12 February</dd></div></dl>
   <div class="paper big">${letterHtml(letter("kasse-nord"))}</div></div>
@@ -78,12 +80,14 @@ img.paper { width: 794px; }
 <div class="scene" id="s6">${caption("It remembers how things hang together.", "The flat and the office? Same landlord.")}
   <svg viewBox="0 0 1280 720">${EDGES.map(([a, b]) => `<line data-a="${a}" data-b="${b}" class="${b === "landlord" ? "hotline" : ""}"/>`).join("")}
   ${Object.entries(NODES).map(([id, [, , name, kind]]) => `<g data-id="${id}"><circle r="${{ me: 30, matter: 16, party: 18 }[kind]}" fill="var(${{ me: "--ink", matter: "--accent", party: "--ok" }[kind]})"/><text y="${id === "landlord" ? -30 : { me: 54, matter: 40, party: 43 }[kind]}">${name}</text></g>`).join("")}</svg></div>
-<div class="scene" id="s7"><h2>${NAME}</h2><p>Free and open source, for Claude Code on the Mac.</p><p class="url">${SITE_LABEL}</p></div>
+<div class="scene" id="s7">${caption("Not just letters.", "Any paperwork, in your own words.")}
+  <dl class="uses"><div><dt>“Pay the electricity bill.”</dt><dd>You scan a code with your banking app.</dd></div><div><dt>“Register me with ELSTER.”</dt><dd>It prepares the form, you press send.</dd></div><div><dt>“Find me a dermatologist.”</dt><dd>It searches Doctolib and books after your OK.</dd></div><div><dt>“Send it as a real letter.”</dt><dd>Printed and posted. No stamp needed.</dd></div></dl></div>
+<div class="scene" id="s8"><h2>${NAME}</h2><p>Free and open source, for Claude Code on the Mac.</p><p class="url">${SITE_LABEL}</p></div>
 <div id="note">All names, letters and amounts are invented.</div>
 <script>
 const NODES = ${JSON.stringify(NODES)};
-const SCENES = { s1: [0, 5], s2: [5, 14.5], s3: [14.5, 22], s4: [22, 34], s5: [34, 46], s6: [46, 54], s7: [54, 59] };
-window.DURATION = 59; window.POSTER = 12.5;
+const SCENES = { s1: [0, 5], s2: [5, 14.5], s3: [14.5, 22], s4: [22, 34], s5: [34, 46], s6: [46, 54], s7: [54, 61], s8: [61, 66] };
+window.DURATION = 66; window.POSTER = 12.5;
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const ramp = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return 1 - (1 - x) ** 3; };
 const smooth = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -94,12 +98,13 @@ const type = (el, text, t, at, speed = 16) => { const n = Math.max(0, Math.floor
 
 const draw = {
   s1(t) {
-    [[".p1", 0.7, 690, 60, -7], [".p2", 1.4, 800, 90, 5], [".p3", 2.1, 725, 105, -2]].forEach(([s, at, x, y, r]) => { const p = ramp(t, at, at + 0.8); put($(s), x, mix(-900, y, p), 0.56, mix(r * 3, r, p)); });
+    // The envelopes drop one by one; the yellow one takes its time.
+    $$("#s1 .env").forEach((e, i, all) => { const at = i === all.length - 1 ? 2.9 : 0.1 + i * 0.32, p = ramp(t, at, at + 0.7); e.style.translate = \`0 \${mix(-1500, 0, p)}px\`; });
   },
   s2(t) {
-    // The top letter of the pile comes closer, then the page moves down with the reading.
-    const p = smooth(t, 0, 1.2), down = smooth(t, 4.2, 5.8);
-    put($(".big"), mix(725, 560, p), mix(105, 40, p) - down * 290, mix(0.56, 0.84, p), mix(-2, 0, p));
+    // The letter comes up, then the page moves down with the reading.
+    const p = ramp(t, 0, 1), down = smooth(t, 4.2, 5.8);
+    put($(".big"), 560, mix(760, 40, p) - down * 290, 0.84, mix(3, 0, p));
     const at = [1.8, 3, 3.3, 6, 6.6];
     $$("#s2 mark").forEach((m, i) => m.style.setProperty("--sweep", ramp(t, at[i], at[i] + 0.8) * 100 + "%"));
     [1.4, 3.6, 6.8].forEach((a, i) => rise($$(".facts div")[i], t, a));
@@ -141,15 +146,15 @@ const draw = {
     });
     rise($("#s6 .caption p"), t, 3.6);
   },
-  s7(t) { rise($("#s7 h2"), t, 0.2, 0.8); rise($$("#s7 p")[0], t, 0.7, 0.8); rise($$("#s7 p")[1], t, 1.1, 0.8); },
+  s7(t) { $$(".uses div").forEach((e, i) => rise(e, t, 0.7 + i * 1.1)); },
+  s8(t) { rise($("#s8 h2"), t, 0.2, 0.8); rise($$("#s8 p")[0], t, 0.7, 0.8); rise($$("#s8 p")[1], t, 1.1, 0.8); },
 };
 window.seek = (t) => {
   for (const [id, [from, to]] of Object.entries(SCENES)) {
-    const el = $("#" + id), on = t >= from && t < to, first = id === "s1", last = id === "s7";
+    const el = $("#" + id), on = t >= from && t < to, first = id === "s1", last = id === "s8";
     el.style.display = on ? "" : "none";
     if (!on) continue;
-    // Scene 2 picks up the letter where scene 1 leaves it, so that cut stays hard.
-    const fadeIn = first || id === "s2" ? 1 : smooth(t, from, from + 0.35), fadeOut = first || last ? 1 : 1 - smooth(t, to - 0.35, to);
+    const fadeIn = first ? 1 : smooth(t, from, from + 0.35), fadeOut = first || last ? 1 : 1 - smooth(t, to - 0.35, to);
     el.style.opacity = Math.min(fadeIn, fadeOut);
     draw[id](t - from);
     const cap = el.querySelector(".caption h2"); if (cap) rise(cap, t - from, 0.15);
@@ -167,12 +172,10 @@ export function icon(kind) {
 }
 
 export function cardHtml(theme) {
-  return `<!doctype html><html lang="en" data-theme="${theme}"><meta charset="utf-8"><style>${tokens}${LETTER_CSS}
+  return `<!doctype html><html lang="en" data-theme="${theme}"><meta charset="utf-8"><style>${tokens}${PILE_CSS}
 body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; background: var(--page); color: var(--ink); }
-h1.t { position: absolute; left: 72px; top: 170px; width: 580px; margin: 0; font: 480 72px/1.04 var(--serif); letter-spacing: -.025em; }
-p.t { position: absolute; left: 72px; top: 355px; width: 500px; margin: 0; font: 25px/1.45 var(--sans); color: var(--ink2); }
-.letter { position: absolute; transform-origin: 0 0; box-shadow: var(--shadow); }
-</style><h1 class="t">Scared of your post?<br>Let Claude open it.</h1><p class="t">${NAME} explains your German letters, keeps the deadlines and writes the replies.</p>
-<div style="position:absolute;transform:translate(800px,40px) rotate(6deg) scale(.6);transform-origin:0 0">${letterHtml(letters[1])}</div>
-<div style="position:absolute;transform:translate(660px,70px) rotate(-3deg) scale(.68);transform-origin:0 0">${letterHtml(letters[0], { marked: true })}</div></html>`;
+h1.t { position: absolute; left: 64px; top: 165px; width: 500px; margin: 0; font: 480 54px/1.08 var(--serif); letter-spacing: -.025em; }
+p.t { position: absolute; left: 64px; top: 310px; width: 400px; margin: 0; font: 25px/1.45 var(--sans); color: var(--ink2); }
+</style><h1 class="t">Scared of your post?<br>Let Claude open it.</h1><p class="t">${NAME} handles your German paperwork: letters, bills, forms, appointments.</p>
+<div style="position:absolute;transform:translate(545px,68px) scale(.47);transform-origin:0 0">${pileHtml()}</div></html>`;
 }

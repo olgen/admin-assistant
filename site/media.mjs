@@ -3,7 +3,7 @@
 // the assistant's own code. Run on a Mac with Google Chrome and ffmpeg:
 //
 //   npm run site:media                all of it
-//   npm run site:media -- letters     only some: letters, graph, film, cards
+//   npm run site:media -- letters     only some: pile, letters, graph, film, cards
 //
 // The results are committed (site/assets/media), so building the site needs none of this.
 
@@ -19,6 +19,7 @@ import { serve } from "../tools/graph/server.ts";
 import { parseLetter, renderLetter } from "../tools/server/src/letters.ts";
 import { signPdf } from "../tools/server/src/signing.ts";
 import { letters, reply } from "./demo/letters.mjs";
+import { PILE_CSS, pileHtml } from "./src/envelopes.mjs";
 import { cardHtml, filmHtml } from "./src/film.mjs";
 import { LETTER_CSS, letterHtml } from "./src/letter.mjs";
 
@@ -30,7 +31,7 @@ const wanted = process.argv.slice(2);
 const doing = (name) => !wanted.length || wanted.includes(name);
 
 mkdirSync(MEDIA, { recursive: true });
-const work = mkdtempSync(join(tmpdir(), "admin-assistant-site-"));
+const work = mkdtempSync(join(tmpdir(), "scaryletters-site-"));
 const browser = await chromium.launch({ channel: "chrome" });
 
 /** Re-encode a PNG as WebP with Chrome, so no other image tool is needed. */
@@ -57,6 +58,14 @@ async function webp(png, file, quality = 0.86, width = 0) {
 function pdfPng(file, height) {
   execFileSync("/usr/bin/qlmanage", ["-t", "-s", String(height), "-o", work, file], { stdio: "ignore" });
   return readFileSync(join(work, `${basename(file)}.png`));
+}
+
+async function makePile() {
+  console.log("Pile");
+  const page = await browser.newPage({ viewport: { width: 1520, height: 1200 }, deviceScaleFactor: 1.1 });
+  await page.setContent(`<style>body{margin:70px 60px}${PILE_CSS}</style>${pileHtml()}`);
+  await webp(await page.screenshot({ omitBackground: true }), "pile.webp", 0.88);
+  await page.close();
 }
 
 async function makeLetters() {
@@ -167,6 +176,7 @@ async function makeCards() {
 }
 
 try {
+  if (doing("pile")) await makePile();
   if (doing("letters")) await makeLetters();
   if (doing("graph")) await makeGraph();
   if (doing("film")) await Promise.all(["light", "dark"].map(makeFilm)); // side by side: half the time

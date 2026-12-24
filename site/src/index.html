@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{name}}: let Claude open your German post</title>
-<meta name="description" content="For everyone who is scared of official letters, above all expats in Germany. A free plugin for Claude Code that explains your post, keeps the deadlines and writes the replies.">
+<title>{{name}}: let Claude handle your German paperwork</title>
+<meta name="description" content="For everyone who is scared of official letters, above all expats in Germany. A free plugin for Claude Code that explains your post, gets bills paid, sends real letters, and prepares ELSTER forms and doctor’s appointments.">
 <link rel="canonical" href="{{url}}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{{name}}: let Claude open your German post">
-<meta property="og:description" content="Explains your letters, keeps the deadlines, writes the replies in German. Nothing goes out without your yes.">
+<meta property="og:title" content="{{name}}: let Claude handle your German paperwork">
+<meta property="og:description" content="Letters, bills, ELSTER, doctor’s appointments: it does the paperwork, you say yes. Nothing goes out without you.">
 <meta property="og:url" content="{{url}}">
 <meta property="og:image" content="{{url}}assets/media/card-light.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="name" href="#main">{{name}}</a>
-  <nav aria-label="Page"><a href="#why">Why</a><a href="#letter">One letter</a><a href="#folder">The folder</a><a href="#limits">Limits</a><a href="#install">Install</a><a href="#nerds">For nerds</a></nav>
+  <nav aria-label="Page"><a href="#uses">What it does</a><a href="#why">Why</a><a href="#letter">One letter</a><a href="#folder">The folder</a><a href="#limits">Limits</a><a href="#install">Install</a><a href="#nerds">For nerds</a></nav>
   <a class="gh" href="{{repo}}">GitHub</a>
   <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </header>
@@ -33,24 +33,34 @@
 <section class="hero">
   <div>
     <h1>Scared of your post?<br>Let Claude open it.</h1>
-    <p class="lead">{{name}} is for expats in Germany, for expats with a company here, and for anyone with a pile of unopened envelopes. It tells you in your language what a letter wants, keeps track of the deadline, and writes the reply in German. Nothing goes out without your yes.</p>
+    <p class="lead">{{name}} is for expats in Germany, for expats with a company here, and for anyone with a pile of unopened envelopes. It tells you in your language what a letter wants and by when. Then it helps you deal with it: pay the bill, fill in the form, book the appointment, or send a real letter back. Nothing goes out without your yes.</p>
     <p class="actions"><a class="button" href="#install">Install it</a><a class="button quiet" href="#film">Watch the film, 1 minute</a></p>
   </div>
-  <figure>
-    <div class="desk">
-      <img class="under" src="assets/media/stadtstrom.webp" width="992" height="1404" alt="">
-      <img class="upper" src="assets/media/kasse-nord-marked.webp" width="992" height="1404" alt="An invented letter in German from a health insurance, with the income, the new monthly contribution and the time limit for an objection highlighted.">
-      <p class="tag t1"><b>Based on old income</b> 2,400 EUR, from 2024</p>
-      <p class="tag t2"><b>New amount</b> 484.80 EUR a month</p>
-      <p class="tag t3"><b>Object by 12 February</b> goes on your list</p>
-    </div>
+  <figure class="pile">
+    <img src="assets/media/pile.webp" width="1672" height="1320" alt="A pile of unopened envelopes from invented German senders: a health insurance, a tax office, an electricity company with a payment reminder. On top lies a yellow one from a court.">
+    <figcaption>The yellow one is a formal delivery, often from a court. The date written on it starts the deadline.</figcaption>
   </figure>
+</section>
+
+<section id="uses" class="uses">
+  <h2>Not just letters. Any paperwork.</h2>
+  <p class="intro">You say what you need in your own words. Here is what happens then.</p>
+  <dl>
+    <div><dt>“What does this letter want from me?”</dt><dd>Reads the scan, explains it in your language, files it, and puts the deadline on your list.</dd></div>
+    <div><dt>“Send them an objection, on paper.”</dt><dd>Writes the letter in German, signs it and has it printed and posted. No printer, no stamp, no post office.</dd></div>
+    <div><dt>“Pay the electricity bill.”</dt><dd>Checks whether it’s already paid, if you connect your bank. If not, you get a code to scan with your banking app.</dd></div>
+    <div><dt>“Register me as a freelancer with ELSTER.”</dt><dd>Fills in the tax office’s online form with you and checks it. You type the secret numbers and press send.</dd></div>
+    <div><dt>“Find me a dermatologist this month.”</dt><dd>Searches many practices on Doctolib, looks out for private fees, and books after your OK.</dd></div>
+    <div><dt>“What came in by mail?”</dt><dd>Goes through your Gmail accounts, drafts replies, and clears out the newsletters.</dd></div>
+    <div><dt>“Fill in this PDF and sign it.”</dt><dd>Puts your details in the right places, shows you the page, and signs after your yes.</dd></div>
+    <div><dt>“Collect my company’s receipts.”</dt><dd>Files invoices by year and keeps the list for your tax advisor.</dd></div>
+  </dl>
 </section>
 
 <section id="film" class="film">
   <video controls playsinline preload="none" width="1920" height="1080" poster="assets/media/film-light.webp" data-light="assets/media/film-light.mp4" data-dark="assets/media/film-dark.mp4" aria-describedby="film-text"><source src="assets/media/film-light.mp4" type="video/mp4"></video>
   <details id="film-text"><summary>What the film shows (it has no sound)</summary>
-    <p>Three letters arrive. Claude reads the one from the health insurance and picks out the sender, the new contribution and the date to object. The scan gets a clear name and lands in the right folder. Asked “What’s open?”, the assistant lists one bill, two decisions and one reply it is waiting for. The answer is “1 yes, 2 later”. It writes the objection, asks before signing it, asks again before posting it, and the envelope leaves. Last, a map shows that the flat and the office have the same landlord.</p></details>
+    <p>Unopened envelopes pile up, and a yellow one from a court lands on top. Claude reads the letter from the health insurance and picks out the sender, the new contribution and the date to object. The scan gets a clear name and lands in the right folder. Asked “What’s open?”, the assistant lists one bill, two decisions and one reply it is waiting for. The answer is “1 yes, 2 later”. It writes the objection, asks before signing it, asks again before posting it, and the envelope leaves. A map shows that the flat and the office have the same landlord. Last come other things it does: bills, ELSTER, doctor’s appointments and real letters.</p></details>
 </section>
 
 <section id="why">
@@ -123,18 +133,6 @@
   </figure>
 </section>
 
-<section class="more">
-  <h2>What else it does</h2>
-  <dl>
-    <div><dt>Mail</dt><dd>Reads and answers across several Google accounts. Clears out a full inbox: archives in bulk, unsubscribes, sets filters.</dd></div>
-    <div><dt>Bills</dt><dd>Checks your bank for whether a bill is paid. If not, it makes a code to scan with your banking app.</dd></div>
-    <div><dt>Forms</dt><dd>Fills in PDFs, and prepares online forms such as ELSTER. You type the secret numbers and press send.</dd></div>
-    <div><dt>Doctors</dt><dd>Finds an appointment on Doctolib, looks out for private fees, and books after your OK.</dd></div>
-    <div><dt>Expenses</dt><dd>Sorts your company’s receipts by year and keeps the list for the tax advisor.</dd></div>
-    <div><dt>Calendar</dt><dd>Checks for clashes and adds appointments after your OK.</dd></div>
-  </dl>
-</section>
-
 <section id="limits" class="limits">
   <h2>What it won’t do</h2>
   <ul>
@@ -148,11 +146,12 @@
 
 <section id="install" class="install">
   <h2>Install it</h2>
-  <p class="intro">{{name}} is a free, open-source plugin. You need a Mac, Claude Code and a personal Google account. Its technical name is still <code>{{plugin}}</code>. Run these two lines in a terminal:</p>
-  <div class="code"><pre><code>claude plugin marketplace add olgen/admin-assistant
-claude plugin install {{plugin}}@{{plugin}}</code></pre><button type="button" id="copy">Copy</button></div>
+  <p class="intro">{{name}} is a free, open-source plugin. You need a Mac, Claude Code and a personal Google account. Run these two lines in a terminal:</p>
+  <div class="code"><pre><code>claude plugin marketplace add {{slug}}
+claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="button" id="copy">Copy</button></div>
+  <p class="fine"><code>{{marketplace}}</code> is the project’s old name. It stays there so that existing installs keep working.</p>
   <p class="intro">Then open a new session and say:</p>
-  <p class="say">Set up the admin assistant</p>
+  <p class="say">Set up {{name}}</p>
   <div class="status"><h3>Before you start</h3>
     <p>This is an early prototype. Google has not verified its sign-in yet, so Google shows a warning, and only 100 people can use the shared sign-in. You can <a href="{{repo}}/blob/main/docs/setup-google.md">use your own Google app</a> instead. Letters, bank codes and forms are made for Germany.</p></div>
 </section>

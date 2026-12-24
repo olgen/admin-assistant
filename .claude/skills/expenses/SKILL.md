@@ -5,7 +5,7 @@ description: File invoices and receipts a company paid or must pay (from mail at
 
 # Expenses
 
-Goal: every invoice and receipt addressed to a company lands in `Expenses/<year>/` of that company, named consistently, with one row in the year's index. Read the `admin-assistant` skill first. This skill **files and records**. It never pays, never deletes, never moves mail.
+Goal: every invoice and receipt addressed to a company lands in `Expenses/<year>/` of that company, named consistently, with one row in the year's index. Read the `scaryletters` skill first. This skill **files and records**. It never pays, never deletes, never moves mail.
 
 ## Where
 
@@ -54,4 +54,4 @@ Use the `scan-reader` worker (Haiku). For an expense it fills `expense: yes` and
 
 ## Report
 
-Say per run: how many filed into which company and year (vendor, amount, currency), duplicates, what is in `to-check.md`, questions about the company. An invoice the user still has to pay (not collected or paid by card) also goes into a matter so it shows up as open: `matter_update` on `Entities/<Company>/Matters/<Vendor>` with `amount`, `payment: unpaid`, `due`, `next_action`, `turn: user` and a `log` line. A question only the user can answer goes into that matter's `question`. Paying stays in the `admin-assistant` skill (the user decides). Never delete, archive or reply to the mail.
+Say per run: how many filed into which company and year (vendor, amount, currency), duplicates, what is in `to-check.md`, questions about the company. An invoice the user still has to pay (not collected or paid by card) also goes into a matter so it shows up as open: `matter_update` on `Entities/<Company>/Matters/<Vendor>` with `amount`, `payment: unpaid`, `due`, `next_action`, `turn: user` and a `log` line. A question only the user can answer goes into that matter's `question`. Paying stays in the `scaryletters` skill (the user decides). Never delete, archive or reply to the mail.

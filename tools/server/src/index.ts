@@ -1,4 +1,4 @@
-// admin-assistant local tool server (MCP over stdio).
+// scaryletters local tool server (MCP over stdio).
 //
 // Runs on the user's computer. Talks to the user's own Google account (Gmail,
 // Drive, Calendar) with a token from the google_sign_in tool, keeps files it downloads in
@@ -86,7 +86,7 @@ function canRead(path: string): boolean | string {
   }
 }
 
-const server = new McpServer({ name: "admin-assistant", version: VERSION });
+const server = new McpServer({ name: "scaryletters", version: VERSION });
 
 // Pass Google's confirmation requests on to the app, which asks the user.
 setElicitHandler(
@@ -106,7 +106,7 @@ server.registerTool(
   async () => {
     const cloudStorage = join(homedir(), "Library", "CloudStorage");
     return text({
-      server: { name: "admin-assistant", version: VERSION },
+      server: { name: "scaryletters", version: VERSION },
       whatsNew: whatsNew(VERSION),
       update: await updateStatus(VERSION),
       host: hostname(),
@@ -119,7 +119,7 @@ server.registerTool(
       pluginRoot: process.env.CLAUDE_PLUGIN_ROOT ?? null,
       stateDir: STATE_DIR,
       canReadHome: canRead(homedir()),
-      google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
+      google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared scaryletters client" },
       config: readConfig(),
       signatureSetUp: existsSync(SIGNATURE_FILE),
       letterPosting: emailbrief.isConfigured()

@@ -154,7 +154,7 @@ function remind(file) {
     JSON.stringify({
       decision: "block",
       reason:
-        `admin-assistant: ${missing.length === 1 ? "this document was" : "these documents were"} filed in this session, but no note or log names ${missing.length === 1 ? "it" : "them"}:\n` +
+        `scaryletters: ${missing.length === 1 ? "this document was" : "these documents were"} filed in this session, but no note or log names ${missing.length === 1 ? "it" : "them"}:\n` +
         missing.slice(0, 20).map((p) => `- ${p}`).join("\n") +
         (missing.length > 20 ? `\n- … and ${missing.length - 20} more` : "") +
         "\nRecord each one: in a matter with matter_update (documents, with a log text), a company's invoice in its Expenses index. " +

@@ -1,4 +1,4 @@
-// The shared Google OAuth client of admin-assistant (Google Cloud project
+// The shared Google OAuth client of scaryletters (Google Cloud project
 // admin-assistant-518106, a "Desktop app" client). Google treats desktop clients as public:
 // "Desktop apps are public clients and cannot keep secrets confidential", so the
 // secret here is not a password; sign-ins still need each user's own consent.

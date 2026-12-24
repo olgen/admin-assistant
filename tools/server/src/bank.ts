@@ -409,7 +409,7 @@ function psuHeaders(): Record<string, string> {
     Object.values(networkInterfaces())
       .flat()
       .find((i) => i && i.family === "IPv4" && !i.internal)?.address ?? "127.0.0.1";
-  return { "psu-ip-address": ip, "psu-user-agent": "admin-assistant (Claude)" };
+  return { "psu-ip-address": ip, "psu-user-agent": "scaryletters (Claude)" };
 }
 
 async function fetchAccount(acc: { uid: string; iban?: string }, from: string): Promise<Tx[]> {

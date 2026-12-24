@@ -108,9 +108,11 @@ export async function build() {
   const values = {
     version: JSON.parse(read(ROOT, "package.json")).version,
     repo: REPO,
+    slug: REPO.replace("https://github.com/", ""),
     url: SITE_URL,
     name: NAME,
     plugin: JSON.parse(read(ROOT, "package.json")).name,
+    marketplace: JSON.parse(read(ROOT, ".claude-plugin/marketplace.json")).name,
     contact: CONTACT_EMAIL && `<a href="mailto:${esc(CONTACT_EMAIL)}">Write to us</a>`,
     start,
     // Counted in the source, so the page can't fall behind.

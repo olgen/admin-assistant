@@ -344,7 +344,7 @@ export async function unsubscribe(o: { account?: string; messageId: string }) {
     const r = await fetch(u.https.url, {
       method: "POST",
       redirect: "manual",
-      headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "admin-assistant" },
+      headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "scaryletters" },
       body: "List-Unsubscribe=One-Click",
       signal: AbortSignal.timeout(15_000),
     });

@@ -1,4 +1,4 @@
-// Reporting problems and ideas to the developer: GitHub issues on olgen/admin-assistant,
+// Reporting problems and ideas to the developer: GitHub issues on olgen/scaryletters,
 // filed with the GitHub CLI (`gh`) on this Mac, logged in as the user.
 //
 // The app that starts this server often has a short PATH (no Homebrew), so `gh`
@@ -12,7 +12,7 @@ import { promisify } from "node:util";
 
 const run = promisify(execFile);
 
-export const REPO = "olgen/admin-assistant";
+export const REPO = "olgen/scaryletters";
 const ISSUES_NEW = `https://github.com/${REPO}/issues/new`;
 
 function findBinary(name: string): string | null {
@@ -59,7 +59,7 @@ export interface IssueReport {
 
 function fullBody(r: IssueReport): string {
   const footer = [`Seen in: ${r.version}`, r.app ? `App: ${r.app}` : null].filter(Boolean).join(" · ");
-  return `${r.body.trim()}\n\n---\n${footer}\n_Filed from the admin assistant (report-problem)._`;
+  return `${r.body.trim()}\n\n---\n${footer}\n_Filed from ScaryLetters (report-problem)._`;
 }
 
 /** A github.com link that opens the "new issue" page with title and text filled in. */

@@ -270,7 +270,7 @@ export async function renderLetter(src: LetterSource, folder: string, signatureA
     pageSize: "A4",
     pageMargins: [mm(LAYOUT.left), mm(LAYOUT.top), mm(LAYOUT.right), mm(LAYOUT.bottom)],
     defaultStyle: { font: "Roboto", fontSize: 11, lineHeight: 1.2 },
-    info: { title: meta.subject, author: meta.from[0], creator: "admin-assistant", keywords: HASH_PREFIX + sourceHash(src.raw) },
+    info: { title: meta.subject, author: meta.from[0], creator: "scaryletters", keywords: HASH_PREFIX + sourceHash(src.raw) },
     content,
     footer: (page: number, count: number) =>
       count > 1 ? ({ text: L.page(page, count), alignment: "right", fontSize: 8.5, color: "#444", margin: [mm(LAYOUT.left), mm(8), mm(LAYOUT.right), 0] } as Content) : null,

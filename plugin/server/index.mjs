@@ -264840,7 +264840,7 @@ async function startSignIn() {
       chmodSync2(file2, 384);
       if (first) setMainAccount(email3);
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      res.end("<h2>admin-assistant is signed in.</h2><p>You can close this window and go back to Claude.</p>");
+      res.end("<h2>ScaryLetters is signed in.</h2><p>You can close this window and go back to Claude.</p>");
       finish({ ok: true, email: email3, scopes: tok.scope });
     } catch (err2) {
       res.writeHead(500).end("Sign-in failed. Go back to Claude for details.");
@@ -265979,7 +265979,7 @@ async function renderLetter(src, folder, signatureAspect) {
     pageSize: "A4",
     pageMargins: [mm(LAYOUT.left), mm(LAYOUT.top), mm(LAYOUT.right), mm(LAYOUT.bottom)],
     defaultStyle: { font: "Roboto", fontSize: 11, lineHeight: 1.2 },
-    info: { title: meta3.subject, author: meta3.from[0], creator: "admin-assistant", keywords: HASH_PREFIX + sourceHash(src.raw) },
+    info: { title: meta3.subject, author: meta3.from[0], creator: "scaryletters", keywords: HASH_PREFIX + sourceHash(src.raw) },
     content,
     footer: (page, count) => count > 1 ? { text: L.page(page, count), alignment: "right", fontSize: 8.5, color: "#444", margin: [mm(LAYOUT.left), mm(8), mm(LAYOUT.right), 0] } : null,
     background: (page) => meta3.foldMarks && page === 1 ? {
@@ -266330,9 +266330,17 @@ var SEEN_FILE = join11(STATE_DIR, "seen-version.json");
 function changelogText() {
   if (`# Changelog
 
-What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
+What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.26.0 (2026-12-24)
+
+- Changed: the admin assistant is now called ScaryLetters. Nothing happens to your papers: your "Admin Assistant" folder in Drive, your sign-ins and your notes stay where they are, and everything works as before.
+- Claude Code moves the plugin to its new name by itself. This happens in the background, so the tools can be missing in the first session or two after the update: start another new session. The old update command may say the plugin was "not found"; you can ignore that.
+- Still missing? Run \`claude plugin install scaryletters@admin-assistant\` in a terminal. In Cowork, remove the old plugin and add ScaryLetters from the same marketplace.
+- Claude may ask once more for permissions you had already given, because the tools have a new name. Google may still show the old name when you sign in.
+- New: ScaryLetters has a website with a short film: https://olgen.github.io/scaryletters/
 
 ## 0.25.0 (2026-12-24)
 
@@ -266514,9 +266522,17 @@ The first version shared with others.
 - If your Google account is a company (Workspace) account whose admin keeps your mail from the assistant, it now says so instead of showing an empty inbox.
 `) return `# Changelog
 
-What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
+What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.26.0 (2026-12-24)
+
+- Changed: the admin assistant is now called ScaryLetters. Nothing happens to your papers: your "Admin Assistant" folder in Drive, your sign-ins and your notes stay where they are, and everything works as before.
+- Claude Code moves the plugin to its new name by itself. This happens in the background, so the tools can be missing in the first session or two after the update: start another new session. The old update command may say the plugin was "not found"; you can ignore that.
+- Still missing? Run \`claude plugin install scaryletters@admin-assistant\` in a terminal. In Cowork, remove the old plugin and add ScaryLetters from the same marketplace.
+- Claude may ask once more for permissions you had already given, because the tools have a new name. Google may still show the old name when you sign in.
+- New: ScaryLetters has a website with a short film: https://olgen.github.io/scaryletters/
 
 ## 0.25.0 (2026-12-24)
 
@@ -266731,11 +266747,11 @@ function whatsNew(current) {
   return {
     lastSeenVersion: lastSeen,
     changes: fresh2.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
-    changelog: "https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md"
+    changelog: "https://github.com/olgen/scaryletters/blob/main/CHANGELOG.md"
   };
 }
 var UPDATE_FILE = join11(STATE_DIR, "update-check.json");
-var LATEST_URL = "https://raw.githubusercontent.com/olgen/admin-assistant/main/package.json";
+var LATEST_URL = "https://raw.githubusercontent.com/olgen/scaryletters/main/package.json";
 var DAY_MS = 24 * 60 * 60 * 1e3;
 async function latestVersion() {
   try {
@@ -266771,14 +266787,14 @@ async function updateStatus(current) {
     latest,
     commandsClaudeCode: [
       "claude plugin marketplace update admin-assistant",
-      "claude plugin update admin-assistant@admin-assistant"
+      "claude plugin update scaryletters@admin-assistant"
     ],
     note: "Run both commands in a terminal (or let the assistant run them, with the user's yes). The update only takes effect in a NEW session: start a new session or restart Claude Code afterwards. In Cowork, use the marketplace's update button instead (hard to find; if it doesn't help, remove and re-add the marketplace).",
     changesSinceCurrent: await changesAfter(current, latest)
   };
 }
 async function changesAfter(current, latest) {
-  const fallback = "See the changelog: https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md";
+  const fallback = "See the changelog: https://github.com/olgen/scaryletters/blob/main/CHANGELOG.md";
   try {
     const res = await fetch(LATEST_URL.replace("package.json", "CHANGELOG.md"), { signal: AbortSignal.timeout(4e3) });
     if (!res.ok) return fallback;
@@ -267071,7 +267087,7 @@ function normalize(t, acc) {
 }
 function psuHeaders() {
   const ip = Object.values(networkInterfaces()).flat().find((i2) => i2 && i2.family === "IPv4" && !i2.internal)?.address ?? "127.0.0.1";
-  return { "psu-ip-address": ip, "psu-user-agent": "admin-assistant (Claude)" };
+  return { "psu-ip-address": ip, "psu-user-agent": "scaryletters (Claude)" };
 }
 async function fetchAccount(acc, from) {
   const out = [];
@@ -267562,7 +267578,7 @@ import { existsSync as existsSync16 } from "node:fs";
 import { delimiter, join as join15 } from "node:path";
 import { promisify as promisify2 } from "node:util";
 var run = promisify2(execFile2);
-var REPO = "olgen/admin-assistant";
+var REPO = "olgen/scaryletters";
 var ISSUES_NEW = `https://github.com/${REPO}/issues/new`;
 function findBinary(name) {
   const dirs = [...(process.env.PATH ?? "").split(delimiter), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"];
@@ -267592,7 +267608,7 @@ function fullBody(r) {
 
 ---
 ${footer}
-_Filed from the admin assistant (report-problem)._`;
+_Filed from ScaryLetters (report-problem)._`;
 }
 function prefilledIssueUrl(r) {
   const url2 = `${ISSUES_NEW}?${new URLSearchParams({ title: r.title, body: fullBody(r) })}`;
@@ -267981,7 +267997,7 @@ async function unsubscribe(o) {
     const r = await fetch(u.https.url, {
       method: "POST",
       redirect: "manual",
-      headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "admin-assistant" },
+      headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "scaryletters" },
       body: "List-Unsubscribe=One-Click",
       signal: AbortSignal.timeout(15e3)
     });
@@ -269941,7 +269957,7 @@ if (process.argv[2] === "index-documents") {
   await indexInBackground();
   process.exit(0);
 }
-var VERSION = "0.25.0";
+var VERSION = "0.26.0";
 function text2(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -269961,7 +269977,7 @@ function canRead(path) {
     return err2.code ?? "error";
   }
 }
-var server = new McpServer({ name: "admin-assistant", version: VERSION });
+var server = new McpServer({ name: "scaryletters", version: VERSION });
 setElicitHandler(
   (params) => server.server.elicitInput(params),
   () => !!server.server.getClientCapabilities()?.elicitation
@@ -269977,7 +269993,7 @@ server.registerTool(
   async () => {
     const cloudStorage = join21(homedir4(), "Library", "CloudStorage");
     return text2({
-      server: { name: "admin-assistant", version: VERSION },
+      server: { name: "scaryletters", version: VERSION },
       whatsNew: whatsNew(VERSION),
       update: await updateStatus(VERSION),
       host: hostname3(),
@@ -269990,7 +270006,7 @@ server.registerTool(
       pluginRoot: process.env.CLAUDE_PLUGIN_ROOT ?? null,
       stateDir: STATE_DIR,
       canReadHome: canRead(homedir4()),
-      google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
+      google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared scaryletters client" },
       config: readConfig(),
       signatureSetUp: existsSync23(SIGNATURE_FILE),
       letterPosting: isConfigured() ? "emailbrief.de set up" : { status: `emailbrief.de not set up (${CREDENTIALS_FILE})`, saveCredentialsCommand: setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
