@@ -4,6 +4,11 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.24.2 (2026-12-24)
+
+- Fixed: when preparing a payment, the assistant no longer warns about a changed IBAN just because another payee has the same city or a common word like "Service" in its name. If a payee you have paid before really shows up with a different IBAN, it still warns.
+- Fixed: "No earlier payment to this IBAN" no longer appears for someone you paid shortly before the invoice was written. The assistant now looks back a year where your bank allows it, and the warning says how far back it looked.
+
 ## 0.24.1 (2026-12-24)
 
 - Changed: if you signed in to Google before mail filters or the calendar were added, the setup check and the mail cleanup now offer the new sign-in right at the start, instead of only when something fails.

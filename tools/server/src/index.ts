@@ -1092,8 +1092,7 @@ const billShape = {
 
 /** Transactions to check a bill against: from a week before the invoice (or a year back). */
 async function billTransactions(invoiceDate?: string, refresh?: boolean) {
-  const from = invoiceDate ? new Date(Date.parse(invoiceDate) - 7 * 86400_000).toISOString().slice(0, 10) : bank.daysAgo(365);
-  return bank.transactions({ from: from < bank.daysAgo(730) ? bank.daysAgo(730) : from, refresh });
+  return bank.transactions({ from: payments.billFrom(invoiceDate), refresh });
 }
 
 server.registerTool(
@@ -1267,7 +1266,7 @@ server.registerTool(
       let paidCheck: unknown = "no bank account connected: not checked";
       if (bank.accounts().some((a) => !a.expired)) {
         try {
-          const { transactions } = await billTransactions(invoiceDate);
+          const { bill: transactions, history } = await payments.transactionsForPayment(invoiceDate, bank.transactions);
           const r = payments.matchBill({ payee, iban, amount, references: refs, invoiceDate, dueDate }, transactions);
           paidCheck = { status: r.status, candidates: r.candidates.map((c) => ({ ...c.tx, score: c.score, reasons: c.reasons })) };
           if (r.status === "paid" && !evenIfPaid)
@@ -1276,10 +1275,8 @@ server.registerTool(
           const best = r.candidates[0];
           if (r.status === "ambiguous" || (r.status === "possible" && best && best.reasons.some((x) => !x.startsWith("same amount") && !x.startsWith("paid on"))))
             warnings.push(`A payment that might be this bill was found (${best.tx.date}, ${best.tx.amount} EUR, ${best.tx.counterparty ?? ""}); check it before paying again.`);
-          const h = payments.payeeHistory(iban, payee, transactions);
-          if (!h.paymentsToThisIban && h.otherIbansForThisName.length)
-            warnings.push(`Earlier payments to "${payee}" went to another IBAN (${h.otherIbansForThisName.join(", ")}). A changed IBAN is a common fraud: confirm it with the payee by phone before paying.`);
-          else if (!h.paymentsToThisIban) warnings.push("No earlier payment to this IBAN: check it against the invoice.");
+          const ibanNote = payments.ibanWarning(iban, payee, history);
+          if (ibanNote) warnings.push(ibanNote);
         } catch (err) {
           paidCheck = `not checked: ${(err as Error).message}`;
         }
