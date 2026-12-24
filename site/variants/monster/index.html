@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Feed the Monster: {{name}}</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preload" href="../assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="tools" width="0" height="0" aria-hidden="true"><filter id="shaky" x="-5%" y="-15%" width="110%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="13"/></filter></svg>
+
+<main>
+<section class="hall" id="hall">
+  <div class="wall" aria-hidden="true"></div>
+  <div class="intro"><h1>Don’t open the letter</h1><p>Something in the hallway is hungry. Feed it your post.</p></div>
+  <div class="meter"><label for="fear">Briefangst</label><progress id="fear" max="6" value="6"></progress></div>
+
+  <svg class="monster" id="monster" viewBox="0 0 520 480" role="img" aria-label="A huge yellow envelope monster with horns, big eyes and many teeth. It is hungry." stroke="#1d1410" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="260" cy="452" rx="205" ry="18" fill="#000" opacity=".5" stroke="none"/>
+    <g class="feet" fill="#d99b12"><path d="M130 420q-52 0 -54 34h92v-34zM390 420q52 0 54 34h-92v-34z"/></g>
+    <g class="body">
+      <path d="M88 150 74 28l98 92M432 150 446 28l-98 92" fill="#d9572f"/>
+      <g class="arm left"><path d="M58 270Q8 292 20 352" fill="none" stroke-width="36"/><path d="M58 270Q8 292 20 352" fill="none" stroke="#f5c51f" stroke-width="16"/></g>
+      <g class="arm right"><path d="M462 270Q512 292 500 352" fill="none" stroke-width="36"/><path d="M462 270Q512 292 500 352" fill="none" stroke="#f5c51f" stroke-width="16"/></g>
+      <rect x="52" y="108" width="416" height="322" rx="30" fill="#f5c51f"/><path d="M60 124 260 236 460 124" fill="none"/>
+      <g class="mouth"><path d="M118 296Q260 268 402 296Q398 402 260 404Q122 402 118 296z" fill="#4c0d18"/><path d="M190 384Q260 336 330 384Q300 404 260 404Q220 404 190 384z" fill="#e0566b" stroke="none"/>
+        <path d="M132 294 154 330 178 288 202 328 228 284 252 326 278 283 304 326 328 286 352 329 372 290 388 324 398 296Q260 268 120 296z" fill="#fffaf0" stroke-width="7"/></g>
+      <g class="jaw"><path d="M108 290Q260 262 412 290L392 338 366 300 342 342 316 298 288 344 260 298 232 344 206 298 180 342 154 300 130 338z" fill="#fffaf0"/></g>
+      <g class="smile"><path d="M112 288Q260 318 408 288Q396 392 260 396Q124 392 112 288z" fill="#fffaf0"/><path d="M158 299 170 366M208 306 214 390M260 308V395M312 306 306 390M362 299 350 366" stroke-width="7"/><g fill="#ff8a5c" stroke="none" opacity=".8"><circle cx="98" cy="262" r="21"/><circle cx="422" cy="262" r="21"/></g></g>
+    </g>
+  </svg>
+  <div class="dark" aria-hidden="true"></div>
+  <svg class="eyes" viewBox="0 0 520 480" aria-hidden="true" stroke="#1d1410" stroke-width="11"><g><circle cx="186" cy="190" r="44" fill="#fffdf0"/><circle cx="334" cy="190" r="44" fill="#fffdf0"/><g id="pupils" fill="#1d1410" stroke="none"><circle cx="186" cy="190" r="17"/><circle cx="334" cy="190" r="17"/></g><g class="lids" fill="#f5c51f"><path d="M139 190a47 47 0 0 1 94 0z"/><path d="M287 190a47 47 0 0 1 94 0z"/></g></g></svg>
+
+  <p class="speech" id="speech" aria-live="polite"><span>I smell unopened post.</span></p>
+  <ul class="mat" id="mat" aria-label="Letters on the doormat. Click one to feed it to the monster."></ul>
+  <button type="button" class="lamp" id="lamp" aria-pressed="false">Turn on the light, coward</button>
+</section>
+
+<section class="posters">
+  <h2>Coming to a letterbox near you</h2>
+  <ul>
+    <li><svg viewBox="0 0 300 420" role="img" aria-label="Movie poster: paper tentacles crawl out of an office building."><rect width="300" height="420" fill="#d8e04a"/><circle cx="150" cy="150" r="118" fill="#f2f0c9"/><g fill="none" stroke="#1d1410" stroke-width="27" stroke-linecap="round"><path d="M118 250Q40 230 48 130T20 40M182 250Q262 226 246 140T284 52M150 250Q138 150 160 92T138 18"/></g><g fill="none" stroke="#fffaf0" stroke-width="17" stroke-linecap="round"><path d="M118 250Q40 230 48 130T20 40M182 250Q262 226 246 140T284 52M150 250Q138 150 160 92T138 18"/></g><g fill="none" stroke="#b9b39b" stroke-width="3" stroke-dasharray="2 9"><path d="M118 250Q40 230 48 130T20 40M182 250Q262 226 246 140T284 52M150 250Q138 150 160 92T138 18"/></g><path d="M70 420V226h160v194z" fill="#1d1410"/><g fill="#ff4b2e"><path d="M88 246h26v26H88zM137 246h26v26h-26zM186 246h26v26h-26zM88 290h26v26H88zM186 290h26v26h-26z"/></g><path d="M129 420v-92h42v92z" fill="#ff4b2e"/></svg><h3>It Came from the Finanzamt</h3><p>It fills in the ELSTER form. You press send. Everybody lives.</p></li>
+    <li><svg viewBox="0 0 300 420" role="img" aria-label="Movie poster: eyes and claws in a letter slot."><rect width="300" height="420" fill="#b3131e"/><path d="M38 0h224v420H38z" fill="#1d1410"/><path d="M58 24h84v104H58zM158 24h84v104h-84zM58 292h184v128H58z" fill="#2d211b"/><rect x="56" y="176" width="188" height="66" rx="9" fill="#d9a441"/><rect x="72" y="190" width="156" height="38" rx="5" fill="#000"/><g fill="#fff27a"><path d="M96 214q18 -26 38 0q-20 10 -38 0zM166 214q18 -26 38 0q-20 10 -38 0z"/></g><g fill="#000"><circle cx="116" cy="210" r="5"/><circle cx="186" cy="210" r="5"/></g><g fill="#7fa65a" stroke="#000" stroke-width="4" stroke-linejoin="round"><path d="M80 206q-4 30 0 66l7 15 6 -15q5 -36 2 -66zM102 214q-3 34 1 72l7 15 6 -15q4 -42 0 -72zM186 214q-3 34 1 72l7 15 6 -15q4 -42 0 -72zM207 206q-4 30 0 66l7 15 6 -15q5 -36 2 -66z"/></g></svg><h3>The Mahnung</h3><p>It checks your bank first. Not paid? Scan the code. Paid? It was inside your account all along.</p></li>
+    <li><svg viewBox="0 0 300 420" role="img" aria-label="Movie poster: a claw tears the last page off a calendar."><rect width="300" height="420" fill="#2c6b74"/><path d="M0 420 300 120v300z" fill="#1c4a52"/><g transform="rotate(-7 150 210)"><rect x="52" y="82" width="196" height="222" rx="5" fill="#fffaf0"/><path d="M52 82h196v48H52z" fill="#ff4b2e"/><text x="150" y="246" text-anchor="middle" font-size="112" font-weight="900" fill="#1d1410">30</text></g><g stroke="#1d1410" stroke-width="13" stroke-linecap="round"><path d="M84 262 78 344M132 268 128 368M184 268 180 362M232 258 228 334"/></g><path d="M34 420Q48 336 84 340L128 366 180 360 226 332Q276 350 268 420z" fill="#1d1410"/></svg><h3>30 Days Later</h3><p>The deadline came and went. Not in your movie: it writes the date down and reminds you.</p></li>
+    <li><svg viewBox="0 0 300 420" role="img" aria-label="Movie poster: a flying saucer drops newsletters on a city."><rect width="300" height="420" fill="#3b1d6b"/><path d="M108 128h84l74 292H34z" fill="#ffd34d" opacity=".85"/><ellipse cx="150" cy="112" rx="116" ry="29" fill="#1d1410"/><path d="M96 96q6 -58 54 -58t54 58z" fill="#7ce0d0"/><g fill="#ff4b2e"><circle cx="72" cy="112" r="8"/><circle cx="112" cy="122" r="8"/><circle cx="150" cy="126" r="8"/><circle cx="188" cy="122" r="8"/><circle cx="228" cy="112" r="8"/></g><g fill="#fffaf0" stroke="#1d1410" stroke-width="4" stroke-linejoin="round"><path d="M96 178l50 -9 6 32 -50 9zM162 216l50 11 -8 32 -50 -11zM82 262l52 -4 3 34 -52 4zM150 304l50 -14 9 32 -50 14z"/></g><path d="M0 420v-62h36v-30h30v44h38v-58h28v76h40v-50h36v32h30v-52h32v36h30v64z" fill="#1d1410"/></svg><h3>Invasion of the Newsletters</h3><p>It unsubscribes, archives and filters. The truth is out there. Your inbox is empty.</p></li>
+  </ul>
+</section>
+
+<section class="rules">
+  <h2>How to survive</h2>
+  <ol><li>It never sends, signs or posts anything without your yes.</li><li>It can’t delete your mail or files, and it can’t move your money.</li><li>Never go into the cellar.</li></ol>
+</section>
+
+<section class="adopt" id="adopt">
+  <img src="../assets/logo.svg" width="190" height="190" alt="" loading="lazy">
+  <div><h2>Adopt the monster</h2>
+    <p>{{name}} is free and open source. It lives on your Mac, inside Claude Code, and needs a Google account. It’s an early prototype and not fully house-trained.</p>
+    <div class="term"><pre><code>claude plugin marketplace add {{slug}}
+claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="button" id="copy">Copy</button></div>
+    <p>Then open a new session and whisper “Set up {{name}}”.</p></div>
+</section>
+</main>
+<footer><p>Made with existential Angst of the year’s end in Berlin. <a href="{{repo}}">Source</a> <a href="{{repo}}/blob/main/PRIVACY.md">Privacy notes</a></p><p>An independent project, not made or endorsed by Anthropic. All senders are invented. No newsletters were harmed, only unsubscribed.</p></footer>
+<script src="monster.js"></script>
+</body>
+</html>

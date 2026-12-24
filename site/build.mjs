@@ -182,10 +182,11 @@ export async function build() {
     news: news(),
     renames: letters.map((l, i) => `<li><s>Scan_00${47 - i * 3}.pdf</s><b>${esc(basename(l.path))}</b><span>${esc(l.path.split("/").slice(1, -1).join(" › "))}</span></li>`).join("\n"),
   };
-  const html = read(SITE, "src/index.html").replace(/\{\{(\w+)\}\}/g, (_, k) => {
-    if (!(k in values)) throw new Error(`index.html asks for {{${k}}}, which the build doesn't know.`);
+  const fill = (file) => read(SITE, file).replace(/\{\{(\w+)\}\}/g, (_, k) => {
+    if (!(k in values)) throw new Error(`${file} asks for {{${k}}}, which the build doesn't know.`);
     return values[k];
   });
+  const html = fill("src/index.html");
   for (const [, file] of html.matchAll(/"(assets\/[^"]+)"/g)) if (!existsSync(join(SITE, file))) throw new Error(`Missing ${file}. Run: npm run site:media`);
 
   rmSync(OUT, { recursive: true, force: true });
@@ -194,11 +195,14 @@ export async function build() {
   writeFileSync(join(OUT, "style.css"), read(SITE, "src/tokens.css") + read(SITE, "src/style.css"));
   cpSync(join(SITE, "src/app.js"), join(OUT, "app.js"));
   cpSync(join(SITE, "assets"), join(OUT, "assets"), { recursive: true });
+  // Other versions of the page, each in its own folder: /arcade/, /monster/, /compare/.
+  cpSync(join(SITE, "variants"), join(OUT), { recursive: true });
+  for (const v of readdirSync(join(SITE, "variants"))) writeFileSync(join(OUT, v, "index.html"), fill(`variants/${v}/index.html`));
 }
 
 function serve(port) {
   const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2" };
-  createServer((req, res) => {
+  createServer({ maxHeaderSize: 262144 }, (req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, "http://localhost").pathname)).replace(/\/$/, "/index.html");
     const file = join(OUT, path);
     if (!file.startsWith(OUT) || !existsSync(file) || !statSync(file).isFile()) return res.writeHead(404).end("Not found");
@@ -211,7 +215,7 @@ function serve(port) {
   }).listen(port, "127.0.0.1", () => console.log(`http://localhost:${port}`));
   let timer;
   const again = () => { clearTimeout(timer); timer = setTimeout(() => build().then(() => console.log("rebuilt"), (e) => console.error(e.message)), 150); };
-  for (const p of ["site/config.mjs", "site/cases.mjs", "site/src", "site/demo", "site/assets", "CHANGELOG.md", "package.json"]) watch(join(ROOT, p), { recursive: !/\.\w+$/.test(p) }, again);
+  for (const p of ["site/config.mjs", "site/cases.mjs", "site/src", "site/variants", "site/demo", "site/assets", "CHANGELOG.md", "package.json"]) watch(join(ROOT, p), { recursive: !/\.\w+$/.test(p) }, again);
 }
 
 await build();

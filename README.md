@@ -144,6 +144,8 @@ npm run site:media        # redo pictures and film (Mac with Google Chrome and f
 - Version and "What's new" come from `package.json` and `CHANGELOG.md`; the number of tools and skills is counted in the source.
 - After a change to the name, the demo letters, the colours or the film (`site/src/film.mjs`), run `site:media` and commit `site/assets/media/`. It can redo a part only: `npm run site:media -- letters`, `graph`, `film` or `cards`.
 
+`site/variants/` holds other versions of the page to choose from: `/arcade/` (a game), `/monster/` and `/compare/`, which shows all of them side by side. The build puts them next to the page; the page itself doesn't link to them.
+
 ## License
 
 MIT
