@@ -202,7 +202,7 @@ export async function build() {
 
 function serve(port) {
   const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2" };
-  createServer((req, res) => {
+  createServer({ maxHeaderSize: 262144 }, (req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, "http://localhost").pathname)).replace(/\/$/, "/index.html");
     const file = join(OUT, path);
     if (!file.startsWith(OUT) || !existsSync(file) || !statSync(file).isFile()) return res.writeHead(404).end("Not found");
