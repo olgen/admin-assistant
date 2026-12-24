@@ -177,8 +177,8 @@ export function cardHtml(theme) {
   return `<!doctype html><html lang="en" data-theme="${theme}"><meta charset="utf-8"><style>${tokens}${PILE_CSS}
 body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; background: var(--page); color: var(--ink); }
 h1.t { position: absolute; left: 64px; top: 165px; width: 500px; margin: 0; font: 480 54px/1.08 var(--serif); letter-spacing: -.025em; }
-p.t { position: absolute; left: 64px; top: 375px; width: 400px; margin: 0; font: 25px/1.45 var(--sans); color: var(--ink2); }
+p.t { position: absolute; left: 64px; top: 315px; width: 400px; margin: 0; font: 25px/1.45 var(--sans); color: var(--ink2); }
 .brand { position: absolute; left: 64px; top: 62px; display: flex; align-items: center; gap: 14px; font: 560 32px/1 var(--serif); } .brand img { width: 62px; } .brand span { position: relative; top: 6px; }
-</style><div class="brand"><img src="assets/logo.svg"><span>${NAME}</span></div><h1 class="t">Scared of your post?<br>Let ${NAME} handle&nbsp;it.</h1><p class="t">It handles your German paperwork: letters, bills, forms, appointments.</p>
+</style><div class="brand"><img src="assets/logo.svg"><span>${NAME}</span></div><h1 class="t">You know the feeling<br>of Briefangst?</h1><p class="t">Let ${NAME} handle it: letters, bills, forms, appointments.</p>
 <div style="position:absolute;transform:translate(545px,68px) scale(.47);transform-origin:0 0">${pileHtml()}</div></html>`;
 }

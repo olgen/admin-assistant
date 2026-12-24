@@ -21,7 +21,7 @@
 </script>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body{{xmas}}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="name" href="#main"><img src="assets/logo.svg" width="34" height="34" alt=""><span>{{name}}</span></a>
@@ -33,19 +33,20 @@
 <main id="main">
 <section class="hero">
   <div>
-    <h1>Scared of your post?<br>Let {{name}} handle&nbsp;it.</h1>
-    <p class="lead">For expats in Germany, with or without a company, and everyone else with a pile of unopened envelopes.</p>
+    <h1>You know the feeling of Briefangst?</h1>
+    <p class="lead"><b>Briefangst</b> is German for being scared of your own letterbox. Let {{name}} handle&nbsp;it. For expats, founders and everyone else with a pile of unopened envelopes.</p>
     <ol class="steps">
       <li><a href="#analyze">Analyze</a><span>What does it want, and by when?</span></li>
       <li><a href="#organize">Organize</a><span>Clear names, right folder, one list.</span></li>
       <li><a href="#deal">Deal with it</a><span>Pay, reply, object, file, book.</span></li>
     </ol>
     <p class="actions"><a class="button" href="#install">Install it</a><a class="button quiet" href="#film">Watch the film, 1 minute</a></p>
-    <p class="xmas">It’s open source and free forever. Merry&nbsp;Xmas! <span aria-hidden="true">🎄</span></p>
+    <p class="free">It’s open source and free forever.{{merry}}</p>
   </div>
   <figure class="pile">
     <img src="assets/media/pile.webp" width="1672" height="1320" alt="A pile of unopened envelopes from invented German senders: a health insurance, a tax office, an electricity company with a payment reminder. On top lies a yellow one from a court.">
-    <figcaption>The yellow one often comes from a court. Its date starts the deadline.</figcaption>
+    <div class="snow" aria-hidden="true"></div>
+    <figcaption>The yellow one is not a Christmas card. It often comes from a court, and its date starts the deadline.</figcaption>
   </figure>
 </section>
 
@@ -96,7 +97,7 @@
 </section>
 
 <section id="letter" class="story">
-  <h2>From the letterbox to done</h2>
+  <h2>Yes, we scan!</h2>
 
   <article>
     <div><h3>It comes in</h3>
@@ -160,7 +161,7 @@
 
   <article>
     <div><h3>What’s open, what’s done</h3>
-      <p>One list for everything: what’s next, by when, and whose turn it is.</p></div>
+      <p>Like Santa’s list, but with deadlines: what’s next, by when, and whose turn it is.</p></div>
     <div class="board">
       <div><h4>Open</h4><ul>
         <li><b>Pay Stadtstrom, 84.20 EUR</b><span>You, by 20 January</span></li>
@@ -301,7 +302,8 @@
 </section>
 
 <section id="limits" class="limits">
-  <h2>What it won’t do</h2>
+  <h2>The naughty list</h2>
+  <p class="intro">Things it won’t do.</p>
   <ul>
     <li><h3>Act behind your back</h3><p>Sending, signing, posting and booking always ask first.</p></li>
     <li><h3>Delete anything</h3><p>It has no delete function for mail or files. <a href="{{repo}}/tree/main/tools/server/src">Check the source</a>.</p></li>
@@ -378,6 +380,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
 </main>
 
 <footer>
+  <p class="angst">Made with existential Angst of the year’s end in Berlin</p>
   <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Add a feature wish or report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
   <p>An independent project, not made or endorsed by Anthropic. Everyone and everything in the examples is invented. Only “Cases handled” is real.</p>
 </footer>
