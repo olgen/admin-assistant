@@ -66,6 +66,17 @@ function demoFiles(letters, reply) {
   return files;
 }
 
+/** The topic folders of the demo, as a file window shows them. */
+function folderIcons(files, icon) {
+  const groups = {};
+  for (const p of files.keys()) {
+    const m = /^Entities\/([^/]+)\/(?:Matters\/([^/]+)|(Expenses\/\d+))\//.exec(p);
+    if (m) (groups[m[1]] ??= {})[m[2] ?? m[3].replace("/", " ")] = (groups[m[1]]?.[m[2] ?? m[3].replace("/", " ")] ?? 0) + 1;
+  }
+  return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b, "de")).map(([who, all]) => `<h4>${esc(who)}</h4><ul>${Object.entries(all).sort(([a], [b]) => a.localeCompare(b, "de"))
+    .map(([name, n]) => `<li>${icon("folder")}<b>${esc(name)}</b><span>${n} ${n === 1 ? "file" : "files"}</span></li>`).join("")}</ul>`).join("\n");
+}
+
 function folder(files, open, icon) {
   const tree = {};
   for (const p of files.keys()) p.split("/").reduce((at, part, i, all) => (at[part] ??= i === all.length - 1 ? p : {}), tree);
@@ -105,7 +116,8 @@ export async function build() {
   const { NAME, REPO, SITE_URL, CONTACT_EMAIL } = await fresh("config.mjs");
   const { cases, period } = await fresh("cases.mjs");
   const start = "Entities/Anna Muster/Matters/Kasse Nord/notes.md";
-  const { tree, pane, templates } = folder(demoFiles(letters, reply), start, icon);
+  const files = demoFiles(letters, reply);
+  const { tree, pane, templates } = folder(files, start, icon);
   const values = {
     iban: payment.iban.replace(/(.{4})/g, "$1 ").trim(),
     payee: payment.name,
@@ -126,6 +138,9 @@ export async function build() {
     tools: readdirSync(join(ROOT, "tools/server/src")).reduce((n, f) => n + [...read(ROOT, "tools/server/src", f).matchAll(/\.registerTool\(/g)].length, 0),
     skills: readdirSync(join(ROOT, ".claude/skills")).length,
     tree, pane, templates,
+    folders: folderIcons(files, icon),
+    icon_pdf: icon("pdf"),
+    icon_md: icon("md"),
     news: news(),
     renames: letters.map((l, i) => `<li><s>Scan_00${47 - i * 3}.pdf</s><b>${esc(basename(l.path))}</b><span>${esc(l.path.split("/").slice(1, -1).join(" › "))}</span></li>`).join("\n"),
   };

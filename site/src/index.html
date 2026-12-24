@@ -33,13 +33,19 @@
 <main id="main">
 <section class="hero">
   <div>
-    <h1>Scared of your post?<br>Let Claude open it.</h1>
-    <p class="lead">{{name}} is for expats in Germany, for expats with a company here, and for anyone with a pile of unopened envelopes. It tells you in your language what a letter wants and by when. Then it helps you deal with it: pay the bill, fill in the form, book the appointment, or send a real letter back. Nothing goes out without your yes.</p>
+    <h1>Scared of your post?<br>Let {{name}} handle&nbsp;it.</h1>
+    <p class="lead">For expats in Germany, with or without a company, and everyone else with a pile of unopened envelopes.</p>
+    <ol class="steps">
+      <li><a href="#analyze">Analyze</a><span>What does it want, and by when?</span></li>
+      <li><a href="#organize">Organize</a><span>Clear names, right folder, one list.</span></li>
+      <li><a href="#deal">Deal with it</a><span>Pay, reply, object, file, book.</span></li>
+    </ol>
     <p class="actions"><a class="button" href="#install">Install it</a><a class="button quiet" href="#film">Watch the film, 1 minute</a></p>
+    <p class="xmas">It’s open source and free forever. Merry&nbsp;Xmas! <span aria-hidden="true">🎄</span></p>
   </div>
   <figure class="pile">
     <img src="assets/media/pile.webp" width="1672" height="1320" alt="A pile of unopened envelopes from invented German senders: a health insurance, a tax office, an electricity company with a payment reminder. On top lies a yellow one from a court.">
-    <figcaption>The yellow one is a formal delivery, often from a court. The date written on it starts the deadline.</figcaption>
+    <figcaption>The yellow one often comes from a court. Its date starts the deadline.</figcaption>
   </figure>
 </section>
 
@@ -53,57 +59,131 @@
 
 <section id="uses" class="uses">
   <h2>Not just letters. Any paperwork.</h2>
-  <p class="intro">You say what you need in your own words. Here is what happens then.</p>
+  <p class="intro">Just say what you need.</p>
   <dl>
-    <div><dt>“What does this letter want from me?”</dt><dd>Reads the scan, explains it in your language, files it, and puts the deadline on your list.</dd></div>
-    <div><dt>“Send them an objection, on paper.”</dt><dd>Writes the letter in German, signs it and has it printed and posted. No printer, no stamp, no post office.</dd></div>
-    <div><dt>“Pay the electricity bill.”</dt><dd>Checks whether it’s already paid, if you connect your bank. If not, you get a code to scan with your banking app.</dd></div>
-    <div><dt>“Prepare my tax return in ELSTER.”</dt><dd>Collects the figures, fills in the form and checks it. Also for registering a business or writing to the tax office. You press send.</dd></div>
-    <div><dt>“Find me a dermatologist this month.”</dt><dd>Searches many practices on Doctolib, looks out for private fees, and books after your OK.</dd></div>
-    <div><dt>“What came in by mail?”</dt><dd>Goes through your Gmail accounts, drafts replies, and clears out the newsletters.</dd></div>
-    <div><dt>“Fill in this PDF and sign it.”</dt><dd>Puts your details in the right places, shows you the page, and signs after your yes.</dd></div>
-    <div><dt>“Collect my company’s receipts.”</dt><dd>Files invoices by year and keeps the list for your tax advisor.</dd></div>
+    <div><dt>“What does this letter want from me?”</dt><dd>Explains it in your language and notes the deadline.</dd></div>
+    <div><dt>“Send them an objection, on paper.”</dt><dd>Writes it in German, signs it, posts it. No printer, no stamp.</dd></div>
+    <div><dt>“Pay the electricity bill.”</dt><dd>Gives you a code to scan with your banking app.</dd></div>
+    <div><dt>“Prepare my tax return in ELSTER.”</dt><dd>Collects the figures and fills in the form. You press send.</dd></div>
+    <div><dt>“Find me a dermatologist this month.”</dt><dd>Searches Doctolib and books after your OK.</dd></div>
+    <div><dt>“What came in by mail?”</dt><dd>Checks your Gmail accounts and drafts replies.</dd></div>
+    <div><dt>“Fill in this PDF and sign it.”</dt><dd>Fills it in, shows you, signs after your yes.</dd></div>
+    <div><dt>“Collect my company’s receipts.”</dt><dd>Files them by year for your tax advisor.</dd></div>
   </dl>
 </section>
 
 <section id="film" class="film">
   <video controls playsinline preload="none" width="1920" height="1080" poster="assets/media/film-light.webp" data-light="assets/media/film-light.mp4" data-dark="assets/media/film-dark.mp4" aria-describedby="film-text"><source src="assets/media/film-light.mp4" type="video/mp4"></video>
   <details id="film-text"><summary>What the film shows (it has no sound)</summary>
-    <p>Unopened envelopes pile up, and a yellow one from a court lands on top. Claude reads the letter from the health insurance and picks out the sender, the new contribution and the date to object. The scan gets a clear name and lands in the right folder. Asked “What’s open?”, the assistant lists one bill, two decisions and one reply it is waiting for. The answer is “1 yes, 2 later”. It writes the objection, asks before signing it, asks again before posting it, and the envelope leaves. A map shows that the flat and the office have the same landlord. Last come other things it does: bills with a payment code, ELSTER, doctor’s appointments and real letters.</p></details>
+    <p>Envelopes pile up, and a yellow one from a court lands on top. The assistant reads a letter from the health insurance, notes the date to object, and files the scan. Asked “What’s open?”, it lists a bill, two decisions and a reply it is waiting for. It writes the objection and asks before signing and before posting. A map shows that flat and office share a landlord. Last come payment codes, ELSTER, doctor’s appointments and real letters.</p></details>
 </section>
 
 <section id="why">
   <h2>One does not simply use Claude …<br>… for letters from Mordor</h2>
-  <p class="intro">Well, you can. Paste a letter into Claude and it explains it very well. Then the letter is still on the table, the deadline is still in your head, and the reply still needs an envelope.</p>
+  <p class="intro">Claude explains a letter very well. But the letter is still on your table, and the reply still needs an envelope.</p>
   <div class="scroll"><table class="versus">
     <thead><tr><td></td><th scope="col">Claude on its own</th><th scope="col">With {{name}}</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Filing scans</th><td>Its Drive connector moves only files that Claude created. Your <code>Scan_0047.pdf</code> stays where it is.</td><td data-with="With {{name}}">Renames your scans and moves them to the right folder.</td></tr>
-      <tr><th scope="row">Keeping track</th><td>Has a memory, but no fixed place for deadlines, case numbers and whose turn it is.</td><td data-with="With {{name}}">One note per topic, always in the same form. “What’s open?” reads them all.</td></tr>
-      <tr><th scope="row">Paper letters</th><td>Writes the text. Printing, signing and the post office are up to you.</td><td data-with="With {{name}}">Lays it out for the envelope window, signs it and posts it, after your yes.</td></tr>
-      <tr><th scope="row">Bills</th><td>Doesn’t know whether you paid.</td><td data-with="With {{name}}">Looks it up in your bank, if you connect it.</td></tr>
-      <tr><th scope="row">You and your company</th><td>Several Google accounts are possible in Claude’s apps, in beta.</td><td data-with="With {{name}}">Several Google accounts and banks in Claude Code, and <a href="#entities">separate folders</a> for you and each company.</td></tr>
-      <tr><th scope="row">German bureaucracy</th><td>Knows a lot about it.</td><td data-with="With {{name}}">Has written procedures for objections, ELSTER, Doctolib and receipts.</td></tr>
+      <tr><th scope="row">Filing scans</th><td>Can’t move the scans your phone made.</td><td data-with="With {{name}}">Renames and files them.</td></tr>
+      <tr><th scope="row">Keeping track</th><td>No fixed place for deadlines.</td><td data-with="With {{name}}">One note per topic, one list for all.</td></tr>
+      <tr><th scope="row">Paper letters</th><td>Writes the text. The rest is up to you.</td><td data-with="With {{name}}">Signs and posts it, after your yes.</td></tr>
+      <tr><th scope="row">Bills</th><td>Doesn’t know whether you paid.</td><td data-with="With {{name}}">Checks your bank, if you connect it.</td></tr>
+      <tr><th scope="row">You and your company</th><td>Several Google accounts, in beta.</td><td data-with="With {{name}}">Several accounts and banks, <a href="#entities">kept apart</a>.</td></tr>
+      <tr><th scope="row">German bureaucracy</th><td>Knows a lot about it.</td><td data-with="With {{name}}">Knows the steps: objections, ELSTER, Doctolib.</td></tr>
     </tbody>
   </table></div>
-  <p class="fine">Claude’s own features as of December 2026. They grow quickly, and {{name}} runs on top of them.</p>
+  <p class="fine">As of December 2026. {{name}} runs on top of Claude.</p>
 </section>
 
 <section id="letter" class="story">
   <h2>From the letterbox to done</h2>
 
   <article>
-    <div><h3>You scan, it reads and files</h3>
-      <p>You only have to open the envelope. Put your scans into a Google Drive folder, however your phone names them. The assistant reads each one, works out whose it is and what it belongs to, gives it a name you can find again, and moves it there.</p></div>
+    <div><h3>It comes in</h3>
+      <p>Scan your letters with the Google Drive app on your phone.</p>
+      <p>Emails are already there.</p></div>
+    <figure class="inputs">
+      <div class="phone" role="img" aria-label="A phone scanning the letter from the health insurance."><div><img src="assets/media/kasse-nord.webp" width="992" height="1404" loading="lazy" alt=""><i></i></div><b></b></div>
+      <ul class="mails" aria-label="New mail">
+        <li><b>Wolkenhost</b><span>Your invoice WH-26-1207</span><em>PDF</em></li>
+        <li><b>Beispiel Wohnen</b><span>Extending your office lease</span></li>
+        <li><b>Praxis Dr. Beispiel</b><span>Your appointment on 3 March</span></li>
+        <li class="dull"><b>Schuhparadies</b><span>LAST CHANCE! 20% off boots</span></li>
+      </ul>
+    </figure>
+  </article>
+</section>
+
+<section id="analyze" class="story">
+  <h2>Analyze</h2>
+
+  <article>
+    <div><h3>It reads, so you don’t have to</h3>
+      <p>Who wants what, how much, and by when? You get the answer in your language.</p></div>
+    <div class="read"><img src="assets/media/kasse-nord-marked.webp" width="992" height="1404" loading="lazy" alt="The German letter with the income, the new contribution and the time limit for an objection highlighted.">
+      <dl><div><dt>From</dt><dd>Kasse Nord, your health insurance</dd></div><div><dt>In short</dt><dd>You pay 484.80 EUR a month from January. They used your 2024 income.</dd></div><div><dt>Deadline</dt><dd>Object by 12 February</dd></div><div class="todo"><dt>On your list</dt><dd>Decide: write an objection?</dd></div></dl></div>
+  </article>
+
+  <article>
+    <div><h3>It checks the bank first</h3>
+      <p>Maybe you paid already. What’s paid is ticked off, the rest goes on your list.</p>
+      <p>Optional, and read-only.</p></div>
+    <figure class="scroll sheet"><table>
+      <thead><tr><th scope="col">Bill</th><th scope="col">On the bank statement</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Dentist, 40.00 EUR</td><td>Transfer on 5 January</td><td><span class="tick">Paid</span></td></tr>
+        <tr><td>Wolkenhost, 42.84 EUR</td><td>Direct debit on 4 January</td><td><span class="tick">Paid</span></td></tr>
+        <tr class="you"><td>Stadtstrom, 84.20 EUR</td><td>Nothing found</td><td>To pay by 20 January</td></tr>
+      </tbody></table></figure>
+  </article>
+</section>
+
+<section id="organize" class="story">
+  <h2>Organize all the things</h2>
+
+  <article>
+    <div><h3>Every scan gets a real name</h3>
+      <p>Date, sender, subject. Then it goes to the right folder.</p></div>
     <ul class="renames">
 {{renames}}
     </ul>
   </article>
 
   <article>
-    <div><h3>You ask what’s open</h3>
-      <p>You get bills, decisions and the replies you are waiting for in one short list. Decisions are numbered, so one line answers them.</p>
-      <p>A yes here only starts the work. Sending, signing and posting are asked about separately.</p></div>
+    <div><h3>A Drive you’d show your mother</h3>
+      <p>One folder per topic, for you and for each company.</p>
+      <p><a href="#folder">Click through it</a> further down.</p></div>
+    <div class="drive">
+{{folders}}
+    </div>
+  </article>
+
+  <article>
+    <div><h3>What’s open, what’s done</h3>
+      <p>One list for everything: what’s next, by when, and whose turn it is.</p></div>
+    <div class="board">
+      <div><h4>Open</h4><ul>
+        <li><b>Pay Stadtstrom, 84.20 EUR</b><span>You, by 20 January</span></li>
+        <li><b>Object to the Kasse Nord notice?</b><span>You, by 12 February</span></li>
+        <li><b>Extend the office lease?</b><span>You</span></li>
+        <li><b>Collect December receipts</b><span>Assistant, by 28 February</span></li>
+        <li><b>Check the rent increase</b><span>Assistant, by 31 March</span></li>
+        <li class="wait"><b>Meter reading confirmed?</b><span>Netz Musterstadt. Follow up on 1 February</span></li></ul></div>
+      <div><h4>Done</h4><ul class="done">
+        <li><b>Dentist, 40.00 EUR</b><span>Paid, seen in the bank</span></li>
+        <li><b>Meter reading</b><span>Sent to Netz Musterstadt</span></li>
+        <li><b>Wolkenhost invoice</b><span>Filed with the 2026 receipts</span></li>
+        <li><b>5 scans</b><span>Renamed and filed</span></li></ul></div>
+    </div>
+  </article>
+</section>
+
+<section id="deal" class="story">
+  <h2>Deal with it</h2>
+
+  <article>
+    <div><h3>You decide in one line</h3>
+      <p>Short answers are enough. Sending, signing and posting always ask again.</p></div>
     <div class="chat" role="group" aria-label="Example conversation">
       <p class="me">What’s open?</p>
       <div class="it"><h4>To pay (84.20 EUR)</h4><p>Stadtstrom, by Wed 20 Jan. Shall I prepare the payment code?</p>
@@ -115,25 +195,45 @@
 
   <article class="pay">
     <div><h3>You pay with one scan</h3>
-      <p>For a bill, the assistant first looks in your bank, if you connected it: is this paid already? Has this company used another account number before? Then it makes a payment code.</p>
-      <p>Scan it with your banking app, check the transfer, confirm it there. The assistant can’t move money itself. Later it looks for the payment and ticks off the bill.</p></div>
+      <p>Scan the code with your banking app and confirm it there. The assistant can’t move money itself.</p></div>
     <figure><div class="transfer"><img src="assets/media/girocode.svg" width="260" height="260" loading="lazy" alt="Payment code (GiroCode) for the transfer to {{payee}}.">
       <dl><div><dt>Payee</dt><dd>{{payee}}</dd></div><div><dt>IBAN</dt><dd>{{iban}}</dd></div><div><dt>Amount</dt><dd>{{amount}} EUR</dd></div><div><dt>Reference</dt><dd>{{reference}}</dd></div></dl></div>
-      <figcaption>A real GiroCode, made by the assistant’s own code. Try scanning it: the bank in this account number doesn’t exist, so nothing can be paid.</figcaption></figure>
+      <figcaption>A real GiroCode. Try it: this bank doesn’t exist, so nothing gets paid.</figcaption></figure>
   </article>
 
   <article class="reply">
     <div><h3>It writes, you sign off</h3>
-      <p>You discuss it in your language, the letter goes out in German. It follows the German standard for business letters (DIN 5008), so the address sits in the envelope window. You read it first. Then you decide twice: whether your signature goes on it, and whether it gets posted.</p>
-      <p><a href="https://www.emailbrief.de">emailbrief.de</a> prints the letter and hands it to Deutsche Post. You pay per letter, and you see the price before you say yes.</p></div>
+      <p>You discuss it in your language. The letter goes out in German, once you’ve read it and said yes.</p></div>
     <figure><img src="assets/media/widerspruch-signed.webp" width="992" height="1404" loading="lazy" alt="The finished objection to the health insurance, in German, with a handwritten signature.">
-      <figcaption>Made with the assistant’s own letter and signing tools.</figcaption></figure>
+      <figcaption>Written, laid out and signed by the assistant.</figcaption></figure>
+  </article>
+
+  <article class="post">
+    <div><h3>It fits the envelope window</h3>
+      <p>Of course there is a DIN for this. Two, actually: DIN 5008 for the address, DIN 680 for the window.</p>
+      <p>Then it goes out on real paper, through <a href="https://www.emailbrief.de">emailbrief.de</a>. You see the price first.</p></div>
+    <figure><div class="din" role="img" aria-label="An envelope. The address of Kasse Nord on the letter inside sits exactly in the window."><span class="front"></span><span class="pane-win"><img src="assets/media/widerspruch-signed.webp" loading="lazy" alt=""></span><svg viewBox="0 0 62 74" fill="none" stroke="#a34a2b" stroke-width="2.5"><rect x="2" y="2" width="58" height="70" stroke-dasharray="4 4"/><circle cx="31" cy="37" r="17"/></svg></div>
+      <figcaption>The letter from above in a standard envelope, to scale.</figcaption></figure>
+  </article>
+
+  <article>
+    <div><h3>It answers mail and clears the inbox</h3>
+      <p>It drafts replies and sends them after your OK.</p>
+      <p>It archives, unsubscribes and filters what piles up. Nothing is deleted.</p></div>
+    <figure class="scroll sheet"><table>
+      <thead><tr><th scope="col">In your inbox</th><th scope="col">Messages</th><th scope="col">Suggestion</th></tr></thead>
+      <tbody>
+        <tr><td>Offers older than a year</td><td>3,180</td><td>Archive</td></tr>
+        <tr><td>Schuhparadies newsletter</td><td>412</td><td>Unsubscribe, archive</td></tr>
+        <tr><td>Parcel notifications</td><td>268</td><td>Filter to a label</td></tr>
+        <tr class="you"><td>Beispiel Wohnen</td><td>2</td><td>Keep. This is about your lease.</td></tr>
+      </tbody></table></figure>
   </article>
 
   <article>
     <div><h3>Tax returns and other declarations</h3>
-      <p>For ELSTER and other official portals, it first writes an answer sheet: every figure, and where it comes from. You approve the statements that matter. Then it fills in the form in the browser, reads every page back and runs ELSTER’s own check.</p>
-      <p>You log in, type the secret numbers and press send. Afterwards it files the transmission record with your papers.</p></div>
+      <p>It collects the figures, shows where each one comes from, and fills in the form.</p>
+      <p>You log in and press send.</p></div>
     <figure class="scroll sheet"><table>
       <thead><tr><th scope="col">Income tax return 2026</th><th scope="col">Answer</th><th scope="col">Where it comes from</th></tr></thead>
       <tbody>
@@ -144,13 +244,13 @@
         <tr class="you"><td>Tax ID and IBAN</td><td>You type them</td><td></td></tr>
         <tr class="you"><td>“Absenden”</td><td>You press it</td><td></td></tr>
       </tbody></table>
-      <figcaption>An example with invented figures. So far, a real business registration and a real VAT return have gone out this way. Other forms follow the same steps, so check those with extra care. It isn’t tax advice.</figcaption></figure>
+      <figcaption>Invented figures. Done for real so far: a business registration and a VAT return. Check other forms with extra care. Not tax advice.</figcaption></figure>
   </article>
 </section>
 
 <section id="entities" class="entities">
   <h2>You are more than one person on paper</h2>
-  <p class="intro">There is you, there is your company, and maybe a second one, or a parent whose post you handle. Each gets its own folder, and the assistant keeps them apart: it works out whose letter it is and answers in the right name, from the right mail account.</p>
+  <p class="intro">You, your company, maybe a parent whose post you handle. Each gets a folder, and replies go out in the right name.</p>
   <div class="who">
     <article><p class="kind">Private person</p><h3>Anna Muster</h3>
       <dl><div><dt>Mail</dt><dd>anna@example.org</dd></div><div><dt>Bank</dt><dd>Her own account at one bank</dd></div><div><dt>Topics</dt><dd>Health insurance, flat, electricity, dentist</dd></div><div><dt>Tax</dt><dd>Her own return, through ELSTER</dd></div></dl></article>
@@ -158,15 +258,15 @@
       <dl><div><dt>Mail</dt><dd>office@ventures.example</dd></div><div><dt>Bank</dt><dd>Business account at another bank</dd></div><div><dt>Topics</dt><dd>Office lease, contracts, hosting</dd></div><div><dt>Tax</dt><dd>Receipts by year, ready for the tax advisor</dd></div></dl></article>
   </div>
   <dl class="how">
-    <div><dt>Several Google accounts</dt><dd>Sign in to as many as you need. One is the main account and holds your folder; mail works in all of them.</dd></div>
-    <div><dt>Several banks</dt><dd>Connect accounts at different banks, read-only. When it checks a bill, it looks in all of them, so it notices if you paid the company’s bill from your own account.</dd></div>
-    <div><dt>One list</dt><dd>“What’s open?” covers everyone. You don’t have to remember which hat you had on.</dd></div>
+    <div><dt>Several Google accounts</dt><dd>Sign in to as many as you need.</dd></div>
+    <div><dt>Several banks</dt><dd>It looks in all of them, so it notices if you paid the company’s bill yourself.</dd></div>
+    <div><dt>One list</dt><dd>“What’s open?” covers everyone.</dd></div>
   </dl>
 </section>
 
 <section id="folder" class="wide">
-  <h2>Its memory is a folder you can open</h2>
-  <p class="intro">Everything the assistant knows is in your own Google Drive: your letters, and plain text notes beside them. What is open stands at the top of each note, what happened stands in the log. Stop using the assistant and you keep all of it. This is the folder of Anna Muster, who does not exist. Click around.</p>
+  <h2>All notes and memories are stored on your machine</h2>
+  <p class="intro">Plain files in a folder on your Mac, synced with your own Google Drive. They stay yours, even without the assistant. This is the folder of Anna Muster, who doesn’t exist. Click around.</p>
   <div class="finder">
     <div class="tree" aria-label="Files">{{tree}}</div>
     <div class="reader"><p class="path" id="path">{{start}}</p><div id="pane" class="pane" tabindex="-1" aria-live="polite">{{pane}}</div></div>
@@ -174,56 +274,72 @@
   {{templates}}
 </section>
 
+<section id="search" class="wide find">
+  <div>
+    <h2>Find any text in any scanned document</h2>
+    <p class="intro">A name, a number, half a sentence: ask, and you get the letter it’s in. The search index stays on your Mac.</p>
+    <p class="fine">Scans are read by text recognition. A badly blurred word can slip through.</p>
+  </div>
+  <figure aria-label="Example search">
+    <p class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>1ABC0099887766</p>
+    <ul>
+      <li>{{icon_pdf}}<div><b>2027-01-08 Stadtstrom Mahnung.pdf</b><span>Kundennummer 4711-0815 · Zähler <mark>1ABC0099887766</mark></span></div></li>
+      <li>{{icon_md}}<div><b>Stadtstrom, notes.md</b><span>Meter <mark>1ABC0099887766</mark>, read by Netz Musterstadt</span></div></li>
+      <li>{{icon_md}}<div><b>Netz Musterstadt, notes.md</b><span>Reads meter <mark>1ABC0099887766</mark>, the one Stadtstrom bills</span></div></li>
+    </ul>
+  </figure>
+</section>
+
 <section class="wide">
-  <h2>It notices what belongs together</h2>
-  <p class="intro">The landlord of your flat also rents the office to your company. The meter number on the electricity bill turns up in a letter from the grid operator. Ask “what do we have to do with Beispiel Wohnen?” and you get the connections, with the letters they come from.</p>
+  <h2>Knowledge is also organized as a graph</h2>
+  <p class="intro">Your flat and your office have the same landlord? It notices. Ask “what do we have to do with Beispiel Wohnen?” and you see the connections.</p>
   <figure class="shot">
     <img class="on-light" src="assets/media/graph-light.webp" width="1904" height="1148" loading="lazy" alt="A map with the landlord Beispiel Wohnen in the middle, connected to the flat, the company's office and the letter about the rent.">
     <img class="on-dark" src="assets/media/graph-dark.webp" width="1904" height="1148" loading="lazy" alt="">
-    <figcaption>Anna’s folder in the graph viewer. The viewer comes with the source code; in the plugin, you ask Claude instead.</figcaption>
+    <figcaption>Anna’s graph. The viewer comes with the source code; in the plugin, just ask.</figcaption>
   </figure>
 </section>
 
 <section id="limits" class="limits">
   <h2>What it won’t do</h2>
   <ul>
-    <li><h3>Act behind your back</h3><p>Sending mail, signing, posting a letter and adding an appointment stop for your approval every time.</p></li>
-    <li><h3>Delete anything</h3><p>The tools have no delete or trash function for your mail and files. You can check that in <a href="{{repo}}/tree/main/tools/server/src">the source</a>.</p></li>
-    <li><h3>Move your money</h3><p>The bank connection is optional and can only read. You confirm every payment in your own banking app.</p></li>
-    <li><h3>Take orders from a letter</h3><p>Text in mail and scans is treated as information. If a message tries to instruct the AI, sending and posting still wait for you.</p></li>
+    <li><h3>Act behind your back</h3><p>Sending, signing, posting and booking always ask first.</p></li>
+    <li><h3>Delete anything</h3><p>It has no delete function for mail or files. <a href="{{repo}}/tree/main/tools/server/src">Check the source</a>.</p></li>
+    <li><h3>Move your money</h3><p>It can only read your bank. You confirm every payment in your banking app.</p></li>
+    <li><h3>Take orders from a letter</h3><p>Text in mail and scans is information, not a command.</p></li>
   </ul>
-  <p class="fine">There is no server of ours. Your Google sign-in stays on your Mac, your papers in your Drive. What Claude reads for you is processed by Anthropic under your Claude plan, like any other conversation. More in the <a href="{{repo}}/blob/main/PRIVACY.md">privacy notes</a>.</p>
+  <p class="fine">We run no server. Your papers stay on your Mac and in your Drive. What Claude reads for you goes to Anthropic, like any conversation. More in the <a href="{{repo}}/blob/main/PRIVACY.md">privacy notes</a>.</p>
 </section>
 
 <section id="install" class="install">
   <h2>Install it</h2>
-  <p class="intro">{{name}} is a free, open-source plugin. You need a Mac, Claude Code and a personal Google account. Run these two lines in a terminal:</p>
+  <p class="intro">You need a Mac, Claude Code and a personal Google account. Run this in a terminal:</p>
   <div class="code"><pre><code>claude plugin marketplace add {{slug}}
 claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="button" id="copy">Copy</button></div>
-  <p class="fine"><code>{{marketplace}}</code> is the project’s old name. It stays there so that existing installs keep working.</p>
-  <p class="intro">Then open a new session and say:</p>
+  <p class="fine"><code>{{marketplace}}</code> is the project’s old name.</p>
+  <p class="intro">Then open a new session in Claude Code and say:</p>
   <p class="say">Set up {{name}}</p>
   <div class="status"><h3>Before you start</h3>
-    <p>This is an early prototype. Google has not verified its sign-in yet, so Google shows a warning, and only 100 people can use the shared sign-in. You can <a href="{{repo}}/blob/main/docs/setup-google.md">use your own Google app</a> instead. Letters, bank codes and forms are made for Germany.</p></div>
+    <p>This is an early prototype, made for Germany. Google shows a warning at sign-in because it hasn’t verified the app yet, and only 100 people can use the shared sign-in. You can <a href="{{repo}}/blob/main/docs/setup-google.md">use your own</a>.</p></div>
 </section>
 
 <section id="nerds" class="nerds">
   <h2>For nerds</h2>
-  <p class="intro">A tool server, a set of instructions and a folder of Markdown. No backend, no vector database, no Python.</p>
+  <p class="intro">A tool server, some instructions, a folder of Markdown. No backend, no vector database, no Python.</p>
 
   <ol class="flow" aria-label="How data moves">
     <li><h3>Sources</h3><p>Scans in Drive, Gmail, Calendar, your bank</p></li>
-    <li><h3>Tool server</h3><p>{{tools}} MCP tools in TypeScript, running on your Mac. Claude decides which to call.</p></li>
+    <li><h3>Tool server</h3><p>{{tools}} MCP tools in TypeScript, on your Mac</p></li>
     <li class="truth"><h3>Your Drive</h3><p>PDFs, <code>notes.md</code>, <code>log.md</code>. The only source of truth.</p></li>
-    <li><h3>Local index</h3><p>SQLite, built from the Drive folder. Delete it and it comes back.</p></li>
+    <li><h3>Local index</h3><p>SQLite. Delete it and it comes back.</p></li>
   </ol>
 
   <div class="format">
     <div>
       <h3>Notes in the Open Knowledge Format</h3>
-      <p>Each topic is a Markdown file with YAML fields on top, following the core of Google’s <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">OKF</a> (v0.2): a <code>type</code> in every file, ordinary links, history in <code>log.md</code>, overviews in <code>index.md</code>.</p>
-      <p>OKF has no idea of to-dos, so the fields for state, turn, deadline and payment are ours. Connections are typed and stored once, with where they come from: stated in a letter, or confirmed by you.</p>
-      <p>The folder also opens as an Obsidian vault.</p>
+      <p>Each topic is a Markdown file with YAML on top, following Google’s <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">OKF</a> v0.2.</p>
+      <p>OKF has no to-dos, so state, turn, deadline and payment are our own fields. Every connection says where it comes from.</p>
+      <p>It opens as an Obsidian vault, too.</p>
     </div>
     <pre class="fields" aria-label="Example note"><b>type</b>: Matter            <i># required by OKF</i>
 <b>title</b>: Kasse Nord
@@ -239,17 +355,17 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
   </div>
 
   <dl class="facts">
-    <div><dt>What it needs</dt><dd>macOS, Claude Code, a Google account. Node.js 22.18 or newer; if you have none, the plugin downloads its own copy and checks it against a checksum. Optional: Google Drive for desktop (needed for the graph and text search), an emailbrief.de account for posting, Enable Banking for the bank.</dd></div>
-    <div><dt>Instructions</dt><dd>{{skills}} skills, plain Markdown files that Claude loads when a task needs them. Scans are read by a Haiku worker, so long letters don’t fill the main conversation.</dd></div>
-    <div><dt>Google</dt><dd>Talks to Google’s own MCP servers for Gmail, Drive and Calendar with your sign-in. The regular APIs fill a few gaps, such as attachments, large files and bulk mail changes.</dd></div>
-    <div><dt>Approval</dt><dd>A <code>PreToolUse</code> hook answers “ask” for every tool that sends, signs or posts, even if you once clicked “always allow”. A second hook keeps Claude away from your signature image; only the signing tool can use it.</dd></div>
-    <div><dt>Checked facts</dt><dd>When a letter is filed, amounts, dates and numbers are compared with its text before they go into a note. A quote that isn’t in the letter is refused.</dd></div>
-    <div><dt>Search</dt><dd>SQLite with FTS5 and trigrams, so half a customer number is enough. The graph is rebuilt from the notes in about half a second, so there is nothing to keep in sync.</dd></div>
-    <div><dt>Letters</dt><dd>Markdown in, PDF out: DIN 5008 form B through pdfmake. The PDF carries a hash of its source, and a letter must pass a check and a simulated posting before the real one.</dd></div>
-    <div><dt>Private files</dt><dd><code>~/.admin-assistant/</code> holds sign-ins, signature and index, readable only by your user account. None of it is in the repository.</dd></div>
+    <div><dt>What it needs</dt><dd>macOS, Claude Code, a Google account. Node.js 22.18 or newer, or the plugin downloads its own. Google Drive for desktop for graph and text search. Optional: emailbrief.de for posting, Enable Banking for the bank.</dd></div>
+    <div><dt>Instructions</dt><dd>{{skills}} skills in plain Markdown, loaded when needed. A small Haiku worker reads the scans.</dd></div>
+    <div><dt>Google</dt><dd>Google’s own MCP servers for Gmail, Drive and Calendar, plus the regular APIs for attachments, large files and bulk changes.</dd></div>
+    <div><dt>Approval</dt><dd>A <code>PreToolUse</code> hook asks before every send, signature and posting, even after “always allow”. Another one guards your signature image.</dd></div>
+    <div><dt>Checked facts</dt><dd>Amounts, dates and numbers are checked against the letter. A quote that isn’t in it is refused.</dd></div>
+    <div><dt>Search</dt><dd>SQLite with FTS5 and trigrams, so half a customer number is enough. The graph is rebuilt in about half a second.</dd></div>
+    <div><dt>Letters</dt><dd>Markdown in, DIN 5008 PDF out, through pdfmake. Each letter passes a check and a simulated posting first.</dd></div>
+    <div><dt>Private files</dt><dd>Sign-ins, signature and index live in <code>~/.admin-assistant/</code>, readable only by you.</dd></div>
   </dl>
 
-  <p class="fine">Want more? Read <a href="{{repo}}/blob/main/docs/design-sessions-and-knowledge.md">why sessions are disposable</a>, <a href="{{repo}}/blob/main/docs/design-indexing.md">how the index works</a>, or <a href="{{repo}}/tree/main/tools/server/src">the code</a>. It is MIT licensed.</p>
+  <p class="fine">Want more? Read <a href="{{repo}}/blob/main/docs/design-sessions-and-knowledge.md">why sessions are disposable</a>, <a href="{{repo}}/blob/main/docs/design-indexing.md">how the index works</a>, or <a href="{{repo}}/tree/main/tools/server/src">the code</a>. MIT licensed.</p>
 </section>
 
 <section class="news">
@@ -262,8 +378,8 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
 </main>
 
 <footer>
-  <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
-  <p>An independent project, not made or endorsed by Anthropic. All people, companies, letters and amounts on this page are invented. Only the totals under “Cases handled” are real.</p>
+  <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Add a feature wish or report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
+  <p>An independent project, not made or endorsed by Anthropic. Everyone and everything in the examples is invented. Only “Cases handled” is real.</p>
 </footer>
 <script src="app.js"></script>
 </body>

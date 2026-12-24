@@ -3,7 +3,7 @@
 <a href="https://olgen.github.io/scaryletters/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="site/assets/media/card-dark.png">
-    <img src="site/assets/media/card-light.png" alt="ScaryLetters: scared of your post? Let Claude open it." width="720">
+    <img src="site/assets/media/card-light.png" alt="ScaryLetters: scared of your post? Let ScaryLetters handle it." width="720">
   </picture>
 </a>
 
