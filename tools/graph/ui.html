@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Admin Assistant graph</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --line: #e7e7e7; --strong: #c2c2c2;
+  --entity: #257de0; --matter: #f47230; --party: #00b894; --other: #8a8a8a; --wash: rgba(37,125,224,.10); --danger: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --line: #303030; --strong: #474747;
+    --entity: #338ced; --matter: #e76624; --party: #00a888; --other: #8a8a8a; --wash: rgba(51,140,237,.18); }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, sans-serif; }
+header { display: flex; align-items: center; gap: 16px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 15px; margin: 0; white-space: nowrap; }
+nav { display: flex; gap: 2px; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: 1px solid transparent; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover { background: var(--wash); }
+button.on { background: var(--wash); font-weight: 600; }
+button.box { border-color: var(--strong); }
+:focus-visible { outline: 2px solid var(--entity); outline-offset: 1px; }
+input[type=search], input[type=text], textarea { background: var(--page); border: 1px solid var(--strong); border-radius: 6px; padding: 5px 9px; }
+.grow { flex: 1; }
+.badge { border: 1px solid var(--strong); border-radius: 10px; padding: 1px 8px; font-size: 12px; color: var(--ink2); white-space: nowrap; }
+.finder { position: relative; }
+.finder input { width: 260px; }
+.hits { position: absolute; z-index: 5; top: 100%; right: 0; width: 420px; max-height: 60vh; overflow: auto; margin-top: 4px; background: var(--surface); border: 1px solid var(--strong); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.hits button { display: block; width: 100%; text-align: left; border-radius: 0; padding: 7px 12px; }
+main { min-height: 0; display: grid; }
+.map { display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
+.stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.bar { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; pointer-events: none; }
+.bar > * { pointer-events: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 3px; display: flex; gap: 2px; align-items: center; }
+.bar label { padding: 3px 8px; display: flex; gap: 5px; align-items: center; cursor: pointer; }
+.legend { position: absolute; left: 10px; bottom: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--ink2); display: grid; gap: 3px; pointer-events: none; }
+.legend svg { vertical-align: -3px; margin-right: 6px; }
+aside { background: var(--surface); border-left: 1px solid var(--line); overflow: auto; padding: 16px; min-height: 0; }
+aside h2 { font-size: 17px; margin: 2px 0 4px; overflow-wrap: anywhere; }
+h3 { font-size: 13px; margin: 18px 0 6px; }
+.muted { color: var(--ink2); }
+.small { font-size: 12px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 10px 0; }
+dt { color: var(--ink2); } dd { margin: 0; overflow-wrap: anywhere; }
+.links button { display: block; width: 100%; text-align: left; padding: 4px 6px; margin: 0 -6px; overflow-wrap: anywhere; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, monospace; background: var(--page); border-radius: 6px; padding: 10px; margin: 6px 0; }
+.view { overflow: auto; padding: 20px 24px; min-height: 0; }
+.view > div { max-width: 1240px; margin: 0 auto; }
+.view h2 { font-size: 18px; margin: 0 0 4px; }
+.view h2:not(:first-child) { margin-top: 32px; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-weight: 600; font-size: 12px; color: var(--ink2); white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td button { padding: 0; color: var(--entity); text-align: left; }
+td button.box { padding: 3px 9px; color: inherit; }
+.late { color: var(--danger); font-weight: 600; }
+.tiles { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; min-width: 170px; }
+.tile b { display: block; font-size: 24px; font-weight: 600; }
+textarea { width: 100%; height: 90px; font: 13px/1.5 ui-monospace, monospace; }
+#toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: 8px 14px; border-radius: 8px; max-width: 80vw; }
+@media (max-width: 860px) {
+  .map { grid-template-columns: 1fr; grid-template-rows: 1fr 42vh; } aside { border-left: 0; border-top: 1px solid var(--line); }
+  header { flex-wrap: wrap; gap: 6px 10px; } .finder input { width: 180px; } .hits { right: auto; left: 0; width: min(420px, 78vw); } .legend { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Admin Assistant graph</h1>
+  <nav id="tabs"></nav>
+  <span class="grow"></span>
+  <span class="badge" id="state"></span>
+  <button class="box" id="rebuild" title="Read all notes and folders again">Rebuild</button>
+  <div class="finder"><input type="search" id="find" placeholder="Search names and texts" aria-label="Search"><div class="hits" id="hits" hidden></div></div>
+</header>
+<main>
+  <section class="map" id="map">
+    <div class="stage" id="stage">
+      <canvas id="canvas" aria-label="Graph of entities, matters, organisations and people. The same content is in the lists of the other tabs."></canvas>
+      <div class="bar">
+        <div id="modes"></div>
+        <div id="depth" hidden></div>
+        <div id="toggles"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside id="panel"></aside>
+  </section>
+  <section class="view" id="view" hidden><div id="page"></div></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+// ---------------------------------------------------------------- helpers
+const $ = (id) => document.getElementById(id);
+/** All content goes in as text, never as HTML: it comes from letters and mails. */
+function el(tag, props = {}, ...children) {
+  const { on, ...rest } = props;
+  const e = Object.assign(document.createElement(tag), rest);
+  if (on) e.addEventListener("click", on);
+  e.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  return e;
+}
+let toastTimer;
+function toast(text) {
+  $("toast").textContent = text; $("toast").hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => ($("toast").hidden = true), 4000);
+}
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "x-graph": "1", "content-type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+const guard = (fn) => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message); } };
+const words = (t) => t.toLowerCase().replace(/_/g, " ");
+const size = (n) => (n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1000)) + " kB");
+const today = new Date().toLocaleDateString("sv");
+
+// ---------------------------------------------------------------- data
+let info, all = { nodes: [], edges: [] }, byId = new Map(), next = new Map();
+const COLOR = { Entity: "--entity", Matter: "--matter", Organisation: "--party", Person: "--party" };
+const colorOf = (t) => css[COLOR[t] ?? "--other"];
+let css = {};
+function readColors() {
+  const s = getComputedStyle(document.documentElement);
+  for (const k of ["--page", "--surface", "--ink", "--ink2", "--line", "--strong", "--entity", "--matter", "--party", "--other"]) css[k] = s.getPropertyValue(k).trim();
+}
+async function load() {
+  [info, all] = await Promise.all([api("/api/overview"), api("/api/graph")]);
+  byId = new Map(all.nodes.map((n) => [n.id, n]));
+  next = new Map(all.nodes.map((n) => [n.id, []]));
+  for (const e of all.edges) { next.get(e.src).push([e, e.dst]); next.get(e.dst).push([e, e.src]); }
+  for (const n of all.nodes) n.docs = next.get(n.id).filter(([e]) => e.type === "HAS_DOCUMENT" && e.src === n.id).length;
+  $("state").textContent = (info.demo ? "Sample data · " : "") + `built ${new Date(info.builtAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+}
+
+// ---------------------------------------------------------------- which part is shown
+const state = { tab: "Map", mode: "Everything", depth: 1, selected: null, center: null, mentions: false, closed: true };
+let shown = { nodes: [], edges: [] }, hiddenDocs = 0;
+const strong = (e) => e.origin !== "text";
+
+function pick() {
+  hiddenDocs = 0;
+  if (state.mode === "What we store") return schema();
+  let ids;
+  if (state.mode === "Around one" && byId.has(state.center)) {
+    ids = new Set([state.center]);
+    let front = [state.center];
+    for (let d = 1; d <= state.depth; d++) {
+      const reached = [];
+      for (const id of front) {
+        // The user's entities connect everything: shown, but not passed through.
+        if (d > 1 && byId.get(id).type === "Entity") continue;
+        let docs = 0;
+        for (const [e, to] of next.get(id)) {
+          if (ids.has(to) || (!state.mentions && !strong(e))) continue;
+          if (byId.get(to).type === "Document" && (d > 1 || byId.get(id).type === "Entity" || ++docs > 40)) { if (d === 1) hiddenDocs++; continue; }
+          ids.add(to); reached.push(to);
+        }
+      }
+      front = reached;
+    }
+  } else {
+    ids = new Set(all.nodes.filter((n) => n.type !== "Document" && n.type !== "Note").map((n) => n.id));
+  }
+  if (!state.closed) for (const id of [...ids]) if (id !== state.center && ["closed", "info"].includes(byId.get(id).status)) ids.delete(id);
+  let edges = all.edges.filter((e) => ids.has(e.src) && ids.has(e.dst) && (state.mentions || strong(e)));
+  if (state.mode === "Everything") {
+    // Parties that nothing on screen points to would only float around.
+    const used = new Set(edges.flatMap((e) => [e.src, e.dst]));
+    for (const id of [...ids]) if (!used.has(id) && byId.get(id).type !== "Entity") ids.delete(id);
+  }
+  return { nodes: [...ids].map((id) => byId.get(id)), edges };
+}
+function schema() {
+  const PLACE = { Entity: [-300, -50], Matter: [0, -190], Organisation: [300, -50], Person: [300, 190], Document: [0, 230], Note: [-300, 190] };
+  const nodes = info.nodes.map((n) => ({ id: "type:" + n.type, type: n.type, title: `${n.type} (${n.n.toLocaleString()})`, schema: true, x: PLACE[n.type][0], y: PLACE[n.type][1] }));
+  const merged = new Map();
+  for (const e of info.edges) {
+    if (e.type === "MENTIONS") continue; // names in texts go from everything to everything; the side panel lists them
+    const k = e.src + "|" + e.dst;
+    const m = merged.get(k) ?? merged.set(k, { src: "type:" + e.src, dst: "type:" + e.dst, labels: [], schema: true }).get(k);
+    m.labels.push(`${words(e.type)} (${e.n})`);
+  }
+  return { nodes, edges: [...merged.values()] };
+}
+
+// ---------------------------------------------------------------- layout: springs and repulsion
+const canvas = $("canvas"), ctx = canvas.getContext("2d");
+let view = { x: 0, y: 0, k: 1 }, heat = 0, hover = null, drag = null, frame = 0, fitting = true;
+const radius = (n) => n.schema ? 26 : n.type === "Entity" ? 20 : n.type === "Matter" ? 7 + Math.min(7, Math.sqrt(n.docs) * 1.1) : n.type === "Document" ? 4 : 7;
+
+function show({ keep = false } = {}) {
+  shown = pick();
+  if (state.mode === "What we store") keep = true;
+  const spread = 40 * Math.sqrt(shown.nodes.length + 4);
+  shown.nodes.forEach((n, i) => {
+    if (keep && n.x !== undefined) return;
+    const near = shown.edges.find((e) => (e.src === n.id || e.dst === n.id) && byId.get(e.src === n.id ? e.dst : e.src)?.x !== undefined);
+    const p = keep && near ? byId.get(near.src === n.id ? near.dst : near.src) : { x: 0, y: 0 };
+    const a = i * 2.39996; // golden angle: even and the same every time
+    const r = keep && near ? 40 : spread * Math.sqrt((i + 1) / shown.nodes.length);
+    n.x = p.x + Math.cos(a) * r; n.y = p.y + Math.sin(a) * r;
+  });
+  for (const n of shown.nodes) n.vx = n.vy = 0;
+  const at = new Map(shown.nodes.map((n) => [n.id, n]));
+  const degree = new Map();
+  shown.edges = shown.edges.map((e) => ({ ...e, a: at.get(e.src), b: at.get(e.dst) }));
+  for (const e of shown.edges) for (const x of [e.a, e.b]) degree.set(x, (degree.get(x) ?? 0) + 1);
+  for (const n of shown.nodes) n.degree = degree.get(n) ?? 0;
+  heat = state.mode === "What we store" ? 0 : 1; fitting = true;
+  // Settle most of it before the first picture, so it doesn't fly apart on screen.
+  const until = performance.now() + 250;
+  while (heat > 0.08 && performance.now() < until) step();
+  fit(); draw(); run(); controls();
+}
+function step() {
+  const ns = shown.nodes, push = 7000, rest = 70;
+  for (let i = 0; i < ns.length; i++) {
+    const a = ns[i];
+    const pull = a.degree ? 0.006 : 0.02;
+    a.vx -= a.x * pull * heat; a.vy -= a.y * pull * heat;
+    for (let j = i + 1; j < ns.length; j++) {
+      const b = ns[j];
+      let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+      if (d2 > 360000) continue;
+      if (d2 < 1) { dx = (i - j) || 1; dy = 1; d2 = 2; }
+      const w = (a.type === "Entity" ? 4 : 1) * (b.type === "Entity" ? 4 : 1);
+      const f = (push * w * heat) / (d2 * Math.sqrt(d2)) * 3;
+      a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f;
+      const gap = radius(a) + radius(b) + 6 - Math.sqrt(d2);
+      if (gap > 0) { const g = gap / Math.sqrt(d2) * 0.25; a.vx += dx * g; a.vy += dy * g; b.vx -= dx * g; b.vy -= dy * g; }
+    }
+  }
+  for (const e of shown.edges) {
+    if (e.a === e.b) continue;
+    const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, d = Math.hypot(dx, dy) || 1;
+    const length = rest + radius(e.a) + radius(e.b) + Math.min(120, Math.max(e.a.degree, e.b.degree) * 3);
+    const f = ((d - length) / d) * 0.16 * heat / Math.sqrt(Math.min(e.a.degree, e.b.degree) || 1);
+    e.a.vx += dx * f; e.a.vy += dy * f; e.b.vx -= dx * f; e.b.vy -= dy * f;
+  }
+  for (const n of ns) {
+    if (drag?.node === n) { n.vx = n.vy = 0; continue; }
+    const v = Math.hypot(n.vx, n.vy), cap = 40;
+    const s = v > cap ? cap / v : 1;
+    n.x += n.vx * s; n.y += n.vy * s; n.vx *= 0.55; n.vy *= 0.55;
+  }
+  heat *= 0.985;
+}
+function run() {
+  cancelAnimationFrame(frame);
+  const tick = () => {
+    if (heat < 0.02) return;
+    step();
+    if (fitting) fit();
+    draw();
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+}
+function fit() {
+  if (!shown.nodes.length) return;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const n of shown.nodes) { x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); }
+  const top = document.querySelector(".bar").offsetHeight + 30, free = h - top - 40;
+  const k = Math.max(0.12, Math.min(1.6, (w - 110) / (x1 - x0 + 1), free / (y1 - y0 + 1)));
+  view = { k, x: w / 2 - (k * (x0 + x1)) / 2, y: top + free / 2 - (k * (y0 + y1)) / 2 };
+}
+
+// ---------------------------------------------------------------- drawing
+function shape(c, n, x, y, r) {
+  c.beginPath();
+  if (n.type === "Organisation") c.rect(x - r * 0.88, y - r * 0.88, r * 1.76, r * 1.76);
+  else if (n.type === "Person") { c.moveTo(x, y - r * 1.2); c.lineTo(x + r * 1.2, y); c.lineTo(x, y + r * 1.2); c.lineTo(x - r * 1.2, y); c.closePath(); }
+  else if (n.type === "Note") c.roundRect(x - r * 0.75, y - r, r * 1.5, r * 2, 2);
+  else c.arc(x, y, r, 0, 7);
+}
+function draw() {
+  const ratio = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const X = (n) => n.x * view.k + view.x, Y = (n) => n.y * view.k + view.y;
+  const zoom = Math.max(0.55, Math.min(1.5, Math.sqrt(view.k)));
+  const focus = hover ?? shown.nodes.find((n) => n.id === state.selected);
+  const near = new Set(focus ? [focus] : []);
+  if (focus) for (const e of shown.edges) { if (e.a === focus) near.add(e.b); if (e.b === focus) near.add(e.a); }
+  const taken = [];
+  /** Labels are left out rather than drawn over each other. */
+  const label = (text, x, y, { bold = false, color = css["--ink"], force = false } = {}) => {
+    ctx.font = `${bold ? "600 " : ""}12px system-ui, -apple-system, sans-serif`;
+    const t = text.length > 34 && !force ? text.slice(0, 32) + "…" : text;
+    const tw = ctx.measureText(t).width, box = [x - tw / 2 - 2, y - 7, x + tw / 2 + 2, y + 7];
+    if (!force && taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
+    taken.push(box);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+    ctx.strokeStyle = css["--page"]; ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
+  };
+
+  const labels = [];
+  // Names must not cover the large dots either.
+  for (const n of shown.nodes) if (n.type === "Entity" || n.schema) { const r = radius(n) * zoom; taken.push([X(n) - r, Y(n) - r, X(n) + r, Y(n) + r]); }
+  for (const e of shown.edges) {
+    const ax = X(e.a), ay = Y(e.a), bx = X(e.b), by = Y(e.b);
+    const lit = focus && (e.a === focus || e.b === focus);
+    ctx.globalAlpha = focus && !lit ? 0.25 : 1;
+    ctx.strokeStyle = lit ? css["--ink2"] : css["--strong"]; ctx.lineWidth = lit ? 1.6 : 1;
+    ctx.setLineDash(e.status === "proposed" ? [5, 4] : e.status === "found" ? [1.5, 3] : []);
+    ctx.beginPath();
+    if (e.a === e.b) {
+      const r = radius(e.a) * zoom;
+      ctx.arc(ax, ay - r * 1.5, r * 0.8, 0, 7); ctx.stroke();
+      if (e.labels) labels.push([e, ax, ay - r * 2.6]);
+      continue;
+    }
+    const d = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / d, uy = (by - ay) / d;
+    const pair = e.schema && shown.edges.some((o) => o.a === e.b && o.b === e.a) ? 34 : 0; // two directions: bend apart
+    const mx = (ax + bx) / 2 - uy * pair, my = (ay + by) / 2 + ux * pair;
+    ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.stroke(); ctx.setLineDash([]);
+    if (lit || e.schema) {
+      const r = radius(e.b) * zoom + 3, tx = bx - mx, ty = by - my, tl = Math.hypot(tx, ty) || 1, vx = tx / tl, vy = ty / tl;
+      ctx.beginPath(); ctx.moveTo(bx - vx * r, by - vy * r);
+      ctx.lineTo(bx - vx * (r + 8) - vy * 4, by - vy * (r + 8) + vx * 4); ctx.lineTo(bx - vx * (r + 8) + vy * 4, by - vy * (r + 8) - vx * 4);
+      ctx.fillStyle = css["--ink2"]; ctx.fill();
+      labels.push([e, ax * 0.25 + mx * 0.5 + bx * 0.25, ay * 0.25 + my * 0.5 + by * 0.25]);
+    }
+  }
+  ctx.setLineDash([]);
+  for (const n of shown.nodes) {
+    const x = X(n), y = Y(n), r = radius(n) * zoom, faded = focus && !near.has(n);
+    ctx.globalAlpha = 1; ctx.fillStyle = css["--page"]; shape(ctx, n, x, y, r + 2); ctx.fill(); // ring against the lines
+    ctx.globalAlpha = faded ? 0.3 : 1;
+    shape(ctx, n, x, y, r);
+    const hollow = ["closed", "info"].includes(n.status) || n.type === "Note";
+    ctx.fillStyle = hollow ? css["--page"] : colorOf(n.type); ctx.fill();
+    if (hollow) { ctx.strokeStyle = colorOf(n.type); ctx.lineWidth = 2; ctx.stroke(); }
+    if (n.id === state.selected) { ctx.strokeStyle = css["--ink"]; ctx.lineWidth = 2; shape(ctx, n, x, y, r + 4); ctx.stroke(); }
+  }
+  // The important names first; what no longer fits stays unnamed until zoomed or pointed at.
+  const rank = (n) => (n === focus ? 0 : near.has(n) ? 1 : n.type === "Entity" || n.schema ? 2 : n.status === "open" ? 3 : n.status === "waiting" ? 4 : n.type === "Document" ? 9 : 5);
+  if (focus) for (const n of [focus]) { ctx.globalAlpha = 1; label(n.title, X(n), Y(n) + radius(n) * zoom + 11, { bold: true, force: true }); }
+  if (state.mode === "What we store") for (const n of shown.nodes) if (n !== focus) label(n.title, X(n), Y(n) + radius(n) * zoom + 11, { bold: true, force: true });
+  for (const [e, x, y] of labels) {
+    ctx.globalAlpha = 1;
+    if (!e.schema && e.type.startsWith("HAS_")) continue; // the shapes say it already
+    if (!e.schema) label(words(e.type), x, y, { color: css["--ink2"] });
+    else { if (e.a !== e.b && w < 640 && !(focus === e.a || focus === e.b)) continue; const few = e.labels.slice(0, 2); few.push(...(e.labels.length > 2 ? [`+${e.labels.length - 2} more`] : [])); few.forEach((l, i) => label(l, x, y + (i - (few.length - 1) / 2) * 14, { color: css["--ink2"] })); }
+  }
+  for (const n of [...shown.nodes].sort((a, b) => rank(a) - rank(b) || b.degree - a.degree)) {
+    if (n === focus || n.schema) continue;
+    ctx.globalAlpha = focus && !near.has(n) ? 0.3 : 1;
+    label(n.title, X(n), Y(n) + radius(n) * zoom + 11, { bold: n.type === "Entity" || n.schema });
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- pointer
+function nodeAt(ev) {
+  const b = canvas.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+  const zoom = Math.max(0.55, Math.min(1.5, Math.sqrt(view.k)));
+  let best = null, bd = 1e9;
+  for (const n of shown.nodes) {
+    const d = Math.hypot(n.x * view.k + view.x - x, n.y * view.k + view.y - y) - radius(n) * zoom;
+    if (d < 7 && d < bd) { best = n; bd = d; }
+  }
+  return best;
+}
+canvas.addEventListener("pointerdown", (ev) => {
+  canvas.setPointerCapture(ev.pointerId);
+  drag = { node: nodeAt(ev), x: ev.clientX, y: ev.clientY, moved: false };
+});
+canvas.addEventListener("pointermove", (ev) => {
+  if (!drag) {
+    const n = nodeAt(ev);
+    if (n !== hover) { hover = n; canvas.style.cursor = n ? "pointer" : "grab"; draw(); }
+    return;
+  }
+  const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+  drag.moved = true; fitting = false; drag.x = ev.clientX; drag.y = ev.clientY;
+  if (drag.node) { drag.node.x += dx / view.k; drag.node.y += dy / view.k; heat = Math.max(heat, 0.25); run(); }
+  else { view.x += dx; view.y += dy; draw(); }
+});
+canvas.addEventListener("pointerup", () => {
+  const d = drag; drag = null;
+  if (d && !d.moved) { if (d.node) select(d.node.id); else select(null); }
+});
+canvas.addEventListener("pointerleave", () => { if (hover) { hover = null; draw(); } });
+canvas.addEventListener("dblclick", (ev) => { const n = nodeAt(ev); if (n && !n.schema) around(n.id); });
+canvas.addEventListener("wheel", (ev) => {
+  ev.preventDefault(); fitting = false;
+  const b = canvas.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+  const k = Math.max(0.1, Math.min(5, view.k * Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0018))));
+  view.x = x - ((x - view.x) / view.k) * k; view.y = y - ((y - view.y) / view.k) * k; view.k = k; draw();
+}, { passive: false });
+new ResizeObserver(() => { if (state.tab === "Map" && shown.nodes.length) { fit(); draw(); } }).observe($("stage"));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); legend(); draw(); });
+
+// ---------------------------------------------------------------- controls and side panel
+function around(id) { state.mode = "Around one"; state.center = id; state.selected = id; go("Map"); show({ keep: true }); panel(); }
+function select(id) { state.selected = id; draw(); panel(); }
+function controls() {
+  $("modes").replaceChildren(...["Everything", "Around one", "What we store"].map((m) => el("button", {
+    textContent: m, className: state.mode === m ? "on" : "",
+    on: () => {
+      if (m === "Around one" && !byId.has(state.selected)) return toast("Click something first, or double-click it.");
+      state.mode = m; if (m === "Around one") state.center = state.selected; else state.selected = null;
+      show(); panel();
+    },
+  })));
+  $("depth").hidden = state.mode !== "Around one";
+  $("depth").replaceChildren(...[1, 2, 3].map((d) => el("button", { textContent: d === 1 ? "1 step" : `${d} steps`, className: state.depth === d ? "on" : "", on: () => { state.depth = d; show({ keep: true }); panel(); } })));
+  $("toggles").hidden = $("legend").hidden = state.mode === "What we store";
+  const toggle = (key, text) => { const i = el("input", { type: "checkbox", checked: state[key] }); i.onchange = () => { state[key] = i.checked; show({ keep: true }); }; return el("label", {}, i, text); };
+  $("toggles").replaceChildren(toggle("closed", "Closed and info matters"), toggle("mentions", "Names found in texts"));
+}
+function legend() {
+  const icon = (d, stroke, fill, dash) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("width", 18); s.setAttribute("height", 14); const p = document.createElementNS(s.namespaceURI, "path"); p.setAttribute("d", d); p.setAttribute("fill", fill); p.setAttribute("stroke", stroke); p.setAttribute("stroke-width", 1.8); if (dash) p.setAttribute("stroke-dasharray", dash); s.append(p); return s; };
+  const circle = "M4 7a5 5 0 1 0 10 0a5 5 0 1 0-10 0", line = "M0 7H18";
+  const v = (k) => css[k];
+  $("legend").replaceChildren(...[
+    [icon(circle, v("--entity"), v("--entity")), "You and your companies"], [icon(circle, v("--matter"), v("--matter")), "Matter, open or waiting (size: documents)"],
+    [icon(circle, v("--matter"), "none"), "Matter, closed or info"], [icon("M4 2h10v10h-10z", v("--party"), v("--party")), "Organisation"], [icon("M9 1l6 6l-6 6l-6-6z", v("--party"), v("--party")), "Person"],
+    [icon(circle, v("--other"), v("--other")), "Document"], [icon(line, v("--ink2"), "none"), "Written down or filed"], [icon(line, v("--ink2"), "none", "5 3"), "Proposed, not reviewed"], [icon(line, v("--ink2"), "none", "1.5 2.5"), "Found automatically"],
+  ].map(([i, t]) => el("div", {}, i, t)));
+}
+const openFile = guard(async (id) => { await api("/api/open", { id }); toast("Opened on this Mac."); });
+let asked = 0;
+const panel = guard(async () => {
+  const p = $("panel"), id = state.selected, turn = ++asked;
+  if (id?.startsWith("type:")) {
+    const type = id.slice(5), mine = info.edges.filter((e) => e.src === type || e.dst === type);
+    return p.replaceChildren(el("div", { className: "muted small", textContent: "What we store" }), el("h2", { textContent: type }), el("p", { className: "muted", textContent: ABOUT[type] ?? "" }),
+      el("h3", { textContent: "Connections" }), ...mine.map((e) => el("div", { className: "small", textContent: `${e.src} → ${words(e.type)} → ${e.dst}: ${e.n}` })));
+  }
+  if (!id) {
+    const n = Object.fromEntries(info.nodes.map((x) => [x.type, x.n]));
+    return p.replaceChildren(el("h2", { textContent: "Your papers as a graph" }),
+      el("p", { className: "muted", textContent: "Click something to see what is stored about it. Double-click to see only what is around it. Drag to move, scroll to zoom." }),
+      el("dl", {}, ...Object.entries(n).flatMap(([t, c]) => [el("dt", { textContent: t }), el("dd", { textContent: c.toLocaleString() })])),
+      el("p", { className: "muted small", textContent: "The notes and folders in Drive are the source. This index is rebuilt from them and never changes them. Documents are only drawn around one matter." }));
+  }
+  const d = await api("/api/node?id=" + encodeURIComponent(id));
+  if (turn !== asked) return;
+  const fields = d.type === "Matter" ? ["matter_status", "next_action", "turn", "question", "due", "deadline", "amount", "payment", "checked"] : d.type === "Document" ? ["date", "noted"] : d.type === "Entity" ? ["legalName"] : [];
+  const value = (k) => (d.data[k] === undefined || d.data[k] === null || d.data[k] === "" ? null : String(d.data[k]));
+  const link = (e) => {
+    const out = e.src === id;
+    const b = el("button", { on: () => (state.mode === "Around one" ? around(e.id) : select(e.id)) }, el("span", { className: "muted", textContent: out ? `${words(e.type)} → ` : `← ${words(e.type)} ` }), e.title);
+    if (e.status !== "fact") b.append(el("span", { className: "muted small", textContent: ` (${e.status})` }));
+    if (e.evidence) b.title = e.evidence;
+    return b;
+  };
+  const docs = d.edges.filter((e) => e.node_type === "Document"), rest = d.edges.filter((e) => e.node_type !== "Document"), sure = rest.filter((e) => e.origin !== "text"), found = rest.filter((e) => e.origin === "text");
+  const todos = d.todos.filter((t) => t.kind === "task" && !t.done && !t.old);
+  p.replaceChildren(...[
+    el("div", { className: "muted small", textContent: d.type + (d.entity && d.type !== "Entity" ? ` · ${d.entity}` : "") }), el("h2", { textContent: d.title }),
+    d.description ? el("p", { className: "muted", textContent: d.description }) : null,
+    el("div", { className: "actions" }, el("button", { className: "box", textContent: "Show what is around it", on: () => around(id) }), d.path ? el("button", { className: "box", textContent: /\.[a-z]+$/i.test(d.path) ? "Open file" : "Show in Finder", on: () => openFile(id) }) : null),
+    el("dl", {}, ...fields.filter((k) => value(k)).flatMap((k) => [el("dt", { textContent: k === "noted" ? "named in a note" : words(k).replace("legalname", "legal name") }), el("dd", { textContent: value(k) })])),
+    ...(d.data.aliases?.length ? [el("p", { className: "muted small", textContent: "Also written: " + d.data.aliases.join(", ") })] : []),
+    ...(todos.length ? [el("h3", { textContent: `Open tasks (${todos.length})` }), el("ul", { style: "margin:0;padding-left:18px" }, ...todos.map((t) => el("li", { textContent: t.text })))] : []),
+    ...(sure.length ? [el("h3", { textContent: `Relations (${sure.length})` }), el("div", { className: "links" }, ...sure.map(link))] : []),
+    ...(found.length ? [el("h3", { textContent: `Names found in texts (${found.length})` }), el("div", { className: "links" }, ...found.map(link))] : []),
+    ...(docs.length ? [el("h3", { textContent: `Documents (${docs.length})` + (hiddenDocs && id === state.center ? `, ${hiddenDocs} not drawn` : "") }), el("div", { className: "links" }, ...docs.sort((a, b) => b.id.localeCompare(a.id)).slice(0, 200).map((e) => el("button", { textContent: e.id.split("/").pop(), title: "Open", on: () => openFile(e.id) })))] : []),
+    ...(d.text && d.type !== "Document" ? [el("details", { style: "margin-top:18px" }, el("summary", { textContent: "Text of the note" }), el("pre", { textContent: d.text }))] : []),
+  ].filter(Boolean));
+  p.scrollTop = 0;
+});
+const ABOUT = {
+  Entity: "A person or company you act for. One folder in Entities, with a profile.", Matter: "One topic with an organisation. A folder with notes.md, log.md and the documents.",
+  Document: "A filed letter, contract, invoice or export. Only name, date and size are indexed, not the content.", Organisation: "A company or authority, with its other spellings.",
+  Person: "Someone who acts for an organisation or in a matter.", Note: "Any other text note, such as a report or a draft letter.",
+};
+
+// ---------------------------------------------------------------- list pages
+const LABEL = { matter: "Matter", entity: "Entity", next_action: "Next step", matter_status: "Status", payee: "Payee" };
+function table(columns, rows, cell = {}) {
+  if (!rows.length) return el("p", { className: "muted", textContent: "Nothing here." });
+  const used = columns.filter((c) => cell[c] || rows.some((r) => r[c] !== null && r[c] !== undefined && r[c] !== ""));
+  return el("div", { className: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...used.map((c) => el("th", { textContent: LABEL[c] ?? (c.startsWith(" ") ? "" : words(c)[0].toUpperCase() + words(c).slice(1)) })))),
+    el("tbody", {}, ...rows.map((r) => el("tr", {}, ...used.map((c) => {
+      if (cell[c]) return el("td", {}, cell[c](r));
+      const v = r[c], date = /^\d{4}-\d{2}-\d{2}$/.test(v ?? "");
+      if (c === "matter" && r.matter_id) return el("td", {}, el("button", { textContent: v, on: () => around(r.matter_id) }));
+      return el("td", { className: (typeof v === "number" ? "num" : date ? "date" : "") + (c === "due" && date && v < today ? " late" : ""), textContent: v === null || v === undefined ? "" : c === "amount" ? v.toFixed(2) : c === "due" && date && v < today ? `${v} (overdue)` : v });
+    }))))));
+}
+const query = (name) => api("/api/sql", { sql: info.queries[name].sql });
+const heading = (title, about) => [el("h2", { textContent: title }), el("p", { className: "muted", textContent: about, style: "margin:0" })];
+const PAGES = {
+  async Bills() {
+    const { rows } = await query("open-bills");
+    const known = rows.filter((r) => r.amount !== null), sum = known.reduce((s, r) => s + r.amount, 0);
+    return [...heading("Open bills", "Everything marked unpaid or prepared, in the notes or in the payment record."),
+      el("div", { className: "tiles" }, el("div", { className: "tile" }, el("b", { textContent: sum.toLocaleString("de-DE", { style: "currency", currency: "EUR" }) }), `open in ${known.length} bill${known.length === 1 ? "" : "s"}` + (rows.length > known.length ? `, ${rows.length - known.length} without an amount` : ""))),
+      table(["due", "entity", "matter", "payee", "amount", "payment", "next_action", "question", "source"], rows)];
+  },
+  async Todos() {
+    const [open, old] = await Promise.all([query("open-todos"), query("old-todos")]);
+    const pickers = ["All", "My turn", "Assistant's turn", "Someone else's turn", "Tasks in notes"], test = [() => true, (r) => r.turn === "user", (r) => r.turn === "assistant", (r) => r.turn === "other", (r) => r.kind === "task"];
+    const box = el("div"), bar = el("div", { className: "actions" });
+    const pick = (i) => { bar.replaceChildren(...pickers.map((p, j) => el("button", { textContent: `${p} (${open.rows.filter(test[j]).length})`, className: i === j ? "on" : "", on: () => pick(j) }))); box.replaceChildren(table(["due", "entity", "matter", "kind", "text", "turn", "matter_status"], open.rows.filter(test[i]))); };
+    pick(0);
+    return [...heading("Open todos", "Next steps, questions and unticked tasks of matters that are open or waiting."), bar, box,
+      ...heading("Left over", "Unticked tasks in a history section or in a matter that is closed. Not counted above."), table(["entity", "matter", "matter_status", "text", "why"], old.rows)];
+  },
+  async Gaps() {
+    const g = await api("/api/gaps"), kinds = [...new Set(g.problems.map((p) => p.kind))];
+    const TITLES = { "note without relations": "Notes without relations", "broken reference": "References that lead nowhere", "matter without notes.md": "Matters without a note", "file outside the entities": "Files outside the entities", "invalid note": "Notes with invalid fields", "payment differs": "Payment record and note differ", "relation to a missing note": "Relations that point to a missing note", "invalid relation": "Relations that can't be read", "relation to confirm": "Relations to confirm" };
+    const place = (r) => { const m = /^Entities\/([^/]+)\/Matters\/([^/]+)$/.exec(r.path), id = m ? `matter:${m[1]}/${m[2]}` : `note:${r.path}`; return byId.has(id) ? el("button", { textContent: r.path, on: () => around(id) }) : r.path; };
+    const tile = (n, t) => el("div", { className: "tile" }, el("b", { textContent: n.toLocaleString() }), t);
+    const files = (r) => { const box = el("div"); return el("details", { ontoggle: guard(async (e) => { if (e.target.open && !box.children.length) box.replaceChildren(...(await api("/api/unnoted?folder=" + encodeURIComponent(r.folder))).map((f) => el("div", {}, el("button", { textContent: f.name, on: () => openFile(f.id) })))); }) }, el("summary", { textContent: r.folder || "(top folder)" }), box); };
+    return [...heading("Gaps", "What is stored but not connected or not described."),
+      el("div", { className: "tiles" }, tile(g.documents.no, "documents no note speaks of"), tile(g.documents["by folder"], "documents covered by their folder"), tile(g.documents["by name"], "documents named in a note"), tile(g.problems.length, "other findings")),
+      ...kinds.flatMap((k) => { const rows = g.problems.filter((p) => p.kind === k), same = new Set(rows.map((r) => r.detail)).size === 1; return [el("h2", { textContent: `${TITLES[k] ?? k} (${rows.length})` }), same ? el("p", { className: "muted", textContent: rows[0].detail, style: "margin:0" }) : "", table(same ? ["path"] : ["path", "detail"], rows, { path: place })]; }),
+      ...heading(`Documents no note speaks of (${g.documents.no})`, "By folder. A document counts as covered when a note or log names it, or names its folder."), table(["folder", "unnoted", "files"], g.folders, { folder: files })];
+  },
+  async Relations() {
+    const rows = await api("/api/relations"), waiting = rows.filter((r) => r.status === "proposed");
+    const review = (r, status) => guard(async () => { await api("/api/review", { ref: r.ref, status }); await load(); shown = { nodes: [], edges: [] }; await page(); });
+    const cell = { relation: (r) => words(r.relation) + (r.until ? ` (until ${r.until})` : ""), source: (r) => el("span", { className: "small muted", textContent: (r.source ?? "").replace(/^Entities\//, "") }), evidence: (r) => el("span", { className: "small", textContent: r.evidence ?? "" }) };
+    const buttons = { " ": (r) => r.ref ? el("div", { style: "display:flex;gap:6px" }, el("button", { className: "box", textContent: "Confirm", on: review(r, "confirmed") }), el("button", { className: "box", textContent: "Reject", on: review(r, "rejected") })) : "" };
+    return [...heading(`To review (${waiting.length})`, "Relations proposed from the notes, with the line they come from. Your answer is written into the note at the top of the matter, profile or party it is about."), table(["from", "relation", "to", "evidence", "source", " "], waiting, { ...cell, ...buttons }),
+      ...heading(`In your notes (${rows.length - waiting.length})`, "Confirmed by you, or stated in a document."), table(["from", "relation", "to", "status", "evidence", "source"], rows.filter((r) => r.status !== "proposed"), cell)];
+  },
+  async Query() {
+    const text = el("textarea", { value: info.queries["open-todos"].sql, spellcheck: false }), out = el("div");
+    text.setAttribute("aria-label", "SQL query");
+    const run = guard(async () => { const r = await api("/api/sql", { sql: text.value }); out.replaceChildren(el("p", { className: "muted", textContent: `${r.rows.length} rows${r.more ? " (more exist)" : ""}` }), table(r.columns.filter((c) => c !== "matter_id"), r.rows)); });
+    text.onkeydown = (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); };
+    return [...heading("Query", "Read-only SQL. Views: open_bills, open_todos, old_todos, relations, unnoted_documents. Tables: nodes, edges, matters, todos, bills, documents, problems."),
+      el("div", { className: "actions" }, ...Object.entries(info.queries).map(([n, q]) => el("button", { className: "box", textContent: n, title: q.about, on: () => { text.value = q.sql.replace(/\n\s+/g, "\n"); run(); } }))), text, el("div", { className: "actions" }, el("button", { className: "box", textContent: "Run (⌘↩)", on: run })), out];
+  },
+};
+let asking = 0;
+const page = guard(async () => { const turn = ++asking, content = await PAGES[state.tab](); if (turn === asking) $("page").replaceChildren(...content); });
+function go(tab) {
+  state.tab = tab;
+  $("tabs").replaceChildren(...["Map", ...Object.keys(PAGES)].map((t) => el("button", { textContent: t, className: t === tab ? "on" : "", on: () => { go(t); if (t === "Map" && !shown.nodes.length) show(); } })));
+  $("map").hidden = tab !== "Map"; $("view").hidden = tab === "Map";
+  if (tab === "Map") { fit(); draw(); } else { $("page").replaceChildren(); $("view").scrollTop = 0; page(); }
+}
+
+// ---------------------------------------------------------------- search, rebuild, start
+let typing;
+$("find").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(guard(async () => {
+  const q = $("find").value.trim(), hits = q ? await api("/api/search?q=" + encodeURIComponent(q)) : [];
+  if (q !== $("find").value.trim()) return;
+  $("hits").replaceChildren(...hits.map((h) => el("button", { on: () => { $("hits").hidden = true; around(h.id); } }, el("div", { textContent: h.title }), el("div", { className: "muted small", textContent: [h.type, h.entity, h.snippet].filter(Boolean).join(" · ") }))), ...(q && !hits.length ? [el("p", { className: "muted", style: "padding:0 12px", textContent: "Nothing found." })] : []));
+  $("hits").hidden = !q;
+}), 150); });
+$("find").addEventListener("keydown", (e) => { if (e.key === "Escape") $("hits").hidden = true; if (e.key === "Enter") $("hits").querySelector("button")?.click(); });
+document.addEventListener("click", (e) => { if (!e.target.closest(".finder")) $("hits").hidden = true; });
+$("rebuild").onclick = guard(async () => { const r = await api("/api/build", {}); await load(); if (!byId.has(state.center)) state.mode = state.mode === "Around one" ? "Everything" : state.mode; if (!byId.has(state.selected)) state.selected = null; show(); if (state.tab === "Map") panel(); else page(); toast(`${r.nodes} things and ${r.edges} connections, read in ${r.ms} ms.`); });
+guard(async () => { readColors(); await load(); legend(); go("Map"); show(); panel(); })();
+</script>
+</body>
+</html>

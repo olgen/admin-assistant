@@ -26,6 +26,8 @@ export type Config = {
   /** Drive folder where the scanning app puts incoming letters. */
   scanFolderId?: string;
   scanFolderName?: string;
+  /** Folders inside the assistant folder whose documents are not kept in the text store. */
+  textStoreExclude?: string[];
 };
 
 // ---------------------------------------------------------------- Google accounts

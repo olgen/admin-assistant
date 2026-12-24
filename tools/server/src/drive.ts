@@ -7,6 +7,7 @@ import { basename, extname, join } from "node:path";
 import { call, driveMedia } from "./google.ts";
 import * as local from "./local.ts";
 import { FILES_DIR, readConfig, updateConfig } from "./store.ts";
+import * as texts from "./text-store.ts";
 
 export const ASSISTANT_FOLDER = "Admin Assistant";
 export const ENTITIES_FOLDER = "Entities";
@@ -253,10 +254,33 @@ export async function downloadFile(fileId: string) {
   return { path, title: meta?.title, mimeType, bytes: bytes.length };
 }
 
-/** Text of a Drive file (Google's own text extraction, including OCR for scans). */
-export async function readFileText(fileId: string, maxChars = 20000, fromChar = 0) {
+/** Google's own text extraction, including OCR for scans. */
+async function fetchText(fileId: string): Promise<string> {
   const res = await call("drive", "read_file_content", { fileId });
-  const text = String(res?.fileContent ?? res ?? "");
+  return String(res?.fileContent ?? res ?? "");
+}
+
+/** Where the text store gets text and the version Drive has. */
+export const textSource: texts.Source = {
+  async text(fileId) {
+    const res = await call("drive", "read_file_content", { fileId });
+    // Anything else is a message, not the document's text: never store it.
+    if (res && typeof res === "object" && typeof (res.fileContent ?? "") === "string") return res.fileContent ?? "";
+    throw new Error(`Drive returned no text: ${String(res).slice(0, 200)}`);
+  },
+  async meta(fileId) {
+    const m = await call("drive", "get_file_metadata", { fileId });
+    return { size: Number(m?.fileSize), modified: Date.parse(m?.modifiedTime) };
+  },
+};
+
+/** Text of a Drive file: the stored one if the file is unchanged, else Google's, which is then stored. */
+export async function readFileText(fileId: string, maxChars = 20000, fromChar = 0) {
+  const store = texts.liveStore();
+  const stored = store ? texts.storedText(store, fileId) : undefined;
+  const text = stored ?? (await fetchText(fileId));
+  // In the background: storing downloads the file once, and a failure must not cost the caller the text.
+  if (store && stored === undefined) void texts.remember(store, fileId, text, textSource).catch(() => {});
   const part = text.slice(fromChar, fromChar + maxChars);
   return {
     fileId,

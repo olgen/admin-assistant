@@ -48,6 +48,14 @@ import * as calendar from "./calendar.ts";
 import * as cleanup from "./mail-cleanup.ts";
 import { matterSuggestion, registerMatterTools } from "./matters-tools.ts";
 import { registerMigrationTools } from "./migrate-tools.ts";
+import { registerGraphTools } from "./graph-tools.ts";
+import { indexInBackground } from "./index-check.ts";
+
+// Started by the hook index-documents.mjs, not as a tool server.
+if (process.argv[2] === "index-documents") {
+  await indexInBackground();
+  process.exit(0);
+}
 
 // The version lives in package.json. The plugin build writes it into the bundle
 // (and into plugin.json); run from source, it is read from package.json.
@@ -633,6 +641,7 @@ server.registerTool(
 
 registerMatterTools(server, run);
 registerMigrationTools(server, run);
+registerGraphTools(server, run);
 
 // ---------------------------------------------------------------- mail
 
