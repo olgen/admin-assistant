@@ -4,6 +4,10 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+- New: if you put a document into one of your topic folders yourself, your brief says that it isn't noted yet and offers to do it, until it is. This starts with documents added from now on; for older ones, ask "what is missing in my notes?". It needs the Google Drive app on your Mac.
+- New: the overview of what's open now also knows the open tasks in your notes, not only the next step of each topic.
+- Fixed: "what is missing in my notes?" no longer counts invoices that are listed in a company's Expenses index as missing, and no longer takes "Rechnung.pdf" for noted just because a longer file name contains it.
+
 ## 0.25.0 (2026-12-24)
 
 - New: the assistant can see how your topics hang together, across you and your companies. Ask "what do we have to do with X?" or "where does this customer number appear?", and it finds related topics, companies and people, for example two topics that share the same meter number.

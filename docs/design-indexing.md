@@ -1,6 +1,6 @@
 # Design proposal: sources, notes and the index
 
-Status: draft for Eugen, 2026-12-24. Builds on `design-sessions-and-knowledge.md` (sessions, matter fields). The graph index with its three tools (`tools/graph/`) and the text store (`tools/server/src/text-store.ts`, step 1 of section 10), the recording step (step 2) and relations in notes (step 3) are built; the first 75 relations wait for Eugen's answers.
+Status: draft for Eugen, 2026-12-24. Builds on `design-sessions-and-knowledge.md` (sessions, matter fields). The graph index with its three tools (`tools/graph/`) and the text store (`tools/server/src/text-store.ts`, step 1 of section 10), the recording step (step 2), relations in notes (step 3) and the daily check (step 4) are built; the first 75 relations wait for Eugen's answers.
 
 Decided on 2026-12-24:
 
@@ -29,6 +29,7 @@ Drive sync is not a backup: a deletion syncs as well. An independent copy is a s
 | Relations (`graph/relations.yaml`) | Move into the notes (section 5) |
 | Payment records (`files/payments/payments.json`) | Outcome goes into the matter's log, as the skill already asks; the file is then working state |
 | Action log (`actions.log`) | Open, see section 9 |
+| List for "not recorded yet" (`documents-before.json`) | Accept the loss: the check starts over, and what is unrecorded then stays in `graph_gaps` (section 4) |
 | Undo data of mail cleanups | Accept the loss: only useful for a short time |
 | Sign-ins, bank key, signature | Stay here on purpose; set up again on a new Mac |
 
@@ -117,7 +118,7 @@ The attribute is not documented by Google as far as we know. If it is missing, s
 
 **`matter_update` has a new input `documents`** (built): file names in the matter folder, with their quotes; written into the log entry as Markdown links. Before this, 383 log entries existed, 119 named a file, and none linked to one.
 
-**A hook makes sure step 5 happens** (`record-filed.mjs`, built). It notes the documents a session files, with `drive_file`, `drive_upload`, or `cp` and `mv` into the assistant folder. When the assistant finishes an answer, the hook looks whether a note, log or index in the document's folder or above it names the document. If not, the assistant is told once per document and then goes on. Only the session's own documents count, so nobody is bothered with files from another session or from the user; the daily check is for those. Shell loops are not followed.
+**A hook makes sure step 5 happens** (`record-filed.mjs`, built). It notes the documents a session files, with `drive_file`, `drive_upload`, or `cp` and `mv` into the assistant folder. When the assistant finishes an answer, the hook looks whether a note, log or index in the document's folder or above it names the document. If not, the assistant is told once per document and then goes on. Only the session's own documents count, so nobody is bothered with files from another session or from the user; the check before a brief is for those. Shell loops are not followed.
 
 ### Whenever something was added
 
@@ -137,9 +138,21 @@ The graph is rebuilt from the notes, as now. Nothing to maintain, never out of d
 
 ### Daily, or before a brief
 
-Documents that no note or log links to, and that were added since this check exists: list as **not recorded yet**. The brief mentions the number; the user decides.
+Documents that no note, log or index names, and that were added since this check exists: `matters_overview` lists them as `notRecorded` (built, `tools/server/src/not-recorded.ts`). The brief mentions the number and offers to record them; the user decides.
 
-Older unrecorded documents (941 today) are not listed there. They stay in `graph_gaps`.
+Older unrecorded documents (941 on 2026-12-24) are not listed there. They stay in `graph_gaps`.
+
+**"Added since"** is decided by a list, not by dates. The first run writes down every document below `Entities/` with its path and Drive ID (`~/.admin-assistant/documents-before.json`, one list per assistant folder). Whatever is not on it was added since.
+
+- **Why not dates:** the date of a file stays as it is when it is moved or copied, so a letter scanned in March and dropped in today would count as old.
+- **Moved or renamed:** the Drive ID is on the list, so an old document stays old. An old path with another ID is a new file (a new `Scan.pdf` where one was before).
+- **Without a Drive ID** (not uploaded yet) the path decides. An old document that had no ID on the list and is moved later shows up as new, which costs one question.
+- **Why not in the text store:** it leaves out excluded folders and some kinds, may be deleted at any time, and isn't used on every Mac.
+- **If the list is lost** or on a new Mac, the check starts over with what is there then. If it can't be read, the overview says so instead of starting over by itself.
+
+**"Named"** means that a link or path leads to the document, or that its file name occurs in a note, a log or an index kept by hand (`tools/graph/build.ts`, the same rule as in `graph_gaps`). That only its folder is named is not enough: the folder was named before the document came. So a document the user doesn't care about is recorded with "nothing to do", and isn't listed again.
+
+**Kinds:** the same as in the hook `record-filed.mjs`; bank history (CSV) is not listed. It needs the synced folder.
 
 ### Existing documents, once
 
@@ -195,7 +208,7 @@ The list, read as "this note's subject … `to`":
 | `graph_related` | Also uses numbers found in documents |
 | `graph_gaps` | Unchanged; the "not recorded yet" list is separate |
 | `index_update` (built) | One run of the backlog; reports what it did and what is left |
-| `matters_overview` | Also lists unticked tasks in notes |
+| `matters_overview` (built) | Also lists documents not recorded yet (`notRecorded`), and per matter the unticked tasks in its note (`tasks`), without those under "Status before migration" |
 
 All of these only read or write on this Mac and in the synced folder, or read from Drive. None sends anything to anyone else.
 
@@ -235,7 +248,7 @@ OKF 0.3 changes little for us: our links are standard Markdown, and paths in our
 | Notes for organisations and people | Only for those that matter beyond one matter |
 | Folders to leave out of the text store | None to begin with |
 | `actions.log` in Drive | Copy it monthly: it is the only record of what the assistant sent |
-| Who starts the check for unrecorded documents | Part of the brief first; a schedule later |
+| Who starts the check for unrecorded documents | Part of the overview, so of every brief (built); a schedule later |
 | Embeddings | Not now. Decide once full-text search has been used on real questions and missed something |
 
 ## 10. Build order
@@ -247,7 +260,7 @@ Each step is useful on its own.
 | 1. Text store (built) | Tables, lookup, `drive_read_text` stores, `graph_search` searches it, `index_update` for the backlog | A filed letter is found by a word inside it; moving it causes no new request |
 | 2. Recording (built) | `documents` in `matter_update`, worker returns quotes, check, hooks | Every newly filed document is linked from its log |
 | 3. Relations in notes (built) | `relations` in `matter_update`, `Parties/`, the 75 proposals reviewed and moved | `relations.yaml` is gone (waits for the 75 answers) |
-| 4. Daily check | "Not recorded yet" in the brief, tasks in `matters_overview` | A PDF dropped into a folder shows up in the next brief |
+| 4. Daily check (built) | "Not recorded yet" in the brief, tasks in `matters_overview` | A PDF dropped into a folder shows up in the next brief |
 
 Checked while building step 1: Google also returns text for photos (6 of 6 JPEGs).
 

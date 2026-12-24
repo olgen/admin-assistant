@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, beforeEach, test } from "node:test";
 import { resetLocalDrive } from "../src/local.ts";
-import { parseNote, today } from "../src/matters.ts";
-import { GENERATED_MARKER, matterClose, matterSuggestion, matterUpdate, mattersOverview } from "../src/matters-tools.ts";
+import { GENERATED_MARKER, parseNote, today } from "../src/matters.ts";
+import { matterClose, matterSuggestion, matterUpdate, mattersOverview } from "../src/matters-tools.ts";
 
 // A fake "My Drive"; nothing here touches the real one.
 let myDrive = "";
@@ -198,4 +198,15 @@ test("a deadline sorts before a later date, and closing removes it", async () =>
   assert.equal(o.matters[0].deadline, "2029-01-01");
   const r = await matterClose({ path: "Entities/Anna Muster/Matters/Cancel", evidence: { kind: "user", detail: "cancelled" } });
   assert.equal("deadline" in r.fields, false);
+});
+
+test("unticked tasks are listed, those from before the migration are not", async () => {
+  const body = "# Strom\n\n- [ ] Compare the **meter** reading\n- [x] File the reminder\n\n## Status before migration (2029-12-01)\n\n- [ ] Ask for the 2027 bill\n\n### Tasks\n\n- [ ] Call them\n\n## Later\n\n* [ ] Change the tariff\n";
+  put(`${P}/notes.md`, note("title: Strom\nmatter_status: open\nnext_action: Pay it", body));
+  put("Entities/Anna Muster/Matters/Done/notes.md", note("title: Done\nmatter_status: closed", "- [ ] Left over\n"));
+  put("Entities/Anna Muster/Matters/Plain/notes.md", note("title: Plain\nmatter_status: open\nnext_action: x\ndue: 2030-01-01"));
+  const { matters } = await mattersOverview();
+  assert.deepEqual(matters.map((m) => [m.title, m.tasks]), [["Plain", undefined], ["Strom", ["Compare the meter reading", "Change the tariff"]]]);
+  const all = (await mattersOverview({ include: "all" })).matters;
+  assert.deepEqual(all.find((m) => m.title === "Done")?.tasks, ["Left over"]);
 });
