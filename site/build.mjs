@@ -139,6 +139,8 @@ export async function build() {
     skills: readdirSync(join(ROOT, ".claude/skills")).length,
     tree, pane, templates,
     folders: folderIcons(files, icon),
+    icon_pdf: icon("pdf"),
+    icon_md: icon("md"),
     news: news(),
     renames: letters.map((l, i) => `<li><s>Scan_00${47 - i * 3}.pdf</s><b>${esc(basename(l.path))}</b><span>${esc(l.path.split("/").slice(1, -1).join(" › "))}</span></li>`).join("\n"),
   };
