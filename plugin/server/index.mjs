@@ -265914,6 +265914,12 @@ What changed in the admin assistant, newest first. Your Claude app installs new 
 
 ## Unreleased
 
+## 0.24.0 (2026-12-24)
+
+- New: the assistant can prepare official forms on websites, above all ELSTER (for example registering freelance work with the tax office). It collects your answers with their sources, fills in the form in the browser and runs the site's own check. You type passwords, tax and bank numbers yourself, and you press send yourself. Afterwards it checks on the page that the form really went out and files the confirmation and the transmission record with your documents.
+- Changed: before you take over a form, the assistant lists every choice it made for you, including options the form had preselected, and shows you the wording that matters (profession, description of your work, start date) early, so nothing has to be changed at the last minute.
+- Changed: facts that took effort to find and will be needed again (tax numbers, degrees, shares in companies) now go into your profile, and something that turns up along the way but belongs to another topic gets a topic of its own.
+
 ## 0.23.0 (2026-12-23)
 
 - New: the assistant can help with doctor's appointments on Doctolib, in the browser with your own sign-in. It searches practices for a suitable time, goes through the booking steps to spot private fees before you commit, and books or messages a practice only after your OK. It knows that a second appointment at a new practice may be refused, so it helps you pick the right one first.
@@ -266074,6 +266080,12 @@ The first version shared with others.
 What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.24.0 (2026-12-24)
+
+- New: the assistant can prepare official forms on websites, above all ELSTER (for example registering freelance work with the tax office). It collects your answers with their sources, fills in the form in the browser and runs the site's own check. You type passwords, tax and bank numbers yourself, and you press send yourself. Afterwards it checks on the page that the form really went out and files the confirmation and the transmission record with your documents.
+- Changed: before you take over a form, the assistant lists every choice it made for you, including options the form had preselected, and shows you the wording that matters (profession, description of your work, start date) early, so nothing has to be changed at the last minute.
+- Changed: facts that took effort to find and will be needed again (tax numbers, degrees, shares in companies) now go into your profile, and something that turns up along the way but belongs to another topic gets a topic of its own.
 
 ## 0.23.0 (2026-12-23)
 
@@ -268446,7 +268458,7 @@ function registerMigrationTools(server2, run3) {
 }
 
 // tools/server/src/index.ts
-var VERSION = "0.23.0";
+var VERSION = "0.24.0";
 function text(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
