@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,22 +10,23 @@
 <meta property="og:title" content="{{name}}: let Claude handle your German paperwork">
 <meta property="og:description" content="Letters, bills, ELSTER, doctor’s appointments: it does the paperwork, you say yes. Nothing goes out without you.">
 <meta property="og:url" content="{{url}}">
-<meta property="og:image" content="{{url}}assets/media/card-light.png">
+<meta property="og:image" content="{{url}}assets/media/card-dark.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="apple-touch-icon" href="assets/media/logo.png">
 <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-// Before the first paint, so that a dark page never flashes white.
-(() => { let t; try { t = localStorage.getItem("theme"); } catch {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); })();
+// Dark unless you chose light. Before the first paint, so nothing flashes.
+(() => { let t; try { t = localStorage.getItem("theme"); } catch {} if (t) document.documentElement.dataset.theme = t; })();
 </script>
 <link rel="stylesheet" href="style.css">
+<noscript><style>.drawer { display: block; position: static; height: auto; max-height: none; } .drawer .choice, .drawer .blue, .drawer .shut, .drawer .again, .cabinet { display: none; } .drawer .red { display: block; }</style></noscript>
 </head>
 <body{{xmas}}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="name" href="#main"><img src="assets/logo.svg" width="34" height="34" alt=""><span>{{name}}</span></a>
-  <nav aria-label="Page"><a href="#uses">What it does</a><a href="#why">Why</a><a href="#letter">How it works</a><a href="#entities">You and your company</a><a href="#folder">The folder</a><a href="#limits">Limits</a><a href="#install">Install</a><a href="#nerds">For nerds</a></nav>
+  <nav aria-label="Page"><a href="#uses">What it does</a><a href="#why">Why</a><a href="#letter">Step by step</a><a href="#entities">You and your company</a><a href="#folder">The folder</a><a href="#limits">Limits</a><a href="#install">Install</a><a href="#nerds" data-drawer>How it works</a></nav>
   <a class="gh" href="{{repo}}">GitHub</a>
   <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </header>
@@ -59,8 +60,8 @@
 </section>
 
 <section id="uses" class="uses">
-  <h2>Not just letters. Any paperwork.</h2>
-  <p class="intro">Just say what you need.</p>
+  <h2>We call it BeauROCKracy</h2>
+  <p class="intro">Because it rocks! <span aria-hidden="true">🎸</span> Not just letters, any paperwork. Just say what you need.</p>
   <dl>
     <div><dt>“What does this letter want from me?”</dt><dd>Explains it in your language and notes the deadline.</dd></div>
     <div><dt>“Send them an objection, on paper.”</dt><dd>Writes it in German, signs it, posts it. No printer, no stamp.</dd></div>
@@ -74,7 +75,7 @@
 </section>
 
 <section id="film" class="film">
-  <video controls playsinline preload="none" width="1920" height="1080" poster="assets/media/film-light.webp" data-light="assets/media/film-light.mp4" data-dark="assets/media/film-dark.mp4" aria-describedby="film-text"><source src="assets/media/film-light.mp4" type="video/mp4"></video>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="assets/media/film-dark.webp" data-light="assets/media/film-light.mp4" data-dark="assets/media/film-dark.mp4" aria-describedby="film-text"><source src="assets/media/film-dark.mp4" type="video/mp4"></video>
   <details id="film-text"><summary>What the film shows (it has no sound)</summary>
     <p>Envelopes pile up, and a yellow one from a court lands on top. The assistant reads a letter from the health insurance, notes the date to object, and files the scan. Asked “What’s open?”, it lists a bill, two decisions and a reply it is waiting for. It writes the objection and asks before signing and before posting. A map shows that flat and office share a landlord. Last come payment codes, ELSTER, doctor’s appointments and real letters.</p></details>
 </section>
@@ -151,7 +152,7 @@
   </article>
 
   <article>
-    <div><h3>A Drive you’d show your mother</h3>
+    <div><h3>{{show_folder}}</h3>
       <p>One folder per topic, for you and for each company.</p>
       <p><a href="#folder">Click through it</a> further down.</p></div>
     <div class="drive">
@@ -301,16 +302,6 @@
   </figure>
 </section>
 
-<section class="wide">
-  <h2>Knowledge is also organized as a graph</h2>
-  <p class="intro">Your flat and your office have the same landlord? It notices. Ask “what do we have to do with Beispiel Wohnen?” and you see the connections.</p>
-  <figure class="shot">
-    <img class="on-light" src="assets/media/graph-light.webp" width="1904" height="1148" loading="lazy" alt="A map with the landlord Beispiel Wohnen in the middle, connected to the flat, the company's office and the letter about the rent.">
-    <img class="on-dark" src="assets/media/graph-dark.webp" width="1904" height="1148" loading="lazy" alt="">
-    <figcaption>Anna’s graph. The viewer comes with the source code; in the plugin, just ask.</figcaption>
-  </figure>
-</section>
-
 <section id="limits" class="limits">
   <h2>The naughty list</h2>
   <p class="intro">Things it won’t do.</p>
@@ -336,48 +327,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
 </section>
 
 <section id="nerds" class="nerds">
-  <h2>For nerds</h2>
-  <p class="intro">A tool server, some instructions, a folder of Markdown. No backend, no vector database, no Python.</p>
-
-  <ol class="flow" aria-label="How data moves">
-    <li><h3>Sources</h3><p>Scans in Drive, Gmail, Calendar, your bank</p></li>
-    <li><h3>Tool server</h3><p>{{tools}} MCP tools in TypeScript, on your Mac</p></li>
-    <li class="truth"><h3>Your Drive</h3><p>PDFs, <code>notes.md</code>, <code>log.md</code>. The only source of truth.</p></li>
-    <li><h3>Local index</h3><p>SQLite. Delete it and it comes back.</p></li>
-  </ol>
-
-  <div class="format">
-    <div>
-      <h3>Notes in the Open Knowledge Format</h3>
-      <p>Each topic is a Markdown file with YAML on top, following Google’s <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">OKF</a> v0.2.</p>
-      <p>OKF has no to-dos, so state, turn, deadline and payment are our own fields. Every connection says where it comes from.</p>
-      <p>It opens as an Obsidian vault, too.</p>
-    </div>
-    <pre class="fields" aria-label="Example note"><b>type</b>: Matter            <i># required by OKF</i>
-<b>title</b>: Kasse Nord
-<b>description</b>: New contribution notice
-
-<b>matter_status</b>: open      <i># ours, from here on</i>
-<b>turn</b>: user               <i># or assistant, other</i>
-<b>next_action</b>: Object to the notice
-<b>deadline</b>: 2027-02-12
-<b>question</b>: Shall I write an objection?
-<b>x-aa-relations</b>:
-  - {type: COUNTERPARTY, to: Kasse Nord, status: stated}</pre>
-  </div>
-
-  <dl class="facts">
-    <div><dt>What it needs</dt><dd>macOS, Claude Code, a Google account. Node.js 22.18 or newer, or the plugin downloads its own. Google Drive for desktop for graph and text search. Optional: emailbrief.de for posting, Enable Banking for the bank.</dd></div>
-    <div><dt>Instructions</dt><dd>{{skills}} skills in plain Markdown, loaded when needed. A small Haiku worker reads the scans.</dd></div>
-    <div><dt>Google</dt><dd>Google’s own MCP servers for Gmail, Drive and Calendar, plus the regular APIs for attachments, large files and bulk changes.</dd></div>
-    <div><dt>Approval</dt><dd>A <code>PreToolUse</code> hook asks before every send, signature and posting, even after “always allow”. Another one guards your signature image.</dd></div>
-    <div><dt>Checked facts</dt><dd>Amounts, dates and numbers are checked against the letter. A quote that isn’t in it is refused.</dd></div>
-    <div><dt>Search</dt><dd>SQLite with FTS5 and trigrams, so half a customer number is enough. The graph is rebuilt in about half a second.</dd></div>
-    <div><dt>Letters</dt><dd>Markdown in, DIN 5008 PDF out, through pdfmake. Each letter passes a check and a simulated posting first.</dd></div>
-    <div><dt>Private files</dt><dd>Sign-ins, signature and index live in <code>~/.admin-assistant/</code>, readable only by you.</dd></div>
-  </dl>
-
-  <p class="fine">Want more? Read <a href="{{repo}}/blob/main/docs/design-sessions-and-knowledge.md">why sessions are disposable</a>, <a href="{{repo}}/blob/main/docs/design-indexing.md">how the index works</a>, or <a href="{{repo}}/tree/main/tools/server/src">the code</a>. MIT licensed.</p>
+  <button type="button" class="cabinet" data-drawer aria-haspopup="dialog"><span class="label">How it works</span><i></i><span class="hint">Open the drawer</span></button>
 </section>
 
 <section class="news">
@@ -387,6 +337,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
   </ul>
   <p><a href="{{repo}}/blob/main/CHANGELOG.md">All changes</a></p>
 </section>
+{{tannenbaum}}
 </main>
 
 <footer>
@@ -394,6 +345,86 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
   <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Add a feature wish or report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
   <p>An independent project, not made or endorsed by Anthropic. Everyone and everything in the examples is invented. Only “Cases handled” is real.</p>
 </footer>
+<dialog class="drawer" id="drawer" data-view="ask" aria-label="How it works">
+  <button type="button" class="shut" aria-label="Close the drawer">Close</button>
+  <div class="choice">
+    <h2 tabindex="-1">How does it work?</h2>
+    <p>This is your last chance. After this, there is no turning back. (There is. It’s a drawer.)</p>
+    <div class="pills">
+      <button type="button" class="pill bluepill" data-pill="blue">Keep believing in magic</button>
+      <button type="button" class="pill redpill" data-pill="red">How it actually works</button>
+    </div>
+  </div>
+  <div class="blue">
+    <h2 tabindex="-1">Elves. It’s all elves.</h2>
+    <p>You scan a letter. At night the elves come, read it, and carry it to the right folder. The yellow ones take two.</p>
+    {{elves}}
+    <p class="after"><button type="button" class="rest">Give them a break</button><button type="button" class="again" data-pill="red">I can handle the truth</button></p>
+  </div>
+  <div class="red">
+    <h2 tabindex="-1">How it actually works</h2>
+    <p class="intro">A tool server, some instructions, a folder of Markdown. No backend, no vector database, no Python. No elves.</p>
+
+  <ol class="flow" aria-label="How data moves">
+    <li><h3>Sources</h3><p>Scans in Drive, Gmail, Calendar, your bank</p></li>
+    <li><h3>Tool server</h3><p>{{tools}} MCP tools in TypeScript, on your Mac</p></li>
+    <li class="truth"><h3>Your Drive</h3><p>PDFs, <code>notes.md</code>, <code>log.md</code>. The only source of truth.</p></li>
+    <li><h3>Local index</h3><p>SQLite. Delete it and it comes back.</p></li>
+  </ol>
+
+
+  <div class="format">
+    <div>
+      <h3>Notes in the Open Knowledge Format</h3>
+      <p>Each topic is a Markdown file with YAML on top, following Google’s <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">OKF</a> v0.2.</p>
+      <p>OKF has no to-dos, so state, turn, deadline and payment are our own fields. Every connection says where it comes from.</p>
+      <p>It opens as an Obsidian vault, too.</p>
+    </div>
+    <figure class="file"><figcaption>Kasse Nord/notes.md</figcaption>{{note_source}}</figure>
+  </div>
+
+  <div class="format">
+    <div>
+      <h3>The database is disposable</h3>
+      <p>No Postgres, no server: SQLite files on your Mac. The graph is rebuilt from your notes in about half a second.</p>
+      <p>Search uses FTS5 with trigrams, so half a customer number is enough.</p>
+      <p>These are the real tables, copied from the source.</p>
+    </div>
+    <figure class="file"><figcaption>graph.db and text.db</figcaption>{{schema}}</figure>
+  </div>
+
+  <h3>Knowledge is a graph</h3>
+  <p class="intro">Your flat and your office have the same landlord? It notices. Ask “what do we have to do with Beispiel Wohnen?” and you see the connections.</p>
+  <figure class="shot">
+    <img class="on-light" src="assets/media/graph-light.webp" width="1904" height="1148" loading="lazy" alt="A map with the landlord Beispiel Wohnen in the middle, connected to the flat, the company's office and the letter about the rent.">
+    <img class="on-dark" src="assets/media/graph-dark.webp" width="1904" height="1148" loading="lazy" alt="">
+    <figcaption>Anna’s graph. The viewer comes with the source code; in the plugin, just ask.</figcaption>
+  </figure>
+
+  <div class="format">
+    <div>
+      <h3>The supervisor</h3>
+      <p>A hook runs before every send, signature and posting. It always answers “ask”, even after you clicked “always allow”.</p>
+    </div>
+    <figure class="file"><figcaption>PreToolUse hook</figcaption><pre class="fields">{
+  <b>"hookEventName"</b>: "PreToolUse",
+  <b>"permissionDecision"</b>: "ask"
+}</pre></figure>
+  </div>
+
+  <dl class="facts">
+    <div><dt>What it needs</dt><dd>macOS, Claude Code, a Google account. Node.js 22.18 or newer, or the plugin downloads its own. Google Drive for desktop for graph and text search. Optional: emailbrief.de for posting, Enable Banking for the bank.</dd></div>
+    <div><dt>Instructions</dt><dd>{{skills}} skills in plain Markdown, loaded when needed. A small Haiku worker reads the scans.</dd></div>
+    <div><dt>Google</dt><dd>Google’s own MCP servers for Gmail, Drive and Calendar, plus the regular APIs for attachments, large files and bulk changes.</dd></div>
+    <div><dt>Checked facts</dt><dd>Amounts, dates and numbers are checked against the letter. A quote that isn’t in it is refused.</dd></div>
+    <div><dt>Letters</dt><dd>Markdown in, DIN 5008 PDF out, through pdfmake. Each letter passes a check and a simulated posting first.</dd></div>
+    <div><dt>Private files</dt><dd>A second hook guards your signature image. Sign-ins, signature and index live in <code>~/.admin-assistant/</code>, readable only by you.</dd></div>
+  </dl>
+
+  <p class="fine">Want more? Read <a href="{{repo}}/blob/main/docs/design-sessions-and-knowledge.md">why sessions are disposable</a>, <a href="{{repo}}/blob/main/docs/design-indexing.md">how the index works</a>, or <a href="{{repo}}/tree/main/tools/server/src">the code</a>. MIT licensed.</p>
+  <p class="after"><button type="button" class="again" data-pill="blue">I liked the elves better</button></p>
+  </div>
+</dialog>
 <script src="app.js"></script>
 </body>
 </html>
