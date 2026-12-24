@@ -30,6 +30,11 @@ section { padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 72px) 0; max-width: 
 .button:hover { filter: brightness(1.08); } .button.quiet { background: none; color: var(--ink); border-color: var(--line); } .button.quiet:hover { background: var(--sunk); filter: none; }
 .pile { margin-right: calc(-.6 * clamp(20px, 5vw, 72px)); } .pile figcaption { max-width: 44ch; margin: 6px 0 0 6%; }
 
+.cases { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) auto; gap: 16px clamp(28px, 5vw, 80px); align-items: center; } .cases h2 { font-size: 27px; } .cases p { margin: 8px 0 0; font-size: 15px; color: var(--ink2); }
+.cases ul { list-style: none; margin: 0; padding: 0; } .cases li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .35em; font: 480 clamp(25px, 3vw, 40px)/1.2 var(--serif); letter-spacing: -.015em; } .cases b { font-weight: 560; color: var(--accent-ink); }
+.cases.turning ul { display: grid; } .cases.turning li { grid-area: 1 / 1; align-self: center; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .4s, transform .4s, visibility 0s .4s; } .cases.turning li.on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s .25s, transform .5s .25s; }
+#cases-pause { padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: none; font-size: 14px; color: var(--ink2); min-width: 78px; } #cases-pause:hover { background: var(--sunk); }
+
 .uses dl { columns: 2; column-gap: clamp(32px, 6vw, 96px); margin: 36px 0 0; } .uses dl div { break-inside: avoid; padding: 20px 0 22px; border-top: 1px solid var(--line); }
 .uses dt { font: 520 23px/1.3 var(--serif); margin-bottom: 6px; } .uses dd { margin: 0; color: var(--ink2); }
 
@@ -117,7 +122,7 @@ footer p:first-child { display: flex; flex-wrap: wrap; gap: 8px 26px; } footer p
   .hero, .story article { grid-template-columns: minmax(0, 1fr); }
   .top nav a:nth-child(2), .top nav a:nth-child(3), .top nav a:nth-child(4), .top nav a:nth-child(5), .top nav a:nth-child(6) { display: none; }
   .flow { grid-template-columns: 1fr; } .flow li + li::before, .flow .truth::before { left: 50%; top: -20px; transform: translate(-50%, -50%) rotate(90deg); } .format { grid-template-columns: minmax(0, 1fr); }
-  .pile { margin: 0 -12px; }
+  .pile { margin: 0 -12px; } .cases { grid-template-columns: minmax(0, 1fr) auto; } .cases ul { grid-column: 1 / -1; grid-row: 2; } .cases.turning ul { min-height: 2.4em; }
 }
 @media (max-width: 760px) {
   .top { gap: 18px; } .top nav { display: none; }

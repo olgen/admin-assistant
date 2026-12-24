@@ -42,6 +42,14 @@
   </figure>
 </section>
 
+<section class="cases" id="cases" aria-labelledby="cases-title">
+  <div><h2 id="cases-title">Cases handled</h2><p>One real user, one week: {{period}}.</p></div>
+  <ul>
+{{cases}}
+  </ul>
+  <button type="button" id="cases-pause" hidden>Pause</button>
+</section>
+
 <section id="uses" class="uses">
   <h2>Not just letters. Any paperwork.</h2>
   <p class="intro">You say what you need in your own words. Here is what happens then.</p>
@@ -135,7 +143,7 @@
         <tr class="you"><td>Tax ID and IBAN</td><td>You type them</td><td></td></tr>
         <tr class="you"><td>“Absenden”</td><td>You press it</td><td></td></tr>
       </tbody></table>
-      <figcaption>An example with invented figures. The steps were worked out on a real business registration in ELSTER. Tax returns follow the same steps but are newer ground, so check them with extra care. It isn’t tax advice.</figcaption></figure>
+      <figcaption>An example with invented figures. So far, a real business registration and a real VAT return have gone out this way. Other forms follow the same steps, so check those with extra care. It isn’t tax advice.</figcaption></figure>
   </article>
 </section>
 
@@ -254,7 +262,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
 
 <footer>
   <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
-  <p>An independent project, not made or endorsed by Anthropic. All people, companies, letters and amounts on this page are invented.</p>
+  <p>An independent project, not made or endorsed by Anthropic. All people, companies, letters and amounts on this page are invented. Only the totals under “Cases handled” are real.</p>
 </footer>
 <script src="app.js"></script>
 </body>

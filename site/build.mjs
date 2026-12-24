@@ -103,6 +103,7 @@ export async function build() {
   const { letters, payment, reply } = await fresh("demo/letters.mjs");
   const { icon } = await fresh("src/film.mjs");
   const { NAME, REPO, SITE_URL, CONTACT_EMAIL } = await fresh("config.mjs");
+  const { cases, period } = await fresh("cases.mjs");
   const start = "Entities/Anna Muster/Matters/Kasse Nord/notes.md";
   const { tree, pane, templates } = folder(demoFiles(letters, reply), start, icon);
   const values = {
@@ -110,6 +111,8 @@ export async function build() {
     payee: payment.name,
     amount: payment.amount.toFixed(2),
     reference: payment.reference,
+    period,
+    cases: cases.map(([n, what]) => `<li><b>${esc(n)}</b> <span>${esc(what)}</span></li>`).join("\n"),
     version: JSON.parse(read(ROOT, "package.json")).version,
     repo: REPO,
     slug: REPO.replace("https://github.com/", ""),
@@ -155,7 +158,7 @@ function serve(port) {
   }).listen(port, "127.0.0.1", () => console.log(`http://localhost:${port}`));
   let timer;
   const again = () => { clearTimeout(timer); timer = setTimeout(() => build().then(() => console.log("rebuilt"), (e) => console.error(e.message)), 150); };
-  for (const p of ["site/config.mjs", "site/src", "site/demo", "site/assets", "CHANGELOG.md", "package.json"]) watch(join(ROOT, p), { recursive: !/\.\w+$/.test(p) }, again);
+  for (const p of ["site/config.mjs", "site/cases.mjs", "site/src", "site/demo", "site/assets", "CHANGELOG.md", "package.json"]) watch(join(ROOT, p), { recursive: !/\.\w+$/.test(p) }, again);
 }
 
 await build();
