@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "graph", "runtimeExecutable": "node", "runtimeArgs": ["tools/graph/cli.ts", "serve"], "port": 4747 },
-    { "name": "graph-demo", "runtimeExecutable": "node", "runtimeArgs": ["tools/graph/cli.ts", "serve", "--demo"], "port": 4748, "env": { "PORT": "4748" } }
+    { "name": "graph-demo", "runtimeExecutable": "node", "runtimeArgs": ["tools/graph/cli.ts", "serve", "--demo"], "port": 4748, "env": { "PORT": "4748" } },
+    { "name": "site", "runtimeExecutable": "node", "runtimeArgs": ["site/build.mjs", "--serve"], "port": 4750 }
   ]
 }

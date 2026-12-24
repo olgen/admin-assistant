@@ -1,5 +1,14 @@
 # admin-assistant
 
+<a href="https://olgen.github.io/admin-assistant/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/assets/media/card-dark.png">
+    <img src="site/assets/media/card-light.png" alt="ScaryLetters: scared of your post? Let Claude open it." width="720">
+  </picture>
+</a>
+
+**[See the website](https://olgen.github.io/admin-assistant/)** for a one-minute film and a demo folder to click through.
+
 A personal admin assistant for Claude (on a Mac; **Claude Code is the supported app**, Cowork is experimental): it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), writes and signs letters and posts them through emailbrief.de, and later sends faxes.
 
 **Status: early prototype, shared with a few people.** Mail, Drive scans, notes, signing and letters work; posting letters needs an emailbrief.de account. Faxes come later.
@@ -67,6 +76,7 @@ tools/build-plugin.mjs      builds plugin/: bundled server, skills, workers, hoo
 tools/plugin-files/         plugin-only files: .mcp.json, hooks.json, server start script
 tools/extract-signature.py  turns a signed blank PDF into the signature image
 tools/usage-report.mjs      token use of a session, per model and worker
+site/                       the website: source, demo folder, pictures and film (see "Website")
 docs/                       design notes; using your own Google OAuth app
 CHANGELOG.md                what changed in each version (shipped in the plugin)
 ```
@@ -120,6 +130,19 @@ npm run build:plugin   # rebuild plugin/ from the source
 npm run inspect     # try the tools in the MCP inspector
 npm run usage -- ~/.claude/projects/<folder>/<session>.jsonl   # token use of a session
 ```
+
+## Website
+
+`site/` holds the source of <https://olgen.github.io/admin-assistant/>. Everything on it is invented: the demo folder is in `site/demo/`. A push to `main` that touches the site, the changelog, the version, the tools or the skills publishes it (`.github/workflows/site.yml`).
+
+```
+npm run site -- --serve   # build, open on http://localhost:4750, rebuild on every change
+npm run site:media        # redo pictures and film (Mac with Google Chrome and ffmpeg)
+```
+
+- Texts: `site/src/index.html`. Name, address and contact e-mail: `site/config.mjs`. Colours: `site/src/tokens.css`.
+- Version and "What's new" come from `package.json` and `CHANGELOG.md`; the number of tools and skills is counted in the source.
+- After a change to the name, the demo letters, the colours or the film (`site/src/film.mjs`), run `site:media` and commit `site/assets/media/`. It can redo a part only: `npm run site:media -- letters`, `graph`, `film` or `cards`.
 
 ## License
 

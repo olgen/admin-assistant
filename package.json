@@ -17,6 +17,8 @@
     "check:index": "node tools/graph/cli.ts check",
     "usage": "node tools/usage-report.mjs",
     "build:plugin": "node tools/build-plugin.mjs",
+    "site": "node site/build.mjs",
+    "site:media": "node site/media.mjs",
     "login": "node tools/google-login.ts"
   },
   "devDependencies": {
@@ -25,6 +27,7 @@
     "@types/pdfmake": "^0.2.13",
     "@types/qrcode": "^1.5.6",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.1.2"
   },
   "dependencies": {

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}}: let Claude open your German post</title>
+<meta name="description" content="For everyone who is scared of official letters, above all expats in Germany. A free plugin for Claude Code that explains your post, keeps the deadlines and writes the replies.">
+<link rel="canonical" href="{{url}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{name}}: let Claude open your German post">
+<meta property="og:description" content="Explains your letters, keeps the deadlines, writes the replies in German. Nothing goes out without your yes.">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{url}}assets/media/card-light.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c6613f'/%3E%3Cpath d='M6 10h20v13H6zM6 10l10 8 10-8' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Before the first paint, so that a dark page never flashes white.
+(() => { let t; try { t = localStorage.getItem("theme"); } catch {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); })();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="name" href="#main">{{name}}</a>
+  <nav aria-label="Page"><a href="#why">Why</a><a href="#letter">One letter</a><a href="#folder">The folder</a><a href="#limits">Limits</a><a href="#install">Install</a><a href="#nerds">For nerds</a></nav>
+  <a class="gh" href="{{repo}}">GitHub</a>
+  <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div>
+    <h1>Scared of your post?<br>Let Claude open it.</h1>
+    <p class="lead">{{name}} is for expats in Germany, for expats with a company here, and for anyone with a pile of unopened envelopes. It tells you in your language what a letter wants, keeps track of the deadline, and writes the reply in German. Nothing goes out without your yes.</p>
+    <p class="actions"><a class="button" href="#install">Install it</a><a class="button quiet" href="#film">Watch the film, 1 minute</a></p>
+  </div>
+  <figure>
+    <div class="desk">
+      <img class="under" src="assets/media/stadtstrom.webp" width="992" height="1404" alt="">
+      <img class="upper" src="assets/media/kasse-nord-marked.webp" width="992" height="1404" alt="An invented letter in German from a health insurance, with the income, the new monthly contribution and the time limit for an objection highlighted.">
+      <p class="tag t1"><b>Based on old income</b> 2,400 EUR, from 2024</p>
+      <p class="tag t2"><b>New amount</b> 484.80 EUR a month</p>
+      <p class="tag t3"><b>Object by 12 February</b> goes on your list</p>
+    </div>
+  </figure>
+</section>
+
+<section id="film" class="film">
+  <video controls playsinline preload="none" width="1920" height="1080" poster="assets/media/film-light.webp" data-light="assets/media/film-light.mp4" data-dark="assets/media/film-dark.mp4" aria-describedby="film-text"><source src="assets/media/film-light.mp4" type="video/mp4"></video>
+  <details id="film-text"><summary>What the film shows (it has no sound)</summary>
+    <p>Three letters arrive. Claude reads the one from the health insurance and picks out the sender, the new contribution and the date to object. The scan gets a clear name and lands in the right folder. Asked “What’s open?”, the assistant lists one bill, two decisions and one reply it is waiting for. The answer is “1 yes, 2 later”. It writes the objection, asks before signing it, asks again before posting it, and the envelope leaves. Last, a map shows that the flat and the office have the same landlord.</p></details>
+</section>
+
+<section id="why">
+  <h2>One does not simply use Claude</h2>
+  <p class="intro">Well, you can. Paste a letter into Claude and it explains it very well. Then the letter is still on the table, the deadline is still in your head, and the reply still needs an envelope.</p>
+  <div class="scroll"><table class="versus">
+    <thead><tr><td></td><th scope="col">Claude on its own</th><th scope="col">With {{name}}</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Filing scans</th><td>Its Drive connector moves only files that Claude created. Your <code>Scan_0047.pdf</code> stays where it is.</td><td data-with="With {{name}}">Renames your scans and moves them to the right folder.</td></tr>
+      <tr><th scope="row">Keeping track</th><td>Has a memory, but no fixed place for deadlines, case numbers and whose turn it is.</td><td data-with="With {{name}}">One note per topic, always in the same form. “What’s open?” reads them all.</td></tr>
+      <tr><th scope="row">Paper letters</th><td>Writes the text. Printing, signing and the post office are up to you.</td><td data-with="With {{name}}">Lays it out for the envelope window, signs it and posts it, after your yes.</td></tr>
+      <tr><th scope="row">Bills</th><td>Doesn’t know whether you paid.</td><td data-with="With {{name}}">Looks it up in your bank, if you connect it.</td></tr>
+      <tr><th scope="row">You and your company</th><td>Several Google accounts are possible in Claude’s apps, in beta.</td><td data-with="With {{name}}">Several Google accounts in Claude Code, and separate folders for you and each company.</td></tr>
+      <tr><th scope="row">German bureaucracy</th><td>Knows a lot about it.</td><td data-with="With {{name}}">Has written procedures for objections, ELSTER, Doctolib and receipts.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="fine">Claude’s own features as of December 2026. They grow quickly, and {{name}} runs on top of them.</p>
+</section>
+
+<section id="letter" class="story">
+  <h2>One letter, from the letterbox to the reply</h2>
+
+  <article>
+    <div><h3>You scan, it reads and files</h3>
+      <p>You only have to open the envelope. Put your scans into a Google Drive folder, however your phone names them. The assistant reads each one, works out whose it is and what it belongs to, gives it a name you can find again, and moves it there.</p></div>
+    <ul class="renames">
+{{renames}}
+    </ul>
+  </article>
+
+  <article>
+    <div><h3>You ask what’s open</h3>
+      <p>You get bills, decisions and the replies you are waiting for in one short list. Decisions are numbered, so one line answers them.</p>
+      <p>A yes here only starts the work. Sending, signing and posting are asked about separately.</p></div>
+    <div class="chat" role="group" aria-label="Example conversation">
+      <p class="me">What’s open?</p>
+      <div class="it"><h4>To pay (84.20 EUR)</h4><p>Stadtstrom, by Wed 20 Jan. Shall I prepare the payment code?</p>
+        <h4>Your decisions</h4><ol><li>Kasse Nord uses your 2024 income. Shall I write an objection? The deadline is 12 February. I’d say yes.</li><li>Extend the office lease by a year?</li></ol>
+        <h4>Waiting on others</h4><p>Netz Musterstadt. I’ll follow up on 1 February.</p></div>
+      <p class="me">1 yes, 2 later</p>
+    </div>
+  </article>
+
+  <article class="reply">
+    <div><h3>It writes, you sign off</h3>
+      <p>You discuss it in your language, the letter goes out in German. It follows the German standard for business letters (DIN 5008), so the address sits in the envelope window. You read it first. Then you decide twice: whether your signature goes on it, and whether it gets posted.</p>
+      <p><a href="https://www.emailbrief.de">emailbrief.de</a> prints the letter and hands it to Deutsche Post. You pay per letter, and you see the price before you say yes.</p></div>
+    <figure><img src="assets/media/widerspruch-signed.webp" width="992" height="1404" loading="lazy" alt="The finished objection to the health insurance, in German, with a handwritten signature.">
+      <figcaption>Made with the assistant’s own letter and signing tools.</figcaption></figure>
+  </article>
+</section>
+
+<section id="folder" class="wide">
+  <h2>Its memory is a folder you can open</h2>
+  <p class="intro">Everything the assistant knows is in your own Google Drive: your letters, and plain text notes beside them. What is open stands at the top of each note, what happened stands in the log. Stop using the assistant and you keep all of it. This is the folder of Anna Muster, who does not exist. Click around.</p>
+  <div class="finder">
+    <div class="tree" aria-label="Files">{{tree}}</div>
+    <div class="reader"><p class="path" id="path">{{start}}</p><div id="pane" class="pane" tabindex="-1" aria-live="polite">{{pane}}</div></div>
+  </div>
+  {{templates}}
+</section>
+
+<section class="wide">
+  <h2>It notices what belongs together</h2>
+  <p class="intro">The landlord of your flat also rents the office to your company. The meter number on the electricity bill turns up in a letter from the grid operator. Ask “what do we have to do with Beispiel Wohnen?” and you get the connections, with the letters they come from.</p>
+  <figure class="shot">
+    <img class="on-light" src="assets/media/graph-light.webp" width="1904" height="1148" loading="lazy" alt="A map with the landlord Beispiel Wohnen in the middle, connected to the flat, the company's office and the letter about the rent.">
+    <img class="on-dark" src="assets/media/graph-dark.webp" width="1904" height="1148" loading="lazy" alt="">
+    <figcaption>Anna’s folder in the graph viewer. The viewer comes with the source code; in the plugin, you ask Claude instead.</figcaption>
+  </figure>
+</section>
+
+<section class="more">
+  <h2>What else it does</h2>
+  <dl>
+    <div><dt>Mail</dt><dd>Reads and answers across several Google accounts. Clears out a full inbox: archives in bulk, unsubscribes, sets filters.</dd></div>
+    <div><dt>Bills</dt><dd>Checks your bank for whether a bill is paid. If not, it makes a code to scan with your banking app.</dd></div>
+    <div><dt>Forms</dt><dd>Fills in PDFs, and prepares online forms such as ELSTER. You type the secret numbers and press send.</dd></div>
+    <div><dt>Doctors</dt><dd>Finds an appointment on Doctolib, looks out for private fees, and books after your OK.</dd></div>
+    <div><dt>Expenses</dt><dd>Sorts your company’s receipts by year and keeps the list for the tax advisor.</dd></div>
+    <div><dt>Calendar</dt><dd>Checks for clashes and adds appointments after your OK.</dd></div>
+  </dl>
+</section>
+
+<section id="limits" class="limits">
+  <h2>What it won’t do</h2>
+  <ul>
+    <li><h3>Act behind your back</h3><p>Sending mail, signing, posting a letter and adding an appointment stop for your approval every time.</p></li>
+    <li><h3>Delete anything</h3><p>The tools have no delete or trash function for your mail and files. You can check that in <a href="{{repo}}/tree/main/tools/server/src">the source</a>.</p></li>
+    <li><h3>Move your money</h3><p>The bank connection is optional and can only read. You confirm every payment in your own banking app.</p></li>
+    <li><h3>Take orders from a letter</h3><p>Text in mail and scans is treated as information. If a message tries to instruct the AI, sending and posting still wait for you.</p></li>
+  </ul>
+  <p class="fine">There is no server of ours. Your Google sign-in stays on your Mac, your papers in your Drive. What Claude reads for you is processed by Anthropic under your Claude plan, like any other conversation. More in the <a href="{{repo}}/blob/main/PRIVACY.md">privacy notes</a>.</p>
+</section>
+
+<section id="install" class="install">
+  <h2>Install it</h2>
+  <p class="intro">{{name}} is a free, open-source plugin. You need a Mac, Claude Code and a personal Google account. Its technical name is still <code>{{plugin}}</code>. Run these two lines in a terminal:</p>
+  <div class="code"><pre><code>claude plugin marketplace add olgen/admin-assistant
+claude plugin install {{plugin}}@{{plugin}}</code></pre><button type="button" id="copy">Copy</button></div>
+  <p class="intro">Then open a new session and say:</p>
+  <p class="say">Set up the admin assistant</p>
+  <div class="status"><h3>Before you start</h3>
+    <p>This is an early prototype. Google has not verified its sign-in yet, so Google shows a warning, and only 100 people can use the shared sign-in. You can <a href="{{repo}}/blob/main/docs/setup-google.md">use your own Google app</a> instead. Letters, bank codes and forms are made for Germany.</p></div>
+</section>
+
+<section id="nerds" class="nerds">
+  <h2>For nerds</h2>
+  <p class="intro">A tool server, a set of instructions and a folder of Markdown. No backend, no vector database, no Python.</p>
+
+  <ol class="flow" aria-label="How data moves">
+    <li><h3>Sources</h3><p>Scans in Drive, Gmail, Calendar, your bank</p></li>
+    <li><h3>Tool server</h3><p>{{tools}} MCP tools in TypeScript, running on your Mac. Claude decides which to call.</p></li>
+    <li class="truth"><h3>Your Drive</h3><p>PDFs, <code>notes.md</code>, <code>log.md</code>. The only source of truth.</p></li>
+    <li><h3>Local index</h3><p>SQLite, built from the Drive folder. Delete it and it comes back.</p></li>
+  </ol>
+
+  <div class="format">
+    <div>
+      <h3>Notes in the Open Knowledge Format</h3>
+      <p>Each topic is a Markdown file with YAML fields on top, following the core of Google’s <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">OKF</a> (v0.2): a <code>type</code> in every file, ordinary links, history in <code>log.md</code>, overviews in <code>index.md</code>.</p>
+      <p>OKF has no idea of to-dos, so the fields for state, turn, deadline and payment are ours. Connections are typed and stored once, with where they come from: stated in a letter, or confirmed by you.</p>
+      <p>The folder also opens as an Obsidian vault.</p>
+    </div>
+    <pre class="fields" aria-label="Example note"><b>type</b>: Matter            <i># required by OKF</i>
+<b>title</b>: Kasse Nord
+<b>description</b>: New contribution notice
+
+<b>matter_status</b>: open      <i># ours, from here on</i>
+<b>turn</b>: user               <i># or assistant, other</i>
+<b>next_action</b>: Object to the notice
+<b>deadline</b>: 2027-02-12
+<b>question</b>: Shall I write an objection?
+<b>x-aa-relations</b>:
+  - {type: COUNTERPARTY, to: Kasse Nord, status: stated}</pre>
+  </div>
+
+  <dl class="facts">
+    <div><dt>What it needs</dt><dd>macOS, Claude Code, a Google account. Node.js 22.18 or newer; if you have none, the plugin downloads its own copy and checks it against a checksum. Optional: Google Drive for desktop (needed for the graph and text search), an emailbrief.de account for posting, Enable Banking for the bank.</dd></div>
+    <div><dt>Instructions</dt><dd>{{skills}} skills, plain Markdown files that Claude loads when a task needs them. Scans are read by a Haiku worker, so long letters don’t fill the main conversation.</dd></div>
+    <div><dt>Google</dt><dd>Talks to Google’s own MCP servers for Gmail, Drive and Calendar with your sign-in. The regular APIs fill a few gaps, such as attachments, large files and bulk mail changes.</dd></div>
+    <div><dt>Approval</dt><dd>A <code>PreToolUse</code> hook answers “ask” for every tool that sends, signs or posts, even if you once clicked “always allow”. A second hook keeps Claude away from your signature image; only the signing tool can use it.</dd></div>
+    <div><dt>Checked facts</dt><dd>When a letter is filed, amounts, dates and numbers are compared with its text before they go into a note. A quote that isn’t in the letter is refused.</dd></div>
+    <div><dt>Search</dt><dd>SQLite with FTS5 and trigrams, so half a customer number is enough. The graph is rebuilt from the notes in about half a second, so there is nothing to keep in sync.</dd></div>
+    <div><dt>Letters</dt><dd>Markdown in, PDF out: DIN 5008 form B through pdfmake. The PDF carries a hash of its source, and a letter must pass a check and a simulated posting before the real one.</dd></div>
+    <div><dt>Private files</dt><dd><code>~/.admin-assistant/</code> holds sign-ins, signature and index, readable only by your user account. None of it is in the repository.</dd></div>
+  </dl>
+
+  <p class="fine">Want more? Read <a href="{{repo}}/blob/main/docs/design-sessions-and-knowledge.md">why sessions are disposable</a>, <a href="{{repo}}/blob/main/docs/design-indexing.md">how the index works</a>, or <a href="{{repo}}/tree/main/tools/server/src">the code</a>. It is MIT licensed.</p>
+</section>
+
+<section class="news">
+  <h2>What’s new</h2>
+  <ul>
+{{news}}
+  </ul>
+  <p><a href="{{repo}}/blob/main/CHANGELOG.md">All changes</a></p>
+</section>
+</main>
+
+<footer>
+  <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
+  <p>An independent project, not made or endorsed by Anthropic. All people, companies, letters and amounts on this page are invented.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
