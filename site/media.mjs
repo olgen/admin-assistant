@@ -3,10 +3,11 @@
 // the assistant's own code. Run on a Mac with Google Chrome and ffmpeg:
 //
 //   npm run site:media                all of it
-//   npm run site:media -- letters     only some: letters, graph, film, cards
+//   npm run site:media -- letters     only some: pile, code, letters, graph, film, cards
 //
 // The results are committed (site/assets/media), so building the site needs none of this.
 
+import QRCode from "qrcode";
 import { chromium } from "playwright-core";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
@@ -17,8 +18,10 @@ import { pathToFileURL } from "node:url";
 import { build as buildGraph } from "../tools/graph/build.ts";
 import { serve } from "../tools/graph/server.ts";
 import { parseLetter, renderLetter } from "../tools/server/src/letters.ts";
+import { epcPayload } from "../tools/server/src/payments.ts";
 import { signPdf } from "../tools/server/src/signing.ts";
-import { letters, reply } from "./demo/letters.mjs";
+import { letters, payment, reply } from "./demo/letters.mjs";
+import { PILE_CSS, pileHtml } from "./src/envelopes.mjs";
 import { cardHtml, filmHtml } from "./src/film.mjs";
 import { LETTER_CSS, letterHtml } from "./src/letter.mjs";
 
@@ -30,7 +33,7 @@ const wanted = process.argv.slice(2);
 const doing = (name) => !wanted.length || wanted.includes(name);
 
 mkdirSync(MEDIA, { recursive: true });
-const work = mkdtempSync(join(tmpdir(), "admin-assistant-site-"));
+const work = mkdtempSync(join(tmpdir(), "scaryletters-site-"));
 const browser = await chromium.launch({ channel: "chrome" });
 
 /** Re-encode a PNG as WebP with Chrome, so no other image tool is needed. */
@@ -57,6 +60,20 @@ async function webp(png, file, quality = 0.86, width = 0) {
 function pdfPng(file, height) {
   execFileSync("/usr/bin/qlmanage", ["-t", "-s", String(height), "-o", work, file], { stdio: "ignore" });
   return readFileSync(join(work, `${basename(file)}.png`));
+}
+
+async function makePile() {
+  console.log("Pile");
+  const page = await browser.newPage({ viewport: { width: 1520, height: 1200 }, deviceScaleFactor: 1.1 });
+  await page.setContent(`<style>body{margin:70px 60px}${PILE_CSS}</style>${pileHtml()}`);
+  await webp(await page.screenshot({ omitBackground: true }), "pile.webp", 0.88);
+  await page.close();
+}
+
+async function makeCode() {
+  console.log("Payment code"); // the same GiroCode the assistant would make
+  const svg = await QRCode.toString(epcPayload(payment).payload, { errorCorrectionLevel: "M", margin: 4, type: "svg" });
+  writeFileSync(join(MEDIA, "girocode.svg"), svg);
 }
 
 async function makeLetters() {
@@ -155,6 +172,13 @@ async function makeFilm(theme) {
 
 async function makeCards() {
   console.log("Cards"); // link preview, and the picture in the README
+  // The logo as a picture, on the site's paper color: phone home screens, Google's sign-in page.
+  const icon = pageFile("logo", '<body style="margin:0;background:#faf9f5"><img src="assets/logo.svg" style="display:block;width:432px;margin:40px">');
+  const square = await browser.newPage({ viewport: { width: 512, height: 512 } });
+  await square.goto(icon.url);
+  await square.screenshot({ path: join(MEDIA, "logo.png") });
+  await square.close();
+  icon.done();
   for (const theme of ["light", "dark"]) {
     const { url, done } = pageFile(`card-${theme}`, cardHtml(theme));
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
@@ -167,6 +191,8 @@ async function makeCards() {
 }
 
 try {
+  if (doing("pile")) await makePile();
+  if (doing("code")) await makeCode();
   if (doing("letters")) await makeLetters();
   if (doing("graph")) await makeGraph();
   if (doing("film")) await Promise.all(["light", "dark"].map(makeFilm)); // side by side: half the time

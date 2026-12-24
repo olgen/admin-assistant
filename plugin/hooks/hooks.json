@@ -3,7 +3,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__.*admin-assistant.*__((send_|sign_|post_|fax_|calendar_create_).*|mail_cleanup_apply|mail_unsubscribe|mail_filter_create)$",
+        "matcher": "mcp__.*(scaryletters|admin-assistant).*__((send_|sign_|post_|fax_|calendar_create_).*|mail_cleanup_apply|mail_unsubscribe|mail_filter_create)$",
         "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/require-approval.mjs\"" }]
       },
       {
@@ -12,7 +12,7 @@
       }
     ],
     "SessionStart": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/index-documents.mjs\"" }] }],
-    "PostToolUse": [{ "matcher": "Bash|mcp__.*admin-assistant.*__drive_(file|upload)$", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/record-filed.mjs\"" }] }],
+    "PostToolUse": [{ "matcher": "Bash|mcp__.*(scaryletters|admin-assistant).*__drive_(file|upload)$", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/record-filed.mjs\"" }] }],
     "Stop": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/record-filed.mjs\"" }, { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/index-documents.mjs\"" }] }],
     "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/index-documents.mjs\"" }] }]
   }

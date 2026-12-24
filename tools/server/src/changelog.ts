@@ -61,12 +61,12 @@ export function whatsNew(current: string) {
   return {
     lastSeenVersion: lastSeen,
     changes: fresh.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
-    changelog: "https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md",
+    changelog: "https://github.com/olgen/scaryletters/blob/main/CHANGELOG.md",
   };
 }
 
 const UPDATE_FILE = join(STATE_DIR, "update-check.json");
-const LATEST_URL = "https://raw.githubusercontent.com/olgen/admin-assistant/main/package.json";
+const LATEST_URL = "https://raw.githubusercontent.com/olgen/scaryletters/main/package.json";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The newest version on GitHub (cached for a day); null when offline or unreadable. */
@@ -111,7 +111,7 @@ export async function updateStatus(current: string) {
     latest,
     commandsClaudeCode: [
       "claude plugin marketplace update admin-assistant",
-      "claude plugin update admin-assistant@admin-assistant",
+      "claude plugin update scaryletters@admin-assistant",
     ],
     note: "Run both commands in a terminal (or let the assistant run them, with the user's yes). The update only takes effect in a NEW session: start a new session or restart Claude Code afterwards. In Cowork, use the marketplace's update button instead (hard to find; if it doesn't help, remove and re-add the marketplace).",
     changesSinceCurrent: await changesAfter(current, latest),
@@ -120,7 +120,7 @@ export async function updateStatus(current: string) {
 
 /** Changelog lines of the versions after `current`, from the public changelog on GitHub. */
 async function changesAfter(current: string, latest: string): Promise<string> {
-  const fallback = "See the changelog: https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md";
+  const fallback = "See the changelog: https://github.com/olgen/scaryletters/blob/main/CHANGELOG.md";
   try {
     const res = await fetch(LATEST_URL.replace("package.json", "CHANGELOG.md"), { signal: AbortSignal.timeout(4000) });
     if (!res.ok) return fallback;

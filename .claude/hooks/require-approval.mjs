@@ -13,7 +13,7 @@ process.stdin.on("end", () => {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "ask",
-        permissionDecisionReason: `admin-assistant: ${tool} acts on your behalf outside this computer and always needs your approval.`,
+        permissionDecisionReason: `scaryletters: ${tool} acts on your behalf outside this computer and always needs your approval.`,
       },
     }),
   );

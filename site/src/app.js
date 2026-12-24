@@ -23,6 +23,21 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
 });
 filmTheme();
 
+// ---- Cases handled: one at a time. Without this script, or with reduced motion, it is a plain list. ----
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const box = $("#cases"), items = [...box.querySelectorAll("li")], pause = $("#cases-pause");
+  let at = 0, stopped = false;
+  box.classList.add("turning");
+  items[0].classList.add("on");
+  pause.hidden = false;
+  setInterval(() => {
+    if (stopped || document.hidden || box.matches(":hover")) return;
+    items[at].classList.remove("on");
+    items[(at = (at + 1) % items.length)].classList.add("on");
+  }, 2800);
+  pause.addEventListener("click", () => { stopped = !stopped; pause.textContent = stopped ? "Play" : "Pause"; });
+}
+
 // ---- The folder ----
 const templates = new Map([...document.querySelectorAll("template[data-file]")].map((t) => [t.dataset.file, t]));
 document.addEventListener("click", (e) => {

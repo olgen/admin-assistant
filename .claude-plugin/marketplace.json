@@ -1,12 +1,14 @@
 {
   "name": "admin-assistant",
-  "owner": { "name": "admin-assistant contributors" },
+  "owner": { "name": "ScaryLetters contributors" },
   "metadata": {
-    "description": "A personal admin assistant for Claude: mail, scanned letters, filing, notes, signing and posting letters."
+    "description": "ScaryLetters, a personal admin assistant for Claude: mail, scanned letters, filing, notes, signing and posting letters."
   },
+  "renames": { "admin-assistant": "scaryletters" },
   "plugins": [
     {
-      "name": "admin-assistant",
+      "name": "scaryletters",
+      "displayName": "ScaryLetters",
       "source": "./plugin",
       "description": "Personal admin assistant: mail, scans, filing, notes, signing and letters. Every outbound action asks first."
     }

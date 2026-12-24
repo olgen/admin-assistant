@@ -1,6 +1,6 @@
 // PreToolUse hook: keep Claude's general-purpose tools (shell, file read/write,
 // search) away from the stored signature image. The signature may only be
-// used through the admin-assistant `sign_pdf` tool, which asks the user first
+// used through the scaryletters `sign_pdf` tool, which asks the user first
 // and logs every use.
 //
 // This is a guard rail against mistakes and manipulated instructions, not a
@@ -16,7 +16,7 @@ process.stdin.on("end", () => {
     return; // unreadable input: don't interfere
   }
   const tool = String(input.tool_name ?? "");
-  if (tool.includes("admin-assistant")) return; // our own tools handle it
+  if (/scaryletters|admin-assistant/.test(tool)) return; // our own tools handle it
 
   const haystack = JSON.stringify(input.tool_input ?? {}).toLowerCase();
   if (!/\.admin-assistant[\\/]+signature/.test(haystack)) return;
@@ -27,7 +27,7 @@ process.stdin.on("end", () => {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
         permissionDecisionReason:
-          "admin-assistant: the signature image may only be used through the sign_pdf tool, which asks the user and logs each use. Use sign_pdf instead.",
+          "scaryletters: the signature image may only be used through the sign_pdf tool, which asks the user and logs each use. Use sign_pdf instead.",
       },
     }),
   );

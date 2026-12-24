@@ -1,7 +1,7 @@
 # Privacy
 
-admin-assistant is software you run on your own computer, with your own Google
-sign-in. There is no admin-assistant server.
+ScaryLetters is software you run on your own computer, with your own Google
+sign-in. There is no ScaryLetters server.
 
 The sign-in uses the project's shared Google OAuth app (or your own, if you set
 one up). The app only identifies the software to Google: its maintainer gets no

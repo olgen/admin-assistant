@@ -1,6 +1,6 @@
 ---
 name: doctolib
-description: Find, book and manage the user's doctor's appointments on Doctolib (doctolib.de) in a browser - searching many practices for the earliest suitable slot, catching hidden private fees before booking, messaging a practice, cancelling. Use whenever the user wants a doctor's, dentist's or therapist's appointment, mentions Doctolib, or asks about a booked appointment. Read the admin-assistant skill first.
+description: Find, book and manage the user's doctor's appointments on Doctolib (doctolib.de) in a browser - searching many practices for the earliest suitable slot, catching hidden private fees before booking, messaging a practice, cancelling. Use whenever the user wants a doctor's, dentist's or therapist's appointment, mentions Doctolib, or asks about a booked appointment. Read the scaryletters skill first.
 ---
 
 # Doctolib

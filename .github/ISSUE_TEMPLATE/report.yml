@@ -1,10 +1,10 @@
 name: Problem or idea
-description: Something in the admin assistant didn't work, or could be better.
+description: Something in ScaryLetters didn't work, or could be better.
 body:
   - type: markdown
     attributes:
       value: |
-        Easiest way: in a Claude session with the admin assistant, say **"report a problem"**. Claude writes this report for you and shows it before sending.
+        Easiest way: in a Claude session with ScaryLetters, say **"report a problem"**. Claude writes this report for you and shows it before sending.
         Please leave out personal details (names, addresses, account numbers, mail contents).
   - type: textarea
     id: what
@@ -24,7 +24,7 @@ body:
     id: version
     attributes:
       label: Seen in (plugin version)
-      description: Say "set up the admin assistant" or "what version is the admin assistant?" to see it.
+      description: Say "set up ScaryLetters" or "what version is ScaryLetters?" to see it.
       placeholder: "0.14.0"
   - type: dropdown
     id: app

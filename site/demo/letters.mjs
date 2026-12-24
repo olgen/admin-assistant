@@ -5,6 +5,10 @@
 const anna = ["Anna Muster", "Musterweg 1", "12345 Musterstadt"];
 const ventures = ["Muster Ventures UG", "Frau Anna Muster", "Musterweg 9", "12345 Musterstadt"];
 
+// The payment code for the Stadtstrom reminder. The check digits are right, but there is
+// no bank with the code 0000 0000: a banking app refuses the transfer.
+export const payment = { name: "Stadtstrom GmbH", iban: "DE21000000000000471108", amount: 84.2, reference: "Kundennummer 4711-0815" };
+
 export const letters = [
   {
     id: "kasse-nord",

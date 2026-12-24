@@ -167,7 +167,7 @@ function hook(input: Record<string, unknown>, session = "s1"): any {
   return out ? JSON.parse(out) : undefined;
 }
 const filed = (title: string, folder = P, session = "s1") =>
-  hook({ hook_event_name: "PostToolUse", tool_name: "mcp__admin-assistant__drive_file", tool_response: [{ type: "text", text: JSON.stringify({ filed: 1, results: [{ ok: true, id: "1", title, folder }] }) }] }, session);
+  hook({ hook_event_name: "PostToolUse", tool_name: "mcp__scaryletters__drive_file", tool_response: [{ type: "text", text: JSON.stringify({ filed: 1, results: [{ ok: true, id: "1", title, folder }] }) }] }, session);
 const shell = (command: string) => hook({ hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: { command }, tool_response: {} });
 const stop = (session = "s1", active = false) => hook({ hook_event_name: "Stop", stop_hook_active: active }, session);
 
