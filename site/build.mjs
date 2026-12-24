@@ -66,15 +66,19 @@ function demoFiles(letters, reply) {
   return files;
 }
 
-/** The topic folders of the demo, as a file window shows them. */
-function folderIcons(files, icon) {
-  const groups = {};
+/** The folders of the demo as a tree: person or company, topics, files. */
+function folderTree(files, icon) {
+  const tree = {};
   for (const p of files.keys()) {
-    const m = /^Entities\/([^/]+)\/(?:Matters\/([^/]+)|(Expenses\/\d+))\//.exec(p);
-    if (m) (groups[m[1]] ??= {})[m[2] ?? m[3].replace("/", " ")] = (groups[m[1]]?.[m[2] ?? m[3].replace("/", " ")] ?? 0) + 1;
+    const m = /^Entities\/([^/]+)\/(?:Matters\/)?(.+\/.+)$/.exec(p);
+    if (m) [m[1], ...m[2].split("/")].reduce((at, part, i, all) => (at[part] ??= i === all.length - 1 ? null : {}), tree);
   }
-  return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b, "de")).map(([who, all]) => `<h4>${esc(who)}</h4><ul>${Object.entries(all).sort(([a], [b]) => a.localeCompare(b, "de"))
-    .map(([name, n]) => `<li>${icon("folder")}<b>${esc(name)}</b><span>${n} ${n === 1 ? "file" : "files"}</span></li>`).join("")}</ul>`).join("\n");
+  const count = (x) => Object.values(x).reduce((n, y) => n + (y ? count(y) : 1), 0);
+  const OPEN = ["Anna Muster", "Kasse Nord", "Muster Ventures", "Expenses"];
+  const draw = (node) => `<ul>${Object.entries(node).sort(([a, x], [b, y]) => !x - !y || a.localeCompare(b, "de")).map(([name, x]) => x
+    ? `<li><details${OPEN.includes(name) ? " open" : ""}><summary>${icon("folder")}<b>${esc(name)}</b><span>${count(x)} ${count(x) === 1 ? "file" : "files"}</span></summary>${draw(x)}</details></li>`
+    : `<li class="leaf">${icon(extname(name).slice(1))}<span>${esc(name)}</span></li>`).join("")}</ul>`;
+  return draw(tree);
 }
 
 function folder(files, open, icon) {
@@ -171,7 +175,7 @@ export async function build() {
     tools: readdirSync(join(ROOT, "tools/server/src")).reduce((n, f) => n + [...read(ROOT, "tools/server/src", f).matchAll(/\.registerTool\(/g)].length, 0),
     skills: readdirSync(join(ROOT, ".claude/skills")).length,
     tree, pane, templates,
-    folders: folderIcons(files, icon),
+    folders: folderTree(files, icon),
     icon_pdf: icon("pdf"),
     icon_md: icon("md"),
     news: news(),
