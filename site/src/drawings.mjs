@@ -69,3 +69,21 @@ ${deco.map(([x, y, w, r], i) => env(x, y, w, r, "#fffdf6", ["#a34a2b", "#2f6fb2"
 <g><rect x="78" y="408" width="78" height="54" rx="3" fill="#c98f5a"/><path d="M78 428h78M117 408v54" stroke="#fffdf6" stroke-width="6" stroke-linecap="butt"/><rect x="78" y="408" width="78" height="54" rx="3" fill="none"/><rect x="236" y="418" width="92" height="44" rx="3" fill="#c8321f"/><path d="M282 418v44" stroke="#f5c51f" stroke-width="8" stroke-linecap="butt"/><rect x="236" y="418" width="92" height="44" rx="3" fill="none"/></g>${env(196, 446, 54, -6, "#f5c51f", INK)}
 </svg>`;
 }
+
+/** Santa as a recruiting poster, pointing at you. */
+export function poster() {
+  const RED = "#c8321f", SKIN = "#f2c9a4", WHITE = "#fffdf6";
+  return `<svg class="poster" viewBox="0 0 360 450" role="img" aria-label="A recruiting poster: Santa looks at you sternly and points his finger at you." stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<rect x="4" y="4" width="352" height="442" rx="8" fill="#f3e3bd"/><rect x="18" y="18" width="324" height="414" rx="3" fill="none" stroke="${RED}" stroke-width="4"/>
+<path d="M46 346Q48 238 130 226H230Q312 238 314 346z" fill="${RED}"/><path d="M180 240v106" stroke="${WHITE}" stroke-width="26" stroke-linecap="butt"/>
+<path d="M116 122Q112 214 180 214Q248 214 244 122z" fill="${SKIN}"/>
+<path d="M108 138Q92 238 180 276Q268 238 252 138Q240 170 216 168Q180 158 144 168Q120 170 108 138z" fill="${WHITE}"/><path d="M180 172Q150 158 128 184Q156 200 180 184Q204 200 232 184Q210 158 180 172z" fill="${WHITE}"/><path d="M168 203Q180 197 192 203" fill="none"/>
+<circle cx="180" cy="163" r="13" fill="#e58f72"/><g fill="${INK}" stroke="none"><circle cx="152" cy="143" r="5.5"/><circle cx="208" cy="143" r="5.5"/></g><path d="M132 124 164 133M228 124 196 133" stroke="${WHITE}" stroke-width="12"/>
+<path d="M108 100Q116 34 212 36Q276 44 282 104Q258 80 238 84L252 104z" fill="${RED}"/><circle cx="284" cy="112" r="14" fill="${WHITE}"/><rect x="98" y="92" width="164" height="27" rx="13.500" fill="${WHITE}"/>
+<path d="M56 346Q44 288 92 276L142 300 132 346z" fill="${RED}"/><path d="M116 282 152 266 174 330 134 346z" fill="${WHITE}"/>
+<g fill="${SKIN}"><path d="M150 268Q152 240 168 232Q184 230 180 250L178 272z"/><path d="M146 274Q170 256 214 262Q236 268 236 290L232 332Q196 350 158 338Q142 322 146 274z"/>
+<rect x="196" y="262" width="54" height="25" rx="12.5"/><rect x="200" y="285" width="52" height="24" rx="12"/><rect x="198" y="307" width="46" height="23" rx="11.5"/>
+<path d="M158 276Q176 262 198 274L212 300Q210 334 184 336Q156 334 154 306z"/><circle cx="184" cy="309" r="27"/></g><path d="M170 303Q174 292 186 291" fill="none" stroke="#fffdf6" stroke-width="6"/>
+<rect x="18" y="344" width="324" height="88" fill="#f3e3bd" stroke="none"/><path d="M20 346h320" stroke="${RED}" stroke-width="4"/><text x="183" y="420" text-anchor="middle" font-size="88" letter-spacing="6" fill="${RED}">YOU</text>
+</svg>`;
+}

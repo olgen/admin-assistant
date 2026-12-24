@@ -142,7 +142,7 @@ export async function build() {
   const { letters, payment, reply } = await fresh("demo/letters.mjs");
   const { icon } = await fresh("src/film.mjs");
   const { NAME, REPO, SITE_URL, CONTACT_EMAIL, XMAS } = await fresh("config.mjs");
-  const { elves, tree: tannenbaum } = await fresh("src/drawings.mjs");
+  const { elves, tree: tannenbaum, poster } = await fresh("src/drawings.mjs");
   const { cases, period } = await fresh("cases.mjs");
   const start = "Entities/Anna Muster/Matters/Kasse Nord/notes.md";
   const files = demoFiles(letters, reply);
@@ -157,6 +157,7 @@ export async function build() {
     bank_first: XMAS ? "Ho-ho-hopefully that’s paid already" : "It checks the bank first",
     show_folder: XMAS ? "A folder structure you’d even show Santa" : "A folder structure you’d even show your mother",
     tannenbaum: XMAS ? `<section class="oh"><div><h2>O&nbsp;Tannenbaum, O&nbsp;Tannenbaum, how official are thy letters</h2><p class="intro">Decorated with unopened post. Under the tree: more post.</p></div>${tannenbaum()}</section>` : "",
+    call: `<section class="call">${XMAS ? poster() : '<img src="assets/logo.svg" width="180" height="180" alt="">'}<div><h2>${XMAS ? "Santa wants YOU to deal with your mail" : "Deal with your mail"}</h2><p class="intro">${XMAS ? "Get off the naughty list. " : ""}Deal with your paperwork today!</p><p class="actions"><a class="button" href="#install">Install it</a><a class="button quiet" href="${REPO}">See it on GitHub</a></p></div></section>`,
     elves: elves(),
     note_source: noteSource(start),
     schema: schema(),
