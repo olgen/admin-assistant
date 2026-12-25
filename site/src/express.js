@@ -452,8 +452,8 @@
     put(at.at[0], at.at[1] + (t > 2.8 ? 2 : at.at[2] > 40 ? 60 : 0), () => { if (at.k === 1) shadow(at.at[0], at.at[1], 132 * (1 - span(t, 1.62, 1.75)), 68, 0.22); present(...at.at, at.yaw, at.k, (w) => { const depth = (i) => { const q = slot(i), o = w(q.l * 0.62, q.d, 0); return o[0] + o[1]; }; SENDERS.map((_, i) => i).filter(inBox).sort((a, b) => depth(a) - depth(b)).forEach((i) => letterInBox(i, w, at.yaw, at.k)); }); }, 260);
     top(640, 175, 176, 128, RED, YELLOW);
 
-    // Scannefeld: the start of the line
-    put(430, 318, () => station("Scannefeld", 422, 302, 112, 74));
+    // Scandau: the start of the line
+    put(430, 318, () => station("Scandau", 422, 302, 112, 74));
     put(560, 335, () => phone(568, 338, 5, now));
     put(485, 352, () => stand(pics.open, [492, 356, 5], 88));
     put(630, 350, () => stand(pics.wave, [648, 336, 5], 84, true));
