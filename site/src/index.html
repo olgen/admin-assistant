@@ -370,21 +370,6 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre></div>
     </div>
   </article>
 </div>
-<div id="search" class="wide find block">
-  <div>
-    <h3>Find any text in any scanned document</h3>
-    <p class="intro">A name, a number, half a sentence: ask, and you get the letter it’s in. The search index stays on your Mac.</p>
-    <p class="fine">Scans are read by text recognition. A badly blurred word can slip through.</p>
-  </div>
-  <figure aria-label="Example search">
-    <p class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>1ABC0099887766</p>
-    <ul>
-      <li>{{icon_pdf}}<div><b>2027-01-08 Stadtstrom Mahnung.pdf</b><span>Kundennummer 4711-0815 · Zähler <mark>1ABC0099887766</mark></span></div></li>
-      <li>{{icon_md}}<div><b>Stadtstrom, notes.md</b><span>Meter <mark>1ABC0099887766</mark>, read by Netz Musterstadt</span></div></li>
-      <li>{{icon_md}}<div><b>Netz Musterstadt, notes.md</b><span>Reads meter <mark>1ABC0099887766</mark>, the one Stadtstrom bills</span></div></li>
-    </ul>
-  </figure>
-</div>
 </section>
 
 <section class="level" id="careful">
@@ -432,15 +417,27 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre></div>
 
   <section class="store">
     <h4><span>The local index</span>Two SQLite files, only on your Mac</h4>
-    <div class="indexes">
-      <div><h5>Full-text search</h5><p>The text of every scan and PDF. Half a customer number is enough to find the letter (FTS5 with trigrams).</p></div>
-      <div><h5>Knowledge graph</h5><p>Who and what belongs together. Your flat and your office have the same landlord? It notices. Rebuilt in about half a second.</p></div>
+    <div id="search" class="find">
+      <div><h5>Full-text search</h5>
+        <p>The text of every scan and PDF. A name, half a sentence or half a customer number is enough to find the letter (FTS5 with trigrams).</p>
+        <p class="fine">Scans are read by text recognition. A badly blurred word can slip through.</p></div>
+      <figure aria-label="Example search">
+        <p class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>1ABC0099887766</p>
+        <ul>
+          <li>{{icon_pdf}}<div><b>2027-01-08 Stadtstrom Mahnung.pdf</b><span>Kundennummer 4711-0815 · Zähler <mark>1ABC0099887766</mark></span></div></li>
+          <li>{{icon_md}}<div><b>Stadtstrom, notes.md</b><span>Meter <mark>1ABC0099887766</mark>, read by Netz Musterstadt</span></div></li>
+          <li>{{icon_md}}<div><b>Netz Musterstadt, notes.md</b><span>Reads meter <mark>1ABC0099887766</mark>, the one Stadtstrom bills</span></div></li>
+        </ul>
+      </figure>
     </div>
-    <figure class="shot">
-      <img class="on-light" src="assets/media/graph-light.webp" width="1904" height="1148" loading="lazy" alt="A map with the landlord Beispiel Wohnen in the middle, connected to the flat, the company's office and the letter about the rent.">
-      <img class="on-dark" src="assets/media/graph-dark.webp" width="1904" height="1148" loading="lazy" alt="">
-      <figcaption>Anna’s graph. The viewer comes with the source code; in the plugin, just ask: “What do we have to do with Beispiel Wohnen?”</figcaption>
-    </figure>
+    <div class="graph"><h5>Knowledge graph</h5>
+      <p>Who and what belongs together. Your flat and your office have the same landlord? It notices. Rebuilt in about half a second.</p>
+      <figure class="shot">
+        <img class="on-light" src="assets/media/graph-light.webp" width="1904" height="1148" loading="lazy" alt="A map with the landlord Beispiel Wohnen in the middle, connected to the flat, the company's office and the letter about the rent.">
+        <img class="on-dark" src="assets/media/graph-dark.webp" width="1904" height="1148" loading="lazy" alt="">
+        <figcaption>Anna’s graph. The viewer comes with the source code; in the plugin, just ask: “What do we have to do with Beispiel Wohnen?”</figcaption>
+      </figure>
+    </div>
     <details class="tables"><summary>Show me the tables</summary>
       <figure class="file"><figcaption>graph.db and text.db</figcaption>{{schema}}</figure></details>
   </section>
