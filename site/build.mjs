@@ -142,7 +142,7 @@ export async function build() {
   const { letters, payment, reply } = await fresh("demo/letters.mjs");
   const { icon } = await fresh("src/film.mjs");
   const { NAME, REPO, SITE_URL, CONTACT_EMAIL } = await fresh("config.mjs");
-  const { elves, elfPictures, santa } = await fresh("src/drawings.mjs");
+  const { elves, elfPictures, gift, santa } = await fresh("src/drawings.mjs");
   const { cases, period } = await fresh("cases.mjs");
   const start = "Entities/Anna Muster/Matters/Kasse Nord/notes.md";
   const files = demoFiles(letters, reply);
@@ -155,6 +155,7 @@ export async function build() {
     period,
     elves: elves(),
     santa: santa(),
+    gift: gift(),
     filed: letters.slice(0, 4).map((l) => `<li>${icon("pdf")}<div><b>${esc(basename(l.path))}</b><span>${esc(l.path.split("/").slice(1, -1).filter((x) => x !== "Matters").join(" › "))}</span></div></li>`).join("\n"),
     note_source: noteSource(start),
     schema: schema(),
@@ -189,7 +190,7 @@ export async function build() {
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "index.html"), html);
   writeFileSync(join(OUT, "style.css"), read(SITE, "src/tokens.css") + read(SITE, "src/style.css"));
-  for (const f of ["app.js", "express.js", "music.js", "game.js"]) cpSync(join(SITE, "src", f), join(OUT, f));
+  for (const f of ["app.js", "express.js", "music.js", "game.js", "gift.js"]) cpSync(join(SITE, "src", f), join(OUT, f));
   cpSync(join(SITE, "assets"), join(OUT, "assets"), { recursive: true });
   // Pictures for the toy world. A canvas needs their size in the file; Firefox draws nothing without it.
   for (const [k, svg] of Object.entries(elfPictures())) writeFileSync(join(OUT, `assets/elf-${k}.svg`), svg);

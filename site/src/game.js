@@ -216,13 +216,13 @@
   let ac; const music = window.music;
   function tone(f, to, dur, type = "square", vol = 0.06, at = 0) { const t = ac.currentTime + at, o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.0008, t + dur); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + dur); }
   let hiss;
-  function chooo() { // "ch" is steam, "ooo" a whistle in the key of the song
-    const t = ac.currentTime; if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  function chooo(wait = 0) { // "ch" is steam, "ooo" a whistle in the key of the song
+    const t = ac.currentTime + wait; if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const n = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(); n.buffer = hiss; f.type = "bandpass"; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(900, t + 0.4); f.Q.value = 0.8; v.gain.setValueAtTime(0.4, t); v.gain.exponentialRampToValueAtTime(0.05, t + 0.12); v.gain.linearRampToValueAtTime(0, t + 0.45); n.connect(f).connect(v).connect(ac.destination); n.start(t);
     const w = ac.createGain(); w.gain.setValueAtTime(0, t + 0.05); w.gain.linearRampToValueAtTime(0.085, t + 0.1); w.gain.setValueAtTime(0.085, t + 0.36); w.gain.linearRampToValueAtTime(0, t + 0.62); w.connect(ac.destination);
     for (const h of [523.3, 622.3, 784, 932.3]) { const o = ac.createOscillator(); o.type = "triangle"; o.frequency.setValueAtTime(h * 0.9, t + 0.05); o.frequency.linearRampToValueAtTime(h, t + 0.13); o.frequency.setValueAtTime(h, t + 0.36); o.frequency.linearRampToValueAtTime(h * 0.88, t + 0.62); o.connect(w); o.start(t + 0.05); o.stop(t + 0.64); }
   }
-  function blip(k) { if (!music.on || !ac || mode === "demo") return; ({ jump: () => tone(320, 700, 0.13, "triangle", 0.09), dash: chooo, smash: () => { tone(200, 40, 0.24, "sawtooth", 0.13); tone(1400, 500, 0.1); }, star: () => tone(1046.5, 1568, 0.09, "triangle", 0.07), ouch: () => tone(420, 60, 0.5, "sawtooth", 0.12) })[k](); }
+  function blip(k) { if (!music.on || !ac || mode === "demo") return; ({ jump: () => tone(320, 700, 0.13, "triangle", 0.09), dash: () => chooo(), smash: () => { tone(200, 40, 0.24, "sawtooth", 0.13); tone(1400, 500, 0.1); }, star: () => tone(1046.5, 1568, 0.09, "triangle", 0.07), ouch: () => tone(420, 60, 0.5, "sawtooth", 0.12) })[k](); }
 
   // ---- Around the game ----
   const panels = ["title", "over", "paused"], show = (id) => { for (const p of panels) $(`#game-${p}`).hidden = p !== id; };
@@ -265,5 +265,5 @@
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (e.intersectionRatio < 0.3) pause(true); if (seen && !looping) { looping = true; last = performance.now(); requestAnimationFrame(frame); } }, { threshold: [0, 0.3] }).observe(cv);
   fit(); reset(); for (let i = 0; i < 90; i++) step(1 / 120);
   new ResizeObserver(() => { fit(); draw(); }).observe(cv); elf.onload = () => calm && draw();
-  window.game = { get s() { return s; }, get mode() { return mode; }, set mode(m) { mode = m; }, reset, step, robot, draw, jump, dash, start, set seen(v) { seen = v; } }; // for checks
+  window.game = { get s() { return s; }, get mode() { return mode; }, set mode(m) { mode = m; }, reset, step, robot, draw, jump, dash, start, whistle() { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); chooo(0.05); chooo(0.6); }, set seen(v) { seen = v; } }; // for checks
 })();

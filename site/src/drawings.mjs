@@ -85,3 +85,23 @@ ${spark(52, 120, 17, "#f5c51f")}${spark(394, 208, 14, "#f5c51f")}${spark(92, 48,
 <path d="M112 300Q84 318 104 340" fill="none" stroke="${INK}" stroke-width="52"/><path d="M112 300Q84 318 104 340" fill="none" stroke="${RED}" stroke-width="42"/><circle cx="104" cy="346" r="19" fill="${SKIN}"/>
 </svg>`;
 }
+
+// ---- The present that covers the page on a first visit, seen from above ----
+export function gift() {
+  const INK = "#2b2420", line = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  const star = (x, y, r, c) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * 0.45 : r; return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; }).join("L")}Z" fill="${c}"/>`;
+  const fir = (x, y) => `<path d="M${x} ${y - 25}l13 19h-7l12 17h-36l12 -17h-7z" fill="#3f7354"/><path d="M${x - 3} ${y + 11}h6v8h-6z" fill="#f3dfb4"/>`;
+  const mail = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-19" y="-13" width="38" height="26" rx="2" fill="#fffdf6"/><path d="M-19 -12L0 4L19 -12" fill="none" stroke="#c8321f" stroke-width="2.6"/></g>`;
+  // The paper repeats every 200 units: trees, stars, unopened mail.
+  const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#c8321f"/>${fir(50, 48)}${mail(150, 50, -12)}${mail(50, 150, 10)}${fir(150, 148)}${star(100, 100, 12, "#f5c51f")}${[[0, 0], [200, 0], [0, 200], [200, 200]].map(([x, y]) => star(x, y, 12, "#f5c51f")).join("")}${[[100, 20], [100, 180], [20, 100], [180, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fffdf6"/>`).join("")}</svg>`;
+  const loop = `<path d="M150 100C112 20 20 -4 12 52C4 112 90 132 150 100Z" fill="#f5c51f" ${line}/><path d="M136 96C108 54 56 36 46 62C38 88 92 104 136 96Z" fill="#c9930b" ${line}/><path d="M150 100C126 78 106 70 84 66M150 100C122 106 104 108 80 104" fill="none" ${line}/>`;
+  const bow = `<svg class="bow" viewBox="0 0 300 230" aria-hidden="true"><g class="ends"><path d="M146 102L84 206L104 198L118 218L162 112Z" fill="#f5c51f" ${line}/><path d="M154 102L216 206L196 198L182 218L138 112Z" fill="#f5c51f" ${line}/></g><g class="left">${loop}</g><g class="right"><g transform="translate(300 0) scale(-1 1)">${loop}</g></g><rect class="knot" x="126" y="76" width="48" height="50" rx="14" fill="#ffd84a" ${line}/></svg>`;
+  // A fir twig: a stem with needles on both sides
+  const twig = (cls) => `<svg class="twig ${cls}" viewBox="0 0 300 160" aria-hidden="true"><path d="M8 84Q150 60 292 78" fill="none" stroke="#5a3d28" stroke-width="7" stroke-linecap="round"/>${Array.from({ length: 19 }, (_, i) => { const x = 18 + i * 14.5, y = 84 - 17 * Math.sin(i / 19 * 3), l = 58 - i * 1.9; return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(l * 0.8).toFixed(1)} ${(-l * 0.72).toFixed(1)}M${x.toFixed(1)} ${y.toFixed(1)}l${(l * 0.8).toFixed(1)} ${(l * 0.72).toFixed(1)}" stroke="${i % 2 ? "#5b9a74" : "#3f7354"}" stroke-width="5" stroke-linecap="round"/>`; }).join("")}<circle cx="58" cy="104" r="24" fill="${cls === "a" ? "#f5c51f" : "#2f6fb0"}" ${line}/><path d="M46 96q5 -9 14 -9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></svg>`;
+  return `<dialog class="gift" id="gift" aria-labelledby="gift-title" style="--paper: url(&quot;data:image/svg+xml,${encodeURIComponent(tile).replace(/'/g, "%27")}&quot;)">
+  <div class="floor">${twig("a")}${twig("b")}</div>
+  <div class="box"><div class="under"></div>${["w", "e", "n", "s"].map((s) => `<div class="flap ${s}"><b></b></div>`).join("")}<div class="ribbons">${["w", "e", "n", "s"].map((s) => `<div class="ribbon ${s}"></div>`).join("")}</div>${bow}
+    <div class="tag"><h2 id="gift-title" tabindex="-1" autofocus>I’ve got a little gift for you.</h2><p>Just for you!</p><button type="button" class="button open">Open it, choo choo!</button><button type="button" class="quiet">Open it quietly</button></div>
+  </div>
+</dialog>`;
+}
