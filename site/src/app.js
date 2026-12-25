@@ -82,7 +82,16 @@ document.addEventListener("click", (e) => {
   show("red");
   const target = document.getElementById(opener.dataset.drawer);
   target.scrollIntoView({ block: "start", behavior: "instant" });
-  target.querySelector("h3").focus({ preventScroll: true });
+  target.querySelector("h2, h3").focus({ preventScroll: true });
+});
+// The levels behind the red pill: scroll inside the drawer and leave the address alone.
+drawer.querySelector(".line").addEventListener("click", (e) => {
+  const link = e.target.closest("a");
+  if (!link) return;
+  e.preventDefault();
+  const level = drawer.querySelector(link.hash);
+  level.scrollIntoView();
+  level.querySelector("h2").focus({ preventScroll: true });
 });
 drawer.querySelector(".shut").addEventListener("click", () => drawer.close());
 // A click beside the drawer closes it.
@@ -90,4 +99,11 @@ drawer.addEventListener("click", (e) => { if (e.target === drawer && e.clientY <
 drawer.querySelector(".rest").addEventListener("click", (e) => {
   const resting = drawer.classList.toggle("resting");
   e.target.textContent = resting ? "Back to work" : "Give them a break";
+});
+
+// ---- The to-do list ----
+const todos = $(".todos");
+todos.addEventListener("change", () => {
+  const left = todos.querySelectorAll("input:not(:checked)").length;
+  $("#todo-left").textContent = left ? `${left} ${left === 1 ? "thing" : "things"} left.` : "All done. Santa is proud of you.";
 });

@@ -55,35 +55,33 @@ ${at(300, 446, elf({ ...looks[5], arms: "left" }))}
 </svg>`;
 }
 
-export function tree() {
-  const G = "#3f7354";
-  const deco = [[160, 142, 34, -8], [226, 168, 36, 9], [128, 226, 38, 6], [196, 238, 40, -5], [268, 246, 38, 11], [96, 330, 42, -9], [168, 338, 44, 6], [240, 334, 42, -4], [312, 344, 42, 8]];
-  const lamps = [[200, 118], [182, 182], [244, 204], [152, 258], [234, 272], [118, 282], [292, 290], [130, 366], [206, 372], [282, 372]];
-  return `<svg class="tannenbaum" viewBox="30 0 340 480" role="img" aria-label="A Christmas tree decorated with unopened letters. The envelope monster sits on top." stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-<rect x="180" y="384" width="40" height="52" fill="#7d5233"/>
-<path d="M200 214 56 380Q92 400 128 384Q164 404 200 388Q236 404 272 384Q308 400 344 380z" fill="${G}"/><path d="M200 138 84 282Q114 298 142 284Q172 302 200 288Q228 302 258 284Q286 298 316 282z" fill="#498462"/><path d="M200 70 116 186Q140 200 162 188Q180 202 200 192Q220 202 238 188Q260 200 284 186z" fill="#559470"/>
-<path d="M136 172Q200 206 262 160M106 268Q200 312 296 262M74 366Q200 408 324 362" fill="none" stroke="#f5c51f" stroke-width="3"/>
-<g class="lamps" stroke-width="2.500">${lamps.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" fill="${["#f5c51f", "#c8321f", "#fffdf6"][i % 3]}"/>`).join("")}</g>
-${deco.map(([x, y, w, r], i) => env(x, y, w, r, "#fffdf6", ["#a34a2b", "#2f6fb2", "#3f7354"][i % 3])).join("")}
-<image href="assets/logo.svg" x="162" y="8" width="76" height="76"/>
-<g><rect x="78" y="408" width="78" height="54" rx="3" fill="#c98f5a"/><path d="M78 428h78M117 408v54" stroke="#fffdf6" stroke-width="6" stroke-linecap="butt"/><rect x="78" y="408" width="78" height="54" rx="3" fill="none"/><rect x="236" y="418" width="92" height="44" rx="3" fill="#c8321f"/><path d="M282 418v44" stroke="#f5c51f" stroke-width="8" stroke-linecap="butt"/><rect x="236" y="418" width="92" height="44" rx="3" fill="none"/></g>${env(196, 446, 54, -6, "#f5c51f", INK)}
-</svg>`;
+/** The elves of the toy railway, one picture each. */
+export function elfPictures() {
+  const page = (x, y, w, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="${-w / 2}" y="${-w * 0.7}" width="${w}" height="${w * 1.4}" fill="#fffdf6"/><path d="M${-w * 0.3} ${-w * 0.4}h${w * 0.35}M${-w * 0.3} ${-w * 0.1}h${w * 0.6}M${-w * 0.3} ${w * 0.15}h${w * 0.6}M${-w * 0.3} ${w * 0.4}h${w * 0.4}" stroke-width="2.5"/></g>`;
+  const glasses = `<g stroke-width="3"><circle cx="-9" cy="-78" r="8.500" fill="#dff1ff" fill-opacity=".75"/><circle cx="9" cy="-78" r="8.500" fill="#dff1ff" fill-opacity=".75"/><path d="M-17.500 -80 -21 -83M17.500 -80 21 -83" fill="none"/></g><g fill="${INK}" stroke="none"><circle cx="-9" cy="-77" r="2.800"/><circle cx="9" cy="-77" r="2.800"/></g>`;
+  const flag = `<g><path d="M34 -84V-134" stroke-width="5"/><path d="M34 -134h34l-9 11 9 11h-34z" fill="#3f7354"/></g>`;
+  const draw = (what) => `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="-60 -147 120 150" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${what}</svg>`;
+  return {
+    read: draw(elf({ ...looks[2], item: page(0, -36, 34, 0) }) + glasses),
+    open: draw(elf({ ...looks[1], item: env(0, -38, 50, -4) })),
+    wave: draw(elf({ ...looks[3], arms: "up", item: flag })),
+  };
 }
 
-/** Santa as a recruiting poster, pointing at you. */
-export function poster() {
+/** Santa with his mail done: eyes closed, one hand up, an empty letter tray. */
+export function santa() {
   const RED = "#c8321f", SKIN = "#f2c9a4", WHITE = "#fffdf6";
-  return `<svg class="poster" viewBox="0 0 360 450" role="img" aria-label="A recruiting poster: Santa looks at you sternly and points his finger at you." stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-<rect x="4" y="4" width="352" height="442" rx="8" fill="#f3e3bd"/><rect x="18" y="18" width="324" height="414" rx="3" fill="none" stroke="${RED}" stroke-width="4"/>
-<path d="M46 346Q48 238 130 226H230Q312 238 314 346z" fill="${RED}"/><path d="M180 240v106" stroke="${WHITE}" stroke-width="26" stroke-linecap="butt"/>
-<path d="M116 122Q112 214 180 214Q248 214 244 122z" fill="${SKIN}"/>
-<path d="M108 138Q92 238 180 276Q268 238 252 138Q240 170 216 168Q180 158 144 168Q120 170 108 138z" fill="${WHITE}"/><path d="M180 172Q150 158 128 184Q156 200 180 184Q204 200 232 184Q210 158 180 172z" fill="${WHITE}"/><path d="M168 203Q180 197 192 203" fill="none"/>
-<circle cx="180" cy="163" r="13" fill="#e58f72"/><g fill="${INK}" stroke="none"><circle cx="152" cy="143" r="5.5"/><circle cx="208" cy="143" r="5.5"/></g><path d="M132 124 164 133M228 124 196 133" stroke="${WHITE}" stroke-width="12"/>
-<path d="M108 100Q116 34 212 36Q276 44 282 104Q258 80 238 84L252 104z" fill="${RED}"/><circle cx="284" cy="112" r="14" fill="${WHITE}"/><rect x="98" y="92" width="164" height="27" rx="13.500" fill="${WHITE}"/>
-<path d="M56 346Q44 288 92 276L142 300 132 346z" fill="${RED}"/><path d="M116 282 152 266 174 330 134 346z" fill="${WHITE}"/>
-<g fill="${SKIN}"><path d="M150 268Q152 240 168 232Q184 230 180 250L178 272z"/><path d="M146 274Q170 256 214 262Q236 268 236 290L232 332Q196 350 158 338Q142 322 146 274z"/>
-<rect x="196" y="262" width="54" height="25" rx="12.5"/><rect x="200" y="285" width="52" height="24" rx="12"/><rect x="198" y="307" width="46" height="23" rx="11.5"/>
-<path d="M158 276Q176 262 198 274L212 300Q210 334 184 336Q156 334 154 306z"/><circle cx="184" cy="309" r="27"/></g><path d="M170 303Q174 292 186 291" fill="none" stroke="#fffdf6" stroke-width="6"/>
-<rect x="18" y="344" width="324" height="88" fill="#f3e3bd" stroke="none"/><path d="M20 346h320" stroke="${RED}" stroke-width="4"/><text x="183" y="420" text-anchor="middle" font-size="88" letter-spacing="6" fill="${RED}">YOU</text>
+  const spark = (x, y, s, c) => `<path d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}z" fill="${c}" stroke="none"/>`;
+  return `<svg class="santa" viewBox="0 0 440 420" role="img" aria-label="A happy Santa with his eyes closed waves at you. The letter tray in front of him is empty." stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="220" cy="392" rx="196" ry="18" fill="${INK}" opacity=".16" stroke="none"/>
+${spark(52, 120, 17, "#f5c51f")}${spark(394, 208, 14, "#f5c51f")}${spark(92, 48, 10, "#d97757")}
+<path d="M78 384Q74 262 160 240H280Q366 262 362 384z" fill="${RED}"/><path d="M220 262V384" stroke="${WHITE}" stroke-width="28" stroke-linecap="butt"/>
+<g transform="translate(32 6)"><g class="hi"><path d="M306 268Q352 236 356 168" fill="none" stroke="${INK}" stroke-width="60"/><path d="M306 268Q352 236 356 168" fill="none" stroke="${RED}" stroke-width="50"/><rect x="324" y="142" width="64" height="25" rx="12" fill="${WHITE}"/><g fill="${SKIN}"><rect x="329" y="82" width="16" height="42" rx="8" transform="rotate(-14 337 124)"/><rect x="343" y="74" width="16" height="48" rx="8"/><rect x="358" y="78" width="16" height="46" rx="8" transform="rotate(12 366 124)"/><rect x="312" y="108" width="34" height="16" rx="8" transform="rotate(28 340 120)"/><path d="M332 114H380Q386 142 372 146H340Q328 140 332 114z"/></g><path d="M335 117H377" stroke="${SKIN}" stroke-width="8"/></g></g>
+<path d="M150 128Q146 226 220 226Q294 226 290 128z" fill="${SKIN}"/><path d="M142 146Q122 262 220 304Q318 262 298 146Q284 180 258 178Q220 168 182 178Q156 180 142 146z" fill="${WHITE}"/>
+<path d="M190 206Q220 250 250 206z" fill="#7a1d14"/><path d="M220 184Q188 168 164 196Q192 216 220 196Q248 216 276 196Q252 168 220 184z" fill="${WHITE}"/><circle cx="220" cy="172" r="14" fill="#e58f72"/>
+<path d="M176 154Q188 138 200 154M240 154Q252 138 264 154" fill="none"/><circle cx="166" cy="172" r="10" fill="#e58f72" opacity=".55" stroke="none"/><circle cx="274" cy="172" r="10" fill="#e58f72" opacity=".55" stroke="none"/>
+<path d="M148 108Q154 32 252 26Q314 34 322 104Q300 80 282 86L292 110z" fill="${RED}"/><circle cx="322" cy="114" r="15" fill="${WHITE}"/><rect x="136" y="98" width="168" height="29" rx="14.500" fill="${WHITE}"/>
+<path d="M76 340 100 316H292L316 340V386H76z" fill="#a8713f"/><path d="M76 340H316M100 316 112 340M292 316 280 340" fill="none"/><path d="M100 316H292L280 340H112z" fill="#5f3c24"/><rect x="146" y="350" width="100" height="25" rx="4" fill="${WHITE}" stroke-width="3.500"/><text x="196" y="369" text-anchor="middle" font-size="17">INBOX: 0</text>
+<path d="M112 300Q84 318 104 340" fill="none" stroke="${INK}" stroke-width="52"/><path d="M112 300Q84 318 104 340" fill="none" stroke="${RED}" stroke-width="42"/><circle cx="104" cy="346" r="19" fill="${SKIN}"/>
 </svg>`;
 }

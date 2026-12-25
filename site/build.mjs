@@ -141,8 +141,8 @@ export async function build() {
   const fresh = (f) => import(`${pathToFileURL(join(SITE, f)).href}?${statSync(join(SITE, f)).mtimeMs}`);
   const { letters, payment, reply } = await fresh("demo/letters.mjs");
   const { icon } = await fresh("src/film.mjs");
-  const { NAME, REPO, SITE_URL, CONTACT_EMAIL, XMAS } = await fresh("config.mjs");
-  const { elves, tree: tannenbaum, poster } = await fresh("src/drawings.mjs");
+  const { NAME, REPO, SITE_URL, CONTACT_EMAIL } = await fresh("config.mjs");
+  const { elves, elfPictures, santa } = await fresh("src/drawings.mjs");
   const { cases, period } = await fresh("cases.mjs");
   const start = "Entities/Anna Muster/Matters/Kasse Nord/notes.md";
   const files = demoFiles(letters, reply);
@@ -153,15 +153,11 @@ export async function build() {
     amount: payment.amount.toFixed(2),
     reference: payment.reference,
     period,
-    xmas: XMAS ? ' class="xmas"' : "",
-    bank_first: XMAS ? "Ho-ho-hopefully that’s paid already" : "It checks the bank first",
-    show_folder: XMAS ? "A folder structure you’d even show Santa" : "A folder structure you’d even show your mother",
-    tannenbaum: XMAS ? `<section class="oh"><div><h2>O&nbsp;Tannenbaum, O&nbsp;Tannenbaum, how official are thy letters</h2><p class="intro">Decorated with unopened post. Under the tree: more post.</p></div>${tannenbaum()}</section>` : "",
-    call: `<section class="call">${XMAS ? poster() : '<img src="assets/logo.svg" width="180" height="180" alt="">'}<div><h2>${XMAS ? "Santa wants YOU to deal with your mail" : "Deal with your mail"}</h2><p class="intro">${XMAS ? "Get off the naughty list. " : ""}Deal with your paperwork today!</p><p class="actions"><a class="button" href="#install">Install it</a><a class="button quiet" href="${REPO}">See it on GitHub</a></p></div></section>`,
     elves: elves(),
+    santa: santa(),
+    filed: letters.slice(0, 4).map((l) => `<li>${icon("pdf")}<div><b>${esc(basename(l.path))}</b><span>${esc(l.path.split("/").slice(1, -1).filter((x) => x !== "Matters").join(" › "))}</span></div></li>`).join("\n"),
     note_source: noteSource(start),
     schema: schema(),
-    merry: XMAS ? ' Merry&nbsp;Xmas! <span aria-hidden="true">🎄</span>' : "",
     cases: cases.map(([n, what]) => `<li><b>${esc(n)}</b> <span>${esc(what)}</span></li>`).join("\n"),
     version: JSON.parse(read(ROOT, "package.json")).version,
     repo: REPO,
@@ -193,11 +189,12 @@ export async function build() {
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "index.html"), html);
   writeFileSync(join(OUT, "style.css"), read(SITE, "src/tokens.css") + read(SITE, "src/style.css"));
-  cpSync(join(SITE, "src/app.js"), join(OUT, "app.js"));
+  for (const f of ["app.js", "express.js"]) cpSync(join(SITE, "src", f), join(OUT, f));
   cpSync(join(SITE, "assets"), join(OUT, "assets"), { recursive: true });
-  // Other versions of the page, each in its own folder: /arcade/, /monster/, /compare/.
-  cpSync(join(SITE, "variants"), join(OUT), { recursive: true });
-  for (const v of readdirSync(join(SITE, "variants"))) writeFileSync(join(OUT, v, "index.html"), fill(`variants/${v}/index.html`));
+  // Pictures for the toy world. A canvas needs their size in the file; Firefox draws nothing without it.
+  for (const [k, svg] of Object.entries(elfPictures())) writeFileSync(join(OUT, `assets/elf-${k}.svg`), svg);
+  const sized = (from, to) => writeFileSync(join(OUT, "assets", to), read(SITE, "assets", from).replace(/<svg([^>]*)>/, (_, a) => `<svg${a.replace(/ (width|height)="[^"]*"/g, "")} width="416" height="416">`));
+  sized("logo.svg", "logo-express.svg"); sized("media/girocode.svg", "girocode-express.svg");
 }
 
 function serve(port) {
@@ -215,7 +212,7 @@ function serve(port) {
   }).listen(port, "127.0.0.1", () => console.log(`http://localhost:${port}`));
   let timer;
   const again = () => { clearTimeout(timer); timer = setTimeout(() => build().then(() => console.log("rebuilt"), (e) => console.error(e.message)), 150); };
-  for (const p of ["site/config.mjs", "site/cases.mjs", "site/src", "site/variants", "site/demo", "site/assets", "CHANGELOG.md", "package.json"]) watch(join(ROOT, p), { recursive: !/\.\w+$/.test(p) }, again);
+  for (const p of ["site/config.mjs", "site/cases.mjs", "site/src", "site/demo", "site/assets", "CHANGELOG.md", "package.json"]) watch(join(ROOT, p), { recursive: !/\.\w+$/.test(p) }, again);
 }
 
 await build();
