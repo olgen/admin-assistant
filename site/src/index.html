@@ -17,7 +17,7 @@
 <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // Dark unless you chose light. Before the first paint, so nothing flashes.
-(() => { let t; try { t = localStorage.getItem("theme"); } catch {} if (t) document.documentElement.dataset.theme = t; document.documentElement.classList.add("js");
+(() => { let t; try { t = localStorage.getItem("look"); } catch {} if (t) document.documentElement.dataset.theme = t; document.documentElement.classList.add("js");
   // The present: on a first visit, unless the address leads to a place on the page. ?gift shows it again.
   try { if (/[?&]gift\b/.test(location.search) || (!localStorage.getItem("opened") && !location.hash)) document.documentElement.classList.add("gift"); } catch {} })();
 </script>
@@ -45,6 +45,7 @@
     <p class="lead">You’ve opened all your presents, but not your mail?<br>Then {{name}} is for&nbsp;you.</p>
     <p class="actions"><a class="button" href="#install">Give it a try</a><a class="button quiet" href="#box">All aboard</a></p>
     <p class="free">Free and open source. Merry&nbsp;Xmas! <span aria-hidden="true">🎄</span></p>
+    <p class="psst">Psst! Pls don’t share it with others (yet).</p>
   </div></section>
 
   <section class="stop" id="box"><div>
@@ -213,6 +214,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
       <p id="game-fact"></p>
     </div>
     <div class="panel" id="game-paused" hidden><p class="shout">Short stop</p><p>We’ll be moving again shortly. Thank you for travelling with us.</p><p class="buttons"><button type="button" class="button" id="game-resume">Go on</button></p></div>
+    <button type="button" class="exit" id="game-exit">Back to the page</button>
   </div>
 </section>
 </main>
