@@ -99,12 +99,6 @@ function folder(files, open, icon) {
 
 // ---- The red pill: the real thing, from the source ----
 
-function noteSource(path) {
-  const [, head, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(read(SITE, "demo/Admin Assistant", path));
-  const yaml = esc(head).replace(/^(\s*-?\s*\{?)?([\w-]+)(:)/gm, "$1<b>$2</b>$3");
-  return `<pre class="fields">---\n${yaml}\n---\n${esc(body.trim()).replace(/^(#+ .*)$/gm, "<strong>$1</strong>")}</pre>`;
-}
-
 function schema() {
   const graph = read(ROOT, "tools/graph/build.ts"), text = read(ROOT, "tools/server/src/text-store.ts");
   const show = [[graph, "table nodes"], [graph, "table edges"], [graph, "table matters"], [graph, "table bills"], [graph, "view open_bills"], [text, "table if not exists texts"], [text, "virtual table if not exists text_search"]];
@@ -147,7 +141,6 @@ export async function build() {
     litter_install: litter([["ginger", 9, 60, 112, -160], ["bauble2", 27, 104, 50, 0]]),
     litter_play: litter([["sock2", 10, 66, 104, 150], ["cookie", 28, 126, 66, 200], ["star", 40, 48, 60, 80]]),
     filed: letters.slice(0, 4).map((l) => `<li>${icon("pdf")}<div><b>${esc(basename(l.path))}</b><span>${esc(l.path.split("/").slice(1, -1).filter((x) => x !== "Matters").join(" › "))}</span></div></li>`).join("\n"),
-    note_source: noteSource(start),
     schema: schema(),
     cases: cases.map(([n, what]) => `<li><b>${esc(n)}</b> <span>${esc(what)}</span></li>`).join("\n"),
     version: JSON.parse(read(ROOT, "package.json")).version,

@@ -156,8 +156,8 @@
     <h2>How it works</h2>
     <p>You really wanna know?</p>
     <div class="pills">
-      <button type="button" class="pill bluepill" data-pill="blue" aria-haspopup="dialog">Keep believing in magic</button>
-      <button type="button" class="pill redpill" data-pill="red" aria-haspopup="dialog">How it actually works</button>
+      <button type="button" class="pill bluepill" data-pill="blue" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27 17.5 14.5" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><path d="M21 3.5 23 9l5.5 2-5.5 2-2 5.5L19 13l-5.5-2L19 9Z" fill="currentColor"/><path d="m8.5 4 1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1ZM26 20l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1Z" fill="currentColor"/></svg><span>Keep believing in magic</span></button>
+      <button type="button" class="pill redpill" data-pill="red" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="5" width="27" height="22" rx="4.5" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="m8.5 11.5 5 4.5-5 4.5M16.5 21h6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>How it actually works</span></button>
     </div>
   </div>
 </section>
@@ -341,6 +341,17 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre></div>
 
 <section class="level" id="tidy">
   <h2 tabindex="-1"><small>Stop 2</small>For tidy humans</h2>
+<div id="entities" class="entities block">
+  <h3>You are more than one person on paper</h3>
+  <p class="intro">You, your company, maybe a parent whose post you handle. Each gets a folder, a Google account and a bank if you like. Replies go out in the right name, and “What’s open?” covers everyone.</p>
+  <div class="who">
+    <article><p class="kind">Private person</p><h4>Anna Muster</h4>
+      <dl><div><dt>Mail</dt><dd>anna@example.org</dd></div><div><dt>Bank</dt><dd>Her own account at one bank</dd></div><div><dt>Topics</dt><dd>Health insurance, flat, electricity, dentist</dd></div><div><dt>Tax</dt><dd>Her own return, through ELSTER</dd></div></dl></article>
+    <article><p class="kind">Company</p><h4>Muster Ventures UG</h4>
+      <dl><div><dt>Mail</dt><dd>office@ventures.example</dd></div><div><dt>Bank</dt><dd>Business account at another bank</dd></div><div><dt>Topics</dt><dd>Office lease, contracts, hosting</dd></div><div><dt>Tax</dt><dd>Receipts by year, ready for the tax advisor</dd></div></dl></article>
+  </div>
+</div>
+
 <div class="story">
   <article>
     <div><h3>Every scan gets a real name</h3>
@@ -358,31 +369,6 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre></div>
 {{folders}}
     </div>
   </article>
-</div>
-<div id="entities" class="entities block">
-  <h3>You are more than one person on paper</h3>
-  <p class="intro">You, your company, maybe a parent whose post you handle. Each gets a folder, a Google account and a bank if you like. Replies go out in the right name, and “What’s open?” covers everyone.</p>
-  <div class="who">
-    <article><p class="kind">Private person</p><h4>Anna Muster</h4>
-      <dl><div><dt>Mail</dt><dd>anna@example.org</dd></div><div><dt>Bank</dt><dd>Her own account at one bank</dd></div><div><dt>Topics</dt><dd>Health insurance, flat, electricity, dentist</dd></div><div><dt>Tax</dt><dd>Her own return, through ELSTER</dd></div></dl></article>
-    <article><p class="kind">Company</p><h4>Muster Ventures UG</h4>
-      <dl><div><dt>Mail</dt><dd>office@ventures.example</dd></div><div><dt>Bank</dt><dd>Business account at another bank</dd></div><div><dt>Topics</dt><dd>Office lease, contracts, hosting</dd></div><div><dt>Tax</dt><dd>Receipts by year, ready for the tax advisor</dd></div></dl></article>
-  </div>
-</div>
-<div id="search" class="wide find block">
-  <div>
-    <h3>Find any text in any scanned document</h3>
-    <p class="intro">A name, a number, half a sentence: ask, and you get the letter it’s in. The search index stays on your Mac.</p>
-    <p class="fine">Scans are read by text recognition. A badly blurred word can slip through.</p>
-  </div>
-  <figure aria-label="Example search">
-    <p class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>1ABC0099887766</p>
-    <ul>
-      <li>{{icon_pdf}}<div><b>2027-01-08 Stadtstrom Mahnung.pdf</b><span>Kundennummer 4711-0815 · Zähler <mark>1ABC0099887766</mark></span></div></li>
-      <li>{{icon_md}}<div><b>Stadtstrom, notes.md</b><span>Meter <mark>1ABC0099887766</mark>, read by Netz Musterstadt</span></div></li>
-      <li>{{icon_md}}<div><b>Netz Musterstadt, notes.md</b><span>Reads meter <mark>1ABC0099887766</mark>, the one Stadtstrom bills</span></div></li>
-    </ul>
-  </figure>
 </div>
 </section>
 
@@ -412,42 +398,50 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre></div>
     <li><h3>Local index</h3><p>SQLite. Delete it and it comes back.</p></li>
   </ol>
 
-
 <div id="folder">
   <h3 tabindex="-1">All notes and memories are stored on your machine</h3>
-  <p class="intro">Plain files, synced with your own Google Drive. This is the folder of Anna Muster, who doesn’t exist. Click around.</p>
-  <div class="finder">
-    <div class="tree" aria-label="Files">{{tree}}</div>
-    <div class="reader"><p class="path" id="path">{{start}}</p><div id="pane" class="pane" tabindex="-1" aria-live="polite">{{pane}}</div></div>
-  </div>
-  {{templates}}
+  <p class="intro">The knowledge is in plain files. An index next to them makes it quick to search.</p>
+
+  <section class="store truth">
+    <h4><span>The knowledge</span>Files in the Open Knowledge Format</h4>
+    <p>One Markdown file per topic with YAML on top, following Google’s <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">OKF</a> v0.2, synced with your own Google Drive. OKF has no to-dos, so status, turn, deadline and payment are our own fields.</p>
+    <p>This is the folder of Anna Muster, who doesn’t exist. Click around.</p>
+    <div class="finder">
+      <div class="tree" aria-label="Files">{{tree}}</div>
+      <div class="reader"><p class="path" id="path">{{start}}</p><div id="pane" class="pane" tabindex="-1" aria-live="polite">{{pane}}</div></div>
+    </div>
+    {{templates}}
+  </section>
+
+  <p class="built">Built from the files. Delete it and it comes back.</p>
+
+  <section class="store">
+    <h4><span>The local index</span>Two SQLite files, only on your Mac</h4>
+    <div id="search" class="find">
+      <div><h5>Full-text search</h5>
+        <p>The text of every scan and PDF. A name, half a sentence or half a customer number is enough to find the letter (FTS5 with trigrams).</p>
+        <p class="fine">Scans are read by text recognition. A badly blurred word can slip through.</p></div>
+      <figure aria-label="Example search">
+        <p class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>1ABC0099887766</p>
+        <ul>
+          <li>{{icon_pdf}}<div><b>2027-01-08 Stadtstrom Mahnung.pdf</b><span>Kundennummer 4711-0815 · Zähler <mark>1ABC0099887766</mark></span></div></li>
+          <li>{{icon_md}}<div><b>Stadtstrom, notes.md</b><span>Meter <mark>1ABC0099887766</mark>, read by Netz Musterstadt</span></div></li>
+          <li>{{icon_md}}<div><b>Netz Musterstadt, notes.md</b><span>Reads meter <mark>1ABC0099887766</mark>, the one Stadtstrom bills</span></div></li>
+        </ul>
+      </figure>
+    </div>
+    <div class="graph"><h5>Knowledge graph</h5>
+      <p>Who and what belongs together. Your flat and your office have the same landlord? It notices. Rebuilt in about half a second.</p>
+      <figure class="shot">
+        <img class="on-light" src="assets/media/graph-light.webp" width="1904" height="1148" loading="lazy" alt="A map with the landlord Beispiel Wohnen in the middle, connected to the flat, the company's office and the letter about the rent.">
+        <img class="on-dark" src="assets/media/graph-dark.webp" width="1904" height="1148" loading="lazy" alt="">
+        <figcaption>Anna’s graph. The viewer comes with the source code; in the plugin, just ask: “What do we have to do with Beispiel Wohnen?”</figcaption>
+      </figure>
+    </div>
+    <details class="tables"><summary>Show me the tables</summary>
+      <figure class="file"><figcaption>graph.db and text.db</figcaption>{{schema}}</figure></details>
+  </section>
 </div>
-
-  <div class="format">
-    <div>
-      <h3>Notes in the Open Knowledge Format</h3>
-      <p>Each topic is a Markdown file with YAML on top, following Google’s <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">OKF</a> v0.2.</p>
-      <p>OKF has no to-dos, so state, turn, deadline and payment are our own fields. Every connection says where it comes from.</p>
-    </div>
-    <figure class="file"><figcaption>Kasse Nord/notes.md</figcaption>{{note_source}}</figure>
-  </div>
-
-  <div class="format">
-    <div>
-      <h3>The database is disposable</h3>
-      <p>No Postgres, no server: SQLite files on your Mac. The graph is rebuilt from your notes in about half a second.</p>
-      <p>Search uses FTS5 with trigrams, so half a customer number is enough.</p>
-    </div>
-    <figure class="file"><figcaption>graph.db and text.db</figcaption>{{schema}}</figure>
-  </div>
-
-  <h3>Knowledge is a graph</h3>
-  <p class="intro">Your flat and your office have the same landlord? It notices. Ask “what do we have to do with Beispiel Wohnen?” and you see the connections.</p>
-  <figure class="shot">
-    <img class="on-light" src="assets/media/graph-light.webp" width="1904" height="1148" loading="lazy" alt="A map with the landlord Beispiel Wohnen in the middle, connected to the flat, the company's office and the letter about the rent.">
-    <img class="on-dark" src="assets/media/graph-dark.webp" width="1904" height="1148" loading="lazy" alt="">
-    <figcaption>Anna’s graph. The viewer comes with the source code; in the plugin, just ask.</figcaption>
-  </figure>
 
   <dl class="facts">
     <div><dt>The supervisor</dt><dd>A hook runs before every send, signature and posting. It always answers “ask”, even after you clicked “always allow”.</dd></div>
