@@ -187,19 +187,16 @@ code { font: .9em var(--mono); }
 .format .fields { margin: 0; padding: 22px 24px; border: 1px solid var(--line); font-size: 14px; } .fields i { color: var(--ink2); font-style: normal; }
 .facts { columns: 2; column-gap: clamp(32px, 6vw, 96px); margin: 0 0 32px; } .facts div { break-inside: avoid; padding: 18px 0; border-top: 1px solid var(--line); } .facts dt { font: 540 20px/1.35 var(--serif); margin-bottom: 5px; } .facts dd { margin: 0; color: var(--ink2); font-size: 16px; }
 
-/* The drawer: first a hand's width open, then all the way */
-.cabinet { position: relative; display: grid; justify-items: center; gap: 18px; width: 100%; padding: 34px 20px 28px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 9px var(--surface), inset 0 0 0 10px var(--line); }
-.cabinet .label { padding: 9px 26px; border: 1px solid var(--line); border-radius: 5px; background: var(--page); font: 500 clamp(24px, 2.6vw, 34px)/1.25 var(--serif); }
-.cabinet i { width: 132px; height: 17px; border-radius: 9px; background: var(--accent); box-shadow: 0 5px 0 -1px color-mix(in srgb, var(--accent) 55%, #000); transition: transform .2s; } .cabinet .hint { font-size: 15px; color: var(--ink2); } .cabinet:hover i { transform: translateY(5px); }
+/* The front of the drawer, with the two pills. Each opens its own side. */
+.cabinet { padding: clamp(40px, 5vw, 64px) 24px clamp(44px, 5vw, 68px); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 9px var(--surface), inset 0 0 0 10px var(--line); text-align: center; }
+.cabinet p { margin: 14px 0 32px; font: 480 clamp(21px, 1.9vw, 27px)/1.4 var(--serif); color: var(--ink2); }
 html:has(.drawer[open]) { overflow: hidden; }
-.drawer { width: 100%; max-width: none; height: min(430px, 88dvh); max-height: none; margin: auto 0 0; padding: 0; border: 0; border-top: 9px solid var(--accent); border-radius: 18px 18px 0 0; background: var(--page); color: var(--ink); overflow: auto; overscroll-behavior: contain; transition: height .5s cubic-bezier(.2, .8, .2, 1); }
+.drawer { width: 100%; max-width: none; height: 93dvh; max-height: none; margin: auto 0 0; padding: 0; border: 0; border-top: 9px solid var(--accent); border-radius: 18px 18px 0 0; background: var(--page); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
 .drawer[open] { animation: pull .45s cubic-bezier(.2, .8, .2, 1); } @keyframes pull { from { transform: translateY(100%); } }
 .drawer::backdrop { background: rgb(15 14 13 / .5); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
-.drawer:not([data-view="ask"]) { height: 93dvh; }
-.drawer > div { display: none; max-width: 1240px; margin: 0 auto; padding: 44px clamp(20px, 5vw, 60px) 48px; } .drawer[data-view="ask"] .choice, .drawer[data-view="blue"] .blue, .drawer[data-view="red"] .red { display: block; }
+.drawer > div { display: none; max-width: 1240px; margin: 0 auto; padding: 44px clamp(20px, 5vw, 60px) 48px; } .drawer[data-view="blue"] .blue, .drawer[data-view="red"] .red { display: block; }
 .drawer h2:focus { outline: none; } .shut { position: sticky; float: right; top: 14px; z-index: 2; margin: 14px 16px 0 0; }
 .shut, .again, .rest { padding: 8px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-size: 15px; } .shut:hover, .again:hover, .rest:hover { background: var(--sunk); }
-.drawer .choice { text-align: center; } .choice p { max-width: 46ch; margin: 16px auto 34px; color: var(--ink2); }
 .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px clamp(20px, 4vw, 56px); }
 .pill { width: min(330px, 100%); padding: 21px 26px; border: 0; border-radius: 99px; color: #fff; font-size: 18px; font-weight: 600; transition: transform .2s; } .pill:hover { transform: translateY(-3px) rotate(-1.5deg); }
 .bluepill { background: linear-gradient(#5b9ade, #2a66a8 38%, #1f5088); } .redpill { background: linear-gradient(#e8604a, #bd2c1a 38%, #951f10); } .pill:focus-visible { border-radius: 99px; }
@@ -246,7 +243,7 @@ footer p:nth-child(2) { display: flex; flex-wrap: wrap; gap: 8px 26px; } footer 
   .inputs, .read { grid-template-columns: minmax(0, 1fr); } .phone { width: 236px; margin: 0 auto; }
   .uses dl { columns: 1; } .limits ul { grid-template-columns: 1fr; } .news li { grid-template-columns: 1fr; gap: 6px; }
   .renames li { grid-template-columns: 1fr; } .renames span { grid-column: 1; }
-  #folder { scroll-margin-top: 78px; } .drawer { height: min(500px, 92dvh); } .shut { float: none; display: block; margin-left: auto; } .drawer > div { padding-top: 14px; }
+  #folder { scroll-margin-top: 78px; } .shut { float: none; display: block; margin-left: auto; } .drawer > div { padding-top: 14px; }
   .code pre { padding: 58px 18px 18px; font-size: 13.5px; }
 }
-@media (prefers-reduced-motion: reduce) { .drawer[open], .elves *, .santa * { animation: none !important; } .walk { transform: translateX(var(--rest)); } .drawer { transition: none; } html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .drawer[open], .elves *, .santa * { animation: none !important; } .walk { transform: translateX(var(--rest)); } html { scroll-behavior: auto; } }

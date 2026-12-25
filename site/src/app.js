@@ -66,9 +66,10 @@ $("#copy").addEventListener("click", async (e) => {
 // ---- The drawer with the two pills ----
 const drawer = $("#drawer");
 function show(view) {
+  if (!drawer.open) drawer.showModal();
   drawer.dataset.view = view;
   drawer.scrollTop = 0;
-  drawer.querySelector(`.${view === "ask" ? "choice" : view} h2`).focus({ preventScroll: true });
+  drawer.querySelector(`.${view} h2`).focus({ preventScroll: true });
 }
 document.addEventListener("click", (e) => {
   const pill = e.target.closest("[data-pill]");
@@ -76,8 +77,6 @@ document.addEventListener("click", (e) => {
   const opener = e.target.closest("[data-drawer]");
   if (!opener) return;
   e.preventDefault();
-  drawer.showModal();
-  if (!opener.dataset.drawer) return show("ask");
   // A link to something behind the red pill goes straight there.
   show("red");
   const target = document.getElementById(opener.dataset.drawer);

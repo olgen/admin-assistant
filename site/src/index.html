@@ -20,13 +20,13 @@
 (() => { let t; try { t = localStorage.getItem("theme"); } catch {} if (t) document.documentElement.dataset.theme = t; document.documentElement.classList.add("js"); })();
 </script>
 <link rel="stylesheet" href="style.css">
-<noscript><style>.drawer { display: block; position: static; height: auto; max-height: none; } .drawer .choice, .drawer .blue, .drawer .shut, .drawer .again, .cabinet { display: none; } .drawer .red { display: block; }</style></noscript>
+<noscript><style>.drawer { display: block; position: static; height: auto; max-height: none; } .drawer .blue, .drawer .shut, .drawer .again, .pills { display: none; } .drawer .red { display: block; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="name" href="#main"><img src="assets/logo.svg" width="34" height="34" alt=""><span>{{name}}</span></a>
-  <nav aria-label="Page"><a href="#box">The train ride</a><a href="#letters">Letters</a><a href="#more">What else</a><a href="#nerds" data-drawer>How it works</a><a href="#install">Give it a try</a></nav>
+  <nav aria-label="Page"><a href="#box">The train ride</a><a href="#letters">Letters</a><a href="#more">What else</a><a href="#nerds">How it works</a><a href="#install">Give it a try</a></nav>
   <a class="gh" href="{{repo}}">GitHub</a>
   <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </header>
@@ -146,7 +146,14 @@
 </section>
 
 <section id="nerds" class="nerds">
-  <button type="button" class="cabinet" data-drawer aria-haspopup="dialog"><span class="label">How it works</span><i></i><span class="hint">Open the drawer</span></button>
+  <div class="cabinet">
+    <h2>How it works</h2>
+    <p>You really wanna know?</p>
+    <div class="pills">
+      <button type="button" class="pill bluepill" data-pill="blue" aria-haspopup="dialog">Keep believing in magic</button>
+      <button type="button" class="pill redpill" data-pill="red" aria-haspopup="dialog">How it actually works</button>
+    </div>
+  </div>
 </section>
 
 <section class="hoho" id="hoho">
@@ -184,16 +191,8 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
   <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Add a feature wish or report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
   <p>An independent project, not made or endorsed by Anthropic. Everyone and everything in the examples is invented. Only the numbers next to Santa are real.</p>
 </footer>
-<dialog class="drawer" id="drawer" data-view="ask" aria-label="How it works">
+<dialog class="drawer" id="drawer" data-view="red" aria-label="How it works">
   <button type="button" class="shut" aria-label="Close the drawer">Close</button>
-  <div class="choice">
-    <h2 tabindex="-1">How does it work?</h2>
-    <p>This is your last chance. After this, there is no turning back. (There is. It’s a drawer.)</p>
-    <div class="pills">
-      <button type="button" class="pill bluepill" data-pill="blue">Keep believing in magic</button>
-      <button type="button" class="pill redpill" data-pill="red">How it actually works</button>
-    </div>
-  </div>
   <div class="blue">
     <h2 tabindex="-1">Elves. It’s all elves.</h2>
     <p>You scan a letter. At night the elves come, read it, and carry it to the right folder. The yellow ones take two.</p>
