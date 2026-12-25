@@ -156,7 +156,7 @@ npm run site:media        # redo pictures and film (Mac with Google Chrome and f
 - The floor and the socks, cookies and baubles on it come from `floorTile()` and `floorPictures()` in `site/src/drawings.mjs`. Where they lie: `litter_…` in `site/build.mjs` for the page, `FLOOR` in `site/src/express.js` for the toy world.
 - The game "Dash to Dealefeld" is `site/src/game.js`. The music of the page, its switch and the lyrics along the bottom are `site/src/music.js`; browsers only allow sound after a first click or tap. The song, "Choo-choo mail", was made with Suno and isn't covered by the MIT license. To swap it, export an M4A there (it carries the lyrics with their times) and run `npm run site:media -- song FILE`.
 - Version and "What's new" come from `package.json` and `CHANGELOG.md`; the number of tools and skills is counted in the source.
-- After a change to the name, the demo letters, the colours or the film (`site/src/film.mjs`), run `site:media` and commit `site/assets/media/`. It can redo a part only: `npm run site:media -- letters`, `graph`, `film` or `cards`.
+- After a change to the name, the demo letters, the colours or the film (`site/src/film.mjs`), run `site:media` and commit `site/assets/media/`. It can redo a part only: `npm run site:media -- letters`, `graph`, `film`, `cards` or `gift` (the picture people see when someone sends them the link).
 
 ## License
 

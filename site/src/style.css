@@ -30,7 +30,8 @@ section { padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 72px) 0; max-width: 
 .button { display: inline-block; padding: 12px 22px; border-radius: 10px; background: var(--button); color: var(--on-accent); font-weight: 550; text-decoration: none; border: 1px solid var(--button); }
 .button:hover { filter: brightness(1.08); } .button.quiet { background: none; color: var(--ink); border-color: var(--line); } .button.quiet:hover { background: var(--sunk); filter: none; }
 
-.cases.turning ul { display: grid; } .cases.turning li { grid-area: 1 / 1; align-self: center; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .4s, transform .4s, visibility 0s .4s; } .cases.turning li.on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s .25s, transform .5s .25s; }
+.gliding .week { height: 208px; margin-bottom: 18px; overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 34%, #000 66%, transparent); mask: linear-gradient(transparent, #000 34%, #000 66%, transparent); }
+.cases.gliding ul { margin: 0; animation: glide 13s linear infinite; } .cases.gliding li { padding-bottom: 16px; } .gliding.stopped ul, .gliding .week:hover ul { animation-play-state: paused; } @keyframes glide { to { transform: translateY(-50%); } }
 #cases-pause { padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: none; font-size: 14px; color: var(--ink2); min-width: 78px; } #cases-pause:hover { background: var(--sunk); }
 
 /* The hat on the logo, and the train ride: text on the left, the toy world (express.js) behind it. On a phone the world is on top. */

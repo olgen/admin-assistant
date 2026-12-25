@@ -17,19 +17,14 @@ $("#theme").addEventListener("click", () => {
 });
 filmTheme();
 
-// ---- Cases handled: one at a time. Without this script, or with reduced motion, it is a plain list. ----
+// ---- Cases handled: they glide past behind a soft mask. Without this script, or with reduced motion, it is a plain list. ----
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const box = $("#cases"), items = [...box.querySelectorAll("li")], pause = $("#cases-pause");
-  let at = 0, stopped = false;
-  box.classList.add("turning");
-  items[0].classList.add("on");
+  const box = $("#cases"), list = box.querySelector("ul"), pause = $("#cases-pause");
+  // The list once more below itself, so the end runs into the start.
+  for (const li of [...list.children]) { const twin = li.cloneNode(true); twin.setAttribute("aria-hidden", "true"); list.append(twin); }
+  box.classList.add("gliding");
   pause.hidden = false;
-  setInterval(() => {
-    if (stopped || document.hidden || box.matches(":hover")) return;
-    items[at].classList.remove("on");
-    items[(at = (at + 1) % items.length)].classList.add("on");
-  }, 2800);
-  pause.addEventListener("click", () => { stopped = !stopped; pause.textContent = stopped ? "Play" : "Pause"; });
+  pause.addEventListener("click", () => { pause.textContent = box.classList.toggle("stopped") ? "Play" : "Pause"; });
 }
 
 // ---- The folder ----

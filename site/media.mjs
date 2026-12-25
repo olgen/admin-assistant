@@ -3,7 +3,7 @@
 // the assistant's own code. Run on a Mac with Google Chrome and ffmpeg:
 //
 //   npm run site:media                all of it
-//   npm run site:media -- letters     only some: pile, code, letters, graph, film, cards
+//   npm run site:media -- letters     only some: pile, code, letters, graph, film, cards, gift
 //   npm run site:media -- song FILE   the song of the game, from a Suno export
 //
 // The results are committed (site/assets/media), so building the site needs none of this.
@@ -22,6 +22,7 @@ import { parseLetter, renderLetter } from "../tools/server/src/letters.ts";
 import { epcPayload } from "../tools/server/src/payments.ts";
 import { signPdf } from "../tools/server/src/signing.ts";
 import { letters, payment, reply } from "./demo/letters.mjs";
+import { gift } from "./src/drawings.mjs";
 import { PILE_CSS, pileHtml } from "./src/envelopes.mjs";
 import { cardHtml, filmHtml } from "./src/film.mjs";
 import { LETTER_CSS, letterHtml } from "./src/letter.mjs";
@@ -191,6 +192,23 @@ async function makeCards() {
   }
 }
 
+/** What people see when someone sends them the link: the present from the page (gift.js), still wrapped. */
+async function makeGift() {
+  console.log("Gift");
+  const css = ["tokens.css", "style.css"].map((f) => readFileSync(join(SITE, "src", f), "utf8")).join("\n");
+  const { url, done } = pageFile("gift", `<!doctype html><html lang="en" data-theme="dark"><meta charset="utf-8"><style>${css}
+.gift .floor { background-position: 60px 0, 0 -120px; } .gift .floor::after { background: radial-gradient(circle at 50% 48%, transparent 30%, #1b120ce0 92%); }
+.gift .box { --cy: 40%; --band: 62px; width: 640px; height: 452px; margin-left: -320px; top: 89px; rotate: -3deg; } .bow { width: 372px; }
+.tag { left: 71%; top: 268px; width: max-content; padding: 42px 38px 26px; transform: rotate(5deg); } .tag h2 { font-size: 46px; } .tag :not(h2) { display: none !important; }
+.twig { width: 390px; }</style><body>${gift()}<script>document.querySelector("#gift").show(); document.querySelector("#gift-title").textContent = "Just for you!";</script></body></html>`);
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: join(MEDIA, "gift.jpg"), type: "jpeg", quality: 88 }); // WhatsApp skips pictures that are too heavy
+  await page.close();
+  done();
+}
+
 try {
   if (doing("pile")) await makePile();
   if (doing("code")) await makeCode();
@@ -198,6 +216,7 @@ try {
   if (doing("graph")) await makeGraph();
   if (doing("film")) await Promise.all(["light", "dark"].map(makeFilm)); // side by side: half the time
   if (doing("cards")) await makeCards();
+  if (doing("gift")) await makeGift();
 
   // ---- The song of the game: npm run site:media -- song "Choo-choo mail.m4a" ----
   // Suno's M4A export carries the lyrics with the time of every line. `start` is where a round begins: the first chorus.
