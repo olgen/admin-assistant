@@ -141,7 +141,7 @@ section { padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 72px) 0; max-width: 
 .code pre { margin: 0; padding: 20px 100px 20px 22px; overflow-x: auto; font: 15px/1.8 var(--mono); } .code code { font: inherit; }
 #copy { position: absolute; right: 12px; top: 12px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; }
 .say { width: fit-content; padding: 11px 20px; border-radius: 14px; background: var(--mark); font: 20px/1.4 var(--serif); }
-.status { max-width: 780px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); } .status h3 { font-size: 22px; margin-bottom: 8px; } .status p { margin: 0; color: var(--ink2); }
+.status { max-width: 780px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); } .status h3 { font-size: 22px; margin-bottom: 8px; } .status p { margin: 0; color: var(--ink2); } .status ol { margin: 0; padding-left: 1.3em; color: var(--ink2); } .status li { margin: 0 0 10px; } .status li b { font-weight: 560; color: var(--ink); }
 
 .scroll { overflow-x: auto; margin: 36px 0 24px; }
 .versus { width: 100%; border-collapse: collapse; } .versus th, .versus td { text-align: left; vertical-align: top; padding: 18px 28px 18px 0; border-top: 1px solid var(--line); }
