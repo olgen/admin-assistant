@@ -99,7 +99,7 @@ server.registerTool(
   {
     title: "Assistant diagnostics",
     description:
-      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, whether Claude Code installs new versions by itself (autoUpdate), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most every six hours, silent offline) with the commands to install it, whether Claude Code installs new versions by itself (autoUpdate), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
   },

@@ -11,8 +11,8 @@
         "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-signature.sh\"" }]
       }
     ],
-    "SessionStart": [{ "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" index-documents.mjs" }] }],
-    "PostToolUse": [{ "matcher": "Bash|mcp__.*(scaryletters|admin-assistant).*__drive_(file|upload)$", "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" record-filed.mjs" }] }],
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" update-notice.mjs" }, { "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" index-documents.mjs" }] }],
+    "PostToolUse": [{ "matcher": "mcp__.*(scaryletters|admin-assistant).*__.*", "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" update-notice.mjs" }] }, { "matcher": "Bash|mcp__.*(scaryletters|admin-assistant).*__drive_(file|upload)$", "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" record-filed.mjs" }] }],
     "Stop": [{ "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" record-filed.mjs" }, { "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" index-documents.mjs" }] }],
     "SessionEnd": [{ "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" index-documents.mjs" }] }]
   }

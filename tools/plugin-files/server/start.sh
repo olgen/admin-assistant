@@ -1,5 +1,5 @@
 #!/bin/sh
-# Start the bundled tool server with Node. If there is no Node at all, fetch the
+# Start the bundled tool server with Node. If this Mac has none that is new enough, fetch the
 # official build from nodejs.org once (pinned version in find-node.sh, checked
 # against its SHA-256) into ~/.admin-assistant/node: no Homebrew, no admin
 # password.
@@ -14,10 +14,10 @@ if [ -z "$NODE" ]; then
   case "$(uname -m)" in
     arm64) ARCH=arm64; SHA=$SHA_ARM64 ;;
     x86_64) ARCH=x64; SHA=$SHA_X64 ;;
-    *) echo "scaryletters: Node.js not found, and no build for $(uname -m). Install it from https://nodejs.org" >&2; exit 1 ;;
+    *) echo "scaryletters: no Node.js 22.18 or newer found, and no build for $(uname -m). Install it from https://nodejs.org" >&2; exit 1 ;;
   esac
   NAME="node-$NODE_VERSION-darwin-$ARCH"
-  echo "scaryletters: Node.js not found; downloading $NAME from nodejs.org (once, about 30 MB)" >&2
+  echo "scaryletters: no Node.js 22.18 or newer found; downloading $NAME from nodejs.org (once, about 30 MB)" >&2
   TMP="$(mktemp -d "${TMPDIR:-/tmp}/scaryletters-node.XXXXXX")" || exit 1
   trap 'rm -rf "$TMP"' EXIT
   if ! curl -fsSL --retry 2 -o "$TMP/$NAME.tar.xz" "https://nodejs.org/dist/$NODE_VERSION/$NAME.tar.xz"; then

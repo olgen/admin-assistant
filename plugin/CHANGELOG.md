@@ -4,6 +4,11 @@ What changed in ScaryLetters (called "admin assistant" until 0.25), newest first
 
 ## Unreleased
 
+## 0.28.0 (2026-12-25)
+
+- New: ScaryLetters tells you when there is a new version, what it brings, and offers to install it for you. It does so while you use it, also in a session that has been open for days, and stays quiet in your other sessions. After an update that came by itself, it tells you once what is new. For this, Claude Code asks GitHub every few hours for the newest version number; nothing about you is sent.
+- Fixed: if your Mac has an old version of Node.js, ScaryLetters no longer tries to run with it and fails. It uses a newer one, or fetches its own copy.
+
 ## 0.27.0 (2026-12-25)
 
 - Fixed: on Macs without Node.js installed, sending, signing and posting did not always ask first if you had allowed the tool before. Now they always ask, on every Mac. The protection of your signature image had the same gap and is fixed too.
