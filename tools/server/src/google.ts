@@ -10,6 +10,7 @@ import type { ElicitRequestFormParams, ElicitResult } from "@modelcontextprotoco
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { OAUTH_CLIENT_FILE, accountFile, listAccounts, mainAccount, resolveAccount } from "./store.ts";
 import { SHARED_OAUTH_CLIENT } from "./oauth-client.ts";
+import { withRetry } from "./retry.ts";
 
 /** The OAuth client: the user's own if they set one up, else the shared one. */
 export function oauthClient(): { client_id: string; client_secret: string; own: boolean } {
@@ -53,11 +54,11 @@ const refreshing = new Map<string, Promise<Token>>();
 async function refresh(email: string, token: Token): Promise<Token> {
   if (!token.refresh_token) throw new GoogleError(`The Google sign-in of ${email} has no refresh token. Sign in again with google_sign_in.`);
   const { client_id, client_secret } = oauthClient();
-  const r = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id, client_secret, refresh_token: token.refresh_token, grant_type: "refresh_token" }),
-  });
+  const form = new URLSearchParams({ client_id, client_secret, refresh_token: token.refresh_token, grant_type: "refresh_token" });
+  const r = await withRetry(
+    () => fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: form }),
+    { repeatable: true },
+  );
   const body = (await r.json()) as { access_token?: string; expires_in?: number; error?: string; error_description?: string };
   if (!r.ok || !body.access_token) {
     const hint =
@@ -117,25 +118,32 @@ async function ask(params: ElicitRequestFormParams): Promise<ElicitResult> {
 
 let rpcId = 0;
 
+/** Google's tools that only read, by their names. */
+const READS = /^(get|list|search|read|download)_/;
+
 async function rpc(service: Service, tool: string, params: Record<string, unknown>, withElicitation: boolean, account?: string): Promise<any> {
   const meta = {
     "io.modelcontextprotocol/protocolVersion": PROTOCOL_VERSION,
     "io.modelcontextprotocol/clientCapabilities": withElicitation ? { elicitation: { form: {} } } : {},
   };
   const body = JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method: "tools/call", params: { name: tool, ...params, _meta: meta } });
-  const send = async (token: string) =>
-    fetch(`https://${service}mcp.googleapis.com/mcp/v1`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "content-type": "application/json",
-        accept: "application/json, text/event-stream",
-        "mcp-protocol-version": PROTOCOL_VERSION,
-        "mcp-method": "tools/call",
-        "mcp-name": tool,
-      },
-      body,
-    });
+  const send = (token: string) =>
+    withRetry(
+      () =>
+        fetch(`https://${service}mcp.googleapis.com/mcp/v1`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+            accept: "application/json, text/event-stream",
+            "mcp-protocol-version": PROTOCOL_VERSION,
+            "mcp-method": "tools/call",
+            "mcp-name": tool,
+          },
+          body,
+        }),
+      { repeatable: READS.test(tool) },
+    );
   let r = await send(await accessToken(account));
   if (r.status === 401) r = await send(await accessToken(account, true));
   const raw = await r.text();
@@ -154,6 +162,13 @@ async function rpc(service: Service, tool: string, params: Record<string, unknow
 
 const needsElicitation = (msg: any) => msg?.error?.data?.requiredCapabilities?.elicitation !== undefined;
 
+/** GET with the account's token; signs in afresh once if Google no longer takes it. */
+async function get(url: string, account?: string): Promise<Response> {
+  const send = (token: string) => withRetry(() => fetch(url, { headers: { Authorization: `Bearer ${token}` } }), { repeatable: true });
+  const r = await send(await accessToken(account));
+  return r.status === 401 ? send(await accessToken(account, true)) : r;
+}
+
 /**
  * Download one Gmail attachment. Google's Gmail MCP server lists attachment ids
  * but has no download tool, so this one call uses the Gmail API directly with
@@ -161,8 +176,7 @@ const needsElicitation = (msg: any) => msg?.error?.data?.requiredCapabilities?.e
  */
 export async function gmailAttachment(messageId: string, attachmentId: string, account?: string): Promise<Buffer> {
   const url = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attachmentId)}`;
-  let r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken(account)}` } });
-  if (r.status === 401) r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken(account, true)}` } });
+  const r = await get(url, account);
   if (!r.ok) throw new GoogleError(`Downloading the attachment failed: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   const body = (await r.json()) as { data: string };
   return Buffer.from(body.data, "base64url");
@@ -175,12 +189,18 @@ export async function gmailAttachment(messageId: string, attachmentId: string, a
  */
 export async function gmailApi<T = any>(path: string, init: { method?: string; body?: unknown } = {}, account?: string): Promise<T> {
   const url = `https://gmail.googleapis.com/gmail/v1/users/me/${path}`;
-  const send = async (token: string) =>
-    fetch(url, {
-      method: init.method ?? "GET",
-      headers: { Authorization: `Bearer ${token}`, ...(init.body !== undefined ? { "content-type": "application/json" } : {}) },
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
-    });
+  // Setting the same labels on the same mail again changes nothing.
+  const repeatable = (init.method ?? "GET") === "GET" || path === "messages/batchModify";
+  const send = (token: string) =>
+    withRetry(
+      () =>
+        fetch(url, {
+          method: init.method ?? "GET",
+          headers: { Authorization: `Bearer ${token}`, ...(init.body !== undefined ? { "content-type": "application/json" } : {}) },
+          body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+        }),
+      { repeatable },
+    );
   let r = await send(await accessToken(account));
   if (r.status === 401) r = await send(await accessToken(account, true));
   const raw = await r.text();
@@ -195,8 +215,7 @@ export async function gmailApi<T = any>(path: string, init: { method?: string; b
  */
 export async function driveMedia(fileId: string): Promise<Buffer> {
   const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`;
-  let r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken(undefined)}` } });
-  if (r.status === 401) r = await fetch(url, { headers: { Authorization: `Bearer ${await accessToken(undefined, true)}` } });
+  const r = await get(url);
   if (!r.ok) throw new GoogleError(`Downloading the Drive file failed: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   return Buffer.from(await r.arrayBuffer());
 }

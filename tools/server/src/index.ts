@@ -46,7 +46,7 @@ import * as payments from "./payments.ts";
 import * as feedback from "./feedback.ts";
 import * as calendar from "./calendar.ts";
 import * as cleanup from "./mail-cleanup.ts";
-import { matterSuggestion, registerMatterTools } from "./matters-tools.ts";
+import { matterSuggestion, notesEdit, registerMatterTools } from "./matters-tools.ts";
 import { registerMigrationTools } from "./migrate-tools.ts";
 import { registerGraphTools } from "./graph-tools.ts";
 import { indexInBackground } from "./index-check.ts";
@@ -630,7 +630,7 @@ server.registerTool(
     title: "Write a note",
     description:
       `${NOTES_HELP} Creates the note (and missing folders) or replaces its whole content. ` +
-      "To change part of a note, read it first and write back the full updated text. Drive keeps earlier versions.",
+      "To change part of a note use notes_edit. Drive keeps earlier versions.",
     inputSchema: {
       path: z.string().describe("Note path ending in .md, e.g. 'Entities/Anna Muster/Matters/Heimstaden/notes.md'."),
       content: z.string().describe("Full markdown content of the note."),
@@ -638,6 +638,29 @@ server.registerTool(
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   async ({ path, content }) => run(() => drive.notesWrite(path, content)),
+);
+
+server.registerTool(
+  "notes_edit",
+  {
+    title: "Change part of a note",
+    description:
+      "Change passages of an existing note and leave the rest as it is: tick off a task ('- [ ] Call AOK' → '- [x] Call AOK'), correct a fact, add a line or section after a line. " +
+      "Give all changes of a note in one call; either all are made or none. The fields at the top stay as they are (matter_update changes them, and adds to log.md).",
+    inputSchema: {
+      path: z.string().describe("Note path ending in .md, e.g. 'Entities/Anna Muster/Matters/Heimstaden/notes.md'."),
+      edits: z
+        .array(
+          z.object({
+            old: z.string().min(1).describe("The passage as it is in the note now, exactly, with enough of it to occur only once."),
+            new: z.string().describe("What replaces it. To add something, repeat the old passage and put the new text after it. Empty removes it."),
+          }),
+        )
+        .min(1),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  async ({ path, edits }) => run(() => notesEdit(path, edits)),
 );
 
 registerMatterTools(server, run);
@@ -730,16 +753,23 @@ server.registerTool(
     title: "Send a mail draft",
     description:
       "Send an existing Gmail draft as it is. This acts on the user's behalf, so the app always asks the user to approve it. " +
-      "Only send drafts the user has seen and agreed to send.",
+      "Only send drafts the user has seen and agreed to send. The app's question shows the user what you pass here, so give the whole mail as it is in the draft; " +
+      "it is compared with the draft, and nothing is sent if they differ.",
     inputSchema: {
+      to: z.array(z.string()).min(1).describe("The draft's recipients."),
+      cc: z.array(z.string()).optional().describe("The draft's CC recipients, if any."),
+      bcc: z.array(z.string()).optional().describe("The draft's BCC recipients, if any."),
+      subject: z.string(),
+      body: z.string().describe("The draft's full text, word for word, without the quoted mail below a reply."),
+      attachments: z.array(z.string()).optional().describe("File names of the draft's attachments, if any."),
       draftId: z.string().describe("Id from mail_create_draft."),
       account: z.string().optional().describe("The account the draft was created in (its `from`), which sends it. Default: the main account."),
     },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   },
-  async ({ draftId, account }) =>
+  async ({ draftId, account, ...shown }) =>
     run(async () => {
-      const summary = await mail.mailDraftSummary(draftId, account).catch(() => ({}));
+      const summary = await mail.mailCheckDraft(draftId, shown, account);
       try {
         const res = await mail.mailSendDraft(draftId, account);
         logAction({ action: "send_mail_draft", draftId, ...summary, ...res });

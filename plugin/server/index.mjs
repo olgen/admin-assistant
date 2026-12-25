@@ -3253,11 +3253,11 @@ var require_utils = __commonJS({
         if (!isZoneIdentifier(zoneIdentifier)) return { host, isIPV6: false, error: true };
         input2 = input2.slice(0, zoneSeparator);
       }
-      const address = normalizeIPv6Address(input2);
-      if (address === void 0) return { host, isIPV6: false, error: true };
+      const address2 = normalizeIPv6Address(input2);
+      if (address2 === void 0) return { host, isIPV6: false, error: true };
       return {
-        host: address + (zoneIdentifier ? "%" + zoneIdentifier : ""),
-        escapedHost: address + (zoneIdentifier ? "%25" + zoneIdentifier : ""),
+        host: address2 + (zoneIdentifier ? "%" + zoneIdentifier : ""),
+        escapedHost: address2 + (zoneIdentifier ? "%25" + zoneIdentifier : ""),
         isIPV6: true
       };
     }
@@ -148556,9 +148556,9 @@ var require_fontkit = __commonJS({
     }
     function cache(target, key, descriptor) {
       if (descriptor.get) {
-        var get = descriptor.get;
+        var get2 = descriptor.get;
         descriptor.get = function() {
-          var value = get.call(this);
+          var value = get2.call(this);
           Object.defineProperty(this, key, {
             value
           });
@@ -193571,7 +193571,7 @@ var require_identity = __commonJS({
     var SEQ = /* @__PURE__ */ Symbol.for("yaml.seq");
     var NODE_TYPE = /* @__PURE__ */ Symbol.for("yaml.node.type");
     var isAlias = (node2) => !!node2 && typeof node2 === "object" && node2[NODE_TYPE] === ALIAS;
-    var isDocument = (node2) => !!node2 && typeof node2 === "object" && node2[NODE_TYPE] === DOC;
+    var isDocument2 = (node2) => !!node2 && typeof node2 === "object" && node2[NODE_TYPE] === DOC;
     var isMap2 = (node2) => !!node2 && typeof node2 === "object" && node2[NODE_TYPE] === MAP;
     var isPair = (node2) => !!node2 && typeof node2 === "object" && node2[NODE_TYPE] === PAIR;
     var isScalar = (node2) => !!node2 && typeof node2 === "object" && node2[NODE_TYPE] === SCALAR;
@@ -193607,7 +193607,7 @@ var require_identity = __commonJS({
     exports.hasAnchor = hasAnchor;
     exports.isAlias = isAlias;
     exports.isCollection = isCollection;
-    exports.isDocument = isDocument;
+    exports.isDocument = isDocument2;
     exports.isMap = isMap2;
     exports.isNode = isNode;
     exports.isPair = isPair;
@@ -212037,7 +212037,7 @@ function isValidCIDRv6(value) {
   const parts = value.split("/");
   if (parts.length !== 2)
     return false;
-  const [address, prefix] = parts;
+  const [address2, prefix] = parts;
   if (!prefix)
     return false;
   const prefixNum = Number(prefix);
@@ -212045,7 +212045,7 @@ function isValidCIDRv6(value) {
     return false;
   if (prefixNum < 0 || prefixNum > 128)
     return false;
-  return isValidIPv6(address);
+  return isValidIPv6(address2);
 }
 var $ZodCIDRv6 = /* @__PURE__ */ $constructor("$ZodCIDRv6", (inst, def) => {
   def.pattern ?? (def.pattern = cidrv6);
@@ -212589,14 +212589,14 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   const desc = Object.getOwnPropertyDescriptor(def, "shape");
   const sh = desc?.get ? desc.get.raw : def.shape ?? {};
   if (sh) {
-    const get = () => {
+    const get2 = () => {
       const newSh = { ...sh };
       Object.defineProperty(def, "shape", { value: newSh });
-      get.raw = newSh;
+      get2.raw = newSh;
       return newSh;
     };
-    get.raw = sh;
-    Object.defineProperty(def, "shape", { get });
+    get2.raw = sh;
+    Object.defineProperty(def, "shape", { get: get2 });
   }
   const _normalized = cached(() => normalizeDef(def));
   defineLazyInternal(inst, "propValues", (zod) => {
@@ -234867,7 +234867,7 @@ var StdioServerTransport = class {
 };
 
 // tools/server/src/index.ts
-import { existsSync as existsSync22, readFileSync as readFileSync19, readdirSync as readdirSync6, unlinkSync as unlinkSync2 } from "node:fs";
+import { existsSync as existsSync23, readFileSync as readFileSync20, readdirSync as readdirSync6, unlinkSync as unlinkSync2 } from "node:fs";
 import { createHash as createHash5 } from "node:crypto";
 
 // tools/server/src/local.ts
@@ -235091,7 +235091,7 @@ function localPathOf(id) {
 
 // tools/server/src/index.ts
 import { homedir as homedir5, hostname as hostname3, platform, release, userInfo } from "node:os";
-import { join as join21 } from "node:path";
+import { join as join22 } from "node:path";
 
 // node_modules/culori/src/rgb/parseNumber.js
 var parseNumber = (color, len) => {
@@ -251227,12 +251227,12 @@ var AESBaseCipher = class _AESBaseCipher {
       if (bufferLength < 16) {
         continue;
       }
-      const plain2 = this._decrypt(buffer, this._key);
+      const plain3 = this._decrypt(buffer, this._key);
       for (let j = 0; j < 16; ++j) {
-        plain2[j] ^= iv[j];
+        plain3[j] ^= iv[j];
       }
       iv = buffer;
-      result.push(plain2);
+      result.push(plain3);
       buffer = new Uint8Array(16);
       bufferLength = 0;
     }
@@ -264614,6 +264614,41 @@ var SHARED_OAUTH_CLIENT = {
   client_secret: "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"
 };
 
+// tools/server/src/retry.ts
+var WAITS = [1e3, 4e3, 15e3, 45e3];
+var LONGEST = 6e4;
+var NOT_CONNECTED = /* @__PURE__ */ new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "ENETUNREACH", "EHOSTUNREACH", "UND_ERR_CONNECT_TIMEOUT"]);
+function notConnected(e4) {
+  const cause = e4?.cause;
+  const all = cause?.errors?.length ? cause.errors : cause ? [cause] : [];
+  return all.length > 0 && all.every((c2) => NOT_CONNECTED.has(c2.code ?? ""));
+}
+async function tooFast(r) {
+  if (r.status !== 429 && r.status !== 403) return false;
+  const text3 = await r.clone().text().catch(() => "");
+  if (/per day|daily|dailyLimitExceeded/i.test(text3)) return false;
+  return r.status === 429 || /per minute|rateLimitExceeded|RATE_LIMIT_EXCEEDED/i.test(text3);
+}
+var defaultSleep = (ms) => new Promise((done) => setTimeout(done, ms));
+async function withRetry(send, { repeatable, sleep = defaultSleep }) {
+  for (let attempt = 0; ; attempt++) {
+    const last2 = attempt >= WAITS.length;
+    let wait = last2 ? 0 : WAITS[attempt] * (1 + Math.random() / 2);
+    try {
+      const r = await send();
+      if (last2 || r.ok) return r;
+      if (!await tooFast(r) && !(repeatable && [500, 502, 503, 504].includes(r.status))) return r;
+      const asked = Number(r.headers.get("retry-after")) * 1e3;
+      if (asked > LONGEST) return r;
+      if (asked > 0) wait = Math.max(wait, asked);
+      await r.body?.cancel();
+    } catch (e4) {
+      if (last2 || !(repeatable || notConnected(e4))) throw e4;
+    }
+    await sleep(Math.min(wait, LONGEST));
+  }
+}
+
 // tools/server/src/google.ts
 function oauthClient() {
   if (existsSync6(OAUTH_CLIENT_FILE)) {
@@ -264639,11 +264674,11 @@ var refreshing = /* @__PURE__ */ new Map();
 async function refresh(email3, token2) {
   if (!token2.refresh_token) throw new GoogleError(`The Google sign-in of ${email3} has no refresh token. Sign in again with google_sign_in.`);
   const { client_id, client_secret } = oauthClient();
-  const r = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id, client_secret, refresh_token: token2.refresh_token, grant_type: "refresh_token" })
-  });
+  const form = new URLSearchParams({ client_id, client_secret, refresh_token: token2.refresh_token, grant_type: "refresh_token" });
+  const r = await withRetry(
+    () => fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: form }),
+    { repeatable: true }
+  );
   const body = await r.json();
   if (!r.ok || !body.access_token) {
     const hint = body.error === "invalid_grant" ? ` The sign-in of ${email3} has expired or was revoked. Sign in again with the google_sign_in tool (restart: true) and choose that account.` : "";
@@ -264682,24 +264717,28 @@ async function ask(params) {
   }
 }
 var rpcId = 0;
+var READS = /^(get|list|search|read|download)_/;
 async function rpc(service, tool, params, withElicitation, account) {
   const meta3 = {
     "io.modelcontextprotocol/protocolVersion": PROTOCOL_VERSION,
     "io.modelcontextprotocol/clientCapabilities": withElicitation ? { elicitation: { form: {} } } : {}
   };
   const body = JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method: "tools/call", params: { name: tool, ...params, _meta: meta3 } });
-  const send = async (token2) => fetch(`https://${service}mcp.googleapis.com/mcp/v1`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token2}`,
-      "content-type": "application/json",
-      accept: "application/json, text/event-stream",
-      "mcp-protocol-version": PROTOCOL_VERSION,
-      "mcp-method": "tools/call",
-      "mcp-name": tool
-    },
-    body
-  });
+  const send = (token2) => withRetry(
+    () => fetch(`https://${service}mcp.googleapis.com/mcp/v1`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token2}`,
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        "mcp-protocol-version": PROTOCOL_VERSION,
+        "mcp-method": "tools/call",
+        "mcp-name": tool
+      },
+      body
+    }),
+    { repeatable: READS.test(tool) }
+  );
   let r = await send(await accessToken(account));
   if (r.status === 401) r = await send(await accessToken(account, true));
   const raw = await r.text();
@@ -264713,21 +264752,29 @@ async function rpc(service, tool, params, withElicitation, account) {
   return msg2;
 }
 var needsElicitation = (msg2) => msg2?.error?.data?.requiredCapabilities?.elicitation !== void 0;
+async function get(url2, account) {
+  const send = (token2) => withRetry(() => fetch(url2, { headers: { Authorization: `Bearer ${token2}` } }), { repeatable: true });
+  const r = await send(await accessToken(account));
+  return r.status === 401 ? send(await accessToken(account, true)) : r;
+}
 async function gmailAttachment(messageId, attachmentId, account) {
   const url2 = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attachmentId)}`;
-  let r = await fetch(url2, { headers: { Authorization: `Bearer ${await accessToken(account)}` } });
-  if (r.status === 401) r = await fetch(url2, { headers: { Authorization: `Bearer ${await accessToken(account, true)}` } });
+  const r = await get(url2, account);
   if (!r.ok) throw new GoogleError(`Downloading the attachment failed: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   const body = await r.json();
   return Buffer.from(body.data, "base64url");
 }
 async function gmailApi(path, init = {}, account) {
   const url2 = `https://gmail.googleapis.com/gmail/v1/users/me/${path}`;
-  const send = async (token2) => fetch(url2, {
-    method: init.method ?? "GET",
-    headers: { Authorization: `Bearer ${token2}`, ...init.body !== void 0 ? { "content-type": "application/json" } : {} },
-    body: init.body !== void 0 ? JSON.stringify(init.body) : void 0
-  });
+  const repeatable = (init.method ?? "GET") === "GET" || path === "messages/batchModify";
+  const send = (token2) => withRetry(
+    () => fetch(url2, {
+      method: init.method ?? "GET",
+      headers: { Authorization: `Bearer ${token2}`, ...init.body !== void 0 ? { "content-type": "application/json" } : {} },
+      body: init.body !== void 0 ? JSON.stringify(init.body) : void 0
+    }),
+    { repeatable }
+  );
   let r = await send(await accessToken(account));
   if (r.status === 401) r = await send(await accessToken(account, true));
   const raw = await r.text();
@@ -264736,8 +264783,7 @@ async function gmailApi(path, init = {}, account) {
 }
 async function driveMedia(fileId) {
   const url2 = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`;
-  let r = await fetch(url2, { headers: { Authorization: `Bearer ${await accessToken(void 0)}` } });
-  if (r.status === 401) r = await fetch(url2, { headers: { Authorization: `Bearer ${await accessToken(void 0, true)}` } });
+  const r = await get(url2);
   if (!r.ok) throw new GoogleError(`Downloading the Drive file failed: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   return Buffer.from(await r.arrayBuffer());
 }
@@ -265613,6 +265659,55 @@ async function uploadFile(localPath, folderPath, title) {
 // tools/server/src/mail.ts
 import { existsSync as existsSync9, mkdirSync as mkdirSync7, readFileSync as readFileSync8, statSync as statSync5, writeFileSync as writeFileSync9 } from "node:fs";
 import { basename as basename4, extname as extname6, join as join8 } from "node:path";
+
+// tools/server/src/draft-check.ts
+var plain2 = (s) => s.replace(/https:\/\/www\.google\.com\/url\?q=([^\s&>)"]+)(?:&[^\s>)"]*)?/g, (all, url2) => {
+  try {
+    return decodeURIComponent(url2);
+  } catch {
+    return all;
+  }
+}).normalize("NFC").replace(/\s+/g, " ").trim();
+function ownText(body) {
+  const lines2 = body.replace(/\r\n?/g, "\n").split("\n");
+  let end = lines2.length;
+  let quoted = false;
+  while (end > 0 && (/^>/.test(lines2[end - 1]) || !lines2[end - 1].trim())) quoted = /^>/.test(lines2[--end]) || quoted;
+  if (!quoted) return { own: lines2, intro: [] };
+  let start = end;
+  while (start > 0 && end - start < 3 && lines2[start - 1].trim()) start--;
+  return { own: lines2.slice(0, start), intro: lines2.slice(start, end) };
+}
+function sameText(shown, body) {
+  const want = plain2(shown);
+  const { own: own2, intro } = ownText(body);
+  if (plain2([...own2, ...intro].join("\n")) === want || plain2(body) === want) return true;
+  for (let i2 = 0; i2 < intro.length; i2++) {
+    const rest = plain2(intro.slice(i2).join(" "));
+    if (/\d{4}.*:$/.test(rest) && plain2([...own2, ...intro.slice(0, i2)].join("\n")) === want) return true;
+  }
+  return false;
+}
+var address = (s) => (/<([^<>]+)>\s*$/.exec(s)?.[1] ?? s).trim().toLowerCase();
+var sameSet = (a = [], b = [], key) => JSON.stringify([...new Set(a.map(key))].sort()) === JSON.stringify([...new Set(b.map(key))].sort());
+function draftDifferences(shown, held) {
+  const out = [];
+  const list = (l) => l?.length ? l.join(", ") : "nobody";
+  for (const k4 of ["to", "cc", "bcc"]) if (!sameSet(shown[k4], held[k4], address)) out.push(`${k4}: the draft has ${list(held[k4])}`);
+  if (plain2(shown.subject) !== plain2(held.subject ?? "")) out.push(`subject: the draft has "${held.subject ?? ""}"`);
+  if (!sameText(shown.body, held.body)) {
+    const { own: own2, intro } = ownText(held.body);
+    out.push(`body: the draft's text is
+"""
+${[...own2, ...intro].join("\n").trim()}
+"""`);
+  }
+  if (held.attachments && !sameSet(shown.attachments, held.attachments, (s) => s.normalize("NFC")))
+    out.push(`attachments: the draft has ${held.attachments.length ? held.attachments.join(", ") : "none"}`);
+  return out;
+}
+
+// tools/server/src/mail.ts
 var MAX_ATTACH_TOTAL = 24 * 1024 * 1024;
 function shortAttachments(atts) {
   return (atts ?? []).map((a, i2) => ({ index: i2 + 1, filename: a.filename, mimeType: a.mimeType }));
@@ -265746,17 +265841,38 @@ async function mailCreateDraft(d) {
     attachments: (d.attachments ?? []).map((p4) => basename4(p4))
   };
 }
-async function mailDraftSummary(draftId, account) {
+function loggedAttachments(draftId) {
+  if (!existsSync9(LOG_FILE)) return void 0;
+  for (const line of readFileSync8(LOG_FILE, "utf8").split("\n").reverse()) {
+    if (!line.includes(draftId)) continue;
+    try {
+      const e4 = JSON.parse(line);
+      if (e4.action === "mail_create_draft" && e4.draftId === draftId) return e4.attachments ?? [];
+    } catch {
+    }
+  }
+  return void 0;
+}
+async function mailCheckDraft(draftId, shown, account) {
   account = resolveAccount(account);
   const res = await call("gmail", "get_draft", { draftId }, account);
   const m = res?.message ?? res ?? {};
-  return {
-    from: account,
+  const attachments = loggedAttachments(draftId);
+  const differences = draftDifferences(shown, {
     to: m.toRecipients,
     cc: m.ccRecipients,
     bcc: m.bccRecipients,
-    subject: m.subject
-  };
+    subject: m.subject,
+    body: String(m.plaintextBody ?? ""),
+    attachments
+  });
+  if (differences.length)
+    throw new Error(
+      `Not sent: the draft is not the mail that was shown for approval.
+- ${differences.join("\n- ")}
+If the draft is right (e.g. the user edited it in Gmail), show it to the user and call again with exactly that after their yes. If not, create a new draft.`
+    );
+  return { from: account, to: m.toRecipients, cc: m.ccRecipients, bcc: m.bccRecipients, subject: m.subject, ...attachments ? {} : { attachmentsNotChecked: true } };
 }
 async function mailSendDraft(draftId, account) {
   account = resolveAccount(account);
@@ -266333,7 +266449,14 @@ function changelogText() {
 
 What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
-## Unreleased
+## 0.29.0 (2026-12-25)
+
+- New: before a mail goes out, the question "may I send this?" shows the mail itself: recipients, subject, text and attachments. If the draft in Gmail says anything else, nothing is sent.
+- New: the assistant can change a single line in a note, for example tick off a task, without writing the whole note again. The rest of the note stays exactly as it was.
+- Fixed: when Google drops a connection or asks to slow down, for example while many scans are read or a big inbox is cleaned up, the assistant waits a moment and tries again instead of failing. A mail is never sent twice because of this.
+- New: if you put a document into one of your topic folders yourself, your brief says that it isn't noted yet and offers to do it, until it is. This starts with documents added from now on; for older ones, ask "what is missing in my notes?". It needs the Google Drive app on your Mac.
+- New: the overview of what's open now also knows the open tasks in your notes, not only the next step of each topic.
+- Fixed: "what is missing in my notes?" no longer counts invoices that are listed in a company's Expenses index as missing, and no longer takes "Rechnung.pdf" for noted just because a longer file name contains it.
 
 ## 0.28.0 (2026-12-25)
 
@@ -266536,7 +266659,14 @@ The first version shared with others.
 
 What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
-## Unreleased
+## 0.29.0 (2026-12-25)
+
+- New: before a mail goes out, the question "may I send this?" shows the mail itself: recipients, subject, text and attachments. If the draft in Gmail says anything else, nothing is sent.
+- New: the assistant can change a single line in a note, for example tick off a task, without writing the whole note again. The rest of the note stays exactly as it was.
+- Fixed: when Google drops a connection or asks to slow down, for example while many scans are read or a big inbox is cleaned up, the assistant waits a moment and tries again instead of failing. A mail is never sent twice because of this.
+- New: if you put a document into one of your topic folders yourself, your brief says that it isn't noted yet and offers to do it, until it is. This starts with documents added from now on; for older ones, ask "what is missing in my notes?". It needs the Google Drive app on your Mac.
+- New: the overview of what's open now also knows the open tasks in your notes, not only the next step of each topic.
+- Fixed: "what is missing in my notes?" no longer counts invoices that are listed in a company's Expenses index as missing, and no longer takes "Rechnung.pdf" for noted just because a longer file name contains it.
 
 ## 0.28.0 (2026-12-25)
 
@@ -266821,17 +266951,17 @@ function cachedUpdate() {
 }
 async function checkForUpdate() {
   try {
-    const get = async (url2) => {
+    const get2 = async (url2) => {
       const res = await fetch(url2, { signal: AbortSignal.timeout(4e3) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.text();
     };
-    const latest = JSON.parse(await get(LATEST_URL)).version;
+    const latest = JSON.parse(await get2(LATEST_URL)).version;
     if (!VERSION_RE.test(latest)) return null;
     const before = cachedUpdate();
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const known = before?.latest === latest ? before : null;
-    const changelog = known?.changelog ?? await get(LATEST_URL.replace("package.json", "CHANGELOG.md")).then(
+    const changelog = known?.changelog ?? await get2(LATEST_URL.replace("package.json", "CHANGELOG.md")).then(
       (t) => sections(t).slice(0, 15).map((s) => s.text).join("\n\n"),
       () => void 0
     );
@@ -267265,10 +267395,10 @@ var rowKey = (id, date5, amount) => `${id}|${date5}|${amount}`;
 var addDays = (day, n) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
 var dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 async function fetchFromEarliest(uid, wanted2, refresh2) {
-  const get = (from) => transactions({ account: uid, from, refresh: refresh2 });
+  const get2 = (from) => transactions({ account: uid, from, refresh: refresh2 });
   const refused = (e4) => /WRONG_TRANSACTIONS_PERIOD/.test(e4.message);
   try {
-    return { res: await get(wanted2), usedFrom: wanted2 };
+    return { res: await get2(wanted2), usedFrom: wanted2 };
   } catch (e4) {
     if (!refused(e4)) throw e4;
   }
@@ -267278,14 +267408,14 @@ async function fetchFromEarliest(uid, wanted2, refresh2) {
   while (dayDiff(lo, hi) > 31) {
     const mid = addDays(lo, Math.floor(dayDiff(lo, hi) / 2));
     try {
-      best = { res: await get(mid), usedFrom: mid };
+      best = { res: await get2(mid), usedFrom: mid };
       hi = mid;
     } catch (e4) {
       if (!refused(e4)) throw e4;
       lo = mid;
     }
   }
-  if (!best.res) best = { res: await get(hi), usedFrom: hi };
+  if (!best.res) best = { res: await get2(hi), usedFrom: hi };
   return best;
 }
 async function exportCsv(opts) {
@@ -268117,8 +268247,8 @@ async function filterCreate(o) {
 }
 
 // tools/server/src/matters-tools.ts
-import { existsSync as existsSync18, readdirSync as readdirSync4, statSync as statSync7 } from "node:fs";
-import { join as join18 } from "node:path";
+import { existsSync as existsSync22, readdirSync as readdirSync5, statSync as statSync8 } from "node:fs";
+import { join as join21 } from "node:path";
 
 // tools/server/src/index-check.ts
 import { closeSync, existsSync as existsSync17, openSync, readFileSync as readFileSync16, unlinkSync, writeFileSync as writeFileSync15 } from "node:fs";
@@ -268186,6 +268316,7 @@ function split(text3) {
   const m = FRONT.exec(text3);
   return m ? { yaml: m[1] ?? "", body: text3.slice(m[0].length) } : null;
 }
+var frontOf = (text3) => FRONT.exec(text3)?.[0] ?? "";
 function parseNote(text3) {
   const s = split(text3);
   if (!s) return { hasFrontMatter: false, data: {}, body: text3 };
@@ -268244,6 +268375,7 @@ function markOldStatus(text3) {
     (all, heading, eol, at, whole) => whole.slice(at + all.length).trimStart().startsWith(HISTORY_ONLY) ? all : `${heading}${eol}${eol}${HISTORY_ONLY}${eol}`
   );
 }
+var GENERATED_MARKER = "<!-- generated by admin-assistant (matters_overview); changes here are overwritten -->";
 function addLogEntries(log, entries) {
   const firstDay = log.search(/^## \d{4}-\d{2}-\d{2}[ \t]*$/m);
   const head = (firstDay < 0 ? log : log.slice(0, firstDay)).trim() || "# Log";
@@ -268279,32 +268411,14 @@ function today(now = /* @__PURE__ */ new Date()) {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
-// tools/server/src/recording.ts
-var flat = (s) => squash(nfc(s).normalize("NFKD")).replace(/\n/g, "");
-var MIN_QUOTE = 6;
-var quoteLongEnough = (quote) => flat(quote).length >= MIN_QUOTE;
-var quoteIn = (text3, quote) => flat(text3).includes(flat(quote));
-function amountIn(text3, amount) {
-  const [whole, cents] = Math.abs(amount).toFixed(2).split(".");
-  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, "[.,'\u2019\\s]?");
-  return new RegExp(`(?<![\\d]|\\d[.,])${grouped}(?:[.,]\\s?${cents}${cents === "00" ? "|(?:[.,]\\s?[-\u2013])|(?![.,]?\\d)" : ""})(?!\\d)`).test(text3);
-}
-function withLinks(log, documents) {
-  let text3 = nfc(log).trim();
-  const rest = [];
-  for (const d of documents) {
-    const target = d.link.slice(d.link.lastIndexOf("]("));
-    if (text3.includes(target)) continue;
-    const name = nfc(d.name);
-    const at = text3.indexOf(name);
-    if (at >= 0 && text3[at - 1] !== "[" && text3[at - 1] !== "/") {
-      const ticks = text3[at - 1] === "`" && text3[at + name.length] === "`" ? 1 : 0;
-      text3 = text3.slice(0, at - ticks) + d.link + text3.slice(at + name.length + ticks);
-    } else rest.push(d.link);
-  }
-  if (!rest.length) return text3;
-  return text3 ? `${text3.replace(/[.\s]*$/, "")}: ${rest.join(", ")}` : `Filed ${rest.join(", ")}`;
-}
+// tools/server/src/not-recorded.ts
+import { existsSync as existsSync21, mkdirSync as mkdirSync14, readFileSync as readFileSync19, renameSync as renameSync4, writeFileSync as writeFileSync16 } from "node:fs";
+import { basename as basename7, dirname as dirname10, join as join20 } from "node:path";
+
+// tools/graph/build.ts
+import { randomUUID } from "node:crypto";
+import { chmodSync as chmodSync6, existsSync as existsSync19, mkdirSync as mkdirSync13, readFileSync as readFileSync18, readdirSync as readdirSync4, renameSync as renameSync3, rmSync as rmSync3, statSync as statSync7 } from "node:fs";
+import { dirname as dirname9, join as join18, posix } from "node:path";
 
 // tools/server/src/relations.ts
 var RELATIONS_KEY = "x-aa-relations";
@@ -268396,10 +268510,560 @@ function partyNote(p4) {
 var partyPath = (name) => `Parties/${nfc(name).replace(/[/:\\]/g, "-")}.md`;
 var spellings = (title) => [...new Set([title, title.replace(/ \(haftungsbeschränkt\)| i\.L\./g, "")].map(nfc))];
 
+// tools/graph/relations.ts
+var import_yaml3 = __toESM(require_dist2(), 1);
+import { existsSync as existsSync18, readFileSync as readFileSync17 } from "node:fs";
+function readProposals(file2) {
+  if (!file2 || !existsSync18(file2)) return { parties: [], relations: [] };
+  let data;
+  try {
+    data = (0, import_yaml3.parse)(readFileSync17(file2, "utf8")) ?? {};
+  } catch (e4) {
+    throw new Error(`${file2} can't be read: ${e4.message}`);
+  }
+  const list = (v) => Array.isArray(v) ? v : [];
+  return {
+    parties: list(data.parties).filter((p4) => p4?.name).map((p4) => ({ ...p4, name: nfc(String(p4.name)), kind: p4.kind === "Person" ? "Person" : "Organisation" })),
+    relations: list(data.relations).map((r, i2) => {
+      const read = readRelation({ ...r, status: "proposed" });
+      if (typeof read === "string" || typeof r.in !== "string") throw new Error(`${file2} can't be read: relation ${i2 + 1}: ${typeof read === "string" ? read : "in is missing"}`);
+      return { in: nfc(r.in), ...read };
+    })
+  };
+}
+
+// tools/graph/build.ts
+var SCHEMA2 = `
+create table meta (key text primary key, value text);
+create table nodes (id text primary key, type text not null, title text not null, entity text, path text, description text, data text not null default '{}');
+create table edges (src text not null references nodes(id), type text not null, dst text not null references nodes(id),
+  origin text not null, status text not null, source text, evidence text,
+  until text, -- when the relation ended
+  ref text, -- [note, type, to] as written there
+  primary key (src, type, dst));
+create index edges_dst on edges(dst);
+create table matters (id text primary key references nodes(id), entity text, title text, description text, path text, matter_status text,
+  next_action text, turn text, due text, deadline text, amount real, payment text, question text, checked text);
+create table todos (id text primary key, matter_id text references nodes(id), kind text, text text, turn text, due text, done integer, old integer);
+create table bills (id text primary key, matter_id text references nodes(id), payee text, amount real, payment text, due text, reference text, source text);
+create table documents (id text primary key references nodes(id), name text, ext text, date text, size integer, folder text, matter_id text, entity text,
+  noted text not null, noted_in text);
+create table problems (kind text, path text, detail text);
+create virtual table search using fts5 (id unindexed, title, body, tokenize = 'trigram remove_diacritics 1');
+
+create view open_bills as
+  select m.entity, m.title as matter, b.payee, b.amount, b.payment, b.due, m.next_action, m.question, b.source, b.matter_id
+  from bills b left join matters m on m.id = b.matter_id
+  where b.payment in ('unpaid', 'prepared') order by b.due is null, b.due;
+create view open_todos as
+  select m.entity, m.title as matter, t.kind, t.text, t.turn, t.due, m.matter_status, t.matter_id
+  from todos t join matters m on m.id = t.matter_id
+  where not t.done and not t.old and m.matter_status in ('open', 'waiting')
+  order by t.due is null, t.due, m.entity, m.title;
+create view old_todos as
+  select m.entity, m.title as matter, m.matter_status, t.text, case when t.old then 'in the history section' else 'matter is ' || m.matter_status end as why, t.matter_id
+  from todos t join matters m on m.id = t.matter_id
+  where not t.done and (t.old or m.matter_status not in ('open', 'waiting'));
+create view relations as
+  select a.title as "from", a.type as from_type, e.type as relation, b.title as "to", b.type as to_type, e.origin, e.status, e.source, e.evidence, e.until, e.src, e.dst, e.ref
+  from edges e join nodes a on a.id = e.src join nodes b on b.id = e.dst;
+create view unnoted_documents as
+  select entity, folder, name, date, id from documents where noted = 'no' order by folder, name;
+`;
+var SYSTEM = /* @__PURE__ */ new Set(["index.md", "session-layout.md", "inbox-state.md", "inbox-skipped.md", "brief-state.md"]);
+var isBackup = (path) => /^Archive\/notes-before-migration/.test(path);
+function walk2(root) {
+  const files = [];
+  const folders = /* @__PURE__ */ new Set();
+  const visit2 = (rel2) => {
+    for (const e4 of readdirSync4(join18(root, rel2), { withFileTypes: true })) {
+      if (e4.name.startsWith(".") || e4.name === "Icon\r" || e4.name.endsWith(".tmp")) continue;
+      const path = rel2 ? `${rel2}/${e4.name}` : e4.name;
+      if (isBackup(path)) continue;
+      if (e4.isDirectory()) {
+        folders.add(nfc(path));
+        visit2(path);
+      } else if (e4.isFile()) files.push({ path: nfc(path), name: nfc(e4.name), size: statSync7(join18(root, path)).size });
+    }
+  };
+  visit2("");
+  return { files, folders };
+}
+var str = (v) => v === void 0 || v === null || v === "" ? null : typeof v === "string" ? v : typeof v === "number" ? String(v) : JSON.stringify(v);
+var safeDecode3 = (s) => {
+  try {
+    return nfc(decodeURIComponent(s));
+  } catch {
+    return nfc(s);
+  }
+};
+var folderOf = (path) => path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+function build(opts) {
+  const started = performance.now();
+  if (!existsSync19(join18(opts.root, "Entities"))) throw new Error(`No "Entities" folder in ${opts.root}.`);
+  const { files, folders } = walk2(opts.root);
+  const relations = readProposals(opts.relationsFile);
+  mkdirSync13(dirname9(opts.db), { recursive: true, mode: 448 });
+  const tmp = `${opts.db}.${randomUUID()}.new`;
+  const db = openDatabase(tmp);
+  try {
+    db.exec("pragma journal_mode = off; pragma synchronous = off;" + SCHEMA2 + "begin");
+    fill2(db, opts, files, folders, relations);
+    db.prepare("insert into meta values (?, ?)").run("builtAt", (/* @__PURE__ */ new Date()).toISOString());
+    db.exec("commit");
+    const count = (t) => Number(db.prepare(`select count(*) n from ${t}`).get().n);
+    const result = { db: opts.db, nodes: count("nodes"), edges: count("edges") };
+    db.close();
+    chmodSync6(tmp, 384);
+    renameSync3(tmp, opts.db);
+    return { ...result, ms: Math.round(performance.now() - started) };
+  } catch (e4) {
+    if (db.isOpen) db.close();
+    rmSync3(tmp, { force: true });
+    throw e4;
+  }
+}
+function fill2(db, opts, files, folders, proposals) {
+  const addNode = db.prepare("insert into nodes values (?, ?, ?, ?, ?, ?, ?)");
+  const addEdge = db.prepare("insert into edges values (?, ?, ?, ?, ?, ?, ?, ?, ?) on conflict do nothing");
+  const addSearch = db.prepare("insert into search values (?, ?, ?)");
+  const addProblem = db.prepare("insert into problems values (?, ?, ?)");
+  const known = /* @__PURE__ */ new Set();
+  const node2 = (id, type, title, o = {}) => {
+    if (known.has(id)) return;
+    known.add(id);
+    addNode.run(id, type, title, o.entity ?? null, o.path ?? null, o.description ?? null, JSON.stringify(o.data ?? {}));
+  };
+  const edge = (src, type, dst, origin, status2 = "fact", source, evidence, o = {}) => {
+    if (src !== dst) addEdge.run(src, type, dst, origin, status2, source ?? null, evidence ?? null, o.until ?? null, o.ref ? JSON.stringify(o.ref) : null);
+  };
+  const texts = new Map(files.filter((f3) => f3.name.endsWith(".md")).map((f3) => [f3.path, nfc(readFileSync18(join18(opts.root, f3.path), "utf8"))]));
+  const entities = [...folders].filter((p4) => /^Entities\/[^/]+$/.test(p4)).map((p4) => p4.slice(9)).sort();
+  const byName = /* @__PURE__ */ new Map();
+  const names = /* @__PURE__ */ new Map();
+  const name = (id, ...all) => {
+    for (const n of all) {
+      if (!n) continue;
+      if (!byName.has(nfc(n).toLowerCase())) byName.set(nfc(n).toLowerCase(), id);
+      names.set(id, [...names.get(id) ?? [], nfc(n)]);
+    }
+  };
+  for (const e4 of entities) {
+    const path = `Entities/${e4}/profile.md`;
+    const profile = parseNote(texts.get(path) ?? "");
+    const title = str(profile.data.title) ?? e4;
+    node2(`entity:${e4}`, "Entity", e4, { entity: e4, path: texts.has(path) ? path : `Entities/${e4}`, description: str(profile.data.description), data: { legalName: title } });
+    addSearch.run(`entity:${e4}`, `${e4} ${title}`, profile.body);
+    const legal = /Legal name: ([^\n(]+)/.exec(profile.body)?.[1].replace(/ i\.L\./, "").trim();
+    name(`entity:${e4}`, e4, ...spellings(title), legal);
+  }
+  const matters = [...folders].map((p4) => /^Entities\/([^/]+)\/Matters\/([^/]+)$/.exec(p4)).filter((m) => m !== null).map((m) => ({ id: `matter:${m[1]}/${m[2]}`, entity: m[1], folder: m[0], name: m[2] }));
+  const addMatter = db.prepare("insert into matters values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+  const addTodo = db.prepare("insert into todos values (?, ?, ?, ?, ?, ?, ?, ?)");
+  const addBill = db.prepare("insert into bills values (?, ?, ?, ?, ?, ?, ?, ?)");
+  const ledger = (opts.ledger ?? []).map((l) => ({ ...l, matterId: l.matter ? matters.find((m) => nfc(l.matter).includes(m.folder) || nfc(l.matter) === m.name)?.id : void 0 }));
+  for (const m of matters) {
+    const path = `${m.folder}/notes.md`;
+    const note2 = parseNote(texts.get(path) ?? "");
+    const d = note2.data;
+    const title = str(d.title) ?? m.name;
+    const status2 = str(d.matter_status);
+    node2(m.id, "Matter", title, { entity: m.entity, path: m.folder, description: str(d.description), data: d });
+    edge(`entity:${m.entity}`, "HAS_MATTER", m.id, "folder");
+    const amount = typeof d.amount === "number" ? d.amount : null;
+    addMatter.run(m.id, m.entity, title, str(d.description), m.folder, status2, str(d.next_action), str(d.turn), str(d.due), str(d.deadline), amount, str(d.payment), str(d.question), str(d.checked));
+    addSearch.run(m.id, `${title} ${m.name}`, `${str(d.description) ?? ""}
+${note2.body}
+${texts.get(`${m.folder}/log.md`) ?? ""}`);
+    if (!texts.has(path)) addProblem.run("matter without notes.md", m.folder, "The folder has documents or subfolders but no note.");
+    else if (note2.error) addProblem.run("invalid note", path, note2.error);
+    else if (!note2.hasFrontMatter) addProblem.run("invalid note", path, "No front matter (not migrated).");
+    else for (const p4 of validateMatter(d)) addProblem.run("invalid note", path, p4);
+    let n = 0;
+    const todo = (kind, text3, done = false, old = false) => addTodo.run(`${m.id}#${++n}`, m.id, kind, text3, kind === "task" ? null : kind === "question" ? "user" : str(d.turn), kind === "task" ? null : str(d.due), done ? 1 : 0, old ? 1 : 0);
+    if (str(d.next_action)) todo("next step", str(d.next_action));
+    if (str(d.question)) todo("question", str(d.question));
+    for (const c2 of checkboxes(note2.body)) todo("task", c2.text, c2.done, c2.old);
+    if (d.payment && d.payment !== "none") addBill.run(m.id, m.id, null, amount, str(d.payment), str(d.due), null, "note");
+  }
+  for (const m of matters) name(m.id, `${m.entity}/${m.name}`);
+  for (const l of ledger.filter((x2) => x2.status === "open")) {
+    const row2 = l.matterId && db.prepare("select * from bills where id = ?").get(l.matterId);
+    if (row2 && row2.payment !== "paid" && (row2.amount === null || Math.abs(Number(row2.amount) - l.amount) < 5e-3)) {
+      db.prepare("update bills set payee = ?, amount = ?, reference = ?, due = coalesce(due, ?), source = 'note and payment record' where id = ?").run(l.payee, l.amount, l.reference, l.dueDate ?? null, l.matterId);
+    } else {
+      addBill.run(`payment:${l.id}`, l.matterId ?? null, l.payee, l.amount, "prepared", l.dueDate ?? null, l.reference, "payment record");
+      addProblem.run("payment differs", l.matter ?? "(no matter)", `Payment ${l.id} (${l.payee}, ${l.amount.toFixed(2)} EUR) is still open in the payment record, but not in the matter's note.`);
+    }
+  }
+  const party = (p4, o = {}) => {
+    const kind = p4.kind === "Person" ? "Person" : "Organisation";
+    const id = byName.get(nfc(p4.name).toLowerCase()) ?? `${kind === "Person" ? "person" : "org"}:${nfc(p4.name)}`;
+    node2(id, kind, nfc(p4.name), { ...o, data: { aliases: p4.aliases ?? [] } });
+    name(id, p4.name, ...p4.aliases ?? []);
+    return id;
+  };
+  const subjects = new Map([
+    ...entities.map((e4) => [`Entities/${e4}/profile.md`, `entity:${e4}`]),
+    ...matters.map((m) => [`${m.folder}/notes.md`, m.id])
+  ]);
+  const partyNotes = /* @__PURE__ */ new Map();
+  for (const [path, text3] of texts) {
+    if (!/^Parties\/[^/]+\.md$/.test(path) || SYSTEM.has(posix.basename(path))) continue;
+    const note2 = parseNote(text3);
+    if (note2.error) addProblem.run("invalid note", path, note2.error);
+    const title = str(note2.data.title) ?? posix.basename(path, ".md");
+    const id = party({ name: title, kind: String(note2.data.type), aliases: Array.isArray(note2.data.aliases) ? note2.data.aliases.map(String) : [] }, { path, description: str(note2.data.description) });
+    name(id, posix.basename(path, ".md"));
+    addSearch.run(id, title, note2.body);
+    partyNotes.set(path, id);
+    subjects.set(path, id);
+  }
+  for (const p4 of proposals.parties) {
+    const id = party(p4);
+    if (!subjects.has(partyPath(p4.name))) subjects.set(partyPath(p4.name), id);
+  }
+  const written = [...subjects.keys()].flatMap((path) => {
+    const { relations: relations2, problems } = noteRelations(parseNote(texts.get(path) ?? "").data);
+    for (const p4 of problems) addProblem.run("invalid relation", path, p4);
+    return relations2.map((r) => ({ ...r, in: path, origin: "front matter" }));
+  });
+  const relations = [...written, ...proposals.relations.map((r) => ({ ...r, origin: "proposal" }))];
+  for (const r of relations) if (r.status !== "rejected" && !r.to.startsWith("/")) party({ name: r.to, kind: r.kind, aliases: r.aliases });
+  const findKnown = nameTest([...names.values()].flat());
+  for (const [path, text3] of texts) {
+    if (SYSTEM.has(posix.basename(path))) continue;
+    for (const company of companyNames(text3)) {
+      if (findKnown(company)) continue;
+      node2(`org:${company}`, "Organisation", company, { data: { aliases: [], foundInText: true } });
+      name(`org:${company}`, company);
+    }
+  }
+  const place = (path) => {
+    const [top, entity] = path.split("/");
+    const own2 = top === "Entities" && known.has(`entity:${entity}`) ? entity : void 0;
+    const matter = matters.find((m) => path.startsWith(`${m.folder}/`));
+    return { entity: own2, matter, parent: matter?.id ?? (own2 ? `entity:${own2}` : void 0) };
+  };
+  const speaker = /* @__PURE__ */ new Map();
+  const allText = [...texts].filter(([p4]) => !SYSTEM.has(posix.basename(p4)));
+  for (const [path, text3] of texts) {
+    const base = posix.basename(path);
+    if (SYSTEM.has(base)) continue;
+    const { entity, matter, parent } = place(path);
+    if (partyNotes.has(path)) speaker.set(path, partyNotes.get(path));
+    else if (matter && (path === `${matter.folder}/notes.md` || path === `${matter.folder}/log.md`)) speaker.set(path, matter.id);
+    else if (path === `Entities/${entity}/profile.md`) speaker.set(path, `entity:${entity}`);
+    else {
+      const id = `note:${path}`;
+      const note2 = parseNote(text3);
+      const title = str(note2.data.title) ?? /^# (.+)$/m.exec(note2.body)?.[1] ?? base.replace(/\.md$/, "");
+      node2(id, "Note", title, { entity, path, description: str(note2.data.description) });
+      if (parent) edge(parent, "HAS_NOTE", id, "folder");
+      addSearch.run(id, `${title} ${base}`, note2.body);
+      speaker.set(path, id);
+    }
+  }
+  const documents = files.filter((f3) => !f3.name.endsWith(".md"));
+  const paths = /* @__PURE__ */ new Set([...files.map((f3) => f3.path), ...folders]);
+  const resolvePath = (target, from) => {
+    const entity = place(from).entity;
+    const t = target.replace(/\/+$/, "");
+    const tries = [posix.join(folderOf(from), t), t, ...entity ? [`Entities/${entity}/${t}`, `Entities/${entity}/Matters/${t}`] : []];
+    return tries.map((p4) => posix.normalize(p4)).find((p4) => paths.has(p4));
+  };
+  const pointed = /* @__PURE__ */ new Map();
+  const nodeOf = (path) => {
+    if (speaker.has(path)) return speaker.get(path);
+    const matter = matters.find((m) => m.folder === path);
+    if (matter) return matter.id;
+    const entity = /^Entities\/([^/]+)$/.exec(path)?.[1];
+    if (entity) return `entity:${entity}`;
+    return known.has(`doc:${path}`) ? `doc:${path}` : void 0;
+  };
+  const addDocument = db.prepare("insert into documents values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+  const senders2 = [...names].filter(([id]) => /^(org|person):/.test(id)).map(([id, n]) => ({ id, starts: nameTest(n) }));
+  const references = allText.flatMap(([from, text3]) => pathReferences(text3).map((r) => ({ from, ...r, path: resolvePath(r.target, from) })));
+  const indexes = [...texts].filter(([p4, t]) => posix.basename(p4) === "index.md" && !t.includes(GENERATED_MARKER));
+  const inIndexes = indexes.flatMap(([from, text3]) => pathReferences(text3).map((r) => ({ from, path: resolvePath(r.target, from) })));
+  for (const r of [...references, ...inIndexes]) if (r.path && !pointed.has(r.path)) pointed.set(r.path, r.from);
+  const covers = (folder) => !/^(Entities|Archive|Matters)?$|^Entities\/[^/]+(\/Matters(\/[^/]+)?)?$/.test(folder);
+  const stemOf = (name2) => name2.replace(/\.[^.]+$/, "");
+  const sameName2 = /* @__PURE__ */ new Map();
+  for (const f3 of documents) sameName2.set(f3.name, (sameName2.get(f3.name) ?? 0) + 1);
+  const recording = [...allText, ...indexes];
+  const namedIn = (f3) => {
+    const stem = stemOf(f3.name);
+    const names2 = [f3.name, ...stem.length >= 12 ? [stem] : []];
+    const hits = recording.filter(([p4, t]) => names2.some((n) => t.includes(n)) && (sameName2.get(f3.name) === 1 || f3.path.startsWith(`${folderOf(p4)}/`)));
+    if (!hits.length) return void 0;
+    const longer = documents.filter((d) => stemOf(d.name) !== stem).flatMap((d) => [d.name, stemOf(d.name)]).filter((n) => names2.some((own2) => n.length > own2.length && n.includes(own2)));
+    return hits.find(([, t]) => {
+      const rest = longer.reduce((s, n) => s.replaceAll(n, "\0"), t);
+      return names2.some((n) => rest.includes(n));
+    })?.[0];
+  };
+  for (const f3 of documents) {
+    const { entity, matter, parent } = place(f3.path);
+    const { date: date5, title, ext } = documentName(f3.name);
+    const id = `doc:${f3.path}`;
+    const folder = folderOf(f3.path);
+    let notedIn = pointed.get(f3.path) ?? namedIn(f3);
+    let noted = notedIn ? "by name" : "no";
+    for (let up = folder; noted === "no" && covers(up); up = folderOf(up)) {
+      if (pointed.has(up)) [noted, notedIn] = ["by folder", pointed.get(up)];
+    }
+    node2(id, "Document", title, { entity, path: f3.path, data: { date: date5, ext, size: f3.size, noted } });
+    addDocument.run(id, f3.name, ext, date5 ?? null, f3.size, folder, matter?.id ?? null, entity ?? null, noted, notedIn ?? null);
+    addSearch.run(id, f3.name, folder);
+    if (parent) edge(parent, "HAS_DOCUMENT", id, "folder");
+    for (const s of senders2) {
+      const hit = s.starts(title.slice(0, 60));
+      if (hit && title.startsWith(hit)) edge(id, "FROM", s.id, "filename", "found", f3.path);
+    }
+  }
+  const answered = /* @__PURE__ */ new Set();
+  for (const r of relations) {
+    const from = subjects.get(r.in);
+    const target = linkedPath(r.to);
+    const to = target ? subjects.get(target) : byName.get(r.to.toLowerCase());
+    const key = `${from}|${r.type}|${to ?? r.to}`;
+    if (r.origin === "front matter") answered.add(key);
+    else if (answered.has(key)) continue;
+    if (r.status === "rejected") continue;
+    if (from && to) edge(from, r.type, to, r.origin, r.status, r.source ? linkedPath(r.source) ?? `${folderOf(r.in)}/${safeDecode3(r.source)}` : r.in, r.quote, { until: r.until, ref: [r.in, r.type, r.to] });
+    else addProblem.run("relation to a missing note", r.in, `${r.type} \u2192 ${from ? target : r.in}: there is no such note.`);
+  }
+  for (const r of references) {
+    const source = speaker.get(r.from);
+    const target = r.path && nodeOf(r.path);
+    if (source && target) {
+      const own2 = target.startsWith("doc:") && place(r.path).parent === source;
+      if (!own2) edge(source, "REFERS_TO", target, "link", "fact", r.from, r.target);
+    } else if (!r.path && (r.link || r.target.startsWith("Entities/"))) addProblem.run("broken reference", r.from, r.target);
+  }
+  const matterText = new Map(matters.map((m) => [m.id, `${texts.get(`${m.folder}/notes.md`) ?? ""}
+${texts.get(`${m.folder}/log.md`) ?? ""}`]));
+  for (const s of sharedNumbers(matterText)) {
+    s.ids.forEach((a, i2) => s.ids.slice(i2 + 1).forEach((b) => edge(a, "SHARES_NUMBER", b, "number", "found", void 0, s.number)));
+  }
+  const parties = [...names].filter(([id]) => /^(org|person|entity):/.test(id)).map(([id, n]) => ({ id, find: nameTest(n) }));
+  for (const [path, text3] of allText) {
+    const source = speaker.get(path);
+    for (const p4 of parties) {
+      const hit = p4.find(text3);
+      if (hit && !(p4.id.startsWith("entity:") && place(path).entity === p4.id.slice(7))) edge(source, "MENTIONS", p4.id, "text", "found", path, lineWith(text3, hit));
+    }
+    for (const m of matters) {
+      if (m.id === source) continue;
+      const own2 = place(path).entity === m.entity;
+      const at = nameTest([m.folder, ...own2 ? [`Matters/${m.name}`] : []])(text3);
+      if (at) edge(source, "REFERS_TO", m.id, "link", "fact", path, lineWith(text3, at));
+    }
+  }
+  for (const f3 of documents) {
+    if (!place(f3.path).entity && !f3.path.startsWith("Archive/")) addProblem.run("file outside the entities", f3.path, "Not in any entity or matter folder.");
+  }
+  const lonely = db.prepare(`
+    select n.id, n.path, n.type from nodes n where n.type in ('Matter', 'Note')
+      and not exists (select 1 from edges e where (e.src = n.id or e.dst = n.id) and e.origin <> 'folder')`).all();
+  for (const l of db.prepare("select src, type, dst, ref, evidence from edges where status = 'proposed' and origin = 'front matter'").all()) {
+    const [path, type, to] = JSON.parse(String(l.ref));
+    addProblem.run("relation to confirm", path, `${type} \u2192 ${linkedPath(to) ?? to}${l.evidence ? ` ("${l.evidence}")` : ""}`);
+  }
+  for (const l of lonely) {
+    const about = l.type === "Matter" ? "The matter has no relation to an organisation, a person or another matter." : "No relation, and no other note refers to it.";
+    addProblem.run("note without relations", String(l.path), about);
+  }
+}
+
+// tools/graph/live.ts
+import { join as join19 } from "node:path";
+function liveOptions() {
+  const drive = localDrive();
+  if (!drive) {
+    throw new Error(localDriveProblem() ?? 'The graph needs the "Admin Assistant" folder on this Mac, synced by Google Drive for desktop. It was not found.');
+  }
+  const dir = join19(STATE_DIR, "graph");
+  return { root: drive.assistant, db: join19(dir, "graph.db"), relationsFile: join19(dir, "relations.yaml"), ledger: readLedger() };
+}
+
+// tools/graph/queries.ts
+import { existsSync as existsSync20 } from "node:fs";
+function withDb(file2, fn5) {
+  if (!existsSync20(file2)) throw new Error("There is no index yet. Build it first: npm run graph -- build");
+  const db = openDatabase(file2, { readOnly: true });
+  try {
+    return fn5(db);
+  } finally {
+    db.close();
+  }
+}
+var typed = (q2) => q2.replace(/^(matter|entity|org|person|doc|note):/, "");
+function withNumber(db, q2) {
+  const number4 = squash(q2);
+  if (number4.replace(/\D/g, "").length < 6) return [];
+  const at = new RegExp(`(?<!\\d)${number4}(?!\\d)`);
+  const rows = db.prepare("select n.id, n.type, n.title, n.entity, n.path, n.description, s.title as name, s.body from search s join nodes n on n.id = s.id").all();
+  return rows.flatMap(({ name, body, ...row2 }) => {
+    const line = `${name}
+${body}`.split("\n").find((l) => at.test(squash(l)));
+    return line ? [{ ...row2, snippet: line.trim().slice(0, 240) }] : [];
+  });
+}
+function search2(db, query, limit = 25) {
+  const q2 = query.normalize("NFC").trim();
+  if (!q2) return [];
+  const rows = db.prepare(
+    `select id, type, title, entity, path, description,
+         case when id = :q or lower(title) = lower(:q) then 0
+              when exists (select 1 from json_each(nodes.data, '$.aliases') a where lower(a.value) = lower(:q)) then 1
+              else 2 end as rank
+       from nodes where rank < 2 or instr(lower(title), lower(:part))
+       order by rank, case type when 'Entity' then 0 when 'Organisation' then 1 when 'Person' then 1 when 'Matter' then 2 when 'Note' then 3 else 4 end, title limit :limit`
+  ).all({ q: q2, part: typed(q2), limit });
+  if (rows.length < limit && q2.length >= 3) {
+    const words = q2.split(/\s+/).filter((w) => w.length >= 3).map((w) => `"${w.replace(/"/g, '""')}"`).join(" ");
+    const seen = new Set(rows.map((r) => r.id));
+    const add = (hits) => {
+      for (const h of hits) {
+        if (rows.length >= limit || seen.has(h.id)) continue;
+        seen.add(h.id);
+        rows.push(h);
+      }
+    };
+    add(withNumber(db, q2));
+    if (words) {
+      const hits = db.prepare(`select n.id, n.type, n.title, n.entity, n.path, n.description, snippet(search, 2, '', '', '\u2026', 40) as snippet
+                  from search join nodes n on n.id = search.id where search match ? order by bm25(search, 0, 5, 1) limit ?`).all(words, limit);
+      add(hits);
+    }
+  }
+  return rows.map((r) => ({ ...r }));
+}
+function related(db, start, depth = 2, opts = {}) {
+  const named2 = search2(db, start, 6).filter((r) => r.rank !== void 0);
+  const node2 = named2[0];
+  if (!node2) throw new Error(`Nothing found that is called "${start}".`);
+  const otherMatches = named2.slice(1).filter((r) => node2.rank === 2 || r.rank === node2.rank);
+  const next = db.prepare(`
+    select e.type, e.origin, e.status, e.until, 1 as forward, e.source, n.id, n.type as node_type, n.title, n.entity, n.path from edges e join nodes n on n.id = e.dst where e.src = :id
+    union all
+    select e.type, e.origin, e.status, e.until, 0, e.source, n.id, n.type, n.title, n.entity, n.path from edges e join nodes n on n.id = e.src where e.dst = :id`);
+  const found = /* @__PURE__ */ new Map();
+  let front = [{ id: String(node2.id), type: String(node2.type), title: String(node2.title) }];
+  for (let d = 1; d <= Math.min(Math.max(depth, 1), 6); d++) {
+    const reached = [];
+    for (const f3 of front) {
+      if (d > 1 && f3.type === "Entity" && !opts.throughEntities) continue;
+      for (const r of next.all({ id: f3.id })) {
+        const id = String(r.id);
+        if (id === node2.id || found.has(id)) continue;
+        if (!opts.mentions && r.origin === "text") continue;
+        if (!opts.documents && r.node_type === "Document") continue;
+        const via = r.forward ? `\u2014${r.type}\u2192` : `\u2190${r.type}\u2014`;
+        found.set(id, { id, type: String(r.node_type), title: String(r.title), entity: r.entity, depth: d, via, from: f3.title, status: String(r.status), until: r.until, path: r.path, source: r.source });
+        reached.push({ id, type: String(r.node_type), title: String(r.title) });
+      }
+    }
+    front = reached;
+  }
+  return { start: node2, otherMatches, related: [...found.values()] };
+}
+function gaps(db, entity) {
+  const known = db.prepare("select title from nodes where type = 'Entity'").all().map((r) => String(r.title));
+  const only = entity && known.find((k4) => k4.toLowerCase() === entity.toLowerCase());
+  if (entity && !only) throw new Error(`No entity "${entity}". There are: ${known.join(", ")}.`);
+  const own2 = (path) => !only || `${path}/`.startsWith(`Entities/${only}/`);
+  const problems = db.prepare("select kind, path, detail from problems order by kind, path").all();
+  const documents = db.prepare("select noted, count(*) as n from documents where ? is null or entity = ? group by noted").all(only ?? null, only ?? null);
+  const folders = db.prepare(`select folder, count(*) as files, sum(noted = 'no') as unnoted, min(case when noted = 'no' then name end) as example
+              from documents group by folder having unnoted > 0 order by unnoted desc, folder`).all();
+  return {
+    documents: Object.fromEntries(["by name", "by folder", "no"].map((k4) => [k4, Number(documents.find((d) => d.noted === k4)?.n ?? 0)])),
+    folders: folders.filter((f3) => own2(f3.folder)).map((f3) => ({ ...f3 })),
+    problems: problems.filter((p4) => own2(p4.path)).map((p4) => ({ ...p4 }))
+  };
+}
+function entityDocuments(db) {
+  return db.prepare("select substr(id, 5) as path, entity, noted = 'by name' as recorded from documents where entity is not null order by id").all().map((r) => ({ path: String(r.path), entity: String(r.entity), recorded: r.recorded === 1 }));
+}
+
+// tools/server/src/not-recorded.ts
+var isDocument = (path) => /\.(pdf|docx?|jpe?g|png|heic|xlsx?|eml)$/i.test(path) && !basename7(path).startsWith("~$");
+var SHOWN = 20;
+function readBefore(file2) {
+  if (!existsSync21(file2)) return {};
+  try {
+    return JSON.parse(readFileSync19(file2, "utf8"));
+  } catch (e4) {
+    throw new Error(`${file2} can't be read (${e4.message}). If it is deleted, the check starts over with what is there then.`);
+  }
+}
+async function checkRecorded(opts, entity) {
+  build(opts.graph);
+  const all = withDb(opts.graph.db, entityDocuments);
+  const lists = readBefore(opts.file);
+  const before = lists[opts.graph.root];
+  if (!before) {
+    const ids2 = await opts.ids(all.map((d) => d.path));
+    lists[opts.graph.root] = { since: today(), documents: Object.fromEntries(all.map((d) => [d.path, ids2.get(d.path) ?? null])) };
+    mkdirSync14(dirname10(opts.file), { recursive: true, mode: 448 });
+    const tmp = `${opts.file}.${process.pid}.tmp`;
+    writeFileSync16(tmp, JSON.stringify(lists), { mode: 384 });
+    renameSync4(tmp, opts.file);
+    return void 0;
+  }
+  const open3 = all.filter((d) => !d.recorded && isDocument(d.path) && (!entity || d.entity.toLowerCase() === entity.toLowerCase()));
+  if (!open3.length) return void 0;
+  const ids = await opts.ids(open3.map((d) => d.path));
+  const oldIds = new Set(Object.values(before.documents));
+  const wasThere = (path) => {
+    const id = ids.get(path);
+    if (id && oldIds.has(id)) return true;
+    if (!Object.hasOwn(before.documents, path)) return false;
+    return !id || before.documents[path] === null;
+  };
+  const added = open3.filter((d) => !wasThere(d.path)).map((d) => d.path);
+  return added.length ? { count: added.length, since: before.since, documents: added.slice(0, SHOWN) } : void 0;
+}
+async function notRecorded(entity) {
+  const drive = localDrive();
+  if (!drive) return void 0;
+  const ids = (paths) => driveIds({ myDrive: drive.assistant }, paths.map((p4) => ({ path: p4, real: p4 })));
+  return checkRecorded({ graph: liveOptions(), file: join20(STATE_DIR, "documents-before.json"), ids }, entity);
+}
+
+// tools/server/src/recording.ts
+var flat = (s) => squash(nfc(s).normalize("NFKD")).replace(/\n/g, "");
+var MIN_QUOTE = 6;
+var quoteLongEnough = (quote) => flat(quote).length >= MIN_QUOTE;
+var quoteIn = (text3, quote) => flat(text3).includes(flat(quote));
+function amountIn(text3, amount) {
+  const [whole, cents] = Math.abs(amount).toFixed(2).split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, "[.,'\u2019\\s]?");
+  return new RegExp(`(?<![\\d]|\\d[.,])${grouped}(?:[.,]\\s?${cents}${cents === "00" ? "|(?:[.,]\\s?[-\u2013])|(?![.,]?\\d)" : ""})(?!\\d)`).test(text3);
+}
+function withLinks(log, documents) {
+  let text3 = nfc(log).trim();
+  const rest = [];
+  for (const d of documents) {
+    const target = d.link.slice(d.link.lastIndexOf("]("));
+    if (text3.includes(target)) continue;
+    const name = nfc(d.name);
+    const at = text3.indexOf(name);
+    if (at >= 0 && text3[at - 1] !== "[" && text3[at - 1] !== "/") {
+      const ticks = text3[at - 1] === "`" && text3[at + name.length] === "`" ? 1 : 0;
+      text3 = text3.slice(0, at - ticks) + d.link + text3.slice(at + name.length + ticks);
+    } else rest.push(d.link);
+  }
+  if (!rest.length) return text3;
+  return text3 ? `${text3.replace(/[.\s]*$/, "")}: ${rest.join(", ")}` : `Filed ${rest.join(", ")}`;
+}
+
 // tools/server/src/matters-tools.ts
-var GENERATED_MARKER = "<!-- generated by admin-assistant (matters_overview); changes here are overwritten -->";
 var msg = (e4) => e4?.message ?? String(e4);
-var str = (v) => typeof v === "string" && v.trim() ? v : void 0;
+var str2 = (v) => typeof v === "string" && v.trim() ? v : void 0;
 var oneLine = (s) => s.replace(/\s+/g, " ").trim();
 function onDisk(fn5) {
   const ld = localDrive();
@@ -268408,7 +269072,7 @@ function onDisk(fn5) {
 async function readMaybe(path) {
   const hit = onDisk((root) => {
     const p4 = inside(root, ...path.split("/"));
-    return existsSync18(p4) ? readText(p4).content : void 0;
+    return existsSync22(p4) ? readText(p4).content : void 0;
   });
   if (hit) return hit.value;
   try {
@@ -268421,18 +269085,18 @@ async function readMaybe(path) {
 var wanted = (name, only) => !only || name.toLowerCase() === only.toLowerCase();
 function scanDisk(root, only) {
   const out = { entities: [], notes: [], withoutNote: [], failed: [] };
-  const base = join18(root, "Entities");
-  if (!existsSync18(base)) return out;
+  const base = join21(root, "Entities");
+  if (!existsSync22(base)) return out;
   const folders = (dir) => listDir(dir).filter((e4) => e4.kind === "folder").map((e4) => e4.name);
   for (const entity of folders(base)) {
     out.entities.push(entity);
     if (!wanted(entity, only)) continue;
     try {
-      const matters = join18(base, entity, "Matters");
-      if (!existsSync18(matters)) continue;
+      const matters = join21(base, entity, "Matters");
+      if (!existsSync22(matters)) continue;
       for (const matter of folders(matters)) {
-        const file2 = join18(matters, matter, "notes.md");
-        if (existsSync18(file2)) out.notes.push({ ref: { entity, matter }, modified: today(statSync7(file2).mtime), read: async () => readText(file2).content });
+        const file2 = join21(matters, matter, "notes.md");
+        if (existsSync22(file2)) out.notes.push({ ref: { entity, matter }, modified: today(statSync8(file2).mtime), read: async () => readText(file2).content });
         else out.withoutNote.push(matterFolder({ entity, matter }));
       }
     } catch (e4) {
@@ -268473,26 +269137,28 @@ async function scan(only) {
 var daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5);
 var nextDate = (r) => [r.due, r.deadline].filter(Boolean).sort()[0] ?? "9999";
 var byDue = (a, b) => nextDate(a).localeCompare(nextDate(b)) || a.path.localeCompare(b.path);
-function row(ref, data, now) {
+function row(ref, { data, body }, now) {
+  const tasks = checkboxes(body).filter((c2) => !c2.done && !c2.old && c2.text).map((c2) => c2.text);
   const due = isDate(data.due) ? data.due : void 0;
   const deadline = isDate(data.deadline) ? data.deadline : void 0;
-  const status2 = str(data.matter_status);
+  const status2 = str2(data.matter_status);
   return {
     path: matterFolder(ref),
     entity: ref.entity,
-    title: str(data.title) ?? ref.matter,
-    description: str(data.description),
+    title: str2(data.title) ?? ref.matter,
+    description: str2(data.description),
     matter_status: MATTER_STATUS.includes(status2 ?? "") ? status2 : void 0,
-    next_action: str(data.next_action),
-    turn: str(data.turn),
+    next_action: str2(data.next_action),
+    turn: str2(data.turn),
     due,
     daysLeft: due ? daysBetween(now, due) : void 0,
     deadline,
     deadlineDaysLeft: deadline ? daysBetween(now, deadline) : void 0,
     amount: typeof data.amount === "number" && Number.isFinite(data.amount) ? data.amount : void 0,
-    payment: str(data.payment),
-    question: str(data.question),
-    checked: isDate(data.checked) ? data.checked : void 0
+    payment: str2(data.payment),
+    question: str2(data.question),
+    checked: isDate(data.checked) ? data.checked : void 0,
+    tasks: tasks.length ? tasks : void 0
   };
 }
 async function mattersOverview(opts = {}) {
@@ -268516,7 +269182,7 @@ async function mattersOverview(opts = {}) {
           if (note2.error) return problems.push({ path, problems: [`front matter can't be read: ${note2.error}`] });
           if (!note2.hasFrontMatter) return notMigrated.push({ path, entity: ref.entity, matter: ref.matter });
           const bad = validateMatter(note2.data);
-          const r = row(ref, note2.data, now);
+          const r = row(ref, note2, now);
           if (bad.length) problems.push({ path, title: r.title, problems: bad });
           rows.push(r);
         } catch (e4) {
@@ -268625,6 +269291,26 @@ function inTurn(fn5) {
   });
   return next;
 }
+async function notesEdit(path, edits) {
+  if (!/\.md$/i.test(path)) throw new Error(`Not a note: "${path}" doesn't end in .md. Nothing was written.`);
+  return inTurn(async () => {
+    const before = await readMaybe(path);
+    if (before === void 0) throw new Error(`There is no note at ${path}. Create it with notes_write or, for a matter, matter_update.`);
+    if (before.includes(GENERATED_MARKER)) throw new Error(`${path} is generated by matters_overview; changes there would be lost. Change the matter's note instead. Nothing was written.`);
+    let text3 = before;
+    edits.forEach((e4, i2) => {
+      const n = text3.split(e4.old).length - 1;
+      if (n !== 1)
+        throw new Error(
+          `Nothing was written: the passage of edit ${i2 + 1} ("${oneLine(e4.old).slice(0, 80)}") ${n ? `occurs ${n} times in ${path}. Give more of the text around it` : `is not in ${path}. Read the note again and copy the passage exactly`}.`
+        );
+      text3 = text3.replace(e4.old, () => e4.new);
+    });
+    if (text3 === before) return { path, status: "unchanged" };
+    if (frontOf(text3) !== frontOf(before)) throw new Error(`Nothing was written: this would change the fields at the top of ${path}. Use matter_update for those (relations too).`);
+    return { ...await notesWrite(path, text3), edits: edits.length };
+  });
+}
 function matterOf(path) {
   const parts = path.split("/").map((s) => s.trim()).filter(Boolean);
   if (parts.length === 5 && parts[4] === "notes.md") parts.pop();
@@ -268656,7 +269342,7 @@ async function appendLog(ref, date5, text3) {
 async function entityExists(entity) {
   const hit = onDisk((root) => {
     const dir = inside(root, "Entities", entity);
-    return existsSync18(dir) && statSync7(dir).isDirectory();
+    return existsSync22(dir) && statSync8(dir).isDirectory();
   });
   if (hit) return hit.value;
   try {
@@ -268709,13 +269395,13 @@ Read the document again (drive_read_text) and correct the quote and the value ta
 async function namedNotes() {
   const fromText = (path, name, text3) => {
     const { data } = parseNote(text3);
-    return { path, names: [name, ...spellings(str(data.title) ?? name), ...Array.isArray(data.aliases) ? data.aliases.map(String) : []] };
+    return { path, names: [name, ...spellings(str2(data.title) ?? name), ...Array.isArray(data.aliases) ? data.aliases.map(String) : []] };
   };
   const hit = onDisk((root) => {
-    const list2 = (dir) => existsSync18(join18(root, dir)) ? listDir(join18(root, dir)) : [];
+    const list2 = (dir) => existsSync22(join21(root, dir)) ? listDir(join21(root, dir)) : [];
     const entities = list2("Entities").filter((e4) => e4.kind === "folder").map((e4) => ({ path: `Entities/${e4.name}/profile.md`, name: e4.name }));
     const parties = list2("Parties").filter((e4) => e4.name.endsWith(".md") && e4.name !== "index.md").map((e4) => ({ path: `Parties/${e4.name}`, name: e4.name.slice(0, -3) }));
-    return [...entities, ...parties].filter((n) => existsSync18(join18(root, n.path))).map((n) => fromText(n.path, n.name, readText(join18(root, n.path)).content));
+    return [...entities, ...parties].filter((n) => existsSync22(join21(root, n.path))).map((n) => fromText(n.path, n.name, readText(join21(root, n.path)).content));
   });
   if (hit) return hit.value;
   const list = async (dir) => {
@@ -268854,8 +269540,8 @@ async function matterUpdate(args) {
     let text3 = await readMaybe(path);
     const created = text3 === void 0;
     if (created) {
-      const title = str(changes2.title);
-      if (!title || !str(changes2.matter_status)) throw new Error(`There is no note at ${path}. To create the matter, give fields.title and fields.matter_status.`);
+      const title = str2(changes2.title);
+      if (!title || !str2(changes2.matter_status)) throw new Error(`There is no note at ${path}. To create the matter, give fields.title and fields.matter_status.`);
       if (!await entityExists(ref.entity)) throw new Error(`There is no entity folder "Entities/${ref.entity}". Check the name (notes_list 'Entities'). Nothing was written.`);
       const all = { type: "Matter", entity: ref.entity, checked: today(), ...changes2 };
       const ordered = Object.fromEntries(FIELD_ORDER.filter((k4) => all[k4] !== void 0).map((k4) => [k4, all[k4]]));
@@ -268880,7 +269566,7 @@ async function fileIn(folder, detail) {
   if (!name || parts.some((p4) => p4 === "." || p4 === "..") || /^(notes|log|index)\.md$/i.test(name)) return null;
   const hit = onDisk((root) => {
     const file2 = inside(root, ...folder.split("/"), ...parts);
-    return existsSync18(file2) && statSync7(file2).isFile() && readdirSync4(join18(file2, "..")).some((n) => n.normalize() === name.normalize());
+    return existsSync22(file2) && statSync8(file2).isFile() && readdirSync5(join21(file2, "..")).some((n) => n.normalize() === name.normalize());
   });
   let found = hit?.value;
   if (!hit) {
@@ -268998,7 +269684,7 @@ function registerMatterTools(server2, run3) {
     "matters_overview",
     {
       title: "Overview of matters",
-      description: "What is open, from the fields of every matter's notes.md: matters by next date (due or deadline), numbered questions for the user, bills to pay, notes with invalid fields (problems), notes without fields (notMigrated) and matter folders without a note (withoutNote), and whether documents are missing from the search (documentIndex). Start here for any question about what is open or due.",
+      description: "What is open, from the fields of every matter's notes.md: matters by next date (due or deadline), numbered questions for the user, bills to pay, notes with invalid fields (problems), notes without fields (notMigrated) and matter folders without a note (withoutNote), whether documents are missing from the search (documentIndex), and documents added since this check exists that no note, log or index names (notRecorded; needs the synced folder). A matter's `tasks` are the unticked boxes in its note, besides next_action. Start here for any question about what is open or due.",
       inputSchema: {
         entity: external_exports.string().optional().describe("Only this entity (folder name). Default: all."),
         include: external_exports.enum(["active", "all"]).optional().describe("active (default): open and waiting matters. all: also info and closed."),
@@ -269010,7 +269696,8 @@ function registerMatterTools(server2, run3) {
     async (a) => run3(async () => {
       const overview = await mattersOverview(a);
       const documentIndex = await indexNote().catch(() => void 0);
-      return { ...overview, ...documentIndex ? { documentIndex } : {} };
+      const unrecorded = await notRecorded(a.entity).catch((e4) => ({ problem: `Could not be checked: ${msg(e4)}` }));
+      return { ...overview, ...documentIndex ? { documentIndex } : {}, ...unrecorded ? { notRecorded: unrecorded } : {} };
     })
   );
   server2.registerTool(
@@ -269427,472 +270114,6 @@ function registerMigrationTools(server2, run3) {
   );
 }
 
-// tools/graph/build.ts
-import { randomUUID } from "node:crypto";
-import { chmodSync as chmodSync6, existsSync as existsSync20, mkdirSync as mkdirSync13, readFileSync as readFileSync18, readdirSync as readdirSync5, renameSync as renameSync3, rmSync as rmSync3, statSync as statSync8 } from "node:fs";
-import { dirname as dirname9, join as join19, posix } from "node:path";
-
-// tools/graph/relations.ts
-var import_yaml3 = __toESM(require_dist2(), 1);
-import { existsSync as existsSync19, readFileSync as readFileSync17 } from "node:fs";
-function readProposals(file2) {
-  if (!file2 || !existsSync19(file2)) return { parties: [], relations: [] };
-  let data;
-  try {
-    data = (0, import_yaml3.parse)(readFileSync17(file2, "utf8")) ?? {};
-  } catch (e4) {
-    throw new Error(`${file2} can't be read: ${e4.message}`);
-  }
-  const list = (v) => Array.isArray(v) ? v : [];
-  return {
-    parties: list(data.parties).filter((p4) => p4?.name).map((p4) => ({ ...p4, name: nfc(String(p4.name)), kind: p4.kind === "Person" ? "Person" : "Organisation" })),
-    relations: list(data.relations).map((r, i2) => {
-      const read = readRelation({ ...r, status: "proposed" });
-      if (typeof read === "string" || typeof r.in !== "string") throw new Error(`${file2} can't be read: relation ${i2 + 1}: ${typeof read === "string" ? read : "in is missing"}`);
-      return { in: nfc(r.in), ...read };
-    })
-  };
-}
-
-// tools/graph/build.ts
-var SCHEMA2 = `
-create table meta (key text primary key, value text);
-create table nodes (id text primary key, type text not null, title text not null, entity text, path text, description text, data text not null default '{}');
-create table edges (src text not null references nodes(id), type text not null, dst text not null references nodes(id),
-  origin text not null, status text not null, source text, evidence text,
-  until text, -- when the relation ended
-  ref text, -- [note, type, to] as written there
-  primary key (src, type, dst));
-create index edges_dst on edges(dst);
-create table matters (id text primary key references nodes(id), entity text, title text, description text, path text, matter_status text,
-  next_action text, turn text, due text, deadline text, amount real, payment text, question text, checked text);
-create table todos (id text primary key, matter_id text references nodes(id), kind text, text text, turn text, due text, done integer, old integer);
-create table bills (id text primary key, matter_id text references nodes(id), payee text, amount real, payment text, due text, reference text, source text);
-create table documents (id text primary key references nodes(id), name text, ext text, date text, size integer, folder text, matter_id text, entity text,
-  noted text not null, noted_in text);
-create table problems (kind text, path text, detail text);
-create virtual table search using fts5 (id unindexed, title, body, tokenize = 'trigram remove_diacritics 1');
-
-create view open_bills as
-  select m.entity, m.title as matter, b.payee, b.amount, b.payment, b.due, m.next_action, m.question, b.source, b.matter_id
-  from bills b left join matters m on m.id = b.matter_id
-  where b.payment in ('unpaid', 'prepared') order by b.due is null, b.due;
-create view open_todos as
-  select m.entity, m.title as matter, t.kind, t.text, t.turn, t.due, m.matter_status, t.matter_id
-  from todos t join matters m on m.id = t.matter_id
-  where not t.done and not t.old and m.matter_status in ('open', 'waiting')
-  order by t.due is null, t.due, m.entity, m.title;
-create view old_todos as
-  select m.entity, m.title as matter, m.matter_status, t.text, case when t.old then 'in the history section' else 'matter is ' || m.matter_status end as why, t.matter_id
-  from todos t join matters m on m.id = t.matter_id
-  where not t.done and (t.old or m.matter_status not in ('open', 'waiting'));
-create view relations as
-  select a.title as "from", a.type as from_type, e.type as relation, b.title as "to", b.type as to_type, e.origin, e.status, e.source, e.evidence, e.until, e.src, e.dst, e.ref
-  from edges e join nodes a on a.id = e.src join nodes b on b.id = e.dst;
-create view unnoted_documents as
-  select entity, folder, name, date, id from documents where noted = 'no' order by folder, name;
-`;
-var SYSTEM = /* @__PURE__ */ new Set(["index.md", "session-layout.md", "inbox-state.md", "inbox-skipped.md", "brief-state.md"]);
-var isBackup = (path) => /^Archive\/notes-before-migration/.test(path);
-function walk2(root) {
-  const files = [];
-  const folders = /* @__PURE__ */ new Set();
-  const visit2 = (rel2) => {
-    for (const e4 of readdirSync5(join19(root, rel2), { withFileTypes: true })) {
-      if (e4.name.startsWith(".") || e4.name === "Icon\r" || e4.name.endsWith(".tmp")) continue;
-      const path = rel2 ? `${rel2}/${e4.name}` : e4.name;
-      if (isBackup(path)) continue;
-      if (e4.isDirectory()) {
-        folders.add(nfc(path));
-        visit2(path);
-      } else if (e4.isFile()) files.push({ path: nfc(path), name: nfc(e4.name), size: statSync8(join19(root, path)).size });
-    }
-  };
-  visit2("");
-  return { files, folders };
-}
-var str2 = (v) => v === void 0 || v === null || v === "" ? null : typeof v === "string" ? v : typeof v === "number" ? String(v) : JSON.stringify(v);
-var safeDecode3 = (s) => {
-  try {
-    return nfc(decodeURIComponent(s));
-  } catch {
-    return nfc(s);
-  }
-};
-var folderOf = (path) => path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
-function build(opts) {
-  const started = performance.now();
-  if (!existsSync20(join19(opts.root, "Entities"))) throw new Error(`No "Entities" folder in ${opts.root}.`);
-  const { files, folders } = walk2(opts.root);
-  const relations = readProposals(opts.relationsFile);
-  mkdirSync13(dirname9(opts.db), { recursive: true, mode: 448 });
-  const tmp = `${opts.db}.${randomUUID()}.new`;
-  const db = openDatabase(tmp);
-  try {
-    db.exec("pragma journal_mode = off; pragma synchronous = off;" + SCHEMA2 + "begin");
-    fill2(db, opts, files, folders, relations);
-    db.prepare("insert into meta values (?, ?)").run("builtAt", (/* @__PURE__ */ new Date()).toISOString());
-    db.exec("commit");
-    const count = (t) => Number(db.prepare(`select count(*) n from ${t}`).get().n);
-    const result = { db: opts.db, nodes: count("nodes"), edges: count("edges") };
-    db.close();
-    chmodSync6(tmp, 384);
-    renameSync3(tmp, opts.db);
-    return { ...result, ms: Math.round(performance.now() - started) };
-  } catch (e4) {
-    if (db.isOpen) db.close();
-    rmSync3(tmp, { force: true });
-    throw e4;
-  }
-}
-function fill2(db, opts, files, folders, proposals) {
-  const addNode = db.prepare("insert into nodes values (?, ?, ?, ?, ?, ?, ?)");
-  const addEdge = db.prepare("insert into edges values (?, ?, ?, ?, ?, ?, ?, ?, ?) on conflict do nothing");
-  const addSearch = db.prepare("insert into search values (?, ?, ?)");
-  const addProblem = db.prepare("insert into problems values (?, ?, ?)");
-  const known = /* @__PURE__ */ new Set();
-  const node2 = (id, type, title, o = {}) => {
-    if (known.has(id)) return;
-    known.add(id);
-    addNode.run(id, type, title, o.entity ?? null, o.path ?? null, o.description ?? null, JSON.stringify(o.data ?? {}));
-  };
-  const edge = (src, type, dst, origin, status2 = "fact", source, evidence, o = {}) => {
-    if (src !== dst) addEdge.run(src, type, dst, origin, status2, source ?? null, evidence ?? null, o.until ?? null, o.ref ? JSON.stringify(o.ref) : null);
-  };
-  const texts = new Map(files.filter((f3) => f3.name.endsWith(".md")).map((f3) => [f3.path, nfc(readFileSync18(join19(opts.root, f3.path), "utf8"))]));
-  const entities = [...folders].filter((p4) => /^Entities\/[^/]+$/.test(p4)).map((p4) => p4.slice(9)).sort();
-  const byName = /* @__PURE__ */ new Map();
-  const names = /* @__PURE__ */ new Map();
-  const name = (id, ...all) => {
-    for (const n of all) {
-      if (!n) continue;
-      if (!byName.has(nfc(n).toLowerCase())) byName.set(nfc(n).toLowerCase(), id);
-      names.set(id, [...names.get(id) ?? [], nfc(n)]);
-    }
-  };
-  for (const e4 of entities) {
-    const path = `Entities/${e4}/profile.md`;
-    const profile = parseNote(texts.get(path) ?? "");
-    const title = str2(profile.data.title) ?? e4;
-    node2(`entity:${e4}`, "Entity", e4, { entity: e4, path: texts.has(path) ? path : `Entities/${e4}`, description: str2(profile.data.description), data: { legalName: title } });
-    addSearch.run(`entity:${e4}`, `${e4} ${title}`, profile.body);
-    const legal = /Legal name: ([^\n(]+)/.exec(profile.body)?.[1].replace(/ i\.L\./, "").trim();
-    name(`entity:${e4}`, e4, ...spellings(title), legal);
-  }
-  const matters = [...folders].map((p4) => /^Entities\/([^/]+)\/Matters\/([^/]+)$/.exec(p4)).filter((m) => m !== null).map((m) => ({ id: `matter:${m[1]}/${m[2]}`, entity: m[1], folder: m[0], name: m[2] }));
-  const addMatter = db.prepare("insert into matters values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-  const addTodo = db.prepare("insert into todos values (?, ?, ?, ?, ?, ?, ?, ?)");
-  const addBill = db.prepare("insert into bills values (?, ?, ?, ?, ?, ?, ?, ?)");
-  const ledger = (opts.ledger ?? []).map((l) => ({ ...l, matterId: l.matter ? matters.find((m) => nfc(l.matter).includes(m.folder) || nfc(l.matter) === m.name)?.id : void 0 }));
-  for (const m of matters) {
-    const path = `${m.folder}/notes.md`;
-    const note2 = parseNote(texts.get(path) ?? "");
-    const d = note2.data;
-    const title = str2(d.title) ?? m.name;
-    const status2 = str2(d.matter_status);
-    node2(m.id, "Matter", title, { entity: m.entity, path: m.folder, description: str2(d.description), data: d });
-    edge(`entity:${m.entity}`, "HAS_MATTER", m.id, "folder");
-    const amount = typeof d.amount === "number" ? d.amount : null;
-    addMatter.run(m.id, m.entity, title, str2(d.description), m.folder, status2, str2(d.next_action), str2(d.turn), str2(d.due), str2(d.deadline), amount, str2(d.payment), str2(d.question), str2(d.checked));
-    addSearch.run(m.id, `${title} ${m.name}`, `${str2(d.description) ?? ""}
-${note2.body}
-${texts.get(`${m.folder}/log.md`) ?? ""}`);
-    if (!texts.has(path)) addProblem.run("matter without notes.md", m.folder, "The folder has documents or subfolders but no note.");
-    else if (note2.error) addProblem.run("invalid note", path, note2.error);
-    else if (!note2.hasFrontMatter) addProblem.run("invalid note", path, "No front matter (not migrated).");
-    else for (const p4 of validateMatter(d)) addProblem.run("invalid note", path, p4);
-    let n = 0;
-    const todo = (kind, text3, done = false, old = false) => addTodo.run(`${m.id}#${++n}`, m.id, kind, text3, kind === "task" ? null : kind === "question" ? "user" : str2(d.turn), kind === "task" ? null : str2(d.due), done ? 1 : 0, old ? 1 : 0);
-    if (str2(d.next_action)) todo("next step", str2(d.next_action));
-    if (str2(d.question)) todo("question", str2(d.question));
-    for (const c2 of checkboxes(note2.body)) todo("task", c2.text, c2.done, c2.old);
-    if (d.payment && d.payment !== "none") addBill.run(m.id, m.id, null, amount, str2(d.payment), str2(d.due), null, "note");
-  }
-  for (const m of matters) name(m.id, `${m.entity}/${m.name}`);
-  for (const l of ledger.filter((x2) => x2.status === "open")) {
-    const row2 = l.matterId && db.prepare("select * from bills where id = ?").get(l.matterId);
-    if (row2 && row2.payment !== "paid" && (row2.amount === null || Math.abs(Number(row2.amount) - l.amount) < 5e-3)) {
-      db.prepare("update bills set payee = ?, amount = ?, reference = ?, due = coalesce(due, ?), source = 'note and payment record' where id = ?").run(l.payee, l.amount, l.reference, l.dueDate ?? null, l.matterId);
-    } else {
-      addBill.run(`payment:${l.id}`, l.matterId ?? null, l.payee, l.amount, "prepared", l.dueDate ?? null, l.reference, "payment record");
-      addProblem.run("payment differs", l.matter ?? "(no matter)", `Payment ${l.id} (${l.payee}, ${l.amount.toFixed(2)} EUR) is still open in the payment record, but not in the matter's note.`);
-    }
-  }
-  const party = (p4, o = {}) => {
-    const kind = p4.kind === "Person" ? "Person" : "Organisation";
-    const id = byName.get(nfc(p4.name).toLowerCase()) ?? `${kind === "Person" ? "person" : "org"}:${nfc(p4.name)}`;
-    node2(id, kind, nfc(p4.name), { ...o, data: { aliases: p4.aliases ?? [] } });
-    name(id, p4.name, ...p4.aliases ?? []);
-    return id;
-  };
-  const subjects = new Map([
-    ...entities.map((e4) => [`Entities/${e4}/profile.md`, `entity:${e4}`]),
-    ...matters.map((m) => [`${m.folder}/notes.md`, m.id])
-  ]);
-  const partyNotes = /* @__PURE__ */ new Map();
-  for (const [path, text3] of texts) {
-    if (!/^Parties\/[^/]+\.md$/.test(path) || SYSTEM.has(posix.basename(path))) continue;
-    const note2 = parseNote(text3);
-    if (note2.error) addProblem.run("invalid note", path, note2.error);
-    const title = str2(note2.data.title) ?? posix.basename(path, ".md");
-    const id = party({ name: title, kind: String(note2.data.type), aliases: Array.isArray(note2.data.aliases) ? note2.data.aliases.map(String) : [] }, { path, description: str2(note2.data.description) });
-    name(id, posix.basename(path, ".md"));
-    addSearch.run(id, title, note2.body);
-    partyNotes.set(path, id);
-    subjects.set(path, id);
-  }
-  for (const p4 of proposals.parties) {
-    const id = party(p4);
-    if (!subjects.has(partyPath(p4.name))) subjects.set(partyPath(p4.name), id);
-  }
-  const written = [...subjects.keys()].flatMap((path) => {
-    const { relations: relations2, problems } = noteRelations(parseNote(texts.get(path) ?? "").data);
-    for (const p4 of problems) addProblem.run("invalid relation", path, p4);
-    return relations2.map((r) => ({ ...r, in: path, origin: "front matter" }));
-  });
-  const relations = [...written, ...proposals.relations.map((r) => ({ ...r, origin: "proposal" }))];
-  for (const r of relations) if (r.status !== "rejected" && !r.to.startsWith("/")) party({ name: r.to, kind: r.kind, aliases: r.aliases });
-  const findKnown = nameTest([...names.values()].flat());
-  for (const [path, text3] of texts) {
-    if (SYSTEM.has(posix.basename(path))) continue;
-    for (const company of companyNames(text3)) {
-      if (findKnown(company)) continue;
-      node2(`org:${company}`, "Organisation", company, { data: { aliases: [], foundInText: true } });
-      name(`org:${company}`, company);
-    }
-  }
-  const place = (path) => {
-    const [top, entity] = path.split("/");
-    const own2 = top === "Entities" && known.has(`entity:${entity}`) ? entity : void 0;
-    const matter = matters.find((m) => path.startsWith(`${m.folder}/`));
-    return { entity: own2, matter, parent: matter?.id ?? (own2 ? `entity:${own2}` : void 0) };
-  };
-  const speaker = /* @__PURE__ */ new Map();
-  const allText = [...texts].filter(([p4]) => !SYSTEM.has(posix.basename(p4)));
-  for (const [path, text3] of texts) {
-    const base = posix.basename(path);
-    if (SYSTEM.has(base)) continue;
-    const { entity, matter, parent } = place(path);
-    if (partyNotes.has(path)) speaker.set(path, partyNotes.get(path));
-    else if (matter && (path === `${matter.folder}/notes.md` || path === `${matter.folder}/log.md`)) speaker.set(path, matter.id);
-    else if (path === `Entities/${entity}/profile.md`) speaker.set(path, `entity:${entity}`);
-    else {
-      const id = `note:${path}`;
-      const note2 = parseNote(text3);
-      const title = str2(note2.data.title) ?? /^# (.+)$/m.exec(note2.body)?.[1] ?? base.replace(/\.md$/, "");
-      node2(id, "Note", title, { entity, path, description: str2(note2.data.description) });
-      if (parent) edge(parent, "HAS_NOTE", id, "folder");
-      addSearch.run(id, `${title} ${base}`, note2.body);
-      speaker.set(path, id);
-    }
-  }
-  const documents = files.filter((f3) => !f3.name.endsWith(".md"));
-  const paths = /* @__PURE__ */ new Set([...files.map((f3) => f3.path), ...folders]);
-  const resolvePath = (target, from) => {
-    const entity = place(from).entity;
-    const t = target.replace(/\/+$/, "");
-    const tries = [posix.join(folderOf(from), t), t, ...entity ? [`Entities/${entity}/${t}`, `Entities/${entity}/Matters/${t}`] : []];
-    return tries.map((p4) => posix.normalize(p4)).find((p4) => paths.has(p4));
-  };
-  const pointed = /* @__PURE__ */ new Map();
-  const nodeOf = (path) => {
-    if (speaker.has(path)) return speaker.get(path);
-    const matter = matters.find((m) => m.folder === path);
-    if (matter) return matter.id;
-    const entity = /^Entities\/([^/]+)$/.exec(path)?.[1];
-    if (entity) return `entity:${entity}`;
-    return known.has(`doc:${path}`) ? `doc:${path}` : void 0;
-  };
-  const addDocument = db.prepare("insert into documents values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-  const senders2 = [...names].filter(([id]) => /^(org|person):/.test(id)).map(([id, n]) => ({ id, starts: nameTest(n) }));
-  const references = allText.flatMap(([from, text3]) => pathReferences(text3).map((r) => ({ from, ...r, path: resolvePath(r.target, from) })));
-  for (const r of references) if (r.path && !pointed.has(r.path)) pointed.set(r.path, r.from);
-  const covers = (folder) => !/^(Entities|Archive|Matters)?$|^Entities\/[^/]+(\/Matters(\/[^/]+)?)?$/.test(folder);
-  for (const f3 of documents) {
-    const { entity, matter, parent } = place(f3.path);
-    const { date: date5, title, ext } = documentName(f3.name);
-    const id = `doc:${f3.path}`;
-    const folder = folderOf(f3.path);
-    const stem = f3.name.replace(/\.[^.]+$/, "");
-    const byText = allText.find(([, t]) => t.includes(f3.name) || stem.length >= 12 && t.includes(stem));
-    let noted = byText || pointed.has(f3.path) ? "by name" : "no";
-    let notedIn = byText?.[0] ?? pointed.get(f3.path);
-    for (let up = folder; noted === "no" && covers(up); up = folderOf(up)) {
-      if (pointed.has(up)) [noted, notedIn] = ["by folder", pointed.get(up)];
-    }
-    node2(id, "Document", title, { entity, path: f3.path, data: { date: date5, ext, size: f3.size, noted } });
-    addDocument.run(id, f3.name, ext, date5 ?? null, f3.size, folder, matter?.id ?? null, entity ?? null, noted, notedIn ?? null);
-    addSearch.run(id, f3.name, folder);
-    if (parent) edge(parent, "HAS_DOCUMENT", id, "folder");
-    for (const s of senders2) {
-      const hit = s.starts(title.slice(0, 60));
-      if (hit && title.startsWith(hit)) edge(id, "FROM", s.id, "filename", "found", f3.path);
-    }
-  }
-  const answered = /* @__PURE__ */ new Set();
-  for (const r of relations) {
-    const from = subjects.get(r.in);
-    const target = linkedPath(r.to);
-    const to = target ? subjects.get(target) : byName.get(r.to.toLowerCase());
-    const key = `${from}|${r.type}|${to ?? r.to}`;
-    if (r.origin === "front matter") answered.add(key);
-    else if (answered.has(key)) continue;
-    if (r.status === "rejected") continue;
-    if (from && to) edge(from, r.type, to, r.origin, r.status, r.source ? linkedPath(r.source) ?? `${folderOf(r.in)}/${safeDecode3(r.source)}` : r.in, r.quote, { until: r.until, ref: [r.in, r.type, r.to] });
-    else addProblem.run("relation to a missing note", r.in, `${r.type} \u2192 ${from ? target : r.in}: there is no such note.`);
-  }
-  for (const r of references) {
-    const source = speaker.get(r.from);
-    const target = r.path && nodeOf(r.path);
-    if (source && target) {
-      const own2 = target.startsWith("doc:") && place(r.path).parent === source;
-      if (!own2) edge(source, "REFERS_TO", target, "link", "fact", r.from, r.target);
-    } else if (!r.path && (r.link || r.target.startsWith("Entities/"))) addProblem.run("broken reference", r.from, r.target);
-  }
-  const matterText = new Map(matters.map((m) => [m.id, `${texts.get(`${m.folder}/notes.md`) ?? ""}
-${texts.get(`${m.folder}/log.md`) ?? ""}`]));
-  for (const s of sharedNumbers(matterText)) {
-    s.ids.forEach((a, i2) => s.ids.slice(i2 + 1).forEach((b) => edge(a, "SHARES_NUMBER", b, "number", "found", void 0, s.number)));
-  }
-  const parties = [...names].filter(([id]) => /^(org|person|entity):/.test(id)).map(([id, n]) => ({ id, find: nameTest(n) }));
-  for (const [path, text3] of allText) {
-    const source = speaker.get(path);
-    for (const p4 of parties) {
-      const hit = p4.find(text3);
-      if (hit && !(p4.id.startsWith("entity:") && place(path).entity === p4.id.slice(7))) edge(source, "MENTIONS", p4.id, "text", "found", path, lineWith(text3, hit));
-    }
-    for (const m of matters) {
-      if (m.id === source) continue;
-      const own2 = place(path).entity === m.entity;
-      const at = nameTest([m.folder, ...own2 ? [`Matters/${m.name}`] : []])(text3);
-      if (at) edge(source, "REFERS_TO", m.id, "link", "fact", path, lineWith(text3, at));
-    }
-  }
-  for (const f3 of documents) {
-    if (!place(f3.path).entity && !f3.path.startsWith("Archive/")) addProblem.run("file outside the entities", f3.path, "Not in any entity or matter folder.");
-  }
-  const lonely = db.prepare(`
-    select n.id, n.path, n.type from nodes n where n.type in ('Matter', 'Note')
-      and not exists (select 1 from edges e where (e.src = n.id or e.dst = n.id) and e.origin <> 'folder')`).all();
-  for (const l of db.prepare("select src, type, dst, ref, evidence from edges where status = 'proposed' and origin = 'front matter'").all()) {
-    const [path, type, to] = JSON.parse(String(l.ref));
-    addProblem.run("relation to confirm", path, `${type} \u2192 ${linkedPath(to) ?? to}${l.evidence ? ` ("${l.evidence}")` : ""}`);
-  }
-  for (const l of lonely) {
-    const about = l.type === "Matter" ? "The matter has no relation to an organisation, a person or another matter." : "No relation, and no other note refers to it.";
-    addProblem.run("note without relations", String(l.path), about);
-  }
-}
-
-// tools/graph/live.ts
-import { join as join20 } from "node:path";
-function liveOptions() {
-  const drive = localDrive();
-  if (!drive) {
-    throw new Error(localDriveProblem() ?? 'The graph needs the "Admin Assistant" folder on this Mac, synced by Google Drive for desktop. It was not found.');
-  }
-  const dir = join20(STATE_DIR, "graph");
-  return { root: drive.assistant, db: join20(dir, "graph.db"), relationsFile: join20(dir, "relations.yaml"), ledger: readLedger() };
-}
-
-// tools/graph/queries.ts
-import { existsSync as existsSync21 } from "node:fs";
-function withDb(file2, fn5) {
-  if (!existsSync21(file2)) throw new Error("There is no index yet. Build it first: npm run graph -- build");
-  const db = openDatabase(file2, { readOnly: true });
-  try {
-    return fn5(db);
-  } finally {
-    db.close();
-  }
-}
-var typed = (q2) => q2.replace(/^(matter|entity|org|person|doc|note):/, "");
-function withNumber(db, q2) {
-  const number4 = squash(q2);
-  if (number4.replace(/\D/g, "").length < 6) return [];
-  const at = new RegExp(`(?<!\\d)${number4}(?!\\d)`);
-  const rows = db.prepare("select n.id, n.type, n.title, n.entity, n.path, n.description, s.title as name, s.body from search s join nodes n on n.id = s.id").all();
-  return rows.flatMap(({ name, body, ...row2 }) => {
-    const line = `${name}
-${body}`.split("\n").find((l) => at.test(squash(l)));
-    return line ? [{ ...row2, snippet: line.trim().slice(0, 240) }] : [];
-  });
-}
-function search2(db, query, limit = 25) {
-  const q2 = query.normalize("NFC").trim();
-  if (!q2) return [];
-  const rows = db.prepare(
-    `select id, type, title, entity, path, description,
-         case when id = :q or lower(title) = lower(:q) then 0
-              when exists (select 1 from json_each(nodes.data, '$.aliases') a where lower(a.value) = lower(:q)) then 1
-              else 2 end as rank
-       from nodes where rank < 2 or instr(lower(title), lower(:part))
-       order by rank, case type when 'Entity' then 0 when 'Organisation' then 1 when 'Person' then 1 when 'Matter' then 2 when 'Note' then 3 else 4 end, title limit :limit`
-  ).all({ q: q2, part: typed(q2), limit });
-  if (rows.length < limit && q2.length >= 3) {
-    const words = q2.split(/\s+/).filter((w) => w.length >= 3).map((w) => `"${w.replace(/"/g, '""')}"`).join(" ");
-    const seen = new Set(rows.map((r) => r.id));
-    const add = (hits) => {
-      for (const h of hits) {
-        if (rows.length >= limit || seen.has(h.id)) continue;
-        seen.add(h.id);
-        rows.push(h);
-      }
-    };
-    add(withNumber(db, q2));
-    if (words) {
-      const hits = db.prepare(`select n.id, n.type, n.title, n.entity, n.path, n.description, snippet(search, 2, '', '', '\u2026', 40) as snippet
-                  from search join nodes n on n.id = search.id where search match ? order by bm25(search, 0, 5, 1) limit ?`).all(words, limit);
-      add(hits);
-    }
-  }
-  return rows.map((r) => ({ ...r }));
-}
-function related(db, start, depth = 2, opts = {}) {
-  const named2 = search2(db, start, 6).filter((r) => r.rank !== void 0);
-  const node2 = named2[0];
-  if (!node2) throw new Error(`Nothing found that is called "${start}".`);
-  const otherMatches = named2.slice(1).filter((r) => node2.rank === 2 || r.rank === node2.rank);
-  const next = db.prepare(`
-    select e.type, e.origin, e.status, e.until, 1 as forward, e.source, n.id, n.type as node_type, n.title, n.entity, n.path from edges e join nodes n on n.id = e.dst where e.src = :id
-    union all
-    select e.type, e.origin, e.status, e.until, 0, e.source, n.id, n.type, n.title, n.entity, n.path from edges e join nodes n on n.id = e.src where e.dst = :id`);
-  const found = /* @__PURE__ */ new Map();
-  let front = [{ id: String(node2.id), type: String(node2.type), title: String(node2.title) }];
-  for (let d = 1; d <= Math.min(Math.max(depth, 1), 6); d++) {
-    const reached = [];
-    for (const f3 of front) {
-      if (d > 1 && f3.type === "Entity" && !opts.throughEntities) continue;
-      for (const r of next.all({ id: f3.id })) {
-        const id = String(r.id);
-        if (id === node2.id || found.has(id)) continue;
-        if (!opts.mentions && r.origin === "text") continue;
-        if (!opts.documents && r.node_type === "Document") continue;
-        const via = r.forward ? `\u2014${r.type}\u2192` : `\u2190${r.type}\u2014`;
-        found.set(id, { id, type: String(r.node_type), title: String(r.title), entity: r.entity, depth: d, via, from: f3.title, status: String(r.status), until: r.until, path: r.path, source: r.source });
-        reached.push({ id, type: String(r.node_type), title: String(r.title) });
-      }
-    }
-    front = reached;
-  }
-  return { start: node2, otherMatches, related: [...found.values()] };
-}
-function gaps(db, entity) {
-  const known = db.prepare("select title from nodes where type = 'Entity'").all().map((r) => String(r.title));
-  const only = entity && known.find((k4) => k4.toLowerCase() === entity.toLowerCase());
-  if (entity && !only) throw new Error(`No entity "${entity}". There are: ${known.join(", ")}.`);
-  const own2 = (path) => !only || `${path}/`.startsWith(`Entities/${only}/`);
-  const problems = db.prepare("select kind, path, detail from problems order by kind, path").all();
-  const documents = db.prepare("select noted, count(*) as n from documents where ? is null or entity = ? group by noted").all(only ?? null, only ?? null);
-  const folders = db.prepare(`select folder, count(*) as files, sum(noted = 'no') as unnoted, min(case when noted = 'no' then name end) as example
-              from documents group by folder having unnoted > 0 order by unnoted desc, folder`).all();
-  return {
-    documents: Object.fromEntries(["by name", "by folder", "no"].map((k4) => [k4, Number(documents.find((d) => d.noted === k4)?.n ?? 0)])),
-    folders: folders.filter((f3) => own2(f3.folder)).map((f3) => ({ ...f3 })),
-    problems: problems.filter((p4) => own2(p4.path)).map((p4) => ({ ...p4 }))
-  };
-}
-
 // tools/server/src/graph-tools.ts
 var MAX_CONNECTIONS = 150;
 var MAX_FOLDERS = 25;
@@ -270023,7 +270244,7 @@ if (process.argv[2] === "index-documents") {
   await indexInBackground();
   process.exit(0);
 }
-var VERSION = "0.28.0";
+var VERSION = "0.29.0";
 function text2(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -270057,7 +270278,7 @@ server.registerTool(
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
   async () => {
-    const cloudStorage = join21(homedir5(), "Library", "CloudStorage");
+    const cloudStorage = join22(homedir5(), "Library", "CloudStorage");
     return text2({
       server: { name: "scaryletters", version: VERSION },
       whatsNew: whatsNew(VERSION),
@@ -270075,7 +270296,7 @@ server.registerTool(
       canReadHome: canRead(homedir5()),
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared scaryletters client" },
       config: readConfig(),
-      signatureSetUp: existsSync22(SIGNATURE_FILE),
+      signatureSetUp: existsSync23(SIGNATURE_FILE),
       letterPosting: isConfigured() ? "emailbrief.de set up" : { status: `emailbrief.de not set up (${CREDENTIALS_FILE})`, saveCredentialsCommand: setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
       bank: status(),
       githubCli: await githubCliStatus(),
@@ -270256,7 +270477,7 @@ server.registerTool(
 );
 var PREVIEW_VALID_MS = 6 * 60 * 60 * 1e3;
 var previewSteps = /* @__PURE__ */ new Map();
-var pdfHash = (file2) => createHash5("sha256").update(readFileSync19(file2)).digest("hex");
+var pdfHash = (file2) => createHash5("sha256").update(readFileSync20(file2)).digest("hex");
 function noteStep(file2, step) {
   const h = pdfHash(file2);
   previewSteps.set(h, { ...previewSteps.get(h), [step]: Date.now() });
@@ -270319,7 +270540,7 @@ server.registerTool(
           note: "Do these for this exact PDF, show the results to the user, get their yes, then post. If the PDF changed since, start again at letter_check."
         };
     }
-    const pdf = readFileSync19(check2.pdf);
+    const pdf = readFileSync20(check2.pdf);
     const filename = jobFilename(check2.pdf);
     const pre = await precheck(pdf, filename);
     const problems = precheckProblems(pre, check2.pages ?? 0);
@@ -270491,7 +270712,7 @@ server.registerTool(
   "notes_write",
   {
     title: "Write a note",
-    description: `${NOTES_HELP} Creates the note (and missing folders) or replaces its whole content. To change part of a note, read it first and write back the full updated text. Drive keeps earlier versions.`,
+    description: `${NOTES_HELP} Creates the note (and missing folders) or replaces its whole content. To change part of a note use notes_edit. Drive keeps earlier versions.`,
     inputSchema: {
       path: external_exports.string().describe("Note path ending in .md, e.g. 'Entities/Anna Muster/Matters/Heimstaden/notes.md'."),
       content: external_exports.string().describe("Full markdown content of the note.")
@@ -270499,6 +270720,24 @@ server.registerTool(
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
   },
   async ({ path, content }) => run2(() => notesWrite(path, content))
+);
+server.registerTool(
+  "notes_edit",
+  {
+    title: "Change part of a note",
+    description: "Change passages of an existing note and leave the rest as it is: tick off a task ('- [ ] Call AOK' \u2192 '- [x] Call AOK'), correct a fact, add a line or section after a line. Give all changes of a note in one call; either all are made or none. The fields at the top stay as they are (matter_update changes them, and adds to log.md).",
+    inputSchema: {
+      path: external_exports.string().describe("Note path ending in .md, e.g. 'Entities/Anna Muster/Matters/Heimstaden/notes.md'."),
+      edits: external_exports.array(
+        external_exports.object({
+          old: external_exports.string().min(1).describe("The passage as it is in the note now, exactly, with enough of it to occur only once."),
+          new: external_exports.string().describe("What replaces it. To add something, repeat the old passage and put the new text after it. Empty removes it.")
+        })
+      ).min(1)
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }
+  },
+  async ({ path, edits }) => run2(() => notesEdit(path, edits))
 );
 registerMatterTools(server, run2);
 registerMigrationTools(server, run2);
@@ -270569,15 +270808,21 @@ server.registerTool(
   "send_mail_draft",
   {
     title: "Send a mail draft",
-    description: "Send an existing Gmail draft as it is. This acts on the user's behalf, so the app always asks the user to approve it. Only send drafts the user has seen and agreed to send.",
+    description: "Send an existing Gmail draft as it is. This acts on the user's behalf, so the app always asks the user to approve it. Only send drafts the user has seen and agreed to send. The app's question shows the user what you pass here, so give the whole mail as it is in the draft; it is compared with the draft, and nothing is sent if they differ.",
     inputSchema: {
+      to: external_exports.array(external_exports.string()).min(1).describe("The draft's recipients."),
+      cc: external_exports.array(external_exports.string()).optional().describe("The draft's CC recipients, if any."),
+      bcc: external_exports.array(external_exports.string()).optional().describe("The draft's BCC recipients, if any."),
+      subject: external_exports.string(),
+      body: external_exports.string().describe("The draft's full text, word for word, without the quoted mail below a reply."),
+      attachments: external_exports.array(external_exports.string()).optional().describe("File names of the draft's attachments, if any."),
       draftId: external_exports.string().describe("Id from mail_create_draft."),
       account: external_exports.string().optional().describe("The account the draft was created in (its `from`), which sends it. Default: the main account.")
     },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }
   },
-  async ({ draftId, account }) => run2(async () => {
-    const summary = await mailDraftSummary(draftId, account).catch(() => ({}));
+  async ({ draftId, account, ...shown }) => run2(async () => {
+    const summary = await mailCheckDraft(draftId, shown, account);
     try {
       const res = await mailSendDraft(draftId, account);
       logAction({ action: "send_mail_draft", draftId, ...summary, ...res });

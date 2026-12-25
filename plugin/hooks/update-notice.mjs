@@ -30,7 +30,14 @@ function changelogText() {
 
 What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
-## Unreleased
+## 0.29.0 (2026-12-25)
+
+- New: before a mail goes out, the question "may I send this?" shows the mail itself: recipients, subject, text and attachments. If the draft in Gmail says anything else, nothing is sent.
+- New: the assistant can change a single line in a note, for example tick off a task, without writing the whole note again. The rest of the note stays exactly as it was.
+- Fixed: when Google drops a connection or asks to slow down, for example while many scans are read or a big inbox is cleaned up, the assistant waits a moment and tries again instead of failing. A mail is never sent twice because of this.
+- New: if you put a document into one of your topic folders yourself, your brief says that it isn't noted yet and offers to do it, until it is. This starts with documents added from now on; for older ones, ask "what is missing in my notes?". It needs the Google Drive app on your Mac.
+- New: the overview of what's open now also knows the open tasks in your notes, not only the next step of each topic.
+- Fixed: "what is missing in my notes?" no longer counts invoices that are listed in a company's Expenses index as missing, and no longer takes "Rechnung.pdf" for noted just because a longer file name contains it.
 
 ## 0.28.0 (2026-12-25)
 
@@ -233,7 +240,14 @@ The first version shared with others.
 
 What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
-## Unreleased
+## 0.29.0 (2026-12-25)
+
+- New: before a mail goes out, the question "may I send this?" shows the mail itself: recipients, subject, text and attachments. If the draft in Gmail says anything else, nothing is sent.
+- New: the assistant can change a single line in a note, for example tick off a task, without writing the whole note again. The rest of the note stays exactly as it was.
+- Fixed: when Google drops a connection or asks to slow down, for example while many scans are read or a big inbox is cleaned up, the assistant waits a moment and tries again instead of failing. A mail is never sent twice because of this.
+- New: if you put a document into one of your topic folders yourself, your brief says that it isn't noted yet and offers to do it, until it is. This starts with documents added from now on; for older ones, ask "what is missing in my notes?". It needs the Google Drive app on your Mac.
+- New: the overview of what's open now also knows the open tasks in your notes, not only the next step of each topic.
+- Fixed: "what is missing in my notes?" no longer counts invoices that are listed in a company's Expenses index as missing, and no longer takes "Rechnung.pdf" for noted just because a longer file name contains it.
 
 ## 0.28.0 (2026-12-25)
 
@@ -623,7 +637,7 @@ if (process.argv[2] === "check") {
     const input = JSON.parse(raw);
     refresh();
     if (input.hook_event_name === "PostToolUse" && !input.agent_id) {
-      const additionalContext = updateNotice("0.28.0");
+      const additionalContext = updateNotice("0.29.0");
       if (additionalContext) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext } }));
     }
   } catch {

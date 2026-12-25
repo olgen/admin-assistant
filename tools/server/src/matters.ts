@@ -56,6 +56,9 @@ function split(text: string): { yaml: string; body: string } | null {
   return m ? { yaml: m[1] ?? "", body: text.slice(m[0].length) } : null;
 }
 
+/** The front matter as written, lines and all; "" if there is none. */
+export const frontOf = (text: string) => FRONT.exec(text)?.[0] ?? "";
+
 export function parseNote(text: string): ParsedNote {
   const s = split(text);
   if (!s) return { hasFrontMatter: false, data: {}, body: text };

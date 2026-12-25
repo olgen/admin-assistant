@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { after, beforeEach, test } from "node:test";
 import { resetLocalDrive } from "../src/local.ts";
 import { GENERATED_MARKER, parseNote, today } from "../src/matters.ts";
-import { matterClose, matterSuggestion, matterUpdate, mattersOverview } from "../src/matters-tools.ts";
+import { matterClose, matterSuggestion, matterUpdate, mattersOverview, notesEdit } from "../src/matters-tools.ts";
 
 // A fake "My Drive"; nothing here touches the real one.
 let myDrive = "";
@@ -209,4 +209,23 @@ test("unticked tasks are listed, those from before the migration are not", async
   assert.deepEqual(matters.map((m) => [m.title, m.tasks]), [["Plain", undefined], ["Strom", ["Compare the meter reading", "Change the tariff"]]]);
   const all = (await mattersOverview({ include: "all" })).matters;
   assert.deepEqual(all.find((m) => m.title === "Done")?.tasks, ["Left over"]);
+});
+
+test("notes_edit changes only the passages named, all or none, never the fields", async () => {
+  const path = `${P}/notes.md`;
+  put(path, note("title: Strom\nmatter_status: info", "## Tasks\n- [ ] Call\n- [ ] Pay $& 10\n"));
+  const before = get(path);
+  await notesEdit(path, [{ old: "- [ ] Call\n", new: "- [x] Call\n- [ ] Cost $& $1\n" }]);
+  assert.equal(get(path), before.replace("- [ ] Call\n", () => "- [x] Call\n- [ ] Cost $& $1\n"));
+
+  const now = get(path);
+  await assert.rejects(notesEdit(path, [{ old: "- [x] Call", new: "gone" }, { old: "nowhere", new: "" }]), /edit 2 .*is not in/);
+  await assert.rejects(notesEdit(path, [{ old: "- [ ]", new: "- [x]" }]), /occurs 2 times/);
+  await assert.rejects(notesEdit(path, [{ old: "matter_status: info", new: "matter_status: closed" }]), /matter_update/);
+  await assert.rejects(notesEdit(path, [{ old: "---\n## Tasks", new: "due: 2030-01-01\n---\n## Tasks" }]), /matter_update/);
+  await assert.rejects(notesEdit(`${P}/none.md`, [{ old: "a", new: "b" }]), /There is no note/);
+  await assert.rejects(notesEdit("../outside.md", [{ old: "a", new: "b" }]));
+  put("index.md", `${GENERATED_MARKER}\n# Index\n`);
+  await assert.rejects(notesEdit("index.md", [{ old: "# Index", new: "# Mine" }]), /generated/);
+  assert.equal(get(path), now);
 });
