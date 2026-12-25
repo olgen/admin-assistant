@@ -155,8 +155,8 @@ function walk(opts: StoreOptions): { found: Found[]; otherKinds: Record<string, 
 
 const ID_ATTRIBUTE = "com.google.drivefs.item-id#S";
 
-/** The Drive IDs the Drive app notes on each file. Reading them downloads nothing. */
-async function driveIds(opts: StoreOptions, files: Found[]): Promise<Map<string, string>> {
+/** The Drive IDs the Drive app notes on each file, by path. Reading them downloads nothing. */
+export async function driveIds(opts: Pick<StoreOptions, "myDrive">, files: Pick<Found, "path" | "real">[]): Promise<Map<string, string>> {
   const ids = new Map<string, string>();
   for (let i = 0; i < files.length; i += 400) {
     const part = files.slice(i, i + 400);

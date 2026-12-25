@@ -155,6 +155,14 @@ export function gaps(db: DatabaseSync, entity?: string) {
   };
 }
 
+/** Documents in an entity's folders, and whether a note, log or index names them (that only their folder is named doesn't count). */
+export function entityDocuments(db: DatabaseSync): { path: string; entity: string; recorded: boolean }[] {
+  return db
+    .prepare("select substr(id, 5) as path, entity, noted = 'by name' as recorded from documents where entity is not null order by id")
+    .all()
+    .map((r) => ({ path: String(r.path), entity: String(r.entity), recorded: r.recorded === 1 }));
+}
+
 /** For the picture of the whole: node types and how they connect. */
 export function overview(db: DatabaseSync) {
   return {

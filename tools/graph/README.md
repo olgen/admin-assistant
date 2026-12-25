@@ -34,6 +34,7 @@ Where this is going (document text, relations in the notes, indexing when someth
 
 - **Todos** are a matter's `next_action` and `question` plus unticked `- [ ]` lines. Lines under "Status before migration" and in closed matters don't count as open; they are in `old_todos`.
 - **`related`** shows the user's own entities but does not go through them, because everything hangs on them. `--through-entities` does.
+- **Named documents:** a document counts as named if a link or path leads to it, or if its file name occurs in a note, a log or an `index.md` kept by hand (Expenses). A name that is only a part of a longer file name doesn't count, and one that several documents share counts only in notes in the document's folder or above. `matters_overview` uses this for documents that are not recorded yet (`tools/server/src/not-recorded.ts`).
 - **Gaps:** notes without relations, documents no note speaks of, matters without a note, broken references, files outside the entities, and bills whose note and payment record differ.
 
 The page listens on this Mac only. The files: `extract.ts` (reading texts), `relations.ts` (relations waiting for an answer), `build.ts` (the index and its tables), `live.ts` (where the user's own data is), `sqlite.ts`, `queries.ts`, `server.ts`, `ui.html`, `demo.ts` (sample data, also used by the tests).

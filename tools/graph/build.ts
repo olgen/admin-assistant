@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { parseNote, validateMatter } from "../server/src/matters.ts";
+import { GENERATED_MARKER, parseNote, validateMatter } from "../server/src/matters.ts";
 import { checkboxes, companyNames, documentName, lineWith, nameTest, nfc, pathReferences, sharedNumbers } from "./extract.ts";
 import { linkedPath, noteRelations, partyPath, spellings, type NoteRelation } from "../server/src/relations.ts";
 import { readProposals, type Proposals } from "./relations.ts";
@@ -306,20 +306,38 @@ function fill(db: DatabaseSync, opts: BuildOptions, files: File[], folders: Set<
   const addDocument = db.prepare("insert into documents values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
   const senders = [...names].filter(([id]) => /^(org|person):/.test(id)).map(([id, n]) => ({ id, starts: nameTest(n) }));
   const references = allText.flatMap(([from, text]) => pathReferences(text).map((r) => ({ from, ...r, path: resolvePath(r.target, from) })));
-  for (const r of references) if (r.path && !pointed.has(r.path)) pointed.set(r.path, r.from);
+  // An index.md kept by hand (a company's Expenses) records documents too, but is no note of its own.
+  const indexes = [...texts].filter(([p, t]) => posix.basename(p) === "index.md" && !t.includes(GENERATED_MARKER));
+  const inIndexes = indexes.flatMap(([from, text]) => pathReferences(text).map((r) => ({ from, path: resolvePath(r.target, from) })));
+  for (const r of [...references, ...inIndexes]) if (r.path && !pointed.has(r.path)) pointed.set(r.path, r.from);
   // Folders so general that naming them says nothing about the files in them.
   const covers = (folder: string) => !/^(Entities|Archive|Matters)?$|^Entities\/[^/]+(\/Matters(\/[^/]+)?)?$/.test(folder);
+
+  const stemOf = (name: string) => name.replace(/\.[^.]+$/, "");
+  const sameName = new Map<string, number>();
+  for (const f of documents) sameName.set(f.name, (sameName.get(f.name) ?? 0) + 1);
+  const recording = [...allText, ...indexes];
+  /** The note that names a document. "Rechnung.pdf" is not named by "2029-11-02 Stadtstrom Rechnung.pdf". */
+  const namedIn = (f: File): string | undefined => {
+    const stem = stemOf(f.name);
+    // A short or general name ("Scan", "Rechnung") only counts with its extension.
+    const names = [f.name, ...(stem.length >= 12 ? [stem] : [])];
+    const hits = recording.filter(([p, t]) => names.some((n) => t.includes(n)) && (sameName.get(f.name) === 1 || f.path.startsWith(`${folderOf(p)}/`)));
+    if (!hits.length) return undefined;
+    const longer = documents.filter((d) => stemOf(d.name) !== stem).flatMap((d) => [d.name, stemOf(d.name)]).filter((n) => names.some((own) => n.length > own.length && n.includes(own)));
+    return hits.find(([, t]) => {
+      const rest = longer.reduce((s, n) => s.replaceAll(n, "\0"), t);
+      return names.some((n) => rest.includes(n));
+    })?.[0];
+  };
 
   for (const f of documents) {
     const { entity, matter, parent } = place(f.path);
     const { date, title, ext } = documentName(f.name);
     const id = `doc:${f.path}`;
     const folder = folderOf(f.path);
-    const stem = f.name.replace(/\.[^.]+$/, "");
-    // A short or general name ("Scan", "Rechnung") only counts with its extension.
-    const byText = allText.find(([, t]) => t.includes(f.name) || (stem.length >= 12 && t.includes(stem)));
-    let noted = byText || pointed.has(f.path) ? "by name" : "no";
-    let notedIn = byText?.[0] ?? pointed.get(f.path);
+    let notedIn = pointed.get(f.path) ?? namedIn(f);
+    let noted = notedIn ? "by name" : "no";
     for (let up = folder; noted === "no" && covers(up); up = folderOf(up)) {
       if (pointed.has(up)) [noted, notedIn] = ["by folder", pointed.get(up)];
     }

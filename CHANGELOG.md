@@ -4,6 +4,10 @@ What changed in ScaryLetters (called "admin assistant" until 0.25), newest first
 
 ## Unreleased
 
+- New: if you put a document into one of your topic folders yourself, your brief says that it isn't noted yet and offers to do it, until it is. This starts with documents added from now on; for older ones, ask "what is missing in my notes?". It needs the Google Drive app on your Mac.
+- New: the overview of what's open now also knows the open tasks in your notes, not only the next step of each topic.
+- Fixed: "what is missing in my notes?" no longer counts invoices that are listed in a company's Expenses index as missing, and no longer takes "Rechnung.pdf" for noted just because a longer file name contains it.
+
 ## 0.28.0 (2026-12-25)
 
 - New: ScaryLetters tells you when there is a new version, what it brings, and offers to install it for you. It does so while you use it, also in a session that has been open for days, and stays quiet in your other sessions. After an update that came by itself, it tells you once what is new. For this, Claude Code asks GitHub every few hours for the newest version number; nothing about you is sent.
