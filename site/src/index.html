@@ -28,7 +28,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="name" href="#main"><img src="assets/logo.svg" width="34" height="34" alt=""><span>{{name}}</span></a>
-  <nav aria-label="Page"><a href="#box">The train ride</a><a href="#letters">Letters</a><a href="#more">What else</a><a href="#play">Play</a><a href="#nerds">How it works</a><a href="#install">Give it a try</a></nav>
+  <nav aria-label="Page"><a href="#box">The train ride</a><a href="#letters">Letters</a><a href="#more">What else</a><a href="#nerds">How it works</a><a href="#install">Give it a try</a><a href="#play">Play</a></nav>
   <a class="gh" href="{{repo}}">GitHub</a>
   <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </header>
@@ -135,6 +135,7 @@
 </section>
 
 <section id="more" class="uses">
+  {{litter_more}}
   <h2>What else it can do</h2>
   <p class="intro">We call it BeauROCKracy. Because it rocks! <span aria-hidden="true">🎸</span></p>
   <dl>
@@ -147,28 +148,8 @@
   </dl>
 </section>
 
-<section id="play" class="play">
-  <h2>Dash to Dealefeld</h2>
-  <p class="intro">Jump the gaps. Dash through the scary letters. Mind the yellow ones.</p>
-  <div class="game" id="game">
-    <canvas width="1280" height="640" tabindex="-1" role="img" aria-label="A game: a toy train jumps between piles of presents in the night sky and dashes through angry letters, with rainbow steam behind it."></canvas>
-    <div class="panel" id="game-title">
-      <p class="shout">All aboard?</p>
-      <p class="buttons"><button type="button" class="button" id="game-play">Play with music</button><button type="button" class="button quiet" id="game-quiet">Play quietly</button></p>
-      <p class="keys"><span class="mouse"><kbd>Space</kbd> jump, again in the air for a second jump<br><kbd>X</kbd> or <kbd>→</kbd> dash. Chooo!</span><span class="touch">Tap left to jump, twice for higher.<br>Tap right to dash. Chooo!</span></p>
-    </div>
-    <div class="panel" id="game-over" hidden>
-      <p class="shout" id="game-verdict">Train cancelled</p><p id="game-reason"></p>
-      <p class="score"><b id="game-score">0</b><span id="game-best"></span></p>
-      <p class="buttons"><button type="button" class="button" id="game-again">Take the next train</button></p>
-      <p id="game-fact"></p>
-    </div>
-    <div class="panel" id="game-paused" hidden><p class="shout">Short stop</p><p>We’ll be moving again shortly. Thank you for travelling with us.</p><p class="buttons"><button type="button" class="button" id="game-resume">Go on</button></p></div>
-  </div>
-  <p class="fullsong">Music: “Choo-choo mail”, made with Suno.</p>
-</section>
-
 <section id="nerds" class="nerds">
+  {{litter_nerds}}
   <div class="cabinet">
     <h2>How it works</h2>
     <p>You really wanna know?</p>
@@ -193,6 +174,7 @@
 </section>
 
 <section id="install" class="install">
+  {{litter_install}}
   <h2>Give it a try</h2>
   <p class="big">{{name}} is a Claude Code plugin. It works best with Google Drive and Gmail, on a Mac.</p>
   <ol class="setup">
@@ -212,10 +194,32 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
   <p class="fine">This is an early prototype, made for Germany. Google hasn’t checked the app, and only 100 people can use the shared sign-in. You can <a href="{{repo}}/blob/main/docs/setup-google.md">use your own</a>.</p>
   <p class="actions"><a class="button" href="{{repo}}">See it on GitHub</a></p>
 </section>
+
+<section id="play" class="play">
+  {{litter_play}}
+  <h2>Not ready yet? Play a game instead…</h2>
+  <p class="intro"><b>Dash to Dealefeld.</b> Jump the gaps. Dash through the scary letters. Mind the yellow ones.</p>
+  <div class="game" id="game">
+    <canvas width="1280" height="640" tabindex="-1" role="img" aria-label="A game: a toy train jumps between piles of presents in the night sky and dashes through angry letters, with rainbow steam behind it."></canvas>
+    <div class="panel" id="game-title">
+      <p class="shout">All aboard?</p>
+      <p class="buttons"><button type="button" class="button" id="game-play">Play with music</button><button type="button" class="button quiet" id="game-quiet">Play quietly</button></p>
+      <p class="keys"><span class="mouse"><kbd>Space</kbd> jump, again in the air for a second jump<br><kbd>X</kbd> or <kbd>→</kbd> dash. Chooo!</span><span class="touch">Tap left to jump, twice for higher.<br>Tap right to dash. Chooo!</span></p>
+    </div>
+    <div class="panel" id="game-over" hidden>
+      <p class="shout" id="game-verdict">Train cancelled</p><p id="game-reason"></p>
+      <p class="score"><b id="game-score">0</b><span id="game-best"></span></p>
+      <p class="buttons"><button type="button" class="button" id="game-again">Take the next train</button></p>
+      <p id="game-fact"></p>
+    </div>
+    <div class="panel" id="game-paused" hidden><p class="shout">Short stop</p><p>We’ll be moving again shortly. Thank you for travelling with us.</p><p class="buttons"><button type="button" class="button" id="game-resume">Go on</button></p></div>
+  </div>
+</section>
 </main>
 
 <footer>
   <p class="angst">Made with existential Angst of the year’s end in Berlin</p>
+  <p class="song">Music: <a href="https://suno.com/s/CwGe0JEXQDCH91Sr">“Choo-choo mail”</a>, made with Suno.</p>
   <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Add a feature wish or report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
   <p>An independent project, not made or endorsed by Anthropic. Everyone and everything in the examples is invented. Only the numbers next to Santa are real.</p>
 </footer>
@@ -241,38 +245,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
   <details id="film-text"><summary>What the film shows (it has no sound)</summary>
     <p>Envelopes pile up, and a yellow one from a court lands on top. The assistant reads a letter from the health insurance, notes the date to object, and files the scan. Asked “What’s open?”, it lists a bill, two decisions and a reply it is waiting for. It writes the objection and asks before signing and before posting. A map shows that flat and office share a landlord. Last come payment codes, ELSTER, doctor’s appointments and real letters.</p></details>
 </div>
-<div id="why" class=" block">
-  <h3>One does not simply use Claude …<br>… for letters from Mordor</h3>
-  <p class="intro">Claude explains a letter very well. But the letter is still on your table, and the reply still needs an envelope.</p>
-  <div class="scroll"><table class="versus">
-    <thead><tr><td></td><th scope="col">Claude on its own</th><th scope="col">With {{name}}</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Filing scans</th><td>Can’t move the scans your phone made.</td><td data-with="With {{name}}">Renames and files them.</td></tr>
-      <tr><th scope="row">Keeping track</th><td>No fixed place for deadlines.</td><td data-with="With {{name}}">One note per topic, one list for all.</td></tr>
-      <tr><th scope="row">Paper letters</th><td>Writes the text. The rest is up to you.</td><td data-with="With {{name}}">Signs and posts it, after your yes.</td></tr>
-      <tr><th scope="row">Bills</th><td>Doesn’t know whether you paid.</td><td data-with="With {{name}}">Checks your bank, if you connect it.</td></tr>
-      <tr><th scope="row">You and your company</th><td>Several Google accounts, in beta.</td><td data-with="With {{name}}">Several accounts and banks, <a href="#entities">kept apart</a>.</td></tr>
-      <tr><th scope="row">German bureaucracy</th><td>Knows a lot about it.</td><td data-with="With {{name}}">Knows the steps: objections, ELSTER, Doctolib.</td></tr>
-    </tbody>
-  </table></div>
-  <p class="fine">As of December 2026. {{name}} runs on top of Claude.</p>
-</div>
 <div class="story">
-  <article>
-    <div><h3>It comes in</h3>
-      <p>Scan your letters with the Google Drive app on your phone.</p>
-      <p>Emails are already there.</p></div>
-    <figure class="inputs">
-      <div class="phone" role="img" aria-label="A phone scanning the letter from the health insurance."><div><img src="assets/media/kasse-nord.webp" width="992" height="1404" loading="lazy" alt=""><i></i></div><b></b></div>
-      <ul class="mails" aria-label="New mail">
-        <li><b>Wolkenhost</b><span>Your invoice WH-26-1207</span><em>PDF</em></li>
-        <li><b>Beispiel Wohnen</b><span>Extending your office lease</span></li>
-        <li><b>Praxis Dr. Beispiel</b><span>Your appointment on 3 March</span></li>
-        <li class="dull"><b>Schuhparadies</b><span>LAST CHANCE! 20% off boots</span></li>
-      </ul>
-    </figure>
-  </article>
-
   <article>
     <div><h3>It reads, so you don’t have to</h3>
       <p>Who wants what, how much, and by when? You get the answer in your language.</p></div>
@@ -345,6 +318,22 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
       <figcaption>Invented figures. Done for real so far: a business registration and a VAT return. Check other forms with extra care. Not tax advice.</figcaption></figure>
   </article>
 </div>
+<div id="why" class="block">
+  <h3>Can’t I just use Claude?</h3>
+  <p class="intro">One does not simply…</p>
+  <div class="scroll"><table class="versus">
+    <thead><tr><td></td><th scope="col">Claude on its own</th><th scope="col">With {{name}}</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Filing scans</th><td>Can’t move the scans your phone made.</td><td data-with="With {{name}}">Renames and files them.</td></tr>
+      <tr><th scope="row">Keeping track</th><td>No fixed place for deadlines.</td><td data-with="With {{name}}">One note per topic, one list for all.</td></tr>
+      <tr><th scope="row">Paper letters</th><td>Writes the text. The rest is up to you.</td><td data-with="With {{name}}">Signs and posts it, after your yes.</td></tr>
+      <tr><th scope="row">Bills</th><td>Doesn’t know whether you paid.</td><td data-with="With {{name}}">Checks your bank, if you connect it.</td></tr>
+      <tr><th scope="row">You and your company</th><td>Several Google accounts, in beta.</td><td data-with="With {{name}}">Several accounts and banks, <a href="#entities">kept apart</a>.</td></tr>
+      <tr><th scope="row">German bureaucracy</th><td>Knows a lot about it.</td><td data-with="With {{name}}">Knows the steps: objections, ELSTER, Doctolib.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="fine">As of December 2026. {{name}} runs on top of Claude.</p>
+</div>
 </section>
 
 <section class="level" id="tidy">
@@ -369,18 +358,13 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
 </div>
 <div id="entities" class="entities block">
   <h3>You are more than one person on paper</h3>
-  <p class="intro">You, your company, maybe a parent whose post you handle. Each gets a folder, and replies go out in the right name.</p>
+  <p class="intro">You, your company, maybe a parent whose post you handle. Each gets a folder, a Google account and a bank if you like. Replies go out in the right name, and “What’s open?” covers everyone.</p>
   <div class="who">
     <article><p class="kind">Private person</p><h4>Anna Muster</h4>
       <dl><div><dt>Mail</dt><dd>anna@example.org</dd></div><div><dt>Bank</dt><dd>Her own account at one bank</dd></div><div><dt>Topics</dt><dd>Health insurance, flat, electricity, dentist</dd></div><div><dt>Tax</dt><dd>Her own return, through ELSTER</dd></div></dl></article>
     <article><p class="kind">Company</p><h4>Muster Ventures UG</h4>
       <dl><div><dt>Mail</dt><dd>office@ventures.example</dd></div><div><dt>Bank</dt><dd>Business account at another bank</dd></div><div><dt>Topics</dt><dd>Office lease, contracts, hosting</dd></div><div><dt>Tax</dt><dd>Receipts by year, ready for the tax advisor</dd></div></dl></article>
   </div>
-  <dl class="how">
-    <div><dt>Several Google accounts</dt><dd>Sign in to as many as you need.</dd></div>
-    <div><dt>Several banks</dt><dd>It looks in all of them, so it notices if you paid the company’s bill yourself.</dd></div>
-    <div><dt>One list</dt><dd>“What’s open?” covers everyone.</dd></div>
-  </dl>
 </div>
 <div id="search" class="wide find block">
   <div>
@@ -413,13 +397,6 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
   <p class="fine">We run no server. Your papers stay on your Mac and in your Drive. What Claude reads for you goes to Anthropic, like any conversation. More in the <a href="{{repo}}/blob/main/PRIVACY.md">privacy notes</a>.</p>
 </div>
 <div class="block"><h3>What it needs</h3><p class="intro">macOS, Claude Code, a Google account. Node.js 22.18 or newer, or the plugin downloads its own. Google Drive for desktop for graph and text search. Optional: emailbrief.de for posting, Enable Banking for the bank.</p></div>
-<div class="news block" id="news">
-  <h3>What’s new</h3>
-  <ul>
-{{news}}
-  </ul>
-  <p><a href="{{repo}}/blob/main/CHANGELOG.md">All changes</a></p>
-</div>
 </section>
 
 <section class="level" id="geek">
@@ -435,7 +412,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
 
 <div id="folder">
   <h3 tabindex="-1">All notes and memories are stored on your machine</h3>
-  <p class="intro">Plain files in a folder on your Mac, synced with your own Google Drive. They stay yours, even without the assistant. This is the folder of Anna Muster, who doesn’t exist. Click around.</p>
+  <p class="intro">Plain files, synced with your own Google Drive. This is the folder of Anna Muster, who doesn’t exist. Click around.</p>
   <div class="finder">
     <div class="tree" aria-label="Files">{{tree}}</div>
     <div class="reader"><p class="path" id="path">{{start}}</p><div id="pane" class="pane" tabindex="-1" aria-live="polite">{{pane}}</div></div>
@@ -448,7 +425,6 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
       <h3>Notes in the Open Knowledge Format</h3>
       <p>Each topic is a Markdown file with YAML on top, following Google’s <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">OKF</a> v0.2.</p>
       <p>OKF has no to-dos, so state, turn, deadline and payment are our own fields. Every connection says where it comes from.</p>
-      <p>It opens as an Obsidian vault, too.</p>
     </div>
     <figure class="file"><figcaption>Kasse Nord/notes.md</figcaption>{{note_source}}</figure>
   </div>
@@ -458,7 +434,6 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
       <h3>The database is disposable</h3>
       <p>No Postgres, no server: SQLite files on your Mac. The graph is rebuilt from your notes in about half a second.</p>
       <p>Search uses FTS5 with trigrams, so half a customer number is enough.</p>
-      <p>These are the real tables, copied from the source.</p>
     </div>
     <figure class="file"><figcaption>graph.db and text.db</figcaption>{{schema}}</figure>
   </div>
@@ -471,26 +446,16 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
     <figcaption>Anna’s graph. The viewer comes with the source code; in the plugin, just ask.</figcaption>
   </figure>
 
-  <div class="format">
-    <div>
-      <h3>The supervisor</h3>
-      <p>A hook runs before every send, signature and posting. It always answers “ask”, even after you clicked “always allow”.</p>
-    </div>
-    <figure class="file"><figcaption>PreToolUse hook</figcaption><pre class="fields">{
-  <b>"hookEventName"</b>: "PreToolUse",
-  <b>"permissionDecision"</b>: "ask"
-}</pre></figure>
-  </div>
-
   <dl class="facts">
+    <div><dt>The supervisor</dt><dd>A hook runs before every send, signature and posting. It always answers “ask”, even after you clicked “always allow”.</dd></div>
     <div><dt>Instructions</dt><dd>{{skills}} skills in plain Markdown, loaded when needed. A small Haiku worker reads the scans.</dd></div>
-    <div><dt>Google</dt><dd>Google’s own MCP servers for Gmail, Drive and Calendar, plus the regular APIs for attachments, large files and bulk changes.</dd></div>
+    <div><dt>Google</dt><dd>Google’s own MCP servers, plus the regular APIs for attachments and large files.</dd></div>
     <div><dt>Checked facts</dt><dd>Amounts, dates and numbers are checked against the letter. A quote that isn’t in it is refused.</dd></div>
     <div><dt>Letters</dt><dd>Markdown in, DIN 5008 PDF out, through pdfmake. Each letter passes a check and a simulated posting first.</dd></div>
     <div><dt>Private files</dt><dd>A second hook guards your signature image. Sign-ins, signature and index live in <code>~/.admin-assistant/</code>, readable only by you.</dd></div>
   </dl>
 
-  <p class="fine">Want more? Read <a href="{{repo}}/blob/main/docs/design-sessions-and-knowledge.md">why sessions are disposable</a>, <a href="{{repo}}/blob/main/docs/design-indexing.md">how the index works</a>, or <a href="{{repo}}/tree/main/tools/server/src">the code</a>. MIT licensed.</p>
+  <p class="fine">Want more? Read <a href="{{repo}}/blob/main/docs/design-sessions-and-knowledge.md">why sessions are disposable</a>, <a href="{{repo}}/blob/main/docs/design-indexing.md">how the index works</a>, <a href="{{repo}}/blob/main/CHANGELOG.md">what’s new</a>, or <a href="{{repo}}/tree/main/tools/server/src">the code</a>. MIT licensed.</p>
 </section>
   <p class="after"><button type="button" class="again" data-pill="blue">I liked the elves better</button></p>
   </div>

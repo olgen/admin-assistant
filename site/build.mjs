@@ -121,20 +121,6 @@ function schema() {
   return `<pre class="fields">${esc(sql).replace(/\b(create|virtual|table|view|if not exists|using|primary key|not null|references|unique|default|as|select|from|left join|on|where|in|order by|is null)\b/g, "<b>$1</b>")}</pre>`;
 }
 
-// ---- Changelog ----
-
-function news(count = 3) {
-  return read(ROOT, "CHANGELOG.md").split(/^## /m).slice(1)
-    .map((s) => ({ head: /^(\S+) \((.+?)\)/.exec(s), items: [...s.matchAll(/^- (.+)$/gm)].map((m) => m[1]) }))
-    // Small fixes stay in the changelog; the page shows versions with something new.
-    .filter((v) => v.head && v.items.some((i) => i.startsWith("New: ")))
-    .slice(0, count)
-    .map(({ head, items }) => {
-      const first = items.filter((i) => i.startsWith("New: ")).slice(0, 2).map((i) => i.slice(5).split(/(?<=[a-z)”"][.?]) (?=[A-Z])/)[0]);
-      return `<li><p class="version">${head[1]} <time>${head[2]}</time></p><div>${first.map((t) => `<p>${inline(t[0].toUpperCase() + t.slice(1))}</p>`).join("")}</div></li>`;
-    }).join("\n");
-}
-
 // ---- Build ----
 
 export async function build() {
@@ -142,7 +128,7 @@ export async function build() {
   const { letters, payment, reply } = await fresh("demo/letters.mjs");
   const { icon } = await fresh("src/film.mjs");
   const { NAME, REPO, SITE_URL, CONTACT_EMAIL } = await fresh("config.mjs");
-  const { elves, elfPictures, gift, santa } = await fresh("src/drawings.mjs");
+  const { elves, elfPictures, floorPictures, floorTile, gift, litter, santa } = await fresh("src/drawings.mjs");
   const { cases, period } = await fresh("cases.mjs");
   const start = "Entities/Anna Muster/Matters/Kasse Nord/notes.md";
   const files = demoFiles(letters, reply);
@@ -156,6 +142,10 @@ export async function build() {
     elves: elves(),
     santa: santa(),
     gift: gift(),
+    litter_more: litter([["sock", 8, 70, 104, -28], ["cookie", 24, 118, 74, 20], ["bauble", 33, 60, 46, 0]]),
+    litter_nerds: litter([["cane", 78, 24, 84, 40], ["star", 12, 36, 70, 12]]),
+    litter_install: litter([["ginger", 9, 60, 112, -160], ["bauble2", 27, 104, 50, 0]]),
+    litter_play: litter([["sock2", 10, 66, 104, 150], ["cookie", 28, 126, 66, 200], ["star", 40, 48, 60, 80]]),
     filed: letters.slice(0, 4).map((l) => `<li>${icon("pdf")}<div><b>${esc(basename(l.path))}</b><span>${esc(l.path.split("/").slice(1, -1).filter((x) => x !== "Matters").join(" › "))}</span></div></li>`).join("\n"),
     note_source: noteSource(start),
     schema: schema(),
@@ -176,7 +166,6 @@ export async function build() {
     folders: folderTree(files, icon),
     icon_pdf: icon("pdf"),
     icon_md: icon("md"),
-    news: news(),
     renames: letters.map((l, i) => `<li><s>Scan_00${47 - i * 3}.pdf</s><b>${esc(basename(l.path))}</b><span>${esc(l.path.split("/").slice(1, -1).join(" › "))}</span></li>`).join("\n"),
   };
   const fill = (file) => read(SITE, file).replace(/\{\{(\w+)\}\}/g, (_, k) => {
@@ -184,7 +173,8 @@ export async function build() {
     return values[k];
   });
   const html = fill("src/index.html");
-  for (const [, file] of html.matchAll(/"(assets\/[^"]+)"/g)) if (!existsSync(join(SITE, file))) throw new Error(`Missing ${file}. Run: npm run site:media`);
+  const drawn = (file) => { const k = /^assets\/floor-(\w+)\.svg$/.exec(file)?.[1]; return k && k in floorPictures(); };
+  for (const [, file] of html.matchAll(/"(assets\/[^"]+)"/g)) if (!drawn(file) && !existsSync(join(SITE, file))) throw new Error(`Missing ${file}. Run: npm run site:media`);
 
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
@@ -193,6 +183,9 @@ export async function build() {
   for (const f of ["app.js", "express.js", "music.js", "game.js", "gift.js"]) cpSync(join(SITE, "src", f), join(OUT, f));
   cpSync(join(SITE, "assets"), join(OUT, "assets"), { recursive: true });
   // Pictures for the toy world. A canvas needs their size in the file; Firefox draws nothing without it.
+  for (const [k, svg] of Object.entries(floorPictures())) writeFileSync(join(OUT, `assets/floor-${k}.svg`), svg);
+  const tokens = read(SITE, "src/tokens.css");
+  for (const [k, css] of [["light", tokens.split('[data-theme="dark"]')[0]], ["dark", tokens.split('[data-theme="dark"]')[1]]]) { const c = (name) => new RegExp(`--${name}: (#\\w+)`).exec(css)[1]; writeFileSync(join(OUT, `assets/planks-${k}.svg`), floorTile(c("seam"), c("plank"))); }
   for (const [k, svg] of Object.entries(elfPictures())) writeFileSync(join(OUT, `assets/elf-${k}.svg`), svg);
   const sized = (from, to) => writeFileSync(join(OUT, "assets", to), read(SITE, "assets", from).replace(/<svg([^>]*)>/, (_, a) => `<svg${a.replace(/ (width|height)="[^"]*"/g, "")} width="416" height="416">`));
   sized("logo.svg", "logo-express.svg"); sized("media/girocode.svg", "girocode-express.svg");
