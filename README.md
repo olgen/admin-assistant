@@ -142,9 +142,9 @@ npm run site:media        # redo pictures and film (Mac with Google Chrome and f
 
 - Texts: `site/src/index.html`. Name, address and contact e-mail: `site/config.mjs`. Colours: `site/src/tokens.css`.
 - The toy world with the train is `site/src/express.js`: one canvas, drawn from code, moved by scrolling. `CAMERA` and `TRAIN` are its timetable. Everything that isn't part of the story sits in the drawer "How it actually works", from easy to nerdy.
-- The game "Dash to Dealefeld" is `site/src/game.js`. Its song is our own: tune and band are in `site/src/song.js`, the words in `site/src/lyrics.txt`. After changing either, run `npm run site:media -- song` (half a minute).
+- The game "Dash to Dealefeld" is `site/src/game.js`. Its song, "Choo-choo mail", was made with Suno and isn't covered by the MIT license. To swap it, export an M4A there (it carries the lyrics with their times) and run `npm run site:media -- song FILE`.
 - Version and "What's new" come from `package.json` and `CHANGELOG.md`; the number of tools and skills is counted in the source.
-- After a change to the name, the demo letters, the colours or the film (`site/src/film.mjs`), run `site:media` and commit `site/assets/media/`. It can redo a part only: `npm run site:media -- letters`, `graph`, `film`, `cards` or `song`.
+- After a change to the name, the demo letters, the colours or the film (`site/src/film.mjs`), run `site:media` and commit `site/assets/media/`. It can redo a part only: `npm run site:media -- letters`, `graph`, `film` or `cards`.
 
 ## License
 

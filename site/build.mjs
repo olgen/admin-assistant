@@ -185,8 +185,6 @@ export async function build() {
   const html = fill("src/index.html");
   for (const [, file] of html.matchAll(/"(assets\/[^"]+)"/g)) if (!existsSync(join(SITE, file))) throw new Error(`Missing ${file}. Run: npm run site:media`);
 
-  if (JSON.parse(read(SITE, "assets/media/song.json")).words !== read(SITE, "src/lyrics.txt")) console.warn("The song still has the old words. Run: npm run site:media -- song");
-
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "index.html"), html);

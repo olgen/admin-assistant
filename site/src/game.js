@@ -212,15 +212,14 @@
     for (let i = 0; i < 3; i++) { g.globalAlpha = i < s.lives ? 1 : 0.28; box(26 + i * 46, 74, 38, 24, 3, "#ffe0a0", 3); disc(45 + i * 46, 86, 5, RED, 0); } g.restore();
     karaoke();
   }
-  function karaoke() {
+  function karaoke() { // the line that is being sung
     const at = songTime(); if (at === null) return;
-    const l = song.lines.find((x) => at >= x.t - 0.35 && at < x.end - 0.35); if (!l) return;
-    const text = l.notes.map((n) => n[1]).join(""); font(100); let size = Math.min(38, 100 * (W - 50) / g.measureText(text).width); font(size); g.textAlign = "left";
-    let x = (W - g.measureText(text).width) / 2; const parts = l.notes.map(([t, w]) => { const q = [w, x, at >= t]; x += g.measureText(w).width; return q; });
-    g.lineJoin = "round"; g.lineWidth = size * 0.26; g.strokeStyle = INK; for (const [w, px] of parts) g.strokeText(w, px, H - 26); for (const [w, px, sung] of parts) { g.fillStyle = sung ? "#ffe66d" : "#fff"; g.fillText(w, px, H - 26); }
+    const l = song.lines.find((x) => at >= x.t - 0.15 && at < x.end - 0.15); if (!l) return;
+    font(100); const size = Math.min(38, 100 * (W - 50) / g.measureText(l.text).width);
+    g.textAlign = "center"; outlined(l.text, W / 2, H - 26, size, "#ffe66d");
   }
 
-  // ---- Sound: the song is a file (made by song.js), the rest a few oscillators ----
+  // ---- Sound: the song is a file, the rest a few oscillators ----
   let ac, loud = false, song, tune, playing, startedAt = 0, songBus;
   function tone(f, to, dur, type = "square", vol = 0.06, at = 0) { const t = ac.currentTime + at, o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.0008, t + dur); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + dur); }
   let hiss;
@@ -228,17 +227,17 @@
     const t = ac.currentTime; if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const n = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(); n.buffer = hiss; f.type = "bandpass"; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(900, t + 0.4); f.Q.value = 0.8; v.gain.setValueAtTime(0.4, t); v.gain.exponentialRampToValueAtTime(0.05, t + 0.12); v.gain.linearRampToValueAtTime(0, t + 0.45); n.connect(f).connect(v).connect(ac.destination); n.start(t);
     const w = ac.createGain(); w.gain.setValueAtTime(0, t + 0.05); w.gain.linearRampToValueAtTime(0.085, t + 0.1); w.gain.setValueAtTime(0.085, t + 0.36); w.gain.linearRampToValueAtTime(0, t + 0.62); w.connect(ac.destination);
-    for (const h of [587.3, 740, 784, 987.8]) { const o = ac.createOscillator(); o.type = "triangle"; o.frequency.setValueAtTime(h * 0.9, t + 0.05); o.frequency.linearRampToValueAtTime(h, t + 0.13); o.frequency.setValueAtTime(h, t + 0.36); o.frequency.linearRampToValueAtTime(h * 0.88, t + 0.62); o.connect(w); o.start(t + 0.05); o.stop(t + 0.64); }
+    for (const h of [523.3, 622.3, 784, 932.3]) { const o = ac.createOscillator(); o.type = "triangle"; o.frequency.setValueAtTime(h * 0.9, t + 0.05); o.frequency.linearRampToValueAtTime(h, t + 0.13); o.frequency.setValueAtTime(h, t + 0.36); o.frequency.linearRampToValueAtTime(h * 0.88, t + 0.62); o.connect(w); o.start(t + 0.05); o.stop(t + 0.64); }
   }
-  function blip(k) { if (!loud || !ac || mode === "demo") return; ({ jump: () => tone(320, 700, 0.13, "triangle", 0.09), dash: chooo, smash: () => { tone(200, 40, 0.24, "sawtooth", 0.13); tone(1400, 500, 0.1); }, star: () => tone(1174.7, 1568, 0.09, "triangle", 0.07), ouch: () => tone(420, 60, 0.5, "sawtooth", 0.12) })[k](); }
-  const songTime = () => { if (!playing || !loud || mode !== "play") return null; const t = ac.currentTime - startedAt, a = song.loopStart; return t < song.length ? t : a + ((t - a) % (song.length - a)); };
+  function blip(k) { if (!loud || !ac || mode === "demo") return; ({ jump: () => tone(320, 700, 0.13, "triangle", 0.09), dash: chooo, smash: () => { tone(200, 40, 0.24, "sawtooth", 0.13); tone(1400, 500, 0.1); }, star: () => tone(1046.5, 1568, 0.09, "triangle", 0.07), ouch: () => tone(420, 60, 0.5, "sawtooth", 0.12) })[k](); }
+  const songTime = () => { if (!playing || !loud || mode !== "play") return null; return (song.start + ac.currentTime - startedAt) % song.length; };
   function stopSong() { playing?.stop(); playing = null; }
   async function startSong() {
     stopSong(); if (!loud) return;
     try { tune ??= Promise.all([fetch("assets/media/song.json").then((r) => r.json()), fetch("assets/media/song.mp3").then((r) => r.arrayBuffer()).then((b) => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))]); const [plan, buffer] = await tune; song = plan;
       if (playing || !loud || mode === "over" || mode === "demo") return;
-      songBus ??= (() => { const v = ac.createGain(); v.gain.value = 0.62; v.connect(ac.destination); return v; })();
-      playing = ac.createBufferSource(); playing.buffer = buffer; playing.loop = true; playing.loopStart = song.loopStart; playing.loopEnd = song.length; playing.connect(songBus); startedAt = ac.currentTime; playing.start();
+      songBus ??= (() => { const v = ac.createGain(); v.gain.value = 0.5; v.connect(ac.destination); return v; })();
+      playing = ac.createBufferSource(); playing.buffer = buffer; playing.loop = true; playing.connect(songBus); startedAt = ac.currentTime; playing.start(0, song.start); // in at the chorus, later round from the top
     } catch { tune = undefined; } // no song: the game goes on without
   }
   function setLoud(on) { loud = on; const b = $("#game-sound"); b.textContent = `Sound: ${on ? "on" : "off"}`; b.setAttribute("aria-pressed", on); if (on) { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } else stopSong(); }
