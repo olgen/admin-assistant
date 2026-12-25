@@ -50,6 +50,12 @@ const inlineDataFiles = {
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, ".claude-plugin"), { recursive: true });
 
+// Version and changelog, for both bundles.
+const define = {
+  "process.env.ADMIN_ASSISTANT_VERSION": JSON.stringify(VERSION),
+  "process.env.ADMIN_ASSISTANT_CHANGELOG": JSON.stringify(CHANGELOG),
+};
+
 await build({
   entryPoints: ["tools/server/src/index.ts"],
   bundle: true,
@@ -60,10 +66,7 @@ await build({
   banner: { js: "import{createRequire as __cr}from'module';const require=__cr(import.meta.url);" },
   logLevel: "warning",
   plugins: [inlineDataFiles],
-  define: {
-    "process.env.ADMIN_ASSISTANT_VERSION": JSON.stringify(VERSION),
-    "process.env.ADMIN_ASSISTANT_CHANGELOG": JSON.stringify(CHANGELOG),
-  },
+  define,
 });
 
 // Every data file must have been inlined; a leftover read would crash the server.
@@ -74,6 +77,18 @@ cpSync(".claude/skills", join(OUT, "skills"), { recursive: true });
 cpSync(".claude/agents", join(OUT, "agents"), { recursive: true });
 cpSync(".claude/hooks", join(OUT, "hooks"), { recursive: true });
 cpSync("tools/plugin-files", OUT, { recursive: true });
+// The update notice shares its code with the server, but runs after every one of our
+// tools: a small file of its own starts much faster than the whole server.
+await build({
+  entryPoints: ["tools/server/src/update-notice-hook.ts"],
+  bundle: true,
+  platform: "node",
+  target: "node22",
+  format: "esm",
+  outfile: join(OUT, "hooks", "update-notice.mjs"),
+  logLevel: "warning",
+  define,
+});
 cpSync("CHANGELOG.md", join(OUT, "CHANGELOG.md"));
 
 // Workers: drop the `tools:` allowlist. A plugin's tool names differ by client

@@ -19,5 +19,8 @@ on your computer.
   "Admin Assistant".
 - **The AI model** (Claude) sees the content the assistant reads for a task, as
   in any conversation with it. Anthropic's privacy policy applies to that.
+- **Looking for updates:** every few hours the plugin fetches the version number
+  and, if it is new, the changelog of this public repository from GitHub. Nothing
+  about you is sent, but GitHub sees your IP address, as with any visit.
 
 Questions: open an issue in this repository.

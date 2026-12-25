@@ -3,7 +3,8 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -63,4 +64,25 @@ test("the signature guard blocks the image and nothing else", () => {
   assert.equal(bash(`cp "/Users/a/${dir}/signature.png" .`).permissionDecision, "deny");
   assert.equal(bash(`open ~/${dir.toUpperCase()}//Signature.png`).permissionDecision, "deny");
   assert.equal(bash(`ls ~/${dir}/files`), null);
+});
+
+test("a Node that is too old is passed over", () => {
+  const home = mkdtempSync(join(tmpdir(), "aa-node-"));
+  const fake = (path: string, version: string) => {
+    mkdirSync(join(home, path), { recursive: true });
+    writeFileSync(join(home, path, "node"), `#!/bin/sh\necho ${version}\n`);
+    chmodSync(join(home, path, "node"), 0o755);
+    return join(home, path, "node");
+  };
+  // Without the places outside the home folder: whatever this Mac has there must not matter.
+  const script = readFileSync(join(root, "tools/plugin-files/server/find-node.sh"), "utf8").replace(/\/(opt\/homebrew|usr\/local)\/\S+/g, "");
+  const find = () => execFileSync("/bin/sh", ["-c", `${script}\nprintf %s "$NODE"`], { encoding: "utf8", env: { HOME: home, PATH: `${join(home, "bin")}:/usr/bin:/bin` } });
+  fake("bin", "v18.20.0");
+  assert.equal(find(), "");
+  fake("bin", "v22.17.1");
+  assert.equal(find(), "");
+  const own = fake(`.admin-assistant/node/${/NODE_VERSION=(\S+)/.exec(script)![1]}`, "v26.15.1");
+  assert.equal(find(), own);
+  const good = fake("bin", "v22.18.0");
+  assert.equal(find(), good);
 });

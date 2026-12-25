@@ -83,7 +83,7 @@ CHANGELOG.md                what changed in each version (shipped in the plugin)
 
 ## Install (Mac)
 
-It runs on Node.js. If your Mac has none, the plugin downloads the official build from nodejs.org on first start (about 30 MB, checked against its checksum, into `~/.admin-assistant/node`); no Homebrew or admin password needed. Cowork and Claude Code install plugins separately.
+It runs on Node.js 22.18 or newer. If your Mac has none, or only an older one, the plugin downloads the official build from nodejs.org on first start (about 30 MB, checked against its checksum, into `~/.admin-assistant/node`); no Homebrew or admin password needed. Cowork and Claude Code install plugins separately.
 
 **Claude Code (recommended and supported)**, in the Code tab of the Claude app or in a terminal:
 
@@ -101,7 +101,7 @@ The marketplace keeps its old name, `admin-assistant`, so that existing installs
 
 **Then**, in a new task or session (outside a project, running on your Mac): "set up ScaryLetters". The `setup-check` skill turns on automatic updates, signs you in to Google, creates the Drive folders and your profile, and then goes through a first letter or your recent mail with you. Signature, bank, letter posting and the GitHub CLI are set up later, when you first need them. Use a personal Google account: a Google Workspace (company) account may block the assistant's access to mail through its data protection settings. Google shows "hasn't verified this app" on the way: click **Advanced**, then **Go to admin-assistant (unsafe)**. Optional: Google Drive for desktop (`brew install --cask google-drive`) for the local folder, and a signature.
 
-Updates arrive with every new version on `main`. With automatic updates on, Claude Code fetches them in the background during a session, and the next new session uses them. The assistant checks once a day (in `assistant_diagnostics`) whether a newer version exists and tells you at the start of a session. To update by hand in Claude Code, run:
+Updates arrive with every new version on `main`. With automatic updates on, Claude Code fetches them in the background during a session, and the next new session uses them. The plugin looks for a newer version on GitHub every few hours. While you use the assistant, also in a session that has been open for days, it tells you once what changed and offers to install the update; it stays quiet in sessions about other things. To update by hand in Claude Code, run:
 
 ```
 claude plugin marketplace update admin-assistant
