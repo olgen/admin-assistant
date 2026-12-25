@@ -179,6 +179,7 @@ export async function build() {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "index.html"), html);
+  writeFileSync(join(OUT, "agents.md"), fill("src/agents.md")); // people hand its address to Claude Code to get installed
   writeFileSync(join(OUT, "style.css"), read(SITE, "src/tokens.css") + read(SITE, "src/style.css"));
   for (const f of ["app.js", "express.js", "music.js", "game.js", "gift.js"]) cpSync(join(SITE, "src", f), join(OUT, f));
   cpSync(join(SITE, "assets"), join(OUT, "assets"), { recursive: true });
@@ -192,7 +193,7 @@ export async function build() {
 }
 
 function serve(port) {
-  const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".json": "application/json", ".woff2": "font/woff2" };
+  const TYPES = { ".html": "text/html; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".json": "application/json", ".woff2": "font/woff2" };
   createServer({ maxHeaderSize: 262144 }, (req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, "http://localhost").pathname)).replace(/\/$/, "/index.html");
     const file = join(OUT, path);

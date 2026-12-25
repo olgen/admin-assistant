@@ -85,7 +85,9 @@ CHANGELOG.md                what changed in each version (shipped in the plugin)
 
 It runs on Node.js 22.18 or newer. If your Mac has none, or only an older one, the plugin downloads the official build from nodejs.org on first start (about 30 MB, checked against its checksum, into `~/.admin-assistant/node`); no Homebrew or admin password needed. Cowork and Claude Code install plugins separately.
 
-**Claude Code (recommended and supported)**, in the Code tab of the Claude app or in a terminal:
+**Easiest:** say to Claude Code: "Install ScaryLetters for me: https://olgen.github.io/scaryletters/agents.md". It follows the instructions there and tells you how to go on.
+
+**By hand, Claude Code (recommended and supported)**, in a terminal:
 
 ```
 claude plugin marketplace add olgen/scaryletters
@@ -140,7 +142,7 @@ npm run site -- --serve   # build, open on http://localhost:4750, rebuild on eve
 npm run site:media        # redo pictures and film (Mac with Google Chrome and ffmpeg)
 ```
 
-- Texts: `site/src/index.html`. Name, address and contact e-mail: `site/config.mjs`. Colours: `site/src/tokens.css`.
+- Texts: `site/src/index.html`. Install instructions for Claude Code, for users who hand it the address: `site/src/agents.md`. Name, address and contact e-mail: `site/config.mjs`. Colours: `site/src/tokens.css`.
 - The toy world with the train is `site/src/express.js`: one canvas, drawn from code, moved by scrolling. `CAMERA` and `TRAIN` are its timetable. Everything that isn't part of the story sits in the drawer "How it actually works", from easy to nerdy.
 - The present that covers the page on a first visit is `site/src/gift.js` (drawn by `gift()` in `site/src/drawings.mjs`). Add `?gift` to the address to see it again.
 - The floor and the socks, cookies and baubles on it come from `floorTile()` and `floorPictures()` in `site/src/drawings.mjs`. Where they lie: `litter_…` in `site/build.mjs` for the page, `FLOOR` in `site/src/express.js` for the toy world.
