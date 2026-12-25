@@ -43,6 +43,8 @@ import { autoUpdateStatus, whatsNew, updateStatus } from "./changelog.ts";
 import * as bank from "./bank.ts";
 import * as bankExport from "./bank-export.ts";
 import * as payments from "./payments.ts";
+import { setMailVia, connectorAccounts } from "./places.ts";
+import { storageOptions, storageSetup, storageStatus } from "./storage.ts";
 import * as feedback from "./feedback.ts";
 import * as calendar from "./calendar.ts";
 import * as cleanup from "./mail-cleanup.ts";
@@ -99,7 +101,7 @@ server.registerTool(
   {
     title: "Assistant diagnostics",
     description:
-      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most every six hours, silent offline) with the commands to install it, whether Claude Code installs new versions by itself (autoUpdate), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most every six hours, silent offline) with the commands to install it, whether Claude Code installs new versions by itself (autoUpdate), where this tool server runs, which Google account is connected, where the notes are kept and whose folder structure documents follow (storage), the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -121,6 +123,7 @@ server.registerTool(
       stateDir: STATE_DIR,
       canReadHome: canRead(homedir()),
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared scaryletters client" },
+      storage: storageStatus(),
       config: readConfig(),
       signatureSetUp: existsSync(SIGNATURE_FILE),
       letterPosting: emailbrief.isConfigured()
@@ -549,15 +552,27 @@ server.registerTool(
     title: "Google accounts",
     description:
       "List the signed-in Google accounts, choose the main account (Drive, notes, entities and settings belong to it, and new mail goes out from it by default), " +
-      "or remove an account's sign-in from this computer. Mail tools work with every account. Add an account with google_sign_in.",
+      "remove an account's sign-in from this computer, or choose how an account's mail is read (set_mail_route). Mail tools work with every signed-in account. Add an account with google_sign_in. " +
+      "mailThroughClaudeConnector lists addresses whose mail goes through Claude's own Gmail connector; they need no sign-in here, and mail_search leaves them out.",
     inputSchema: {
-      action: z.enum(["list", "set_main", "remove"]).optional().describe("Default: list."),
-      account: z.string().optional().describe("The account's address, for set_main and remove."),
+      action: z.enum(["list", "set_main", "remove", "set_mail_route"]).optional().describe("Default: list."),
+      account: z.string().optional().describe("The account's address, for every action but list."),
+      via: z
+        .enum(["assistant", "claude_connector"])
+        .optional()
+        .describe("For set_mail_route: 'claude_connector' only after the user agreed and Claude's Gmail connector was seen to reach exactly this address; 'assistant' goes back to our own sign-in."),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
-  async ({ action, account }) =>
+  async ({ action, account, via }) =>
     run(async () => {
+      if (action === "set_mail_route") {
+        const address = account?.trim() ?? "";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) || !via) throw new Error("set_mail_route needs account (a mail address) and via.");
+        setMailVia(address, via);
+        logAction({ action: "mail_route", account: address, via });
+        return { status: "mail route set", account: address, via, ...googleStatus(), mailThroughClaudeConnector: connectorAccounts() };
+      }
       if (action === "set_main") {
         const email = resolveAccount(account ?? "");
         setMainAccount(email);
@@ -577,7 +592,7 @@ server.registerTool(
           note: "Google still lists the app for that account until the user removes it at https://myaccount.google.com/permissions.",
         };
       }
-      return googleStatus();
+      return { ...googleStatus(), mailThroughClaudeConnector: connectorAccounts() };
     }),
 );
 
@@ -595,12 +610,48 @@ server.registerTool(
   async ({ scanFolderName }) => run(() => drive.setupDrive(scanFolderName)),
 );
 
+server.registerTool(
+  "storage_options",
+  {
+    title: "Where the notes can be kept",
+    description:
+      "Find what is on this Mac for the setup: the Claude plan, every synced cloud folder (each Google Drive account, iCloud Drive, others), whether the assistant's folder is already in one of them, the names of the top folders there " +
+      "(does the user have a structure of their own?), and what is chosen now. Reads folder names only and changes nothing.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async () => run(async () => storageOptions()),
+);
+
+server.registerTool(
+  "storage_setup",
+  {
+    title: "Choose where notes and documents are kept",
+    description:
+      `Record what the user decided: which synced folder holds "${drive.ASSISTANT_FOLDER}" with all notes (knowledgeIn), and whether documents go into the assistant's own structure ('canonical': Entities/<entity>/Matters/<matter>) ` +
+      "or into the user's existing folders ('own'); the notes always stay together in the assistant's folder. Ask the user first, never choose for them. It moves, copies and deletes nothing, and refuses to leave existing notes behind.",
+    inputSchema: {
+      knowledgeIn: z.string().optional().describe("Full path of the folder that holds (or will hold) the assistant's folder: a `root` from storage_options, or another folder the user names."),
+      documents: z.enum(["canonical", "own"]).optional(),
+      documentsFolder: z.string().optional().describe("For 'own': full path of the top folder of the user's structure. Tools then reach it as 'Documents/…'."),
+      startEmpty: z.boolean().optional().describe("Begin without the existing notes. Only if the user says so."),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  async (choice) =>
+    run(async () => {
+      const result = storageSetup(choice);
+      logAction({ action: "storage_setup", ...choice });
+      return result;
+    }),
+);
+
 // ---------------------------------------------------------------- notes (memory)
 
 const NOTES_HELP =
-  `Notes are the assistant's long-term memory: markdown files in the user's Drive folder "${drive.ASSISTANT_FOLDER}". ` +
+  `Notes are the assistant's long-term memory: markdown files in the folder "${drive.ASSISTANT_FOLDER}" (in the main account's Google Drive, or where the user chose). ` +
   "Paths are relative to it, e.g. 'entities.md', 'Entities/Anna Muster/profile.md', 'Entities/Anna Muster/Matters/AOK/notes.md'. Layout: Entities/<entity>/profile.md and Entities/<entity>/Matters/<matter>/notes.md. " +
-  "If Google Drive for desktop has this folder on the computer, notes are read and written there (and synced); otherwise through the Drive connector.";
+  "If the folder is synced to this computer, notes are read and written there; otherwise through the Drive connector.";
 
 server.registerTool(
   "notes_list",
@@ -675,7 +726,8 @@ server.registerTool(
     title: "Search mail",
     description:
       "Search the user's Gmail with Gmail search syntax (from:, to:, subject:, has:attachment, filename:pdf, after:2026/01/01, newer_than:7d, in:inbox, is:unread, quotes for phrases). " +
-      "Searches all signed-in Google accounts unless `account` is given, newest first; each hit names its `account`. Read one with mail_read_thread, passing that account.",
+      "Searches all signed-in Google accounts unless `account` is given, newest first; each hit names its `account`. Read one with mail_read_thread, passing that account. " +
+      "`alsoSearch` names accounts read through Claude's own Gmail connector: search those there, or the result is incomplete.",
     inputSchema: {
       query: z.string().describe("Gmail search query, e.g. 'from:aok.de newer_than:3m'."),
       pageSize: z.number().int().min(1).max(50).optional().describe("Default 20."),
@@ -1071,7 +1123,7 @@ server.registerTool(
 const fileItem = z.object({
   fileId: z.string(),
   newTitle: z.string().optional(),
-  folderPath: z.string().optional().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/AOK'."),
+  folderPath: z.string().optional().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/AOK', or 'Documents/…' for the user's own structure if they chose it."),
 });
 
 server.registerTool(
@@ -1080,7 +1132,7 @@ server.registerTool(
     title: "Rename or file Drive files",
     description:
       `Rename Drive files and/or move them into folders inside "${drive.ASSISTANT_FOLDER}", e.g. scans into 'Entities/Anna Muster/Matters/AOK'. Missing folders are created. ` +
-      "Scans that are on this computer (seen by an earlier scans_list) are moved locally and synced by the Drive app; others go through Drive. " +
+      "Scans that are on this computer (seen by an earlier scans_list) are moved locally and synced by the Drive app; others go through Drive. If the target is not in this Drive (notes kept elsewhere, the user's own folders), a copy is filed there and the original moves to 'Filed' in the scan folder. " +
       "Pass all files of a batch in one call. Good names start with the letter's date: '2026-12-18 AOK Beitragsbescheid.pdf'.",
     inputSchema: {
       items: z.array(fileItem).min(1).max(100).describe("One entry per file: id, new title, target folder (either or both)."),
@@ -1101,10 +1153,10 @@ server.registerTool(
     title: "Upload a file to Drive",
     description:
       `Put a file from this computer into a folder inside "${drive.ASSISTANT_FOLDER}", e.g. a signed letter into 'Entities/Anna Muster/Matters/Heimstaden'. ` +
-      "With Google Drive for desktop it is copied into the synced folder (any size, never overwrites); otherwise uploaded through the Drive connector (up to about 8 MB).",
+      "If the folder is synced to this computer, it is copied there (any size, never overwrites); otherwise uploaded through the Drive connector (up to about 8 MB).",
     inputSchema: {
       localPath: z.string().describe("Absolute path of the local file."),
-      folderPath: z.string().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/Heimstaden'."),
+      folderPath: z.string().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/Heimstaden', or 'Documents/…' for the user's own structure if they chose it."),
       title: z.string().optional().describe("Name in Drive. Default: the file's name."),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },

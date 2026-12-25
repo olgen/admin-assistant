@@ -106,7 +106,7 @@ async function fetchFromEarliest(uid: string, wanted: string, refresh?: boolean)
  */
 export async function exportCsv(opts: { folder: string; account?: string; from?: string; refresh?: boolean }) {
   const ld = local.localDrive();
-  if (!ld) throw new Error(local.localDriveProblem() ?? "The Google Drive folder is not synced to this Mac, so the CSV files can't be written. Install Google Drive for desktop and let it sync the Admin Assistant folder.");
+  if (!ld) throw new Error(local.localDriveProblem() ?? "The Admin Assistant folder is not on this Mac, so the CSV files can't be written. Install the app of the cloud it is kept in (e.g. Google Drive for desktop) and let it sync the folder.");
   const dir = local.inside(ld.assistant, ...opts.folder.split("/").filter(Boolean));
   const all = join(dir, "transactions.csv");
   const existing = readRows(all);

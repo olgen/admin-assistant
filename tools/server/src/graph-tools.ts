@@ -9,11 +9,13 @@ import { build } from "../../graph/build.ts";
 import { liveOptions } from "../../graph/live.ts";
 import { gaps, related, search, withDb, type Row } from "../../graph/queries.ts";
 import { textSource } from "./drive.ts";
+import { googleReadsDocuments } from "./places.ts";
 import { liveStore, searchTexts, sync, update } from "./text-store.ts";
 
 /** Runs a tool body and turns its result or error into an MCP result (from index.ts). */
 type Run = (fn: () => Promise<unknown>) => Promise<any>;
 
+const NO_TEXT = "The text inside documents can't be searched where the notes are kept now: it comes from Google, for the main account's Drive only. Notes and file names are searched.";
 const MAX_CONNECTIONS = 150;
 const MAX_FOLDERS = 25;
 
@@ -50,7 +52,7 @@ const inAssistant = (path: string, roots: string[]) => path.replace(`${roots[0].
 /** Documents whose text has it. Their paths are brought up to date first; nothing is downloaded. */
 async function inDocuments(a: { text: string; entity?: string; limit?: number }) {
   const store = liveStore();
-  if (!store) return {};
+  if (!store) return googleReadsDocuments() ? {} : { notSearched: NO_TEXT };
   await sync(store);
   const r = searchTexts(store, a.text, { limit: a.limit, under: a.entity && `${store.roots[0]}/${a.entity}` });
   return {
@@ -67,7 +69,10 @@ export async function graphSearch(a: { text: string; entity?: string; limit?: nu
 /** One run of getting missing document text. Ends before a client gives up waiting. */
 export async function indexUpdate(a: { limit?: number } = {}) {
   const store = liveStore();
-  if (!store) liveOptions(); // throws and says why there is no folder
+  if (!store) {
+    if (!googleReadsDocuments()) throw new Error(NO_TEXT);
+    liveOptions(); // throws and says why there is no folder
+  }
   const { stopped, failed, ...r } = await update(store!, textSource, { limit: a.limit ?? 100, maxMs: 45_000 });
   return {
     ...r,

@@ -13,7 +13,7 @@ Work token-efficiently: each step of this conversation re-reads everything loade
 
 ## 0. Prepare
 
-- `notes_read` `entities.md`; `notes_list` each entity's `Matters` to know the exact folder names.
+- `notes_read` `entities.md`, and `filing.md` if it exists; `notes_list` each entity's `Matters` to know the exact folder names.
 - `notes_read` `inbox-skipped.md` (may not exist): scans listed there were looked at before and fit nowhere; leave them out.
 - `scans_list` (newest first, `limit` about 30). Scans still in the scan folder are unprocessed. Tell the user how many there are in total.
 
@@ -36,7 +36,7 @@ Take the newest scan not yet processed or skipped. Start the `scan-reader` worke
 ## 3. File
 
 - Name: `YYYY-MM-DD Sender Subject.pdf`: the letter's own date (ISO first), sender's short name, then a 2–5 word subject in the letter's language, e.g. `2026-12-12 AOK Beitragsbescheid.pdf`. If the name exists already, add a distinguishing word.
-- `drive_file` with `folderPath: Entities/<Entity>/Matters/<Matter>` (missing folders are created). File a group in one call.
+- `drive_file` with `folderPath: Entities/<Entity>/Matters/<Matter>` (missing folders are created). File a group in one call. If `filing.md` exists, the user has their own folders: use the `Documents/…` folder it names, and create the matter's note as usual (`scaryletters` skill, "Files").
 - A scan with several letters (`letters` > 1): file it under its main letter and say so in the log line ("contains 3 letters: …"). Don't split it.
 - Moving and renaming can be undone; no yes is needed for clear cases. Report what you filed.
 
@@ -50,7 +50,7 @@ For each entity/matter you just filed into, look for more of its scans in the in
 ## 5. Record in the matter
 
 For each matter that received documents, read its note first, then from the scan-reader records:
-- `matter_update`, one call per document: `documents` with its file name and the `quotes` from the record (they are checked, and the document is linked in the log), a `log` line (date, sender, subject; "contains N letters" if so) and the fields as they now are: `next_action`, `turn`, `due`, `deadline`, `amount`, `payment`, `checked`, and the status (`info` if nothing is to be done). A new matter gets `title`, `matter_status` and `description`.
+- `matter_update`, one call per document: `documents` with its file name (or its full `Documents/…` path) and the `quotes` from the record (they are checked, and the document is linked in the log), a `log` line (date, sender, subject; "contains N letters" if so) and the fields as they now are: `next_action`, `turn`, `due`, `deadline`, `amount`, `payment`, `checked`, and the status (`info` if nothing is to be done). A new matter gets `title`, `matter_status` and `description`.
 - A more urgent item already open stays in the fields; add the new one to the task list in the note.
 - Anything the user must decide goes into `question`. If the record isn't enough to tell, read the letter before writing.
 - `relations`: what the record names under `parties`, and the sender as `COUNTERPARTY` if the matter has none yet, with the quote. Don't repeat what the note already has, and don't derive relations the letter doesn't state.

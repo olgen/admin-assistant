@@ -30,6 +30,15 @@ function changelogText() {
 
 What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
+## 0.30.0 (2026-12-25)
+
+- New: you decide where the assistant keeps what it knows. The setup finds the cloud folders on your Mac (several Google Drives, iCloud Drive and others) and asks which one to use. If you already use ScaryLetters, nothing changes unless you want it to.
+- New: you decide whose folders your documents follow: the assistant's (one per person or company and topic) or your own. The assistant looks at your folder names, proposes what goes where, and keeps to what you agreed. Its notes stay together in one folder and link to your documents.
+- New: if Gmail is already connected in Claude, the assistant can use that connection for a mailbox, without a second sign-in. You choose per address. Cleaning up in bulk, unsubscribing and mail filters still need the assistant's own sign-in.
+- New: for mailboxes used that way, Claude Code always asks before it sends, trashes or marks something as spam.
+- Good to know: searching inside documents only works for documents in the assistant's folder in the Google Drive you sign in with, not in iCloud or your own folders.
+- To change any of this, say "check my ScaryLetters setup".
+
 ## 0.29.0 (2026-12-25)
 
 - New: before a mail goes out, the question "may I send this?" shows the mail itself: recipients, subject, text and attachments. If the draft in Gmail says anything else, nothing is sent.
@@ -239,6 +248,15 @@ The first version shared with others.
 `) return `# Changelog
 
 What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
+
+## 0.30.0 (2026-12-25)
+
+- New: you decide where the assistant keeps what it knows. The setup finds the cloud folders on your Mac (several Google Drives, iCloud Drive and others) and asks which one to use. If you already use ScaryLetters, nothing changes unless you want it to.
+- New: you decide whose folders your documents follow: the assistant's (one per person or company and topic) or your own. The assistant looks at your folder names, proposes what goes where, and keeps to what you agreed. Its notes stay together in one folder and link to your documents.
+- New: if Gmail is already connected in Claude, the assistant can use that connection for a mailbox, without a second sign-in. You choose per address. Cleaning up in bulk, unsubscribing and mail filters still need the assistant's own sign-in.
+- New: for mailboxes used that way, Claude Code always asks before it sends, trashes or marks something as spam.
+- Good to know: searching inside documents only works for documents in the assistant's folder in the Google Drive you sign in with, not in iCloud or your own folders.
+- To change any of this, say "check my ScaryLetters setup".
 
 ## 0.29.0 (2026-12-25)
 
@@ -637,7 +655,7 @@ if (process.argv[2] === "check") {
     const input = JSON.parse(raw);
     refresh();
     if (input.hook_event_name === "PostToolUse" && !input.agent_id) {
-      const additionalContext = updateNotice("0.29.0");
+      const additionalContext = updateNotice("0.30.0");
       if (additionalContext) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext } }));
     }
   } catch {

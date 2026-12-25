@@ -370,6 +370,8 @@ function fill(db: DatabaseSync, opts: BuildOptions, files: File[], folders: Set<
     if (source && target) {
       const own = target.startsWith("doc:") && place(r.path!).parent === source;
       if (!own) edge(source, "REFERS_TO", target, "link", "fact", r.from, r.target);
+    } else if (r.link && posix.join(folderOf(r.from), r.target).startsWith("../")) {
+      continue; // a document in the user's own folders, outside the assistant's: not looked at
     } else if (!r.path && (r.link || r.target.startsWith("Entities/"))) addProblem.run("broken reference", r.from, r.target);
   }
   const matterText = new Map(matters.map((m) => [m.id, `${texts.get(`${m.folder}/notes.md`) ?? ""}\n${texts.get(`${m.folder}/log.md`) ?? ""}`]));

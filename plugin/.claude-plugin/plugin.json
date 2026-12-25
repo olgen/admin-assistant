@@ -1,7 +1,7 @@
 {
   "name": "scaryletters",
   "displayName": "ScaryLetters",
-  "version": "0.29.0",
+  "version": "0.30.0",
   "description": "Personal admin assistant: mail, scans, filing, notes, signing and letters. Every outbound action asks first.",
   "author": {
     "name": "ScaryLetters contributors"

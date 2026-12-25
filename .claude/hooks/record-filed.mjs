@@ -113,10 +113,13 @@ function split(command) {
   return commands;
 }
 
-/** The synced assistant folders on this Mac (usually one). */
+/** The assistant folders on this Mac: where the user chose, else in a synced Google Drive. */
 function roots() {
   const env = process.env.ADMIN_ASSISTANT_LOCAL_DRIVE;
   if (env) return env === "off" ? [] : [join(env, "Admin Assistant")];
+  const places = join(process.env.ADMIN_ASSISTANT_STATE_DIR ?? join(homedir(), ".admin-assistant"), "places.json");
+  const chosen = existsSync(places) && JSON.parse(readFileSync(places, "utf8")).knowledge?.root;
+  if (chosen) return [join(chosen, "Admin Assistant")].filter((p) => existsSync(p));
   const base = join(homedir(), "Library", "CloudStorage");
   return readdirSync(base)
     .filter((n) => n.startsWith("GoogleDrive-"))

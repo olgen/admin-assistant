@@ -15,6 +15,7 @@ Entities/<Company>/<finance folder>/Expenses/<year>/index.md
 Entities/<Company>/<finance folder>/Expenses/to-check.md
 ```
 
+- **The user's own folders:** if `filing.md` names a folder for this company's invoices, the PDFs go there (`Documents/…`, named as it says), and the `File` column of the index holds that full path. The index and `to-check.md` stay where they are described here.
 - `<finance folder>` is the company's existing `02 Finance` or `02 Bookkeeping & Annual accounts` (`notes_list` the entity folder). If there is none, create `02 Finance`.
 - `<year>` is the invoice date's year. The date in the name is the invoice date (not the mail date). `<amount>` is the gross total as printed, with a dot decimal (`42.84`), `<CUR>` the printed currency (EUR, AUD, AED, USD). If the name exists, add the invoice number.
 - Incoming documents only. The company's own invoices to customers stay in `Outgoing Invoices`.
@@ -38,7 +39,7 @@ Use the `scan-reader` worker (Haiku). For an expense it fills `expense: yes` and
 ## Filing
 
 - **From a scan:** `drive_file` into the `Expenses/<year>` folder with the new name (as in the `scan-inbox` skill).
-- **From a mail attachment:** `mail_save_attachments` (pass `account`), then copy the PDF into the local Drive folder `Expenses/<year>` under the new name (`cp`; the mail stays untouched). Check the attachment really is the invoice (not a logo or terms).
+- **From a mail attachment:** `mail_save_attachments` (pass `account`; for an account read through Claude's connector its `download_gmail_attachment`), then put the PDF into `Expenses/<year>` under the new name with `drive_upload` (the mail stays untouched). Check the attachment really is the invoice (not a logo or terms).
 - **Receipt only in the mail body (no PDF):** don't file anything. Add a line to `to-check.md` with account, thread id, date, vendor, amount. Say so in the report.
 - The same invoice may arrive as mail and scan: before filing look at the index for the same vendor, invoice number and amount; if it is there, don't file it twice, mention the duplicate.
 

@@ -3,15 +3,18 @@
 // Drive MCP server.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { basename, extname, join, sep } from "node:path";
 import { call, driveMedia } from "./google.ts";
 import * as local from "./local.ts";
+import { ASSISTANT, documentsPath, onlyOnDisk, serviceOf } from "./places.ts";
 import { FILES_DIR, readConfig, updateConfig } from "./store.ts";
 import * as texts from "./text-store.ts";
 
-export const ASSISTANT_FOLDER = "Admin Assistant";
+export const ASSISTANT_FOLDER = ASSISTANT;
 export const ENTITIES_FOLDER = "Entities";
 export const DEFAULT_SCAN_FOLDER = "Document Scans";
+/** In the scan folder: scans whose copy was filed in another place than this Drive. */
+export const FILED_FOLDER = "Filed";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 
 export type DriveFile = {
@@ -100,8 +103,10 @@ async function ensureFolder(parentId: string, title: string): Promise<DriveFile>
 
 /** Find or create the assistant's folder and find the scan folder; remembers their ids. */
 export async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
-  const root = await ensureFolder("root", ASSISTANT_FOLDER);
-  const entities = await ensureFolder(root.id, ENTITIES_FOLDER);
+  // Notes kept elsewhere (iCloud, another account): this Drive only delivers the scans.
+  const elsewhere = onlyOnDisk();
+  const root = elsewhere ? undefined : await ensureFolder("root", ASSISTANT_FOLDER);
+  const entities = root && (await ensureFolder(root.id, ENTITIES_FOLDER));
   const scanHits = (await search(`title = ${q(scanFolderName)} and mimeType = ${q(FOLDER_MIME)}`, 10)).filter(
     (f) => f.title === scanFolderName,
   );
@@ -110,17 +115,16 @@ export async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
   const similar = scan
     ? []
     : (await search(`title contains 'scan' and mimeType = ${q(FOLDER_MIME)} and trashed = false`, 20)).filter(
-        (f) => f.id !== root.id,
+        (f) => f.id !== root?.id,
       );
   const config = updateConfig({
-    assistantFolderId: root.id,
-    entitiesFolderId: entities.id,
+    ...(root && entities ? { assistantFolderId: root.id, entitiesFolderId: entities.id } : {}),
     scanFolderId: scan?.id,
     scanFolderName: scan ? scanFolderName : undefined,
   });
   return {
-    assistantFolder: { id: root.id, title: root.title, viewUrl: root.viewUrl },
-    entitiesFolder: { id: entities.id },
+    assistantFolder: root ? { id: root.id, title: root.title, viewUrl: root.viewUrl } : { path: join(elsewhere!.root, ASSISTANT), note: "Chosen by the user; nothing was created in Drive." },
+    ...(entities ? { entitiesFolder: { id: entities.id } } : {}),
     scanFolder: scan ? { id: scan.id, title: scan.title, viewUrl: scan.viewUrl } : null,
     scanFolderCandidates: scanHits.length > 1 ? scanHits.map((f) => ({ id: f.id, title: f.title })) : undefined,
     similarScanFolders: similar.length
@@ -134,6 +138,13 @@ export async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
 }
 
 function assistantRoot(): string {
+  // Everything that goes through the Drive connector starts here. If the notes live elsewhere, stop.
+  const elsewhere = onlyOnDisk();
+  if (elsewhere)
+    throw new Error(
+      local.localDriveProblem() ??
+        `The assistant's folder ${join(elsewhere.root, ASSISTANT)} (${serviceOf(elsewhere.root).name}) can't be found on this Mac. Is its cloud app running and signed in? Nothing was read or written. The user can choose another place with storage_setup.`,
+    );
   const id = readConfig().assistantFolderId;
   if (!id) throw new Error("The assistant's Drive folder isn't set up yet. Call assistant_setup first.");
   return id;
@@ -158,7 +169,14 @@ export async function resolveFolder(path: string, create: boolean): Promise<stri
   return id;
 }
 
-// ---- Notes (the assistant's memory): plain markdown files in Drive ----
+/** For results: written on this Mac, and who syncs it. */
+function localSource(path: string): string {
+  const { service, name } = serviceOf(path);
+  if (service === "google_drive") return "local (Google Drive for desktop syncs it)";
+  return service === "local" ? "local" : `local (${name} syncs it)`;
+}
+
+// ---- Notes (the assistant's memory): plain markdown files ----
 
 export async function notesList(path = "") {
   const ld = local.localDrive();
@@ -166,6 +184,7 @@ export async function notesList(path = "") {
     const dir = path ? local.inside(ld.assistant, ...segments(path)) : ld.assistant;
     const hit = local.tryLocal(() => (existsSync(dir) ? local.listDir(dir).map((f) => ({ ...f, source: "local" })) : undefined));
     if (hit) return hit;
+    if (onlyOnDisk() && !local.localDriveProblem()) throw new Error(`Folder not found in the assistant folder: ${path}`);
   }
   const folderId = await resolveFolder(path, false);
   const files = await listFolder(folderId);
@@ -187,6 +206,7 @@ export async function notesRead(path: string) {
     const p = local.inside(ld.assistant, ...segments(path));
     const hit = local.tryLocal(() => (existsSync(p) ? { path, ...local.readText(p), source: "local" } : undefined));
     if (hit) return hit;
+    if (onlyOnDisk() && !local.localDriveProblem()) throw new Error(`No note at ${path}.`);
   }
   const { file } = await noteFile(path, false);
   if (!file) throw new Error(`No note at ${path}.`);
@@ -196,8 +216,9 @@ export async function notesRead(path: string) {
 export async function notesWrite(path: string, content: string) {
   const ld = local.localDrive();
   if (ld) {
-    const status = local.tryLocal(() => local.writeText(local.inside(ld.assistant, ...segments(path)), content));
-    if (status) return { path, status, source: "local (Google Drive for desktop syncs it)" };
+    const p = local.inside(ld.assistant, ...segments(path));
+    const status = local.tryLocal(() => local.writeText(p, content));
+    if (status) return { path, status, source: localSource(p) };
   }
   const { folderId, name, file } = await noteFile(path, true);
   if (file) {
@@ -295,7 +316,7 @@ export async function scansList(opts: { limit?: number; textContains?: string; o
   const id = readConfig().scanFolderId;
   if (!id) throw new Error("No scan folder set up. Call assistant_setup (optionally with the scan folder's name).");
   const limit = opts.limit ?? 20;
-  let query = `parentId = ${q(id)}`;
+  let query = `parentId = ${q(id)} and mimeType != ${q(FOLDER_MIME)}`;
   if (opts.textContains) query += ` and fullText contains ${q(opts.textContains)}`;
   // Drive can only sort by modifiedTime, so collect all matches and sort by
   // when the scan was made.
@@ -342,7 +363,7 @@ export async function fileDriveItems(items: FileItem[]) {
   const remaining: FileItem[] = [];
   for (const it of items) {
     try {
-      const r = fileLocally(it);
+      const r = fileLocally(it) ?? (await fileElsewhere(it));
       if (r) localResults.push({ ok: true as const, ...r });
       else remaining.push(it);
     } catch (e) {
@@ -359,13 +380,49 @@ function fileLocally(it: FileItem) {
   const ld = local.localDrive();
   const known = local.localPathOf(it.fileId);
   if (!ld || !known) return null;
+  const own = it.folderPath ? documentsPath(it.folderPath) : undefined;
+  // Moving a file out of its cloud's folder would delete it there: that one is copied (fileElsewhere).
+  if (own && !(own + sep).startsWith(ld.myDrive + sep)) return null;
   if (!it.newTitle && !it.folderPath) throw new Error("Nothing to change: give a new title, a folder, or both.");
   const title = (it.newTitle ?? basename(known.abs)).replace(/\//g, "-");
-  const destDir = it.folderPath ? local.inside(ld.assistant, ...segments(it.folderPath)) : join(known.abs, "..");
+  const destDir = own ?? (it.folderPath ? local.inside(ld.assistant, ...segments(it.folderPath)) : join(known.abs, ".."));
   const dest = join(destDir, title);
   if (dest !== known.abs) local.moveNew(known.abs, dest);
   local.forgetOrMove(it.fileId, dest.slice(ld.myDrive.length + 1));
   return { id: it.fileId, title, folder: it.folderPath, source: "local" };
+}
+
+/**
+ * File a scan somewhere this Drive doesn't reach (iCloud, another account, the user's own folders):
+ * a copy goes there, and the original moves into "Filed" in the scan folder, so it isn't taken for new post.
+ * Returns null if the target is in this Drive's assistant folder.
+ */
+async function fileElsewhere(it: FileItem) {
+  if (!it.folderPath) return null;
+  const own = documentsPath(it.folderPath);
+  if (!own && !onlyOnDisk()) return null;
+  const ld = local.localDrive();
+  if (!own && !ld) assistantRoot(); // throws and says why
+  const destDir = own ?? local.inside(ld!.assistant, ...segments(it.folderPath));
+  const file = await downloadFile(it.fileId);
+  let title = (it.newTitle ?? file.title ?? basename(file.path)).replace(/\//g, "-");
+  if (!extname(title)) title += extname(file.path);
+  const dest = join(destDir, title);
+  local.copyNew(file.path, dest);
+  return { id: it.fileId, title, folder: it.folderPath, path: dest, source: localSource(dest), original: await putAside(it.fileId, title) };
+}
+
+/** Failing here must not undo or repeat the filing: the copy is in place. */
+async function putAside(fileId: string, title: string): Promise<string> {
+  try {
+    const { scanFolderId, scanFolderName } = readConfig();
+    const meta = slim(await call("drive", "get_file_metadata", { fileId }));
+    if (!scanFolderId || meta.parentId !== scanFolderId) return "stays where it was in Drive";
+    await call("drive", "update_file", { fileId, title, parentId: (await ensureFolder(scanFolderId, FILED_FOLDER)).id });
+    return `moved to "${scanFolderName}/${FILED_FOLDER}" in Drive`;
+  } catch (e) {
+    return `The copy is filed, but the original could not be moved out of the scan folder (${(e as Error).message}). Don't file it again.`;
+  }
 }
 
 async function fileDriveItemsRemote(items: FileItem[]) {
@@ -391,16 +448,18 @@ async function fileDriveItemsRemote(items: FileItem[]) {
   return { filed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results };
 }
 
-/** Upload a local file into a folder inside the assistant folder. */
+/** Put a local file into a folder inside the assistant folder, or into the user's own structure ("Documents/…"). */
 export async function uploadFile(localPath: string, folderPath: string, title?: string) {
   const size = statSync(localPath).size;
   const ld = local.localDrive();
-  if (ld) {
+  const own = documentsPath(folderPath);
+  if (own || ld) {
     const name = (title ?? basename(localPath)).replace(/\//g, "-");
-    const dest = local.inside(ld.assistant, ...segments(folderPath), name);
+    const dest = join(own ?? local.inside(ld!.assistant, ...segments(folderPath)), name);
     local.copyNew(localPath, dest);
-    return { title: name, folder: folderPath, path: dest, bytes: size, source: "local (Google Drive for desktop syncs it)" };
+    return { title: name, folder: folderPath, path: dest, bytes: size, source: localSource(dest) };
   }
+  if (onlyOnDisk()) assistantRoot(); // throws and says why
   if (size > 8 * 1024 * 1024) throw new Error("File is larger than about 8 MB, which the Drive connector rejects; copy it into the synced Drive folder instead.");
   const parentId = await resolveFolder(folderPath, true);
   const res = await call("drive", "create_file", {

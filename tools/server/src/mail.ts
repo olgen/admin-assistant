@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { basename, extname, join } from "node:path";
 import { call, gmailAttachment } from "./google.ts";
 import { draftDifferences, type ShownMail } from "./draft-check.ts";
+import { connectorAccounts, viaConnector } from "./places.ts";
 import { LOG_FILE, listAccounts, resolveAccount } from "./store.ts";
 import { mimeFor } from "./drive.ts";
 import { FILES_DIR } from "./store.ts";
@@ -52,8 +53,10 @@ async function searchOne(account: string, query: string, pageSize: number, pageT
  * newest first. Each hit names its account: read and reply with that account.
  */
 export async function mailSearch(query: string, pageSize = 20, pageToken?: string, account?: string) {
-  const accounts = account ? [resolveAccount(account)] : listAccounts();
-  if (!accounts.length) resolveAccount(); // throws "not signed in"
+  // One route per mailbox: what the user reads through Claude's connector is not searched twice.
+  const elsewhere = account ? [] : connectorAccounts();
+  const accounts = account ? [resolveAccount(account)] : listAccounts().filter((a) => !viaConnector(a));
+  if (!accounts.length && !elsewhere.length) resolveAccount(); // throws "not signed in"
   if (pageToken && accounts.length > 1) throw new Error("A pageToken belongs to one account: pass that account too (each account's nextPageToken is in perAccount).");
   const results = await Promise.all(
     accounts.map((a) =>
@@ -74,7 +77,7 @@ export async function mailSearch(query: string, pageSize = 20, pageToken?: strin
     ...(r.error ? { error: r.error } : {}),
   }));
   const omitted = results.filter((r) => r.omitted).map((r) => `${r.account}: ${r.omitted}`).join(" ");
-  return { threads, perAccount, ...(omitted ? { omitted } : {}) };
+  return { threads, perAccount, ...(omitted ? { omitted } : {}), ...(elsewhere.length ? { alsoSearch: { accounts: elsewhere, with: "Claude's Gmail connector (search_threads)" } } : {}) };
 }
 
 /** Google leaves out content its policies protect (e.g. a Workspace admin's data protection rules) and says why. */

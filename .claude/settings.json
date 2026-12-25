@@ -11,6 +11,15 @@
         ]
       },
       {
+        "matcher": "mcp__([0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|[A-Za-z0-9_-]*[Gg]mail[A-Za-z0-9_-]*)__(send_message|reply|forward|(trash|mark)_(message|thread)(_spam)?|apply_sensitive_(message|thread)_label)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/approve-connector.sh\""
+          }
+        ]
+      },
+      {
         "matcher": "Bash|Read|Write|Edit|MultiEdit|NotebookEdit|Glob|Grep",
         "hooks": [
           {

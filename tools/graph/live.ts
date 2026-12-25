@@ -9,7 +9,7 @@ import type { BuildOptions } from "./build.ts";
 export function liveOptions(): BuildOptions {
   const drive = localDrive();
   if (!drive) {
-    throw new Error(localDriveProblem() ?? 'The graph needs the "Admin Assistant" folder on this Mac, synced by Google Drive for desktop. It was not found.');
+    throw new Error(localDriveProblem() ?? 'The graph needs the "Admin Assistant" folder on this Mac, synced by its cloud app (e.g. Google Drive for desktop). It was not found.');
   }
   const dir = join(STATE_DIR, "graph");
   return { root: drive.assistant, db: join(dir, "graph.db"), relationsFile: join(dir, "relations.yaml"), ledger: readLedger() };

@@ -4,7 +4,8 @@
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { existsSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import * as drive from "./drive.ts";
 import { checkboxes } from "../../graph/extract.ts";
@@ -29,6 +30,7 @@ import {
   validateMatter,
   type MatterRef,
 } from "./matters.ts";
+import { documentsPath, isWithin } from "./places.ts";
 import { notRecorded } from "./not-recorded.ts";
 import { MIN_QUOTE, amountIn, quoteIn, quoteLongEnough, withLinks, type LinkedDocument } from "./recording.ts";
 import {
@@ -416,6 +418,23 @@ const FIELD_ORDER = ["type", "title", "description", "entity", "matter_status", 
 export type DocumentInput = { file: string; quotes?: string[] };
 
 /**
+ * A document in the user's own folder structure ("Documents/…"): its name and a link to it from
+ * the matter's folder. Undefined for any other path.
+ */
+function ownDocument(ref: { folder: string } | MatterRef, given: string): { name: string; target: string } | undefined {
+  const file = documentsPath(given);
+  if (!file) return undefined;
+  const name = basename(file);
+  const there = existsSync(file) && statSync(file).isFile() && readdirSync(dirname(file)).some((n) => n.normalize() === name.normalize());
+  if (!there) throw new Error(`There is no file ${file} ("${given}"). File it there first. Nothing was written.`);
+  // Below the same cloud folder the link also works on another Mac; to another cloud only the full path leads.
+  const ld = local.localDrive();
+  const folder = "folder" in ref ? ref.folder : matterFolder(ref);
+  const target = ld && isWithin(file, ld.myDrive) ? linkTarget(...relative(join(ld.assistant, folder), file).split("/")) : pathToFileURL(file).href.replace(/\(/g, "%28").replace(/\)/g, "%29");
+  return { name, target };
+}
+
+/**
  * Check the documents of an update before anything is written: they exist, and what was
  * quoted from them is in their text. Text that isn't stored yet can't be checked; that is reported.
  */
@@ -424,10 +443,17 @@ async function checkDocuments(ref: MatterRef, documents: DocumentInput[], amount
   const links: LinkedDocument[] = [];
   const texts: string[] = [];
   const notChecked: string[] = [];
+  const notStored: string[] = [];
   const wrong: string[] = [];
   const store = documents.length ? liveStore() : null;
   if (store) await sync(store);
   for (const d of documents) {
+    const outside = ownDocument(ref, d.file);
+    if (outside) {
+      links.push({ name: outside.name, link: `[${linkText(outside.name)}](${outside.target})` });
+      if (d.quotes?.length || typeof amount === "number") notStored.push(outside.name);
+      continue;
+    }
     const parts = await fileIn(folder, d.file.startsWith(`${folder}/`) ? d.file.slice(folder.length + 1) : d.file);
     if (!parts) throw new Error(`There is no file "${d.file}" in ${folder}. File it there first, then give its name as it is in that folder. Nothing was written.`);
     const name = parts.at(-1)!;
@@ -446,11 +472,12 @@ async function checkDocuments(ref: MatterRef, documents: DocumentInput[], amount
   if (wrong.length) {
     throw new Error(`Nothing was written: what was quoted can't be confirmed.\n- ${wrong.join("\n- ")}\nRead the document again (drive_read_text) and correct the quote and the value taken from it. Don't just leave the quote out.`);
   }
-  const amountMissing = typeof amount === "number" && texts.length > 0 && !notChecked.length && !texts.some((t) => amountIn(t, amount));
+  const amountMissing = typeof amount === "number" && texts.length > 0 && !notChecked.length && !notStored.length && !texts.some((t) => amountIn(t, amount));
   return {
     links,
     report: {
       ...(notChecked.length ? { notChecked: `No stored text yet, so quotes and amount were not checked: ${notChecked.join(", ")}` } : {}),
+      ...(notStored.length ? { compareYourself: `In the user's own folders, so quotes and amount were not checked. Compare them with the document yourself: ${notStored.join(", ")}` } : {}),
       ...(amountMissing ? { warning: `The amount ${(amount as number).toFixed(2)} is not in the text of the given documents. Check it against the document; if it is right (a sum, or misread text), leave it and say where it comes from in the log.` } : {}),
     },
   };
@@ -547,7 +574,11 @@ async function prepareRelations(path: string, inputs: RelationInput[], onlyDocum
     let source: string | undefined;
     const file = r.file ?? (r.quote ? onlyDocument : undefined);
     if (r.quote && !file) throw new Error(`${what}: say in \`file\` which document the quote is from. Nothing was written.`);
-    if (file) {
+    const outside = file ? ownDocument({ folder }, file) : undefined;
+    if (outside) {
+      source = outside.target;
+      if (r.quote) notChecked.push(what);
+    } else if (file) {
       const own = !file.startsWith("Entities/") || file.startsWith(`${folder}/`);
       const at = own ? folder : file.slice(0, file.lastIndexOf("/"));
       const parts = await fileIn(at, own && file.startsWith(`${folder}/`) ? file.slice(folder.length + 1) : own ? file : file.slice(at.length + 1));
@@ -685,6 +716,7 @@ async function fileIn(folder: string, detail: string): Promise<string[] | null> 
 
 /** Check that the named file is in the matter folder; returns its path below it. */
 async function evidenceFile(ref: MatterRef, detail: string): Promise<string> {
+  if (ownDocument(ref, detail)) return detail;
   const parts = await fileIn(matterFolder(ref), detail);
   if (!parts) throw new Error(`There is no file "${detail}" in ${matterFolder(ref)}, so the matter was not closed. Give the file's name as it is in that folder.`);
   return parts.join("/");
@@ -854,7 +886,7 @@ export function registerMatterTools(server: McpServer, run: Run) {
             }),
           )
           .optional()
-          .describe("The documents this update is about, already filed in the matter folder. They are linked in the log entry."),
+          .describe("The documents this update is about, already filed in the matter folder (or in the user's own folders: 'Documents/…'). They are linked in the log entry."),
         relations: z
           .array(
             z.object({

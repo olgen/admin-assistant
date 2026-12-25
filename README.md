@@ -17,7 +17,7 @@ ScaryLetters (called admin-assistant until version 0.25) is a personal admin ass
 
 | Area | Tools |
 |---|---|
-| Setup | `assistant_diagnostics`, `google_sign_in`, `google_accounts` (several Google accounts; the main one holds Drive and notes), `assistant_setup` (creates "Admin Assistant" in your Drive, finds your scan folder) |
+| Setup | `assistant_diagnostics`, `google_sign_in`, `google_accounts` (several Google accounts, and which addresses are read through Claude's own Gmail connector), `storage_options` and `storage_setup` (where the notes are kept, and whose folder structure documents follow), `assistant_setup` (creates "Admin Assistant" in your Drive, finds your scan folder) |
 | Memory | `notes_list`, `notes_read`, `notes_edit`, `notes_write`: markdown notes in Drive, sorted by entity (a person or company) and matter (`Entities/<Entity>/Matters/AOK/notes.md`, history in `log.md` next to it) |
 | What's open | `matters_overview` (open matters by date with their tasks, your pending decisions, bills to pay, and new documents no note mentions yet), `matter_update` (changes what is open and adds to the history, with links to the filed documents, and who and what it is connected to), `matter_close` (only with proof: bank, document or your word), `notes_migration_plan` and `notes_migrate` (convert older notes) |
 | Connections | `graph_related` (what is connected to a company, person or matter), `graph_search` (where a name or number occurs in all notes, file names and the text of filed documents), `graph_gaps` (what is not connected or described), `index_update` (gets the text of new documents from Drive and keeps it on this Mac; in Claude Code this also happens by itself in the background). They never change notes or documents, and need the folder synced by Google Drive for desktop |
@@ -33,6 +33,10 @@ The skill `scaryletters` tells Claude how to work: ask before anything goes out,
 ## How you use it
 
 You talk to **one session**. Ask "what's open?" for a short brief: what is urgent, what to pay, numbered decisions you can answer in one line ("1 yes, 2 later"), and what others still owe you. It reads this from the notes in your Drive, so you can start a new session at any time without losing anything. A bigger topic may get its own work session, which is archived when the topic is done. A yes in the brief never sends, signs or posts anything by itself.
+
+**Where things are kept.** The notes are in one folder, "Admin Assistant": in your main Google account's Drive, or in any synced folder you choose at setup (another Google account, iCloud Drive). Documents go into the assistant's structure (`Entities/<person or company>/Matters/<topic>`) or into your own folders; then `filing.md` says what goes where, and the notes link to the documents. Searching inside documents works in the assistant's folder in the main Google account's Drive only. The choice is in `~/.admin-assistant/places.json`.
+
+**Claude's own Gmail connector.** If Gmail is connected in Claude, an address can be read through it instead of the sign-in below; you choose per address. Ours is still needed for bulk cleanup, unsubscribing, filters and scans, and on plans where Claude connects only one Google account. In Claude Code a hook asks before every send, trash or spam in that connector.
 
 **Posting letters** uses [emailbrief.de](https://www.emailbrief.de) (print and post through Deutsche Post, paid per letter). Ask the assistant to set it up (the `letters` skill walks through the sign-up); you save the username and API key with one Terminal command (`emailbrief-setup.sh`, shipped in the plugin) that writes `~/.admin-assistant/emailbrief.json`, readable only by you. Letters are rendered with pdfmake and its Roboto font (Apache-2.0); the layout follows the one Kindergeld.Plus posts through emailbrief.de.
 

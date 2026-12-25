@@ -17,6 +17,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { nfc, squash } from "../../graph/extract.ts";
 import { openDatabase } from "../../graph/sqlite.ts";
 import { localDrive, localPathOf } from "./local.ts";
+import { googleReadsDocuments } from "./places.ts";
 import { STATE_DIR, readConfig } from "./store.ts";
 
 const KINDS = new Set([".pdf", ".doc", ".docx", ".jpg", ".jpeg", ".png"]);
@@ -65,9 +66,10 @@ export type Source = {
   meta: (driveId: string) => Promise<{ size?: number; modified?: number }>;
 };
 
-/** The user's own store, or null without the synced folder. */
+/** The user's own store, or null without the synced folder or if Google can't read what is in it. */
 export function liveStore(): StoreOptions | null {
-  const drive = localDrive();
+  // The text comes from Google, with the main account's sign-in.
+  const drive = googleReadsDocuments() ? localDrive() : null;
   if (!drive) return null;
   const assistant = drive.assistant.slice(drive.myDrive.length + 1);
   return {

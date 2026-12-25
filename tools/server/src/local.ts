@@ -1,9 +1,11 @@
-// The user's Drive is also synced to this computer by Google Drive for desktop.
-// When the "Admin Assistant" folder is there, notes and filing work on it
+// The assistant's folder on this computer. By default it is in the signed-in Google
+// account's Drive, synced by Google Drive for desktop: notes and filing work on it
 // directly (no Drive request quota, no size limit) and the Drive app syncs the
 // result. If it isn't there, callers fall back to the Drive connector.
+// The user can choose another place (iCloud, another account; see places.ts). Then
+// there is no fallback: that connection would write somewhere else.
 //
-// Only the synced Drive of the signed-in Google account counts
+// Without a choice only the synced Drive of the signed-in Google account counts
 // (~/Library/CloudStorage/GoogleDrive-<address>), so two accounts never mix.
 //
 // ADMIN_ASSISTANT_LOCAL_DRIVE=<path of "My Drive"> picks a folder (e.g. for tests),
@@ -12,30 +14,33 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
+import { ASSISTANT, chosenKnowledge, onlyOnDisk } from "./places.ts";
 import { STATE_DIR, sameAccount, signedInEmail } from "./store.ts";
 
-const ASSISTANT = "Admin Assistant";
-
 export type LocalDrive = { myDrive: string; assistant: string };
-let cached: { email: string | undefined; drive: LocalDrive | null } | undefined;
+let cached: { key: string; drive: LocalDrive } | undefined;
 
-/** Find the signed-in account's synced "My Drive" that holds the assistant folder, or null. */
+/** Find the synced folder that holds the assistant folder (the user's choice, else the signed-in account's "My Drive"), or null. */
 export function localDrive(): LocalDrive | null {
-  const email = signedInEmail();
-  if (cached && cached.email === email) return cached.drive;
+  const place = chosenKnowledge()?.root;
+  const key = JSON.stringify([signedInEmail(), place]);
+  // Look again each time: another session may have changed the place, or the cloud app has quit.
+  if (cached && cached.key === key && existsSync(cached.drive.assistant)) return cached.drive;
+  cached = undefined;
   try {
     blocked = null;
-    cached = { email, drive: findLocalDrive(email) };
+    const drive = findLocalDrive(signedInEmail(), place);
+    if (drive) cached = { key, drive };
+    return drive;
   } catch (e) {
     if (!isPermissionError(e)) throw e;
-    // Not cached: once the user grants access, the next call finds the folder.
-    blocked = PERMISSION_FIX;
+    // Once the user grants access, the next call finds the folder.
+    blocked = permissionFix();
     return null;
   }
-  return cached.drive;
 }
 
-/** For tests: forget the remembered location. */
+/** Forget the remembered location. */
 export function resetLocalDrive() {
   cached = undefined;
 }
@@ -50,6 +55,14 @@ export const PERMISSION_FIX =
   "macOS doesn't let this app read the synced Google Drive folder, so Drive is used over the internet instead (slower, with a daily limit). " +
   "To fix: System Settings → Privacy & Security → Files & Folders → the app you are using (Claude, Claude Code or your terminal app; each is listed separately) → turn on Google Drive (or allow it when macOS asks), then try again.";
 
+const permissionFix = () => {
+  const place = onlyOnDisk();
+  return place
+    ? `macOS doesn't let this app read the folder with the assistant's notes (${place.root}). Nothing was read or written. ` +
+        "To fix: System Settings → Privacy & Security → Files & Folders → the app you are using (Claude, Claude Code or your terminal app; each is listed separately) → turn on that folder (iCloud Drive, Google Drive, …), then try again."
+    : PERMISSION_FIX;
+};
+
 let blocked: string | null = null;
 
 /** Why the local Drive folder can't be used right now, if macOS blocks it. */
@@ -63,17 +76,18 @@ export function tryLocal<T>(fn: () => T): T | undefined {
     return fn();
   } catch (e) {
     if (!isPermissionError(e)) throw e;
-    blocked = PERMISSION_FIX;
+    blocked = permissionFix();
     cached = undefined;
     return undefined;
   }
 }
 
-function findLocalDrive(email: string | undefined): LocalDrive | null {
+function findLocalDrive(email: string | undefined, place: string | undefined): LocalDrive | null {
   const env = process.env.ADMIN_ASSISTANT_LOCAL_DRIVE;
   if (env === "off") return null;
   const candidates: string[] = [];
   if (env) candidates.push(env);
+  else if (place) candidates.push(place);
   else {
     const base = join(homedir(), "Library", "CloudStorage");
     if (existsSync(base)) {
@@ -160,7 +174,7 @@ function writeIndex(idx: Index) {
 }
 
 export function rememberLocation(entries: { id: string; rel: string }[]) {
-  if (!entries.length) return;
+  if (!entries.length || onlyOnDisk()) return; // the scans are in another place than the notes
   const idx = readIndex();
   for (const e of entries) idx[e.id] = { rel: e.rel };
   writeIndex(idx);
@@ -175,7 +189,7 @@ export function forgetOrMove(id: string, rel?: string) {
 
 /** Absolute local path of a known Drive file if it is present on disk. */
 export function localPathOf(id: string): { abs: string; rel: string } | null {
-  const ld = localDrive();
+  const ld = onlyOnDisk() ? null : localDrive();
   if (!ld) return null;
   const rel = readIndex()[id]?.rel;
   if (!rel) return null;

@@ -15,8 +15,10 @@ on your computer.
 - **Your sign-in** is stored on your computer, in `~/.admin-assistant/google/`,
   readable only by your user account. You can revoke it at any time at
   https://myaccount.google.com/permissions.
-- **The assistant's notes** are stored in your own Google Drive, in the folder
-  "Admin Assistant".
+- **The assistant's notes** are stored in the folder "Admin Assistant", in your
+  own Google Drive or in another folder you choose (for example iCloud Drive).
+- **Mail through Claude's Gmail connector**, if you choose it for an address,
+  runs over Anthropic's connection to Google, not over this software.
 - **The AI model** (Claude) sees the content the assistant reads for a task, as
   in any conversation with it. Anthropic's privacy policy applies to that.
 - **Looking for updates:** every few hours the plugin fetches the version number

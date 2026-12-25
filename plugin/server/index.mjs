@@ -2990,7 +2990,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve4.call(this, root, ref);
+      let _sch = resolve5.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a4 = root.localRefs) === null || _a4 === void 0 ? void 0 : _a4[ref];
         const { schemaId } = this.opts;
@@ -3017,7 +3017,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve4(root, ref) {
+    function resolve5(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3881,7 +3881,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve4(baseURI, relativeURI, options) {
+    function resolve5(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -3917,50 +3917,50 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative, options, skipNormalization) {
+    function resolveComponent(base, relative2, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
         base = parse7(serialize(base, options), options);
-        relative = parse7(serialize(relative, options), options);
+        relative2 = parse7(serialize(relative2, options), options);
       }
       options = options || {};
-      if (!options.tolerant && relative.scheme) {
-        target.scheme = relative.scheme;
-        target.userinfo = relative.userinfo;
-        target.host = relative.host;
-        target.port = relative.port;
-        target.path = removeDotSegments(relative.path || "");
-        target.query = relative.query;
+      if (!options.tolerant && relative2.scheme) {
+        target.scheme = relative2.scheme;
+        target.userinfo = relative2.userinfo;
+        target.host = relative2.host;
+        target.port = relative2.port;
+        target.path = removeDotSegments(relative2.path || "");
+        target.query = relative2.query;
       } else {
-        if (relative.userinfo !== void 0 || relative.host !== void 0 || relative.port !== void 0) {
-          target.userinfo = relative.userinfo;
-          target.host = relative.host;
-          target.port = relative.port;
-          target.path = removeDotSegments(relative.path || "");
-          target.query = relative.query;
+        if (relative2.userinfo !== void 0 || relative2.host !== void 0 || relative2.port !== void 0) {
+          target.userinfo = relative2.userinfo;
+          target.host = relative2.host;
+          target.port = relative2.port;
+          target.path = removeDotSegments(relative2.path || "");
+          target.query = relative2.query;
         } else {
-          if (!relative.path) {
+          if (!relative2.path) {
             target.path = base.path;
-            if (relative.query !== void 0) {
-              target.query = relative.query;
+            if (relative2.query !== void 0) {
+              target.query = relative2.query;
             } else {
               target.query = base.query;
             }
           } else {
-            if (relative.path[0] === "/") {
-              target.path = removeDotSegments(relative.path);
+            if (relative2.path[0] === "/") {
+              target.path = removeDotSegments(relative2.path);
             } else {
               const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
               if (baseHasAuthority && !base.path) {
-                target.path = "/" + relative.path;
+                target.path = "/" + relative2.path;
               } else if (!base.path) {
-                target.path = relative.path;
+                target.path = relative2.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
+                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative2.path;
               }
               target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
-            target.query = relative.query;
+            target.query = relative2.query;
           }
           target.userinfo = base.userinfo;
           target.host = base.host;
@@ -3968,7 +3968,7 @@ var require_fast_uri = __commonJS({
         }
         target.scheme = base.scheme;
       }
-      target.fragment = relative.fragment;
+      target.fragment = relative2.fragment;
       return target;
     }
     function equal(uriA, uriB, options) {
@@ -4272,7 +4272,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize: normalize2,
-      resolve: resolve4,
+      resolve: resolve5,
       resolveComponent,
       equal,
       serialize,
@@ -19702,28 +19702,28 @@ var require_Pointer = __commonJS({
         if (offset === this.options.nullValue && this.options.allowNull) {
           return null;
         }
-        let relative;
+        let relative2;
         switch (this.options.type) {
           case "local":
-            relative = ctx._startOffset;
+            relative2 = ctx._startOffset;
             break;
           case "immediate":
-            relative = stream2.pos - this.offsetType.size();
+            relative2 = stream2.pos - this.offsetType.size();
             break;
           case "parent":
-            relative = ctx.parent._startOffset;
+            relative2 = ctx.parent._startOffset;
             break;
           default:
             var c2 = ctx;
             while (c2.parent) {
               c2 = c2.parent;
             }
-            relative = c2._startOffset || 0;
+            relative2 = c2._startOffset || 0;
         }
         if (this.options.relativeTo) {
-          relative += this.relativeToGetter(ctx);
+          relative2 += this.relativeToGetter(ctx);
         }
-        const ptr = offset + relative;
+        const ptr = offset + relative2;
         if (this.type != null) {
           let val = null;
           const decodeValue = () => {
@@ -19774,7 +19774,7 @@ var require_Pointer = __commonJS({
         return this.offsetType.size();
       }
       encode(stream2, val, ctx) {
-        let relative;
+        let relative2;
         const parent = ctx;
         if (val == null) {
           this.offsetType.encode(stream2, this.options.nullValue);
@@ -19782,25 +19782,25 @@ var require_Pointer = __commonJS({
         }
         switch (this.options.type) {
           case "local":
-            relative = ctx.startOffset;
+            relative2 = ctx.startOffset;
             break;
           case "immediate":
-            relative = stream2.pos + this.offsetType.size(val, parent);
+            relative2 = stream2.pos + this.offsetType.size(val, parent);
             break;
           case "parent":
             ctx = ctx.parent;
-            relative = ctx.startOffset;
+            relative2 = ctx.startOffset;
             break;
           default:
-            relative = 0;
+            relative2 = 0;
             while (ctx.parent) {
               ctx = ctx.parent;
             }
         }
         if (this.options.relativeTo) {
-          relative += this.relativeToGetter(parent.val);
+          relative2 += this.relativeToGetter(parent.val);
         }
-        this.offsetType.encode(stream2, ctx.pointerOffset - relative);
+        this.offsetType.encode(stream2, ctx.pointerOffset - relative2);
         let { type } = this;
         if (type == null) {
           if (!(val instanceof VoidPointer)) {
@@ -177608,7 +177608,7 @@ var require_lib2 = __commonJS({
     };
     var async = function async2(file2, callback) {
       data = void 0;
-      new Promise(function(resolve4, reject) {
+      new Promise(function(resolve5, reject) {
         if (!file2) {
           reject(new Error("\u2753File not found."));
         }
@@ -177621,11 +177621,11 @@ var require_lib2 = __commonJS({
                 var buf = buffer.slice(SOIMarkerLength);
                 data = {};
                 APPnHandler(buf);
-                resolve4(data);
+                resolve5(data);
               } else if (isTiff(buffer)) {
                 data = {};
                 EXIFHandler(buffer, false);
-                resolve4(data);
+                resolve5(data);
               } else {
                 reject(new Error("\u{1F631}Unsupport file type."));
               }
@@ -197522,10 +197522,10 @@ var require_resolve_block_map = __commonJS({
       let offset = bm.offset;
       let commentEnd = null;
       for (const collItem of bm.items) {
-        const { start, key, sep: sep2, value } = collItem;
+        const { start, key, sep: sep4, value } = collItem;
         const keyProps = resolveProps.resolveProps(start, {
           indicator: "explicit-key-ind",
-          next: key ?? sep2?.[0],
+          next: key ?? sep4?.[0],
           offset,
           onError,
           parentIndent: bm.indent,
@@ -197539,7 +197539,7 @@ var require_resolve_block_map = __commonJS({
             else if ("indent" in key && key.indent !== bm.indent)
               onError(offset, "BAD_INDENT", startColMsg);
           }
-          if (!keyProps.anchor && !keyProps.tag && !sep2) {
+          if (!keyProps.anchor && !keyProps.tag && !sep4) {
             commentEnd = keyProps.end;
             if (keyProps.comment) {
               if (map2.comment)
@@ -197563,7 +197563,7 @@ var require_resolve_block_map = __commonJS({
         ctx.atKey = false;
         if (utilMapIncludes.mapIncludes(ctx, map2.items, keyNode))
           onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
-        const valueProps = resolveProps.resolveProps(sep2 ?? [], {
+        const valueProps = resolveProps.resolveProps(sep4 ?? [], {
           indicator: "map-value-ind",
           next: value,
           offset: keyNode.range[2],
@@ -197579,7 +197579,7 @@ var require_resolve_block_map = __commonJS({
             if (ctx.options.strict && keyProps.start < valueProps.found.offset - 1024)
               onError(keyNode.range, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit block mapping key");
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep2, null, valueProps, onError);
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep4, null, valueProps, onError);
           if (ctx.schema.compat)
             utilFlowIndentCheck.flowIndentCheck(bm.indent, value, onError);
           offset = valueNode.range[2];
@@ -197670,7 +197670,7 @@ var require_resolve_end = __commonJS({
       let comment = "";
       if (end) {
         let hasSpace = false;
-        let sep2 = "";
+        let sep4 = "";
         for (const token2 of end) {
           const { source, type } = token2;
           switch (type) {
@@ -197684,13 +197684,13 @@ var require_resolve_end = __commonJS({
               if (!comment)
                 comment = cb;
               else
-                comment += sep2 + cb;
-              sep2 = "";
+                comment += sep4 + cb;
+              sep4 = "";
               break;
             }
             case "newline":
               if (comment)
-                sep2 += source;
+                sep4 += source;
               hasSpace = true;
               break;
             default:
@@ -197733,18 +197733,18 @@ var require_resolve_flow_collection = __commonJS({
       let offset = fc.offset + fc.start.source.length;
       for (let i2 = 0; i2 < fc.items.length; ++i2) {
         const collItem = fc.items[i2];
-        const { start, key, sep: sep2, value } = collItem;
+        const { start, key, sep: sep4, value } = collItem;
         const props = resolveProps.resolveProps(start, {
           flow: fcName,
           indicator: "explicit-key-ind",
-          next: key ?? sep2?.[0],
+          next: key ?? sep4?.[0],
           offset,
           onError,
           parentIndent: fc.indent,
           startOnNewline: false
         });
         if (!props.found) {
-          if (!props.anchor && !props.tag && !sep2 && !value) {
+          if (!props.anchor && !props.tag && !sep4 && !value) {
             if (i2 === 0 && props.comma)
               onError(props.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${fcName}`);
             else if (i2 < fc.items.length - 1)
@@ -197798,8 +197798,8 @@ var require_resolve_flow_collection = __commonJS({
             }
           }
         }
-        if (!isMap2 && !sep2 && !props.found) {
-          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep2, null, props, onError);
+        if (!isMap2 && !sep4 && !props.found) {
+          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep4, null, props, onError);
           coll.items.push(valueNode);
           offset = valueNode.range[2];
           if (isBlock(value))
@@ -197811,7 +197811,7 @@ var require_resolve_flow_collection = __commonJS({
           if (isBlock(key))
             onError(keyNode.range, "BLOCK_IN_FLOW", blockMsg);
           ctx.atKey = false;
-          const valueProps = resolveProps.resolveProps(sep2 ?? [], {
+          const valueProps = resolveProps.resolveProps(sep4 ?? [], {
             flow: fcName,
             indicator: "map-value-ind",
             next: value,
@@ -197822,8 +197822,8 @@ var require_resolve_flow_collection = __commonJS({
           });
           if (valueProps.found) {
             if (!isMap2 && !props.found && ctx.options.strict) {
-              if (sep2)
-                for (const st of sep2) {
+              if (sep4)
+                for (const st of sep4) {
                   if (st === valueProps.found)
                     break;
                   if (st.type === "newline") {
@@ -197840,7 +197840,7 @@ var require_resolve_flow_collection = __commonJS({
             else
               onError(valueProps.start, "MISSING_CHAR", `Missing , or : between ${fcName} items`);
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep2, null, valueProps, onError) : null;
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep4, null, valueProps, onError) : null;
           if (valueNode) {
             if (isBlock(value))
               onError(valueNode.range, "BLOCK_IN_FLOW", blockMsg);
@@ -198020,7 +198020,7 @@ var require_resolve_block_scalar = __commonJS({
           chompStart = i2 + 1;
       }
       let value = "";
-      let sep2 = "";
+      let sep4 = "";
       let prevMoreIndented = false;
       for (let i2 = 0; i2 < contentStart; ++i2)
         value += lines2[i2][0].slice(trimIndent) + "\n";
@@ -198037,24 +198037,24 @@ var require_resolve_block_scalar = __commonJS({
           indent = "";
         }
         if (type === Scalar.Scalar.BLOCK_LITERAL) {
-          value += sep2 + indent.slice(trimIndent) + content;
-          sep2 = "\n";
+          value += sep4 + indent.slice(trimIndent) + content;
+          sep4 = "\n";
         } else if (indent.length > trimIndent || content[0] === "	") {
-          if (sep2 === " ")
-            sep2 = "\n";
-          else if (!prevMoreIndented && sep2 === "\n")
-            sep2 = "\n\n";
-          value += sep2 + indent.slice(trimIndent) + content;
-          sep2 = "\n";
+          if (sep4 === " ")
+            sep4 = "\n";
+          else if (!prevMoreIndented && sep4 === "\n")
+            sep4 = "\n\n";
+          value += sep4 + indent.slice(trimIndent) + content;
+          sep4 = "\n";
           prevMoreIndented = true;
         } else if (content === "") {
-          if (sep2 === "\n")
+          if (sep4 === "\n")
             value += "\n";
           else
-            sep2 = "\n";
+            sep4 = "\n";
         } else {
-          value += sep2 + content;
-          sep2 = " ";
+          value += sep4 + content;
+          sep4 = " ";
           prevMoreIndented = false;
         }
       }
@@ -198237,25 +198237,25 @@ var require_resolve_flow_scalar = __commonJS({
         trimBoth = /^[ \t]+|[ \t]+$/g;
       }
       let res = match[1].replace(trimEnd, "");
-      let sep2 = " ";
+      let sep4 = " ";
       let pos = line.lastIndex;
       while (match = line.exec(source)) {
         const lm = match[1].replace(trimBoth, "");
         if (lm === "") {
-          if (sep2 === "\n")
-            res += sep2;
+          if (sep4 === "\n")
+            res += sep4;
           else
-            sep2 = "\n";
+            sep4 = "\n";
         } else {
-          res += sep2 + lm;
-          sep2 = " ";
+          res += sep4 + lm;
+          sep4 = " ";
         }
         pos = line.lastIndex;
       }
       const last2 = /[ \t]*(.*)/sy;
       last2.lastIndex = pos;
       match = last2.exec(source);
-      return res + sep2 + (match?.[1] ?? "");
+      return res + sep4 + (match?.[1] ?? "");
     }
     function doubleQuotedValue(source, onError) {
       let res = "";
@@ -199065,14 +199065,14 @@ var require_cst_stringify = __commonJS({
         }
       }
     }
-    function stringifyItem({ start, key, sep: sep2, value }) {
+    function stringifyItem({ start, key, sep: sep4, value }) {
       let res = "";
       for (const st of start)
         res += st.source;
       if (key)
         res += stringifyToken(key);
-      if (sep2)
-        for (const st of sep2)
+      if (sep4)
+        for (const st of sep4)
           res += st.source;
       if (value)
         res += stringifyToken(value);
@@ -200239,18 +200239,18 @@ var require_parser = __commonJS({
         if (this.type === "map-value-ind") {
           const prev = getPrevProps(this.peek(2));
           const start = getFirstKeyStartProps(prev);
-          let sep2;
+          let sep4;
           if (scalar.end) {
-            sep2 = scalar.end;
-            sep2.push(this.sourceToken);
+            sep4 = scalar.end;
+            sep4.push(this.sourceToken);
             delete scalar.end;
           } else
-            sep2 = [this.sourceToken];
+            sep4 = [this.sourceToken];
           const map2 = {
             type: "block-map",
             offset: scalar.offset,
             indent: scalar.indent,
-            items: [{ start, key: scalar, sep: sep2 }]
+            items: [{ start, key: scalar, sep: sep4 }]
           };
           this.onKeyLine = true;
           this.stack[this.stack.length - 1] = map2;
@@ -200403,15 +200403,15 @@ var require_parser = __commonJS({
                 } else if (isFlowToken(it.key) && !includesToken(it.sep, "newline")) {
                   const start2 = getFirstKeyStartProps(it.start);
                   const key = it.key;
-                  const sep2 = it.sep;
-                  sep2.push(this.sourceToken);
+                  const sep4 = it.sep;
+                  sep4.push(this.sourceToken);
                   delete it.key;
                   delete it.sep;
                   this.stack.push({
                     type: "block-map",
                     offset: this.offset,
                     indent: this.indent,
-                    items: [{ start: start2, key, sep: sep2 }]
+                    items: [{ start: start2, key, sep: sep4 }]
                   });
                 } else if (start.length > 0) {
                   it.sep = it.sep.concat(start, this.sourceToken);
@@ -200605,13 +200605,13 @@ var require_parser = __commonJS({
             const prev = getPrevProps(parent);
             const start = getFirstKeyStartProps(prev);
             fixFlowSeqItems(fc);
-            const sep2 = fc.end.splice(1, fc.end.length);
-            sep2.push(this.sourceToken);
+            const sep4 = fc.end.splice(1, fc.end.length);
+            sep4.push(this.sourceToken);
             const map2 = {
               type: "block-map",
               offset: fc.offset,
               indent: fc.indent,
-              items: [{ start, key: fc, sep: sep2 }]
+              items: [{ start, key: fc, sep: sep4 }]
             };
             this.onKeyLine = true;
             this.stack[this.stack.length - 1] = map2;
@@ -205270,10 +205270,10 @@ var require_browser = __commonJS({
           text3 = canvas;
           canvas = void 0;
         }
-        return new Promise(function(resolve4, reject) {
+        return new Promise(function(resolve5, reject) {
           try {
             const data = QRCode2.create(text3, opts);
-            resolve4(renderFunc(data, canvas, opts));
+            resolve5(renderFunc(data, canvas, opts));
           } catch (e4) {
             reject(e4);
           }
@@ -205354,11 +205354,11 @@ var require_server = __commonJS({
     }
     function render(renderFunc, text3, params) {
       if (!params.cb) {
-        return new Promise(function(resolve4, reject) {
+        return new Promise(function(resolve5, reject) {
           try {
             const data = QRCode2.create(text3, params.opts);
             return renderFunc(data, params.opts, function(err2, data2) {
-              return err2 ? reject(err2) : resolve4(data2);
+              return err2 ? reject(err2) : resolve5(data2);
             });
           } catch (e4) {
             reject(e4);
@@ -214121,7 +214121,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve4) {
+function isRecursive(inst, stack, resolve5) {
   const cached4 = recursive.get(inst);
   if (cached4 !== void 0)
     return cached4 ? PROVEN : NONE;
@@ -214131,7 +214131,7 @@ function isRecursive(inst, stack, resolve4) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve4);
+      const answer = isRecursive(child, stack, resolve5);
       if (answer > result)
         result = answer;
     }
@@ -214142,7 +214142,7 @@ function isRecursive(inst, stack, resolve4) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve4) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve5) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -214206,7 +214206,7 @@ function isRecursive(inst, stack, resolve4) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve4 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve5 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -232689,7 +232689,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve4) => setTimeout(resolve4, pollInterval));
+        await new Promise((resolve5) => setTimeout(resolve5, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error63) {
@@ -232706,7 +232706,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve4, reject) => {
+    return new Promise((resolve5, reject) => {
       const earlyReject = (error63) => {
         reject(error63);
       };
@@ -232784,7 +232784,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve4(parseResult.data);
+            resolve5(parseResult.data);
           }
         } catch (error63) {
           reject(error63);
@@ -233046,12 +233046,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve4, reject) => {
+    return new Promise((resolve5, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve4, interval);
+      const timeoutId = setTimeout(resolve5, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -234191,7 +234191,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve4) => setTimeout(resolve4, pollInterval));
+      await new Promise((resolve5) => setTimeout(resolve5, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -234855,25 +234855,30 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve4) => {
+    return new Promise((resolve5) => {
       const json2 = serializeMessage(message);
       if (this._stdout.write(json2)) {
-        resolve4();
+        resolve5();
       } else {
-        this._stdout.once("drain", resolve4);
+        this._stdout.once("drain", resolve5);
       }
     });
   }
 };
 
 // tools/server/src/index.ts
-import { existsSync as existsSync23, readFileSync as readFileSync20, readdirSync as readdirSync6, unlinkSync as unlinkSync2 } from "node:fs";
+import { existsSync as existsSync24, readFileSync as readFileSync21, readdirSync as readdirSync7, unlinkSync as unlinkSync2 } from "node:fs";
 import { createHash as createHash5 } from "node:crypto";
 
 // tools/server/src/local.ts
-import { copyFileSync as copyFileSync2, existsSync as existsSync2, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync2, renameSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { copyFileSync as copyFileSync2, existsSync as existsSync3, mkdirSync as mkdirSync3, readdirSync as readdirSync3, readFileSync as readFileSync3, renameSync, statSync as statSync2, writeFileSync as writeFileSync3 } from "node:fs";
+import { homedir as homedir3 } from "node:os";
+import { dirname as dirname2, join as join3, resolve as resolve2, sep as sep2 } from "node:path";
+
+// tools/server/src/places.ts
+import { existsSync as existsSync2, mkdirSync as mkdirSync2, readFileSync as readFileSync2, readdirSync as readdirSync2, statSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { dirname, join as join2, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join as join2, resolve, sep } from "node:path";
 
 // tools/server/src/store.ts
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, copyFileSync, writeFileSync } from "node:fs";
@@ -234968,27 +234973,155 @@ function logAction(entry2) {
   appendFileSync(LOG_FILE, JSON.stringify({ at: (/* @__PURE__ */ new Date()).toISOString(), ...entry2 }) + "\n");
 }
 
-// tools/server/src/local.ts
+// tools/server/src/places.ts
 var ASSISTANT = "Admin Assistant";
-var cached2;
-function localDrive() {
-  const email3 = signedInEmail();
-  if (cached2 && cached2.email === email3) return cached2.drive;
+var DOCUMENTS = "Documents";
+var PLACES_FILE = join2(STATE_DIR, "places.json");
+function readPlaces() {
+  return existsSync2(PLACES_FILE) ? JSON.parse(readFileSync2(PLACES_FILE, "utf8")) : {};
+}
+function updatePlaces(patch) {
+  const next = { ...readPlaces(), ...patch };
+  mkdirSync2(STATE_DIR, { recursive: true, mode: 448 });
+  writeFileSync2(PLACES_FILE, JSON.stringify(next, null, 2), { mode: 384 });
+  return next;
+}
+var cloudStorage = () => join2(homedir2(), "Library", "CloudStorage");
+var icloudDrive = () => join2(homedir2(), "Library", "Mobile Documents", "com~apple~CloudDocs");
+var isWithin = (path, folder) => path === folder || path.startsWith(folder + sep);
+function serviceOf(path) {
+  if (isWithin(path, icloudDrive())) return { service: "icloud", name: "iCloud Drive" };
+  if (path.startsWith(cloudStorage() + sep)) {
+    const app = path.slice(cloudStorage().length + 1).split(sep)[0];
+    const account = /^GoogleDrive-(.+)$/.exec(app)?.[1];
+    if (account) return { service: "google_drive", account, name: `Google Drive of ${account}` };
+    return { service: "other_cloud", name: app };
+  }
+  return { service: "local", name: "a folder on this Mac" };
+}
+function chosenKnowledge() {
+  return process.env.ADMIN_ASSISTANT_LOCAL_DRIVE ? void 0 : readPlaces().knowledge;
+}
+var inMainDrive = (k4) => {
+  const main = signedInEmail();
+  return k4.service === "google_drive" && !!k4.account && !!main && sameAccount(k4.account, main);
+};
+var isMainDrive = (k4) => inMainDrive(k4) && dirname(dirname(k4.root)) === cloudStorage();
+function onlyOnDisk() {
+  const k4 = chosenKnowledge();
+  return k4 && !isMainDrive(k4) ? k4 : void 0;
+}
+function googleReadsDocuments() {
+  const k4 = chosenKnowledge();
+  return !k4 || inMainDrive(k4);
+}
+function ownDocuments() {
+  const d = readPlaces().documents;
+  return d?.structure === "own" ? d.root : void 0;
+}
+function documentsPath(path) {
+  const parts = path.split("/").map((s) => s.trim()).filter(Boolean);
+  if (parts[0] !== DOCUMENTS) return void 0;
+  const root = ownDocuments();
+  if (!root) return void 0;
+  if (parts.some((p4) => p4 === "." || p4 === "..")) throw new Error(`Invalid path: ${path}`);
+  if (!existsSync2(root)) throw new Error(`The user's documents folder ${root} can't be found on this Mac. Is its cloud app running and signed in? Nothing was filed.`);
+  return join2(root, ...parts.slice(1));
+}
+var folders = (dir) => readdirSync2(dir, { withFileTypes: true }).filter((e4) => e4.isDirectory() && !e4.name.startsWith(".")).map((e4) => e4.name.normalize()).sort((a, b) => a.localeCompare(b));
+function hasKnowledge(root) {
+  const dir = join2(root, ASSISTANT);
+  if (existsSync2(join2(dir, "entities.md"))) return true;
+  return existsSync2(join2(dir, "Entities")) && folders(join2(dir, "Entities")).length > 0;
+}
+var NOT_MY_DRIVE = /^(Shared drives|Geteilte Ablagen|Other computers|Andere Computer|Weitere Computer)$/i;
+function describe3(root) {
+  const { service, account, name } = serviceOf(root);
+  const main = signedInEmail();
+  const base = { service, name, ...account ? { account } : {}, root, documentSearch: !!account && !!main && sameAccount(account, main) };
   try {
-    blocked = null;
-    cached2 = { email: email3, drive: findLocalDrive(email3) };
+    return { ...base, hasKnowledge: hasKnowledge(root), topFolders: folders(root).filter((f3) => f3 !== ASSISTANT).slice(0, 40) };
   } catch (e4) {
-    if (!isPermissionError(e4)) throw e4;
-    blocked = PERMISSION_FIX;
+    return { ...base, hasKnowledge: false, problem: `can't be read (${e4.code ?? "error"}): macOS may block this app; see System Settings \u2192 Privacy & Security \u2192 Files & Folders` };
+  }
+}
+function findPlaces() {
+  const roots = [];
+  let problem;
+  if (existsSync2(cloudStorage())) {
+    try {
+      for (const app of folders(cloudStorage())) {
+        const dir = join2(cloudStorage(), app);
+        if (!app.startsWith("GoogleDrive-")) roots.push(dir);
+        else {
+          try {
+            roots.push(...folders(dir).filter((f3) => !NOT_MY_DRIVE.test(f3)).map((f3) => join2(dir, f3)));
+          } catch {
+            roots.push(dir);
+          }
+        }
+      }
+    } catch {
+      problem = describe3(cloudStorage());
+    }
+  }
+  if (existsSync2(icloudDrive())) roots.push(icloudDrive());
+  return [...roots.map(describe3), ...problem ? [problem] : []];
+}
+function claudePlan() {
+  try {
+    const type = JSON.parse(readFileSync2(join2(homedir2(), ".claude.json"), "utf8")).oauthAccount?.organizationType;
+    return typeof type === "string" ? type.replace(/^claude_/, "") : null;
+  } catch {
     return null;
   }
-  return cached2.drive;
+}
+function existingFolder(path) {
+  const p4 = resolve(path.replace(/^~(?=\/|$)/, homedir2()));
+  if (!isAbsolute(path.replace(/^~(?=\/|$)/, homedir2()))) throw new Error(`Give the full path of the folder (is "${path}").`);
+  if (!existsSync2(p4) || !statSync(p4).isDirectory()) throw new Error(`There is no folder ${p4}. Nothing was changed.`);
+  return p4;
+}
+function connectorAccounts() {
+  return Object.entries(readPlaces().mail ?? {}).filter(([, via]) => via === "claude_connector").map(([address2]) => address2);
+}
+var viaConnector = (address2) => connectorAccounts().some((a) => sameAccount(a, address2));
+function setMailVia(address2, via) {
+  const mail = Object.fromEntries(Object.entries(readPlaces().mail ?? {}).filter(([a]) => !sameAccount(a, address2)));
+  if (via === "claude_connector") mail[address2.trim().toLowerCase()] = via;
+  updatePlaces({ mail });
+}
+
+// tools/server/src/local.ts
+var cached2;
+function localDrive() {
+  const place = chosenKnowledge()?.root;
+  const key = JSON.stringify([signedInEmail(), place]);
+  if (cached2 && cached2.key === key && existsSync3(cached2.drive.assistant)) return cached2.drive;
+  cached2 = void 0;
+  try {
+    blocked = null;
+    const drive = findLocalDrive(signedInEmail(), place);
+    if (drive) cached2 = { key, drive };
+    return drive;
+  } catch (e4) {
+    if (!isPermissionError(e4)) throw e4;
+    blocked = permissionFix();
+    return null;
+  }
+}
+function resetLocalDrive() {
+  cached2 = void 0;
 }
 function isPermissionError(e4) {
   const code = e4?.code;
   return code === "EPERM" || code === "EACCES";
 }
 var PERMISSION_FIX = "macOS doesn't let this app read the synced Google Drive folder, so Drive is used over the internet instead (slower, with a daily limit). To fix: System Settings \u2192 Privacy & Security \u2192 Files & Folders \u2192 the app you are using (Claude, Claude Code or your terminal app; each is listed separately) \u2192 turn on Google Drive (or allow it when macOS asks), then try again.";
+var permissionFix = () => {
+  const place = onlyOnDisk();
+  return place ? `macOS doesn't let this app read the folder with the assistant's notes (${place.root}). Nothing was read or written. To fix: System Settings \u2192 Privacy & Security \u2192 Files & Folders \u2192 the app you are using (Claude, Claude Code or your terminal app; each is listed separately) \u2192 turn on that folder (iCloud Drive, Google Drive, \u2026), then try again.` : PERMISSION_FIX;
+};
 var blocked = null;
 function localDriveProblem() {
   return blocked;
@@ -234998,78 +235131,79 @@ function tryLocal(fn5) {
     return fn5();
   } catch (e4) {
     if (!isPermissionError(e4)) throw e4;
-    blocked = PERMISSION_FIX;
+    blocked = permissionFix();
     cached2 = void 0;
     return void 0;
   }
 }
-function findLocalDrive(email3) {
+function findLocalDrive(email3, place) {
   const env = process.env.ADMIN_ASSISTANT_LOCAL_DRIVE;
   if (env === "off") return null;
   const candidates = [];
   if (env) candidates.push(env);
+  else if (place) candidates.push(place);
   else {
-    const base = join2(homedir2(), "Library", "CloudStorage");
-    if (existsSync2(base)) {
+    const base = join3(homedir3(), "Library", "CloudStorage");
+    if (existsSync3(base)) {
       const mine = (n) => !!email3 && n.startsWith("GoogleDrive-") && sameAccount(n.slice("GoogleDrive-".length), email3);
-      for (const acct of readdirSync2(base).filter(mine)) {
-        for (const child of readdirSync2(join2(base, acct))) candidates.push(join2(base, acct, child));
+      for (const acct of readdirSync3(base).filter(mine)) {
+        for (const child of readdirSync3(join3(base, acct))) candidates.push(join3(base, acct, child));
       }
     }
   }
   for (const myDrive of candidates) {
-    const assistant = join2(myDrive, ASSISTANT);
-    if (existsSync2(assistant) && statSync(assistant).isDirectory()) {
-      readdirSync2(assistant);
+    const assistant = join3(myDrive, ASSISTANT);
+    if (existsSync3(assistant) && statSync2(assistant).isDirectory()) {
+      readdirSync3(assistant);
       return { myDrive, assistant };
     }
   }
   return null;
 }
 function inside(base, ...parts) {
-  const p4 = resolve(base, ...parts);
-  if (p4 !== resolve(base) && !p4.startsWith(resolve(base) + sep)) throw new Error(`Path leaves the folder: ${parts.join("/")}`);
+  const p4 = resolve2(base, ...parts);
+  if (p4 !== resolve2(base) && !p4.startsWith(resolve2(base) + sep2)) throw new Error(`Path leaves the folder: ${parts.join("/")}`);
   return p4;
 }
 function isJunk(name) {
   return name.startsWith(".") || name.endsWith(".tmp") || name === "Icon\r";
 }
 function listDir(dir) {
-  return readdirSync2(dir, { withFileTypes: true }).filter((e4) => !isJunk(e4.name)).map((e4) => ({ name: e4.name, kind: e4.isDirectory() ? "folder" : "file", modified: statSync(join2(dir, e4.name)).mtime.toISOString() })).sort((a, b) => a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "folder" ? -1 : 1);
+  return readdirSync3(dir, { withFileTypes: true }).filter((e4) => !isJunk(e4.name)).map((e4) => ({ name: e4.name, kind: e4.isDirectory() ? "folder" : "file", modified: statSync2(join3(dir, e4.name)).mtime.toISOString() })).sort((a, b) => a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "folder" ? -1 : 1);
 }
 function readText(path) {
-  return { content: readFileSync2(path, "utf8"), modified: statSync(path).mtime.toISOString() };
+  return { content: readFileSync3(path, "utf8"), modified: statSync2(path).mtime.toISOString() };
 }
 function writeText(path, content) {
-  const existed = existsSync2(path);
-  mkdirSync2(dirname(path), { recursive: true });
-  writeFileSync2(path, content);
+  const existed = existsSync3(path);
+  mkdirSync3(dirname2(path), { recursive: true });
+  writeFileSync3(path, content);
   return existed ? "updated" : "created";
 }
 function copyNew(from, to) {
-  if (existsSync2(to)) throw new Error(`There is already a file at ${to}.`);
-  mkdirSync2(dirname(to), { recursive: true });
+  if (existsSync3(to)) throw new Error(`There is already a file at ${to}.`);
+  mkdirSync3(dirname2(to), { recursive: true });
   copyFileSync2(from, to);
 }
 function moveNew(from, to) {
-  if (existsSync2(to)) throw new Error(`There is already a file at ${to}.`);
-  mkdirSync2(dirname(to), { recursive: true });
+  if (existsSync3(to)) throw new Error(`There is already a file at ${to}.`);
+  mkdirSync3(dirname2(to), { recursive: true });
   renameSync(from, to);
 }
-var INDEX_FILE = join2(STATE_DIR, "local-index.json");
+var INDEX_FILE = join3(STATE_DIR, "local-index.json");
 function readIndex() {
   try {
-    return JSON.parse(readFileSync2(INDEX_FILE, "utf8"));
+    return JSON.parse(readFileSync3(INDEX_FILE, "utf8"));
   } catch {
     return {};
   }
 }
 function writeIndex(idx) {
-  mkdirSync2(STATE_DIR, { recursive: true, mode: 448 });
-  writeFileSync2(INDEX_FILE, JSON.stringify(idx), { mode: 384 });
+  mkdirSync3(STATE_DIR, { recursive: true, mode: 448 });
+  writeFileSync3(INDEX_FILE, JSON.stringify(idx), { mode: 384 });
 }
 function rememberLocation(entries) {
-  if (!entries.length) return;
+  if (!entries.length || onlyOnDisk()) return;
   const idx = readIndex();
   for (const e4 of entries) idx[e4.id] = { rel: e4.rel };
   writeIndex(idx);
@@ -235081,17 +235215,17 @@ function forgetOrMove(id, rel2) {
   writeIndex(idx);
 }
 function localPathOf(id) {
-  const ld = localDrive();
+  const ld = onlyOnDisk() ? null : localDrive();
   if (!ld) return null;
   const rel2 = readIndex()[id]?.rel;
   if (!rel2) return null;
   const abs2 = inside(ld.myDrive, rel2);
-  return existsSync2(abs2) ? { abs: abs2, rel: rel2 } : null;
+  return existsSync3(abs2) ? { abs: abs2, rel: rel2 } : null;
 }
 
 // tools/server/src/index.ts
-import { homedir as homedir5, hostname as hostname3, platform, release, userInfo } from "node:os";
-import { join as join22 } from "node:path";
+import { homedir as homedir6, hostname as hostname3, platform, release, userInfo } from "node:os";
+import { join as join24 } from "node:path";
 
 // node_modules/culori/src/rgb/parseNumber.js
 var parseNumber = (color, len) => {
@@ -238832,8 +238966,8 @@ var byteArrayToHexString = (array2) => {
 };
 
 // node_modules/@cantoo/pdf-lib/es/utils/async.js
-var waitForTick = () => new Promise((resolve4) => {
-  setTimeout(() => resolve4(), 0);
+var waitForTick = () => new Promise((resolve5) => {
+  setTimeout(() => resolve5(), 0);
 });
 
 // node_modules/@cantoo/pdf-lib/es/utils/unicode.js
@@ -241980,11 +242114,11 @@ function __rest(s, e4) {
 }
 function __awaiter(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve4) {
-      resolve4(value);
+    return value instanceof P ? value : new P(function(resolve5) {
+      resolve5(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve4, reject) {
+  return new (P || (P = Promise))(function(resolve5, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -242000,7 +242134,7 @@ function __awaiter(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve4(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve5(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -245138,13 +245272,13 @@ var CustomFontSubsetEmbedder = class _CustomFontSubsetEmbedder extends CustomFon
     if (typeof this.subset.encode === "function") {
       return Promise.resolve(this.subset.encode());
     }
-    return new Promise((resolve4, reject) => {
+    return new Promise((resolve5, reject) => {
       if (typeof this.subset.encodeStream !== "function") {
         reject(new Error("Registered fontkit subsetter must provide encode() or encodeStream()"));
         return;
       }
       const parts = [];
-      this.subset.encodeStream().on("data", (bytes) => parts.push(bytes)).on("end", () => resolve4(mergeUint8Arrays(parts))).on("error", (err2) => reject(err2));
+      this.subset.encodeStream().on("data", (bytes) => parts.push(bytes)).on("end", () => resolve5(mergeUint8Arrays(parts))).on("error", (err2) => reject(err2));
     });
   }
 };
@@ -264287,28 +264421,28 @@ var FACTUR_X_NAMESPACE_URI = "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p
 var FACTUR_X_EXTENSION_SCHEMA = `<rdf:Description rdf:about="" xmlns:pdfaExtension="http://www.aiim.org/pdfa/ns/extension/" xmlns:pdfaSchema="http://www.aiim.org/pdfa/ns/schema#" xmlns:pdfaProperty="http://www.aiim.org/pdfa/ns/property#"><pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType="Resource"><pdfaSchema:schema>Factur-X PDFA Extension Schema</pdfaSchema:schema><pdfaSchema:namespaceURI>${FACTUR_X_NAMESPACE_URI}</pdfaSchema:namespaceURI><pdfaSchema:prefix>fx</pdfaSchema:prefix><pdfaSchema:property><rdf:Seq><rdf:li rdf:parseType="Resource"><pdfaProperty:name>DocumentFileName</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>name of the embedded XML invoice file</pdfaProperty:description></rdf:li><rdf:li rdf:parseType="Resource"><pdfaProperty:name>DocumentType</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>INVOICE</pdfaProperty:description></rdf:li><rdf:li rdf:parseType="Resource"><pdfaProperty:name>Version</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>The actual version of the Factur-X XML schema</pdfaProperty:description></rdf:li><rdf:li rdf:parseType="Resource"><pdfaProperty:name>ConformanceLevel</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>The conformance level of the embedded Factur-X data</pdfaProperty:description></rdf:li></rdf:Seq></pdfaSchema:property></rdf:li></rdf:Bag></pdfaExtension:schemas></rdf:Description>`;
 
 // tools/server/src/signing.ts
-import { existsSync as existsSync3, readFileSync as readFileSync3, writeFileSync as writeFileSync3 } from "node:fs";
-import { basename, dirname as dirname2, extname, join as join3 } from "node:path";
+import { existsSync as existsSync4, readFileSync as readFileSync4, writeFileSync as writeFileSync4 } from "node:fs";
+import { basename, dirname as dirname3, extname, join as join4 } from "node:path";
 var MM_TO_PT = 72 / 25.4;
 function defaultSignedPath(inputPath) {
   const ext = extname(inputPath);
-  return join3(dirname2(inputPath), `${basename(inputPath, ext)}-signed${ext || ".pdf"}`);
+  return join4(dirname3(inputPath), `${basename(inputPath, ext)}-signed${ext || ".pdf"}`);
 }
 async function signPdf(signaturePath, req) {
-  if (!existsSync3(signaturePath)) {
+  if (!existsSync4(signaturePath)) {
     throw new Error(`No signature image set up yet (expected at ${signaturePath}).`);
   }
-  if (!existsSync3(req.inputPath)) throw new Error(`File not found: ${req.inputPath}`);
+  if (!existsSync4(req.inputPath)) throw new Error(`File not found: ${req.inputPath}`);
   const outputPath = req.outputPath ?? defaultSignedPath(req.inputPath);
   if (outputPath === req.inputPath) throw new Error("The signed copy must not overwrite the original.");
-  if (existsSync3(outputPath)) throw new Error(`Output already exists: ${outputPath}. Choose another name.`);
-  const pdf = await PDFDocument.load(readFileSync3(req.inputPath));
+  if (existsSync4(outputPath)) throw new Error(`Output already exists: ${outputPath}. Choose another name.`);
+  const pdf = await PDFDocument.load(readFileSync4(req.inputPath));
   const pageCount = pdf.getPageCount();
   const pageNo = req.page ?? pageCount;
   if (pageNo < 1 || pageNo > pageCount) throw new Error(`Page ${pageNo} doesn't exist; the PDF has ${pageCount}.`);
   const page = pdf.getPage(pageNo - 1);
   const { width: pageW, height: pageH } = page.getSize();
-  const image = await pdf.embedPng(readFileSync3(signaturePath));
+  const image = await pdf.embedPng(readFileSync4(signaturePath));
   const widthPt = (req.widthMm ?? 50) * MM_TO_PT;
   const heightPt = widthPt * (image.height / image.width);
   const xPt = req.xMm * MM_TO_PT;
@@ -264319,7 +264453,7 @@ async function signPdf(signaturePath, req) {
     );
   }
   page.drawImage(image, { x: xPt, y: pageH - topPt - heightPt, width: widthPt, height: heightPt });
-  writeFileSync3(outputPath, await pdf.save());
+  writeFileSync4(outputPath, await pdf.save());
   const r = (n) => Math.round(n * 10) / 10;
   return {
     outputPath,
@@ -264331,22 +264465,22 @@ async function signPdf(signaturePath, req) {
 
 // tools/server/src/pdf-fill.ts
 import { execFileSync } from "node:child_process";
-import { existsSync as existsSync4, mkdtempSync, readFileSync as readFileSync4, writeFileSync as writeFileSync4 } from "node:fs";
+import { existsSync as existsSync5, mkdtempSync, readFileSync as readFileSync5, writeFileSync as writeFileSync5 } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename as basename2, dirname as dirname3, extname as extname2, join as join4 } from "node:path";
+import { basename as basename2, dirname as dirname4, extname as extname2, join as join5 } from "node:path";
 var MM_TO_PT2 = 72 / 25.4;
 var r1 = (n) => Math.round(n * 10) / 10;
 function defaultFilledPath(inputPath) {
   const ext = extname2(inputPath);
-  return join4(dirname3(inputPath), `${basename2(inputPath, ext)}-filled${ext || ".pdf"}`);
+  return join5(dirname4(inputPath), `${basename2(inputPath, ext)}-filled${ext || ".pdf"}`);
 }
 async function fillText(req) {
-  if (!existsSync4(req.inputPath)) throw new Error(`File not found: ${req.inputPath}`);
+  if (!existsSync5(req.inputPath)) throw new Error(`File not found: ${req.inputPath}`);
   if (!req.entries.length) throw new Error("No entries to write.");
   const outputPath = req.outputPath ?? defaultFilledPath(req.inputPath);
   if (outputPath === req.inputPath) throw new Error("The filled copy must not overwrite the original.");
-  if (existsSync4(outputPath)) throw new Error(`Output already exists: ${outputPath}. Choose another name.`);
-  const pdf = await PDFDocument.load(readFileSync4(req.inputPath));
+  if (existsSync5(outputPath)) throw new Error(`Output already exists: ${outputPath}. Choose another name.`);
+  const pdf = await PDFDocument.load(readFileSync5(req.inputPath));
   const pageCount = pdf.getPageCount();
   const pageNo = req.page ?? pageCount;
   if (pageNo < 1 || pageNo > pageCount) throw new Error(`Page ${pageNo} doesn't exist; the PDF has ${pageCount}.`);
@@ -264374,7 +264508,7 @@ async function fillText(req) {
     return { e: e4, size, x: x2, y, widthPt };
   });
   for (const p4 of placed) page.drawText(p4.e.text, { x: p4.x, y: p4.y, size: p4.size, font, color: rgb2(0, 0, 0) });
-  writeFileSync4(outputPath, await pdf.save());
+  writeFileSync5(outputPath, await pdf.save());
   return {
     outputPath,
     page: pageNo,
@@ -264402,10 +264536,10 @@ function run(argv) {
   return JSON.stringify({ w: box.size.width, h: box.size.height, pages: doc.pageCount, lines: out });
 }`;
 function pageText(pdfPath, page) {
-  if (!existsSync4(pdfPath)) throw new Error(`File not found: ${pdfPath}`);
-  const dir = mkdtempSync(join4(tmpdir(), "pdf-text-"));
-  const script = join4(dir, "read.js");
-  writeFileSync4(script, READ_SCRIPT);
+  if (!existsSync5(pdfPath)) throw new Error(`File not found: ${pdfPath}`);
+  const dir = mkdtempSync(join5(tmpdir(), "pdf-text-"));
+  const script = join5(dir, "read.js");
+  writeFileSync5(script, READ_SCRIPT);
   let raw;
   try {
     raw = execFileSync("/usr/bin/osascript", ["-l", "JavaScript", script, pdfPath, String(page)], { encoding: "utf8", timeout: 6e4, stdio: ["ignore", "pipe", "pipe"] });
@@ -264418,24 +264552,24 @@ function pageText(pdfPath, page) {
   return { page, pageCount: d.pages, pageMm: { width: r1(d.w / MM_TO_PT2), height: r1(d.h / MM_TO_PT2) }, segments: segments2 };
 }
 async function pagePng(pdfPath, page, widthPx = 1e3) {
-  const src = await PDFDocument.load(readFileSync4(pdfPath));
+  const src = await PDFDocument.load(readFileSync5(pdfPath));
   if (page < 1 || page > src.getPageCount()) throw new Error(`Page ${page} doesn't exist; the PDF has ${src.getPageCount()}.`);
   const one = await PDFDocument.create();
   const [copied] = await one.copyPages(src, [page - 1]);
   one.addPage(copied);
-  const dir = mkdtempSync(join4(tmpdir(), "pdf-page-"));
-  const pdfOut = join4(dir, "page.pdf");
-  const png = join4(dir, "page.png");
-  writeFileSync4(pdfOut, await one.save());
+  const dir = mkdtempSync(join5(tmpdir(), "pdf-page-"));
+  const pdfOut = join5(dir, "page.pdf");
+  const png = join5(dir, "page.png");
+  writeFileSync5(pdfOut, await one.save());
   execFileSync("/usr/bin/sips", ["-s", "format", "png", "--resampleWidth", String(widthPx), pdfOut, "--out", png], { stdio: "ignore", timeout: 6e4 });
-  return readFileSync4(png);
+  return readFileSync5(png);
 }
 
 // tools/server/src/signature-setup.ts
-import { chmodSync, existsSync as existsSync5, mkdirSync as mkdirSync3, mkdtempSync as mkdtempSync2, readFileSync as readFileSync5, renameSync as renameSync2, rmSync, statSync as statSync2, writeFileSync as writeFileSync5 } from "node:fs";
+import { chmodSync, existsSync as existsSync6, mkdirSync as mkdirSync4, mkdtempSync as mkdtempSync2, readFileSync as readFileSync6, renameSync as renameSync2, rmSync, statSync as statSync3, writeFileSync as writeFileSync6 } from "node:fs";
 import { execFileSync as execFileSync2 } from "node:child_process";
-import { homedir as homedir3, tmpdir as tmpdir2 } from "node:os";
-import { dirname as dirname4, extname as extname3, join as join5, resolve as resolve2 } from "node:path";
+import { homedir as homedir4, tmpdir as tmpdir2 } from "node:os";
+import { dirname as dirname5, extname as extname3, join as join6, resolve as resolve3 } from "node:path";
 import { crc32 as crc322, deflateSync } from "node:zlib";
 var DEFAULT_INK = "#1f3a93";
 var INPUT_EXTENSIONS = /* @__PURE__ */ new Set([".pdf", ".png", ".jpg", ".jpeg", ".heic"]);
@@ -264544,19 +264678,19 @@ function extractInk(width, height, grey, rgb3) {
 }
 function setUpSignature(inputPath, signatureFile, colour) {
   const rgb3 = parseColour(colour);
-  const input2 = resolve2(inputPath);
+  const input2 = resolve3(inputPath);
   if (!INPUT_EXTENSIONS.has(extname3(input2).toLowerCase())) {
     throw new Error("Give the PDF or image (PNG, JPEG, HEIC) with your signature on it.");
   }
   if (input2 === STATE_DIR || input2.startsWith(STATE_DIR + "/")) {
     throw new Error("Save the signature page outside the .admin-assistant folder, e.g. on the Desktop or in Downloads.");
   }
-  if (!existsSync5(input2) || !statSync2(input2).isFile()) throw new Error(`File not found: ${input2}`);
-  if (statSync2(input2).size > MAX_INPUT_BYTES) throw new Error("That file is too large for a signature page.");
+  if (!existsSync6(input2) || !statSync3(input2).isFile()) throw new Error(`File not found: ${input2}`);
+  if (statSync3(input2).size > MAX_INPUT_BYTES) throw new Error("That file is too large for a signature page.");
   if (process.platform !== "darwin") throw new Error("Signature setup uses macOS's built-in image tools and only works on a Mac.");
-  const work = mkdtempSync2(join5(tmpdir2(), "aa-signature-"));
+  const work = mkdtempSync2(join6(tmpdir2(), "aa-signature-"));
   try {
-    const bmpPath = join5(work, "page.bmp");
+    const bmpPath = join6(work, "page.bmp");
     const isPdf = extname3(input2).toLowerCase() === ".pdf";
     const args = ["-s", "format", "bmp", input2, "--out", bmpPath];
     if (isPdf) args.unshift("--resampleWidth", String(WORK_WIDTH));
@@ -264566,13 +264700,13 @@ function setUpSignature(inputPath, signatureFile, colour) {
     } catch (err2) {
       throw new Error(`macOS could not open that file as a page or image: ${err2.message.split("\n")[0]}`);
     }
-    const { width, height, grey } = bmpToGrey(readFileSync5(bmpPath));
+    const { width, height, grey } = bmpToGrey(readFileSync6(bmpPath));
     const ink = extractInk(width, height, grey, rgb3);
     if (ink.coverage < 2e-3) throw new Error("The signature is very faint or tiny. Sign larger and darker, then try again.");
-    mkdirSync3(dirname4(signatureFile), { recursive: true, mode: 448 });
-    const replaced = existsSync5(signatureFile);
+    mkdirSync4(dirname5(signatureFile), { recursive: true, mode: 448 });
+    const replaced = existsSync6(signatureFile);
     if (replaced) renameSync2(signatureFile, signatureFile.replace(/\.png$/, ".previous.png"));
-    writeFileSync5(signatureFile, ink.png, { mode: 384 });
+    writeFileSync6(signatureFile, ink.png, { mode: 384 });
     chmodSync(signatureFile, 384);
     return {
       signatureFile,
@@ -264589,11 +264723,11 @@ function setUpSignature(inputPath, signatureFile, colour) {
 async function prepareSignaturePage() {
   const pdf = await PDFDocument.create();
   pdf.addPage([595.28, 841.89]);
-  const dir = join5(homedir3(), "Desktop");
-  mkdirSync3(dir, { recursive: true });
-  let path = join5(dir, "Signature page.pdf");
-  for (let i2 = 2; existsSync5(path); i2++) path = join5(dir, `Signature page ${i2}.pdf`);
-  writeFileSync5(path, await pdf.save());
+  const dir = join6(homedir4(), "Desktop");
+  mkdirSync4(dir, { recursive: true });
+  let path = join6(dir, "Signature page.pdf");
+  for (let i2 = 2; existsSync6(path); i2++) path = join6(dir, `Signature page ${i2}.pdf`);
+  writeFileSync6(path, await pdf.save());
   let opened = false;
   if (process.platform === "darwin") {
     try {
@@ -264606,7 +264740,7 @@ async function prepareSignaturePage() {
 }
 
 // tools/server/src/google.ts
-import { existsSync as existsSync6, readFileSync as readFileSync6, writeFileSync as writeFileSync6 } from "node:fs";
+import { existsSync as existsSync7, readFileSync as readFileSync7, writeFileSync as writeFileSync7 } from "node:fs";
 
 // tools/server/src/oauth-client.ts
 var SHARED_OAUTH_CLIENT = {
@@ -264651,8 +264785,8 @@ async function withRetry(send, { repeatable, sleep = defaultSleep }) {
 
 // tools/server/src/google.ts
 function oauthClient() {
-  if (existsSync6(OAUTH_CLIENT_FILE)) {
-    const { client_id, client_secret } = JSON.parse(readFileSync6(OAUTH_CLIENT_FILE, "utf8")).installed;
+  if (existsSync7(OAUTH_CLIENT_FILE)) {
+    const { client_id, client_secret } = JSON.parse(readFileSync7(OAUTH_CLIENT_FILE, "utf8")).installed;
     return { client_id, client_secret, own: true };
   }
   return { ...SHARED_OAUTH_CLIENT, own: false };
@@ -264668,7 +264802,7 @@ function googleStatus() {
   return { signedIn: accounts2.length > 0, email: main, accounts: accounts2 };
 }
 function readToken(email3) {
-  return JSON.parse(readFileSync6(accountFile(email3), "utf8"));
+  return JSON.parse(readFileSync7(accountFile(email3), "utf8"));
 }
 var refreshing = /* @__PURE__ */ new Map();
 async function refresh(email3, token2) {
@@ -264685,7 +264819,7 @@ async function refresh(email3, token2) {
     throw new GoogleError(`Refreshing the Google sign-in of ${email3} failed: ${body.error ?? r.status}.${hint}`);
   }
   const next = { ...token2, access_token: body.access_token, expiry: new Date(Date.now() + (body.expires_in ?? 3600) * 1e3).toISOString() };
-  writeFileSync6(accountFile(email3), JSON.stringify(next, null, 2), { mode: 384 });
+  writeFileSync7(accountFile(email3), JSON.stringify(next, null, 2), { mode: 384 });
   return next;
 }
 async function accessToken(account, force = false) {
@@ -264815,7 +264949,7 @@ async function call(service, tool, args, account) {
 // tools/server/src/login.ts
 import { createServer } from "node:http";
 import { randomBytes, createHash } from "node:crypto";
-import { chmodSync as chmodSync2, mkdirSync as mkdirSync4, writeFileSync as writeFileSync7 } from "node:fs";
+import { chmodSync as chmodSync2, mkdirSync as mkdirSync5, writeFileSync as writeFileSync8 } from "node:fs";
 var SCOPES = [
   "https://mail.google.com/",
   // read, send, label; needed for some MCP tools
@@ -264838,7 +264972,7 @@ async function startSignIn() {
   const state = randomBytes(16).toString("hex");
   let redirectUri = "";
   let finish;
-  const done = new Promise((resolve4) => finish = resolve4);
+  const done = new Promise((resolve5) => finish = resolve5);
   const server2 = createServer(async (req, res) => {
     const url2 = new URL(req.url ?? "/", "http://127.0.0.1");
     if (url2.pathname !== "/callback") return void res.writeHead(404).end();
@@ -264867,9 +265001,9 @@ async function startSignIn() {
       const email3 = tok.id_token ? JSON.parse(Buffer.from(String(tok.id_token).split(".")[1], "base64url").toString()).email : null;
       if (!email3) throw new Error("Google didn't say which account signed in.");
       const first = listAccounts().length === 0;
-      mkdirSync4(ACCOUNTS_DIR, { recursive: true, mode: 448 });
+      mkdirSync5(ACCOUNTS_DIR, { recursive: true, mode: 448 });
       const file2 = accountFile(email3);
-      writeFileSync7(
+      writeFileSync8(
         file2,
         JSON.stringify(
           {
@@ -264893,7 +265027,7 @@ async function startSignIn() {
       finish({ ok: false, error: err2.message });
     }
   });
-  await new Promise((resolve4) => server2.listen(0, "127.0.0.1", resolve4));
+  await new Promise((resolve5) => server2.listen(0, "127.0.0.1", resolve5));
   const port = server2.address().port;
   redirectUri = `http://127.0.0.1:${port}/callback`;
   const auth2 = new URL("https://accounts.google.com/o/oauth2/v2/auth");
@@ -264924,14 +265058,14 @@ async function startSignIn() {
 import { spawn } from "node:child_process";
 
 // tools/server/src/drive.ts
-import { copyFileSync as copyFileSync3, existsSync as existsSync8, mkdirSync as mkdirSync6, readFileSync as readFileSync7, statSync as statSync4, writeFileSync as writeFileSync8 } from "node:fs";
-import { basename as basename3, extname as extname5, join as join7 } from "node:path";
+import { copyFileSync as copyFileSync3, existsSync as existsSync9, mkdirSync as mkdirSync7, readFileSync as readFileSync8, statSync as statSync5, writeFileSync as writeFileSync9 } from "node:fs";
+import { basename as basename3, extname as extname5, join as join8, sep as sep3 } from "node:path";
 
 // tools/server/src/text-store.ts
 import { execFile } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
-import { chmodSync as chmodSync3, createReadStream, existsSync as existsSync7, lstatSync, mkdirSync as mkdirSync5, readdirSync as readdirSync3, statSync as statSync3 } from "node:fs";
-import { dirname as dirname5, extname as extname4, join as join6 } from "node:path";
+import { chmodSync as chmodSync3, createReadStream, existsSync as existsSync8, lstatSync, mkdirSync as mkdirSync6, readdirSync as readdirSync4, statSync as statSync4 } from "node:fs";
+import { dirname as dirname6, extname as extname4, join as join7 } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 
@@ -265052,14 +265186,14 @@ create trigger if not exists texts_in after insert on texts begin insert into te
 create trigger if not exists texts_out after delete on texts begin insert into text_search(text_search, rowid, text) values ('delete', old.id, old.text); end;
 `;
 function liveStore() {
-  const drive = localDrive();
+  const drive = googleReadsDocuments() ? localDrive() : null;
   if (!drive) return null;
   const assistant = drive.assistant.slice(drive.myDrive.length + 1);
   return {
     myDrive: drive.myDrive,
     roots: [`${assistant}/Entities`],
     exclude: (readConfig().textStoreExclude ?? []).map((f3) => `${assistant}/${f3}`),
-    db: join6(STATE_DIR, "text", "text.db")
+    db: join7(STATE_DIR, "text", "text.db")
   };
 }
 function withStore(opts, fn5) {
@@ -265071,8 +265205,8 @@ function withStore(opts, fn5) {
   }
 }
 function open2(opts) {
-  mkdirSync5(dirname5(opts.db), { recursive: true, mode: 448 });
-  const isNew = !existsSync7(opts.db);
+  mkdirSync6(dirname6(opts.db), { recursive: true, mode: 448 });
+  const isNew = !existsSync8(opts.db);
   const db = openDatabase(opts.db);
   try {
     chmodSync3(opts.db, 384);
@@ -265097,7 +265231,7 @@ function transaction(db, fn5) {
 var isExcluded = (path, exclude = []) => exclude.some((e4) => `${path}/`.startsWith(`${nfc(e4).replace(/\/+$/, "")}/`));
 function look(opts, real) {
   try {
-    const s = lstatSync(join6(opts.myDrive, real));
+    const s = lstatSync(join7(opts.myDrive, real));
     return s.isFile() ? { path: nfc(real), real, size: s.size, modified: Math.trunc(s.mtimeMs) } : null;
   } catch {
     return null;
@@ -265108,7 +265242,7 @@ function walk(opts) {
   const otherKinds = {};
   const visit2 = (rel2) => {
     if (isExcluded(nfc(rel2), opts.exclude)) return;
-    for (const e4 of readdirSync3(join6(opts.myDrive, rel2), { withFileTypes: true })) {
+    for (const e4 of readdirSync4(join7(opts.myDrive, rel2), { withFileTypes: true })) {
       if (e4.name.startsWith(".") || e4.name.startsWith("~$")) continue;
       const real = `${rel2}/${e4.name}`;
       if (e4.isDirectory()) visit2(real);
@@ -265121,7 +265255,7 @@ function walk(opts) {
       }
     }
   };
-  for (const root of opts.roots) if (existsSync7(join6(opts.myDrive, root))) visit2(root);
+  for (const root of opts.roots) if (existsSync8(join7(opts.myDrive, root))) visit2(root);
   return { found: out, otherKinds };
 }
 var ID_ATTRIBUTE = "com.google.drivefs.item-id#S";
@@ -265129,10 +265263,10 @@ async function driveIds(opts, files) {
   const ids = /* @__PURE__ */ new Map();
   for (let i2 = 0; i2 < files.length; i2 += 400) {
     const part = files.slice(i2, i2 + 400);
-    const out = await promisify(execFile)("/usr/bin/xattr", ["-pv", ID_ATTRIBUTE, ...part.map((f3) => join6(opts.myDrive, f3.real))], { maxBuffer: 32e6 }).catch((e4) => ({ stdout: e4.stdout ?? "" }));
+    const out = await promisify(execFile)("/usr/bin/xattr", ["-pv", ID_ATTRIBUTE, ...part.map((f3) => join7(opts.myDrive, f3.real))], { maxBuffer: 32e6 }).catch((e4) => ({ stdout: e4.stdout ?? "" }));
     const lines2 = new Map(out.stdout.split("\n").map((l) => [l.slice(0, l.lastIndexOf(": ")), l.slice(l.lastIndexOf(": ") + 2).trim()]));
     for (const f3 of part) {
-      const id = lines2.get(join6(opts.myDrive, f3.real));
+      const id = lines2.get(join7(opts.myDrive, f3.real));
       if (id && /^[\w-]{20,}$/.test(id) && !id.startsWith("local")) ids.set(f3.path, id);
     }
   }
@@ -265193,7 +265327,7 @@ async function checksum(path) {
   return hash2.digest("hex");
 }
 async function index(opts, f3, source, known) {
-  const abs2 = join6(opts.myDrive, f3.real);
+  const abs2 = join7(opts.myDrive, f3.real);
   const sum2 = await checksum(abs2);
   const now = look(opts, f3.real);
   const wait = (detail) => {
@@ -265268,7 +265402,7 @@ async function update(opts, source, o = {}) {
   return result;
 }
 function storedText(opts, driveId) {
-  if (!existsSync7(opts.db)) return void 0;
+  if (!existsSync8(opts.db)) return void 0;
   return withStore(opts, (db) => {
     const rows = db.prepare("select f.path, f.size, f.modified, t.text from files f join texts t on t.checksum = f.checksum where f.drive_id = ?").all(driveId);
     for (const r of rows) {
@@ -265283,7 +265417,7 @@ function textOf(opts, path) {
   return r && String(r.text);
 }
 async function remember(opts, driveId, text3, source) {
-  const row2 = existsSync7(opts.db) ? withStore(opts, (db) => db.prepare("select path from files where drive_id = ?").get(driveId)) : void 0;
+  const row2 = existsSync8(opts.db) ? withStore(opts, (db) => db.prepare("select path from files where drive_id = ?").get(driveId)) : void 0;
   const f3 = row2 && look(opts, String(row2.path)) || look(opts, localPathOf(driveId)?.rel ?? "");
   if (!f3 || !KINDS.has(extname4(f3.real).toLowerCase()) || isExcluded(f3.path, opts.exclude)) return;
   withStore(
@@ -265328,9 +265462,10 @@ function searchTexts(opts, query, o = {}) {
 }
 
 // tools/server/src/drive.ts
-var ASSISTANT_FOLDER = "Admin Assistant";
+var ASSISTANT_FOLDER = ASSISTANT;
 var ENTITIES_FOLDER = "Entities";
 var DEFAULT_SCAN_FOLDER = "Document Scans";
+var FILED_FOLDER = "Filed";
 var FOLDER_MIME = "application/vnd.google-apps.folder";
 var MIME_BY_EXT = {
   ".pdf": "application/pdf",
@@ -265394,24 +265529,24 @@ async function ensureFolder(parentId, title) {
   return slim(await call("drive", "create_file", { title, mimeType: FOLDER_MIME, parentId }));
 }
 async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
-  const root = await ensureFolder("root", ASSISTANT_FOLDER);
-  const entities = await ensureFolder(root.id, ENTITIES_FOLDER);
+  const elsewhere = onlyOnDisk();
+  const root = elsewhere ? void 0 : await ensureFolder("root", ASSISTANT_FOLDER);
+  const entities = root && await ensureFolder(root.id, ENTITIES_FOLDER);
   const scanHits = (await search(`title = ${q(scanFolderName)} and mimeType = ${q(FOLDER_MIME)}`, 10)).filter(
     (f3) => f3.title === scanFolderName
   );
   const scan2 = scanHits[0];
   const similar = scan2 ? [] : (await search(`title contains 'scan' and mimeType = ${q(FOLDER_MIME)} and trashed = false`, 20)).filter(
-    (f3) => f3.id !== root.id
+    (f3) => f3.id !== root?.id
   );
   const config2 = updateConfig({
-    assistantFolderId: root.id,
-    entitiesFolderId: entities.id,
+    ...root && entities ? { assistantFolderId: root.id, entitiesFolderId: entities.id } : {},
     scanFolderId: scan2?.id,
     scanFolderName: scan2 ? scanFolderName : void 0
   });
   return {
-    assistantFolder: { id: root.id, title: root.title, viewUrl: root.viewUrl },
-    entitiesFolder: { id: entities.id },
+    assistantFolder: root ? { id: root.id, title: root.title, viewUrl: root.viewUrl } : { path: join8(elsewhere.root, ASSISTANT), note: "Chosen by the user; nothing was created in Drive." },
+    ...entities ? { entitiesFolder: { id: entities.id } } : {},
     scanFolder: scan2 ? { id: scan2.id, title: scan2.title, viewUrl: scan2.viewUrl } : null,
     scanFolderCandidates: scanHits.length > 1 ? scanHits.map((f3) => ({ id: f3.id, title: f3.title })) : void 0,
     similarScanFolders: similar.length ? {
@@ -265422,6 +265557,11 @@ async function setupDrive(scanFolderName = DEFAULT_SCAN_FOLDER) {
   };
 }
 function assistantRoot() {
+  const elsewhere = onlyOnDisk();
+  if (elsewhere)
+    throw new Error(
+      localDriveProblem() ?? `The assistant's folder ${join8(elsewhere.root, ASSISTANT)} (${serviceOf(elsewhere.root).name}) can't be found on this Mac. Is its cloud app running and signed in? Nothing was read or written. The user can choose another place with storage_setup.`
+    );
   const id = readConfig().assistantFolderId;
   if (!id) throw new Error("The assistant's Drive folder isn't set up yet. Call assistant_setup first.");
   return id;
@@ -265441,12 +265581,18 @@ async function resolveFolder(path, create) {
   }
   return id;
 }
+function localSource(path) {
+  const { service, name } = serviceOf(path);
+  if (service === "google_drive") return "local (Google Drive for desktop syncs it)";
+  return service === "local" ? "local" : `local (${name} syncs it)`;
+}
 async function notesList(path = "") {
   const ld = localDrive();
   if (ld) {
     const dir = path ? inside(ld.assistant, ...segments(path)) : ld.assistant;
-    const hit = tryLocal(() => existsSync8(dir) ? listDir(dir).map((f3) => ({ ...f3, source: "local" })) : void 0);
+    const hit = tryLocal(() => existsSync9(dir) ? listDir(dir).map((f3) => ({ ...f3, source: "local" })) : void 0);
     if (hit) return hit;
+    if (onlyOnDisk() && !localDriveProblem()) throw new Error(`Folder not found in the assistant folder: ${path}`);
   }
   const folderId = await resolveFolder(path, false);
   const files = await listFolder(folderId);
@@ -265462,8 +265608,9 @@ async function notesRead(path) {
   const ld = localDrive();
   if (ld) {
     const p4 = inside(ld.assistant, ...segments(path));
-    const hit = tryLocal(() => existsSync8(p4) ? { path, ...readText(p4), source: "local" } : void 0);
+    const hit = tryLocal(() => existsSync9(p4) ? { path, ...readText(p4), source: "local" } : void 0);
     if (hit) return hit;
+    if (onlyOnDisk() && !localDriveProblem()) throw new Error(`No note at ${path}.`);
   }
   const { file: file2 } = await noteFile(path, false);
   if (!file2) throw new Error(`No note at ${path}.`);
@@ -265472,8 +265619,9 @@ async function notesRead(path) {
 async function notesWrite(path, content) {
   const ld = localDrive();
   if (ld) {
-    const status2 = tryLocal(() => writeText(inside(ld.assistant, ...segments(path)), content));
-    if (status2) return { path, status: status2, source: "local (Google Drive for desktop syncs it)" };
+    const p4 = inside(ld.assistant, ...segments(path));
+    const status2 = tryLocal(() => writeText(p4, content));
+    if (status2) return { path, status: status2, source: localSource(p4) };
   }
   const { folderId, name, file: file2 } = await noteFile(path, true);
   if (file2) {
@@ -265501,11 +265649,11 @@ async function downloadFile(fileId) {
   const known = localPathOf(fileId);
   if (known) {
     const name2 = basename3(known.abs).replace(/[/\\:]/g, "-");
-    const dir2 = join7(FILES_DIR, "drive");
-    mkdirSync6(dir2, { recursive: true, mode: 448 });
-    const path2 = join7(dir2, `${fileId.slice(0, 8)}-${name2}`);
+    const dir2 = join8(FILES_DIR, "drive");
+    mkdirSync7(dir2, { recursive: true, mode: 448 });
+    const path2 = join8(dir2, `${fileId.slice(0, 8)}-${name2}`);
     copyFileSync3(known.abs, path2);
-    return { path: path2, title: name2, mimeType: mimeFor(name2), bytes: statSync4(path2).size, source: "local" };
+    return { path: path2, title: name2, mimeType: mimeFor(name2), bytes: statSync5(path2).size, source: "local" };
   }
   const meta3 = await call("drive", "get_file_metadata", { fileId });
   const mimeType = meta3?.mimeType ?? "application/octet-stream";
@@ -265517,10 +265665,10 @@ async function downloadFile(fileId) {
   }
   let name = String(meta3?.title ?? fileId).replace(/[/\\:]/g, "-");
   if (!extname5(name) && mimeType === "application/pdf") name += ".pdf";
-  const dir = join7(FILES_DIR, "drive");
-  mkdirSync6(dir, { recursive: true, mode: 448 });
-  const path = join7(dir, `${fileId.slice(0, 8)}-${name}`);
-  writeFileSync8(path, bytes, { mode: 384 });
+  const dir = join8(FILES_DIR, "drive");
+  mkdirSync7(dir, { recursive: true, mode: 448 });
+  const path = join8(dir, `${fileId.slice(0, 8)}-${name}`);
+  writeFileSync9(path, bytes, { mode: 384 });
   return { path, title: meta3?.title, mimeType, bytes: bytes.length };
 }
 async function fetchText(fileId) {
@@ -265557,7 +265705,7 @@ async function scansList(opts = {}) {
   const id = readConfig().scanFolderId;
   if (!id) throw new Error("No scan folder set up. Call assistant_setup (optionally with the scan folder's name).");
   const limit = opts.limit ?? 20;
-  let query = `parentId = ${q(id)}`;
+  let query = `parentId = ${q(id)} and mimeType != ${q(FOLDER_MIME)}`;
   if (opts.textContains) query += ` and fullText contains ${q(opts.textContains)}`;
   const all = await search(query, 2e3);
   all.sort((a, b) => String(a.createdTime).localeCompare(String(b.createdTime)));
@@ -265591,7 +265739,7 @@ async function fileDriveItems(items) {
   const remaining = [];
   for (const it of items) {
     try {
-      const r = fileLocally(it);
+      const r = fileLocally(it) ?? await fileElsewhere(it);
       if (r) localResults.push({ ok: true, ...r });
       else remaining.push(it);
     } catch (e4) {
@@ -265606,13 +265754,40 @@ function fileLocally(it) {
   const ld = localDrive();
   const known = localPathOf(it.fileId);
   if (!ld || !known) return null;
+  const own2 = it.folderPath ? documentsPath(it.folderPath) : void 0;
+  if (own2 && !(own2 + sep3).startsWith(ld.myDrive + sep3)) return null;
   if (!it.newTitle && !it.folderPath) throw new Error("Nothing to change: give a new title, a folder, or both.");
   const title = (it.newTitle ?? basename3(known.abs)).replace(/\//g, "-");
-  const destDir = it.folderPath ? inside(ld.assistant, ...segments(it.folderPath)) : join7(known.abs, "..");
-  const dest = join7(destDir, title);
+  const destDir = own2 ?? (it.folderPath ? inside(ld.assistant, ...segments(it.folderPath)) : join8(known.abs, ".."));
+  const dest = join8(destDir, title);
   if (dest !== known.abs) moveNew(known.abs, dest);
   forgetOrMove(it.fileId, dest.slice(ld.myDrive.length + 1));
   return { id: it.fileId, title, folder: it.folderPath, source: "local" };
+}
+async function fileElsewhere(it) {
+  if (!it.folderPath) return null;
+  const own2 = documentsPath(it.folderPath);
+  if (!own2 && !onlyOnDisk()) return null;
+  const ld = localDrive();
+  if (!own2 && !ld) assistantRoot();
+  const destDir = own2 ?? inside(ld.assistant, ...segments(it.folderPath));
+  const file2 = await downloadFile(it.fileId);
+  let title = (it.newTitle ?? file2.title ?? basename3(file2.path)).replace(/\//g, "-");
+  if (!extname5(title)) title += extname5(file2.path);
+  const dest = join8(destDir, title);
+  copyNew(file2.path, dest);
+  return { id: it.fileId, title, folder: it.folderPath, path: dest, source: localSource(dest), original: await putAside(it.fileId, title) };
+}
+async function putAside(fileId, title) {
+  try {
+    const { scanFolderId, scanFolderName } = readConfig();
+    const meta3 = slim(await call("drive", "get_file_metadata", { fileId }));
+    if (!scanFolderId || meta3.parentId !== scanFolderId) return "stays where it was in Drive";
+    await call("drive", "update_file", { fileId, title, parentId: (await ensureFolder(scanFolderId, FILED_FOLDER)).id });
+    return `moved to "${scanFolderName}/${FILED_FOLDER}" in Drive`;
+  } catch (e4) {
+    return `The copy is filed, but the original could not be moved out of the scan folder (${e4.message}). Don't file it again.`;
+  }
 }
 async function fileDriveItemsRemote(items) {
   const folderCache = /* @__PURE__ */ new Map();
@@ -265636,20 +265811,22 @@ async function fileDriveItemsRemote(items) {
   return { filed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results };
 }
 async function uploadFile(localPath, folderPath, title) {
-  const size = statSync4(localPath).size;
+  const size = statSync5(localPath).size;
   const ld = localDrive();
-  if (ld) {
+  const own2 = documentsPath(folderPath);
+  if (own2 || ld) {
     const name = (title ?? basename3(localPath)).replace(/\//g, "-");
-    const dest = inside(ld.assistant, ...segments(folderPath), name);
+    const dest = join8(own2 ?? inside(ld.assistant, ...segments(folderPath)), name);
     copyNew(localPath, dest);
-    return { title: name, folder: folderPath, path: dest, bytes: size, source: "local (Google Drive for desktop syncs it)" };
+    return { title: name, folder: folderPath, path: dest, bytes: size, source: localSource(dest) };
   }
+  if (onlyOnDisk()) assistantRoot();
   if (size > 8 * 1024 * 1024) throw new Error("File is larger than about 8 MB, which the Drive connector rejects; copy it into the synced Drive folder instead.");
   const parentId = await resolveFolder(folderPath, true);
   const res = await call("drive", "create_file", {
     title: title ?? basename3(localPath),
     parentId,
-    base64Content: readFileSync7(localPath).toString("base64"),
+    base64Content: readFileSync8(localPath).toString("base64"),
     contentMimeType: mimeFor(localPath),
     disableConversionToGoogleType: true
   });
@@ -265657,8 +265834,8 @@ async function uploadFile(localPath, folderPath, title) {
 }
 
 // tools/server/src/mail.ts
-import { existsSync as existsSync9, mkdirSync as mkdirSync7, readFileSync as readFileSync8, statSync as statSync5, writeFileSync as writeFileSync9 } from "node:fs";
-import { basename as basename4, extname as extname6, join as join8 } from "node:path";
+import { existsSync as existsSync10, mkdirSync as mkdirSync8, readFileSync as readFileSync9, statSync as statSync6, writeFileSync as writeFileSync10 } from "node:fs";
+import { basename as basename4, extname as extname6, join as join9 } from "node:path";
 
 // tools/server/src/draft-check.ts
 var plain2 = (s) => s.replace(/https:\/\/www\.google\.com\/url\?q=([^\s&>)"]+)(?:&[^\s>)"]*)?/g, (all, url2) => {
@@ -265730,8 +265907,9 @@ async function searchOne(account, query, pageSize, pageToken) {
   return { threads, nextPageToken: res?.nextPageToken, estimate: res?.resultCountEstimate, omitted: omittedNote(res) };
 }
 async function mailSearch(query, pageSize = 20, pageToken, account) {
-  const accounts2 = account ? [resolveAccount(account)] : listAccounts();
-  if (!accounts2.length) resolveAccount();
+  const elsewhere = account ? [] : connectorAccounts();
+  const accounts2 = account ? [resolveAccount(account)] : listAccounts().filter((a) => !viaConnector(a));
+  if (!accounts2.length && !elsewhere.length) resolveAccount();
   if (pageToken && accounts2.length > 1) throw new Error("A pageToken belongs to one account: pass that account too (each account's nextPageToken is in perAccount).");
   const results = await Promise.all(
     accounts2.map(
@@ -265752,7 +265930,7 @@ async function mailSearch(query, pageSize = 20, pageToken, account) {
     ...r.error ? { error: r.error } : {}
   }));
   const omitted = results.filter((r) => r.omitted).map((r) => `${r.account}: ${r.omitted}`).join(" ");
-  return { threads, perAccount, ...omitted ? { omitted } : {} };
+  return { threads, perAccount, ...omitted ? { omitted } : {}, ...elsewhere.length ? { alsoSearch: { accounts: elsewhere, with: "Claude's Gmail connector (search_threads)" } } : {} };
 }
 function omittedNote(res) {
   const counts = res?.omittedContent?.omittedReasonCounts ?? [];
@@ -265797,17 +265975,17 @@ async function mailSaveAttachments(messageId, which, account) {
     return a;
   }) : atts;
   const day = String(msg2.date ?? (/* @__PURE__ */ new Date()).toISOString()).slice(0, 10);
-  const dir = join8(FILES_DIR, "mail", `${day}-${messageId.slice(-8)}`);
-  mkdirSync7(dir, { recursive: true, mode: 448 });
+  const dir = join9(FILES_DIR, "mail", `${day}-${messageId.slice(-8)}`);
+  mkdirSync8(dir, { recursive: true, mode: 448 });
   const saved = [];
   for (const a of picked) {
     const bytes = await gmailAttachment(messageId, a.id, account);
-    let path = join8(dir, safeName(a.filename));
-    for (let n = 2; existsSync9(path); n++) {
+    let path = join9(dir, safeName(a.filename));
+    for (let n = 2; existsSync10(path); n++) {
       const ext = extname6(a.filename);
-      path = join8(dir, `${safeName(basename4(a.filename, ext))} (${n})${ext}`);
+      path = join9(dir, `${safeName(basename4(a.filename, ext))} (${n})${ext}`);
     }
-    writeFileSync9(path, bytes, { mode: 384 });
+    writeFileSync10(path, bytes, { mode: 384 });
     saved.push({ filename: a.filename, mimeType: a.mimeType, bytes: bytes.length, path });
   }
   return { messageId, subject: msg2.subject, from: msg2.sender, saved };
@@ -265815,9 +265993,9 @@ async function mailSaveAttachments(messageId, which, account) {
 async function mailCreateDraft(d) {
   let total = 0;
   const attachments = (d.attachments ?? []).map((p4) => {
-    if (!existsSync9(p4)) throw new Error(`Attachment not found: ${p4}`);
-    total += statSync5(p4).size;
-    return { filename: basename4(p4), mimeType: mimeFor(p4), content: readFileSync8(p4).toString("base64") };
+    if (!existsSync10(p4)) throw new Error(`Attachment not found: ${p4}`);
+    total += statSync6(p4).size;
+    return { filename: basename4(p4), mimeType: mimeFor(p4), content: readFileSync9(p4).toString("base64") };
   });
   if (total > MAX_ATTACH_TOTAL) throw new Error("Attachments exceed Gmail's 25 MB limit; share large files as a Drive link instead.");
   const account = resolveAccount(d.account);
@@ -265842,8 +266020,8 @@ async function mailCreateDraft(d) {
   };
 }
 function loggedAttachments(draftId) {
-  if (!existsSync9(LOG_FILE)) return void 0;
-  for (const line of readFileSync8(LOG_FILE, "utf8").split("\n").reverse()) {
+  if (!existsSync10(LOG_FILE)) return void 0;
+  for (const line of readFileSync9(LOG_FILE, "utf8").split("\n").reverse()) {
     if (!line.includes(draftId)) continue;
     try {
       const e4 = JSON.parse(line);
@@ -265897,9 +266075,9 @@ var import_vfs_fonts = __toESM(require_vfs_fonts(), 1);
 var import_yaml = __toESM(require_dist2(), 1);
 import { createHash as createHash3 } from "node:crypto";
 import { execFileSync as execFileSync3 } from "node:child_process";
-import { existsSync as existsSync10, mkdirSync as mkdirSync8, mkdtempSync as mkdtempSync3, readFileSync as readFileSync9, statSync as statSync6, writeFileSync as writeFileSync10 } from "node:fs";
+import { existsSync as existsSync11, mkdirSync as mkdirSync9, mkdtempSync as mkdtempSync3, readFileSync as readFileSync10, statSync as statSync7, writeFileSync as writeFileSync11 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
-import { basename as basename5, dirname as dirname6, extname as extname7, isAbsolute, join as join9, resolve as resolve3 } from "node:path";
+import { basename as basename5, dirname as dirname7, extname as extname7, isAbsolute as isAbsolute2, join as join10, resolve as resolve4 } from "node:path";
 var MM = 72 / 25.4;
 var mm = (v) => v * MM;
 var LAYOUT = {
@@ -265987,19 +266165,19 @@ function formatDate2(iso, lang) {
 function letterPaths(path) {
   let source;
   let inDrive = false;
-  if (isAbsolute(path)) source = resolve3(path);
+  if (isAbsolute2(path)) source = resolve4(path);
   else {
     const ld = localDrive();
     if (ld) {
       source = inside(ld.assistant, path);
       inDrive = true;
-    } else source = inside(join9(FILES_DIR, "letters"), path);
+    } else source = inside(join10(FILES_DIR, "letters"), path);
   }
   const ext = extname7(source).toLowerCase();
   if (ext === ".pdf") source = source.replace(/(-signed)?\.pdf$/i, ".md");
   else if (ext !== ".md") throw new Error("A letter path ends in .md (the source) or .pdf.");
   const stem = source.slice(0, -3);
-  return { source, pdf: `${stem}.pdf`, signedPdf: `${stem}-signed.pdf`, folder: dirname6(source), inDrive };
+  return { source, pdf: `${stem}.pdf`, signedPdf: `${stem}-signed.pdf`, folder: dirname7(source), inDrive };
 }
 function inlineMarkdown(s) {
   const out = [];
@@ -266046,8 +266224,8 @@ function attachmentList(meta3) {
   return (meta3.attachments ?? []).map((a) => typeof a === "string" ? { label: a, file: void 0 } : a);
 }
 function pngAspect(path) {
-  if (!path || !existsSync10(path)) return void 0;
-  const head = readFileSync9(path).subarray(0, 24);
+  if (!path || !existsSync11(path)) return void 0;
+  const head = readFileSync10(path).subarray(0, 24);
   if (head.toString("latin1", 12, 16) !== "IHDR") return void 0;
   const w = head.readUInt32BE(16);
   const h = head.readUInt32BE(20);
@@ -266127,10 +266305,10 @@ async function renderLetter(src, folder, signatureAspect) {
   const appended = [];
   for (const a of attachments) {
     if (!a.file) continue;
-    const file2 = isAbsolute(a.file) ? a.file : resolve3(folder, a.file);
-    if (!existsSync10(file2)) throw new Error(`Attachment not found: ${a.file} (looked at ${file2}).`);
+    const file2 = isAbsolute2(a.file) ? a.file : resolve4(folder, a.file);
+    if (!existsSync11(file2)) throw new Error(`Attachment not found: ${a.file} (looked at ${file2}).`);
     if (extname7(file2).toLowerCase() !== ".pdf") throw new Error(`Attachments must be PDFs: ${a.file}.`);
-    const att = await PDFDocument.load(readFileSync9(file2), { ignoreEncryption: true });
+    const att = await PDFDocument.load(readFileSync10(file2), { ignoreEncryption: true });
     const pages = await letter.copyPages(att, att.getPageIndices());
     for (const p4 of pages) letter.addPage(p4);
     appended.push({ label: a.label, file: file2, pages: pages.length });
@@ -266181,14 +266359,14 @@ function checkSource(src, folder, today2 = /* @__PURE__ */ new Date()) {
   }
   for (const a of attachmentList(meta3)) {
     if (!a.file) continue;
-    const file2 = isAbsolute(a.file) ? a.file : resolve3(folder, a.file);
-    if (!existsSync10(file2)) err2("attachments", `Attachment file not found: ${a.file}.`);
+    const file2 = isAbsolute2(a.file) ? a.file : resolve4(folder, a.file);
+    if (!existsSync11(file2)) err2("attachments", `Attachment file not found: ${a.file}.`);
   }
   if (lang === "de" && /\bAnlage/.test(body) && !meta3.attachments?.length) warn("attachments", "The text mentions an Anlage but no attachments are listed.");
   return f3;
 }
 async function inspectPdf(path) {
-  const bytes = readFileSync9(path);
+  const bytes = readFileSync10(path);
   const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const findings = [];
   let sizesOk = true;
@@ -266218,36 +266396,36 @@ async function inspectPdf(path) {
 }
 function previewPng(pdfPath, widthPx = 900) {
   try {
-    const dir = mkdtempSync3(join9(tmpdir3(), "letter-preview-"));
-    const out = join9(dir, "page1.png");
+    const dir = mkdtempSync3(join10(tmpdir3(), "letter-preview-"));
+    const out = join10(dir, "page1.png");
     execFileSync3("sips", ["-s", "format", "png", "--resampleWidth", String(widthPx), pdfPath, "--out", out], { stdio: "ignore", timeout: 3e4 });
-    return readFileSync9(out);
+    return readFileSync10(out);
   } catch {
     return null;
   }
 }
 function readLetterSource(paths) {
-  if (!existsSync10(paths.source)) throw new Error(`Letter source not found: ${paths.source}`);
-  return parseLetter(readFileSync9(paths.source, "utf8"));
+  if (!existsSync11(paths.source)) throw new Error(`Letter source not found: ${paths.source}`);
+  return parseLetter(readFileSync10(paths.source, "utf8"));
 }
 async function renderToFiles(path, content, signaturePath) {
   const paths = letterPaths(path);
-  if (existsSync10(paths.source)) {
-    const old = parseLetterLoose(readFileSync9(paths.source, "utf8"));
+  if (existsSync11(paths.source)) {
+    const old = parseLetterLoose(readFileSync10(paths.source, "utf8"));
     if (old?.post?.token)
       throw new Error("This letter has already been posted; write a new letter instead of changing it.");
   }
   if (content !== void 0) {
     parseLetter(content);
-    mkdirSync8(paths.folder, { recursive: true });
-    writeFileSync10(paths.source, content);
+    mkdirSync9(paths.folder, { recursive: true });
+    writeFileSync11(paths.source, content);
   }
   const src = readLetterSource(paths);
   const findings = checkSource(src, paths.folder);
   if (findings.some((f3) => f3.level === "error")) return { paths, rendered: false, findings };
   const res = await renderLetter(src, paths.folder, pngAspect(signaturePath));
-  writeFileSync10(paths.pdf, res.pdf);
-  const staleSigned = existsSync10(paths.signedPdf);
+  writeFileSync11(paths.pdf, res.pdf);
+  const staleSigned = existsSync11(paths.signedPdf);
   return {
     paths,
     rendered: true,
@@ -266270,7 +266448,7 @@ async function checkLetter(path) {
   const paths = letterPaths(path);
   const findings = [];
   let src;
-  if (existsSync10(paths.source)) {
+  if (existsSync11(paths.source)) {
     try {
       src = readLetterSource(paths);
       findings.push(...checkSource(src, paths.folder));
@@ -266279,17 +266457,17 @@ async function checkLetter(path) {
     }
   } else findings.push({ level: "warning", check: "source", message: "No Markdown source next to the PDF; only the PDF was checked." });
   const named2 = extname7(path).toLowerCase() === ".pdf" ? /-signed\.pdf$/i.test(path) ? paths.signedPdf : paths.pdf : void 0;
-  const pdfPath = named2 ?? (existsSync10(paths.signedPdf) ? paths.signedPdf : paths.pdf);
+  const pdfPath = named2 ?? (existsSync11(paths.signedPdf) ? paths.signedPdf : paths.pdf);
   let info;
   let preview = null;
-  if (!existsSync10(pdfPath)) findings.push({ level: "error", check: "pdf", message: `No PDF yet (${basename5(pdfPath)}); render the letter first.` });
+  if (!existsSync11(pdfPath)) findings.push({ level: "error", check: "pdf", message: `No PDF yet (${basename5(pdfPath)}); render the letter first.` });
   else {
     const r = await inspectPdf(pdfPath);
     info = r.info;
     findings.push(...r.findings);
     if (src && info.sourceHash && info.sourceHash !== sourceHash(src.raw))
       findings.push({ level: "error", check: "pdf", message: "The source was changed after this PDF was made; render (and sign) again." });
-    if (pdfPath === paths.pdf && existsSync10(paths.signedPdf) && statSync6(paths.pdf).mtimeMs > statSync6(paths.signedPdf).mtimeMs + 1e3)
+    if (pdfPath === paths.pdf && existsSync11(paths.signedPdf) && statSync7(paths.pdf).mtimeMs > statSync7(paths.signedPdf).mtimeMs + 1e3)
       findings.push({ level: "warning", check: "signature", message: "The signed copy is older than the rendered PDF; sign the new one again." });
     preview = previewPng(pdfPath);
   }
@@ -266298,9 +266476,9 @@ async function checkLetter(path) {
   const ok = !findings.some((f3) => f3.level === "error");
   return {
     ok,
-    pdf: existsSync10(pdfPath) ? pdfPath : void 0,
+    pdf: existsSync11(pdfPath) ? pdfPath : void 0,
     signed,
-    source: existsSync10(paths.source) ? paths.source : void 0,
+    source: existsSync11(paths.source) ? paths.source : void 0,
     pages: info?.pages,
     sizeKb: info ? Math.round(info.bytes / 1024) : void 0,
     recipient: src?.meta.to,
@@ -266313,36 +266491,36 @@ async function checkLetter(path) {
   };
 }
 function recordPost(paths, post) {
-  if (!existsSync10(paths.source)) return false;
-  const raw = readFileSync9(paths.source, "utf8");
-  writeFileSync10(paths.source, setFrontMatterKey(raw, "post", post));
+  if (!existsSync11(paths.source)) return false;
+  const raw = readFileSync10(paths.source, "utf8");
+  writeFileSync11(paths.source, setFrontMatterKey(raw, "post", post));
   return true;
 }
 
 // tools/server/src/emailbrief.ts
-import { existsSync as existsSync11, readFileSync as readFileSync10 } from "node:fs";
-import { basename as basename6, dirname as dirname7, join as join10 } from "node:path";
+import { existsSync as existsSync12, readFileSync as readFileSync11 } from "node:fs";
+import { basename as basename6, dirname as dirname8, join as join11 } from "node:path";
 import { fileURLToPath } from "node:url";
-var CREDENTIALS_FILE = join10(STATE_DIR, "emailbrief.json");
+var CREDENTIALS_FILE = join11(STATE_DIR, "emailbrief.json");
 var API = "https://api.emailbrief.de/public_v1";
 var PRECHECK = "https://precheck.api.emailbrief.de/upload";
 function credentials() {
   const env = { username: process.env.EMAILBRIEF_USERNAME, apiKey: process.env.EMAILBRIEF_API_KEY };
   if (env.username && env.apiKey) return env;
-  if (!existsSync11(CREDENTIALS_FILE)) {
+  if (!existsSync12(CREDENTIALS_FILE)) {
     throw new Error(
       `emailbrief.de isn't set up: no credentials at ${CREDENTIALS_FILE}. Follow "Setting up emailbrief.de" in the letters skill; the user saves username and API key with the one Terminal command from assistant_diagnostics (letterPosting.saveCredentialsCommand). Never ask for the key in the chat.`
     );
   }
-  const c2 = JSON.parse(readFileSync10(CREDENTIALS_FILE, "utf8"));
+  const c2 = JSON.parse(readFileSync11(CREDENTIALS_FILE, "utf8"));
   if (!c2.username || !c2.apiKey) throw new Error(`${CREDENTIALS_FILE} needs "username" and "apiKey".`);
   return c2;
 }
 function setupCommand() {
-  const here = dirname7(fileURLToPath(import.meta.url));
-  for (const dir of [here, join10(here, "..", "..", "plugin-files", "server")]) {
-    const f3 = join10(dir, "emailbrief-setup.sh");
-    if (existsSync11(f3)) return `sh '${f3.replace(/'/g, "'\\''")}'`;
+  const here = dirname8(fileURLToPath(import.meta.url));
+  for (const dir of [here, join11(here, "..", "..", "plugin-files", "server")]) {
+    const f3 = join11(dir, "emailbrief-setup.sh");
+    if (existsSync12(f3)) return `sh '${f3.replace(/'/g, "'\\''")}'`;
   }
   return null;
 }
@@ -266440,14 +266618,23 @@ function jobFilename(pdfPath) {
 }
 
 // tools/server/src/changelog.ts
-import { mkdirSync as mkdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync11 } from "node:fs";
-import { homedir as homedir4 } from "node:os";
-import { join as join11 } from "node:path";
-var SEEN_FILE = join11(STATE_DIR, "seen-version.json");
+import { mkdirSync as mkdirSync10, readFileSync as readFileSync12, writeFileSync as writeFileSync12 } from "node:fs";
+import { homedir as homedir5 } from "node:os";
+import { join as join12 } from "node:path";
+var SEEN_FILE = join12(STATE_DIR, "seen-version.json");
 function changelogText() {
   if (`# Changelog
 
 What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
+
+## 0.30.0 (2026-12-25)
+
+- New: you decide where the assistant keeps what it knows. The setup finds the cloud folders on your Mac (several Google Drives, iCloud Drive and others) and asks which one to use. If you already use ScaryLetters, nothing changes unless you want it to.
+- New: you decide whose folders your documents follow: the assistant's (one per person or company and topic) or your own. The assistant looks at your folder names, proposes what goes where, and keeps to what you agreed. Its notes stay together in one folder and link to your documents.
+- New: if Gmail is already connected in Claude, the assistant can use that connection for a mailbox, without a second sign-in. You choose per address. Cleaning up in bulk, unsubscribing and mail filters still need the assistant's own sign-in.
+- New: for mailboxes used that way, Claude Code always asks before it sends, trashes or marks something as spam.
+- Good to know: searching inside documents only works for documents in the assistant's folder in the Google Drive you sign in with, not in iCloud or your own folders.
+- To change any of this, say "check my ScaryLetters setup".
 
 ## 0.29.0 (2026-12-25)
 
@@ -266659,6 +266846,15 @@ The first version shared with others.
 
 What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
+## 0.30.0 (2026-12-25)
+
+- New: you decide where the assistant keeps what it knows. The setup finds the cloud folders on your Mac (several Google Drives, iCloud Drive and others) and asks which one to use. If you already use ScaryLetters, nothing changes unless you want it to.
+- New: you decide whose folders your documents follow: the assistant's (one per person or company and topic) or your own. The assistant looks at your folder names, proposes what goes where, and keeps to what you agreed. Its notes stay together in one folder and link to your documents.
+- New: if Gmail is already connected in Claude, the assistant can use that connection for a mailbox, without a second sign-in. You choose per address. Cleaning up in bulk, unsubscribing and mail filters still need the assistant's own sign-in.
+- New: for mailboxes used that way, Claude Code always asks before it sends, trashes or marks something as spam.
+- Good to know: searching inside documents only works for documents in the assistant's folder in the Google Drive you sign in with, not in iCloud or your own folders.
+- To change any of this, say "check my ScaryLetters setup".
+
 ## 0.29.0 (2026-12-25)
 
 - New: before a mail goes out, the question "may I send this?" shows the mail itself: recipients, subject, text and attachments. If the draft in Gmail says anything else, nothing is sent.
@@ -266867,7 +267063,7 @@ The first version shared with others.
 - If your Google account is a company (Workspace) account whose admin keeps your mail from the assistant, it now says so instead of showing an empty inbox.
 `;
   try {
-    return readFileSync11(new URL("../../../CHANGELOG.md", import.meta.url), "utf8");
+    return readFileSync12(new URL("../../../CHANGELOG.md", import.meta.url), "utf8");
   } catch {
     return "";
   }
@@ -266884,7 +267080,7 @@ function sections(source = changelogText()) {
 }
 function lastSeenVersion() {
   try {
-    const v = JSON.parse(readFileSync11(SEEN_FILE, "utf8")).version;
+    const v = JSON.parse(readFileSync12(SEEN_FILE, "utf8")).version;
     return VERSION_RE.test(v) ? v : null;
   } catch {
     return null;
@@ -266894,8 +267090,8 @@ function markSeen(version2) {
   const before = lastSeenVersion();
   if (before && compareVersions(before, version2) >= 0) return;
   try {
-    mkdirSync9(STATE_DIR, { recursive: true, mode: 448 });
-    writeFileSync11(SEEN_FILE, JSON.stringify({ version: version2 }) + "\n", { mode: 384 });
+    mkdirSync10(STATE_DIR, { recursive: true, mode: 448 });
+    writeFileSync12(SEEN_FILE, JSON.stringify({ version: version2 }) + "\n", { mode: 384 });
   } catch {
   }
 }
@@ -266911,17 +267107,17 @@ function whatsNew(current) {
   };
 }
 var MARKETPLACE = "admin-assistant";
-function autoUpdateStatus(configDir = process.env.CLAUDE_CONFIG_DIR ?? join11(homedir4(), ".claude")) {
-  const settingsFile = join11(configDir, "settings.json");
+function autoUpdateStatus(configDir = process.env.CLAUDE_CONFIG_DIR ?? join12(homedir5(), ".claude")) {
+  const settingsFile = join12(configDir, "settings.json");
   const entry2 = (file2, pick2) => {
     try {
-      return pick2(JSON.parse(readFileSync11(file2, "utf8")));
+      return pick2(JSON.parse(readFileSync12(file2, "utf8")));
     } catch {
       return void 0;
     }
   };
   const declared = entry2(settingsFile, (j) => j.extraKnownMarketplaces?.[MARKETPLACE]);
-  const known = entry2(join11(configDir, "plugins", "known_marketplaces.json"), (j) => j[MARKETPLACE]);
+  const known = entry2(join12(configDir, "plugins", "known_marketplaces.json"), (j) => j[MARKETPLACE]);
   if (!declared && !known) return { installedFromMarketplace: false, on: null };
   const on = (declared?.autoUpdate ?? known?.autoUpdate) === true;
   return {
@@ -266937,12 +267133,12 @@ function autoUpdateStatus(configDir = process.env.CLAUDE_CONFIG_DIR ?? join11(ho
   };
 }
 var UPDATE_COMMANDS = `"\${CLAUDE_CODE_EXECPATH:-claude}" plugin marketplace update ${MARKETPLACE} && "\${CLAUDE_CODE_EXECPATH:-claude}" plugin update scaryletters@${MARKETPLACE}`;
-var UPDATE_FILE = join11(STATE_DIR, "update-check.json");
+var UPDATE_FILE = join12(STATE_DIR, "update-check.json");
 var LATEST_URL = "https://raw.githubusercontent.com/olgen/scaryletters/main/package.json";
 var CHECK_EVERY_MS = 6 * 60 * 60 * 1e3;
 function cachedUpdate() {
   try {
-    const c2 = JSON.parse(readFileSync11(UPDATE_FILE, "utf8"));
+    const c2 = JSON.parse(readFileSync12(UPDATE_FILE, "utf8"));
     if (!VERSION_RE.test(c2.latest)) return null;
     return { ...c2, stale: !(Date.now() - Date.parse(c2.checkedAt) < CHECK_EVERY_MS) };
   } catch {
@@ -266967,8 +267163,8 @@ async function checkForUpdate() {
     );
     const found = { latest, checkedAt: now, since: known?.since ?? now, changelog };
     try {
-      mkdirSync9(STATE_DIR, { recursive: true, mode: 448 });
-      writeFileSync11(UPDATE_FILE, JSON.stringify(found) + "\n", { mode: 384 });
+      mkdirSync10(STATE_DIR, { recursive: true, mode: 448 });
+      writeFileSync12(UPDATE_FILE, JSON.stringify(found) + "\n", { mode: 384 });
     } catch {
     }
     return found;
@@ -267003,32 +267199,32 @@ function changesBetween(source, after, upTo) {
 // tools/server/src/bank.ts
 import { createHash as createHash4, createSign, randomBytes as randomBytes2 } from "node:crypto";
 import { createServer as createServer2 } from "node:http";
-import { chmodSync as chmodSync4, existsSync as existsSync12, mkdirSync as mkdirSync10, readFileSync as readFileSync12, rmSync as rmSync2, writeFileSync as writeFileSync12 } from "node:fs";
-import { join as join12 } from "node:path";
+import { chmodSync as chmodSync4, existsSync as existsSync13, mkdirSync as mkdirSync11, readFileSync as readFileSync13, rmSync as rmSync2, writeFileSync as writeFileSync13 } from "node:fs";
+import { join as join13 } from "node:path";
 import { networkInterfaces } from "node:os";
-var BANK_DIR = join12(STATE_DIR, "bank");
-var CONFIG_FILE2 = join12(BANK_DIR, "enablebanking.json");
-var KEY_FILE = join12(BANK_DIR, "enablebanking.pem");
-var SESSIONS_FILE = join12(BANK_DIR, "sessions.json");
-var TX_DIR = join12(BANK_DIR, "transactions");
-var PENDING_FILE = join12(BANK_DIR, "pending.json");
+var BANK_DIR = join13(STATE_DIR, "bank");
+var CONFIG_FILE2 = join13(BANK_DIR, "enablebanking.json");
+var KEY_FILE = join13(BANK_DIR, "enablebanking.pem");
+var SESSIONS_FILE = join13(BANK_DIR, "sessions.json");
+var TX_DIR = join13(BANK_DIR, "transactions");
+var PENDING_FILE = join13(BANK_DIR, "pending.json");
 var API2 = "https://api.enablebanking.com";
 var CACHE_MS = 6 * 36e5;
 var WAIT_MS2 = 15 * 6e4;
 function ensureDir(dir) {
-  mkdirSync10(dir, { recursive: true, mode: 448 });
+  mkdirSync11(dir, { recursive: true, mode: 448 });
 }
 function writePrivate(file2, data) {
-  writeFileSync12(file2, data, { mode: 384 });
+  writeFileSync13(file2, data, { mode: 384 });
   chmodSync4(file2, 384);
 }
 function readJson(file2, fallback) {
-  if (!existsSync12(file2)) return fallback;
-  return JSON.parse(readFileSync12(file2, "utf8"));
+  if (!existsSync13(file2)) return fallback;
+  return JSON.parse(readFileSync13(file2, "utf8"));
 }
 function readBankConfig() {
   const c2 = readJson(CONFIG_FILE2, null);
-  return c2?.applicationId && existsSync12(KEY_FILE) ? c2 : null;
+  return c2?.applicationId && existsSync13(KEY_FILE) ? c2 : null;
 }
 function b64url(data) {
   return Buffer.from(data).toString("base64url");
@@ -267037,7 +267233,7 @@ function token(cfg) {
   const now = Math.floor(Date.now() / 1e3);
   const head = b64url(JSON.stringify({ typ: "JWT", alg: "RS256", kid: cfg.applicationId }));
   const body = b64url(JSON.stringify({ iss: "enablebanking.com", aud: "api.enablebanking.com", iat: now, exp: now + 3600 }));
-  const sig = createSign("RSA-SHA256").update(`${head}.${body}`).sign(readFileSync12(KEY_FILE, "utf8"));
+  const sig = createSign("RSA-SHA256").update(`${head}.${body}`).sign(readFileSync13(KEY_FILE, "utf8"));
   return `${head}.${body}.${b64url(sig)}`;
 }
 async function api(method, path, body, extraHeaders = {}) {
@@ -267066,11 +267262,11 @@ async function api(method, path, body, extraHeaders = {}) {
 async function configure(opts) {
   ensureDir(BANK_DIR);
   if (opts.privateKeyPath) {
-    const key = readFileSync12(opts.privateKeyPath, "utf8");
+    const key = readFileSync13(opts.privateKeyPath, "utf8");
     if (!/-----BEGIN (RSA )?PRIVATE KEY-----/.test(key)) throw new Error(`${opts.privateKeyPath} isn't a PEM private key.`);
     writePrivate(KEY_FILE, key);
   }
-  if (!existsSync12(KEY_FILE)) throw new Error("No private key yet: pass privateKeyPath (the .pem file Enable Banking's control panel downloaded).");
+  if (!existsSync13(KEY_FILE)) throw new Error("No private key yet: pass privateKeyPath (the .pem file Enable Banking's control panel downloaded).");
   const prev = readJson(CONFIG_FILE2, {});
   writePrivate(CONFIG_FILE2, JSON.stringify({ ...prev, applicationId: opts.applicationId, redirectUrl: opts.redirectUrl ?? prev.redirectUrl }, null, 2));
   const app = await api("GET", "/application");
@@ -267131,7 +267327,7 @@ async function startBankSignIn(opts) {
     psu_type: opts.psuType
   });
   let finish;
-  const done = new Promise((resolve4) => finish = resolve4);
+  const done = new Promise((resolve5) => finish = resolve5);
   const entry2 = { url: auth2.url, state, bank, listening: false, done, finish };
   if (isLoopback(cfg.redirectUrl)) {
     const target = new URL(cfg.redirectUrl);
@@ -267143,9 +267339,9 @@ async function startBankSignIn(opts) {
       res.end(r.ok ? "<h2>The bank is connected.</h2><p>You can close this window and go back to Claude.</p>" : `<h2>The bank connection failed.</h2><p>${escapeHtml(r.error)}</p>`);
     });
     const port = Number(target.port || 80);
-    await new Promise((resolve4, reject) => {
+    await new Promise((resolve5, reject) => {
       server2.once("error", reject);
-      server2.listen(port, target.hostname === "localhost" ? "127.0.0.1" : target.hostname.replace(/^\[|\]$/g, ""), resolve4);
+      server2.listen(port, target.hostname === "localhost" ? "127.0.0.1" : target.hostname.replace(/^\[|\]$/g, ""), resolve5);
     }).catch((err2) => {
       throw new Error(`Can't listen on ${cfg.redirectUrl} (${err2.message}). Is another program using port ${port}?`);
     });
@@ -267175,7 +267371,7 @@ async function finishBankSignIn(redirectedTo) {
     if (!saved || Date.now() - Date.parse(saved.startedAt) > WAIT_MS2)
       return { ok: false, error: "No bank sign-in is waiting (or it is older than 15 minutes). Start a new one with bank_sign_in and bank." };
     let finish;
-    const done = new Promise((resolve4) => finish = resolve4);
+    const done = new Promise((resolve5) => finish = resolve5);
     pending2 = { url: "", state: saved.state, bank: saved.bank, listening: false, done, finish };
     done.then((result) => lastBankSignIn = { at: Date.now(), result });
   }
@@ -267313,7 +267509,7 @@ async function transactions(opts) {
   const all = [];
   const sources = {};
   for (const acc of accs) {
-    const file2 = join12(TX_DIR, `${acc.uid.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
+    const file2 = join13(TX_DIR, `${acc.uid.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
     const cache = readJson(file2, null);
     const fresh2 = cache && Date.now() - Date.parse(cache.fetchedAt) < CACHE_MS && cache.from <= opts.from;
     let txs;
@@ -267346,8 +267542,8 @@ function daysAgo(n) {
 }
 
 // tools/server/src/bank-export.ts
-import { existsSync as existsSync13, readFileSync as readFileSync13 } from "node:fs";
-import { join as join13 } from "node:path";
+import { existsSync as existsSync14, readFileSync as readFileSync14 } from "node:fs";
+import { join as join14 } from "node:path";
 var FIRST_RUN_FROM = "2023-01-01";
 var OVERLAP_DAYS = 21;
 var COLUMNS = ["date", "amount", "currency", "counterparty", "counterparty_iban", "text", "status", "account", "id"];
@@ -267380,8 +267576,8 @@ function parseCsv(text3) {
   return rows;
 }
 function readRows(file2) {
-  if (!existsSync13(file2)) return [];
-  const [head, ...body] = parseCsv(readFileSync13(file2, "utf8"));
+  if (!existsSync14(file2)) return [];
+  const [head, ...body] = parseCsv(readFileSync14(file2, "utf8"));
   if (!head || head.join(",") !== COLUMNS.join(",")) throw new Error(`${file2} has unexpected columns; not touching it.`);
   return body.map((r) => Object.fromEntries(COLUMNS.map((c2, i2) => [c2, r[i2] ?? ""])));
 }
@@ -267420,9 +267616,9 @@ async function fetchFromEarliest(uid, wanted2, refresh2) {
 }
 async function exportCsv(opts) {
   const ld = localDrive();
-  if (!ld) throw new Error(localDriveProblem() ?? "The Google Drive folder is not synced to this Mac, so the CSV files can't be written. Install Google Drive for desktop and let it sync the Admin Assistant folder.");
+  if (!ld) throw new Error(localDriveProblem() ?? "The Admin Assistant folder is not on this Mac, so the CSV files can't be written. Install the app of the cloud it is kept in (e.g. Google Drive for desktop) and let it sync the folder.");
   const dir = inside(ld.assistant, ...opts.folder.split("/").filter(Boolean));
-  const all = join13(dir, "transactions.csv");
+  const all = join14(dir, "transactions.csv");
   const existing = readRows(all);
   const known = new Set(existing.map((r) => rowKey(r.id, r.date, r.amount)));
   const accs = pickAccounts(opts.account);
@@ -267469,7 +267665,7 @@ async function exportCsv(opts) {
     const rows2 = sortRows([...existing, ...added]);
     writeText(all, toCsv(rows2));
     const months = [...new Set(added.map((r) => r.date.slice(0, 7)))].sort();
-    for (const m of months) writeText(join13(dir, `${m}.csv`), toCsv(rows2.filter((r) => r.date.startsWith(m))));
+    for (const m of months) writeText(join14(dir, `${m}.csv`), toCsv(rows2.filter((r) => r.date.startsWith(m))));
     monthsWritten = months;
   }
   const rows = existing.length + added.length;
@@ -267488,10 +267684,10 @@ async function exportCsv(opts) {
 
 // tools/server/src/payments.ts
 var import_qrcode = __toESM(require_lib3(), 1);
-import { chmodSync as chmodSync5, existsSync as existsSync14, mkdirSync as mkdirSync11, readFileSync as readFileSync14, writeFileSync as writeFileSync13 } from "node:fs";
+import { chmodSync as chmodSync5, existsSync as existsSync15, mkdirSync as mkdirSync12, readFileSync as readFileSync15, writeFileSync as writeFileSync14 } from "node:fs";
 import { randomBytes as randomBytes3 } from "node:crypto";
-import { join as join14 } from "node:path";
-var PAYMENTS_DIR = join14(FILES_DIR, "payments");
+import { join as join15 } from "node:path";
+var PAYMENTS_DIR = join15(FILES_DIR, "payments");
 function normIban(iban3) {
   return iban3.replace(/\s+/g, "").toUpperCase();
 }
@@ -267544,8 +267740,8 @@ function escapeHtml2(s) {
 }
 async function renderGiroCode(t, opts) {
   const { payload, remittance } = epcPayload(t);
-  mkdirSync11(PAYMENTS_DIR, { recursive: true, mode: 448 });
-  const base = join14(PAYMENTS_DIR, `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)} ${normIban(t.iban).slice(-4)}`);
+  mkdirSync12(PAYMENTS_DIR, { recursive: true, mode: 448 });
+  const base = join15(PAYMENTS_DIR, `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} ${slug(t.name)} ${t.amount.toFixed(2)} ${normIban(t.iban).slice(-4)}`);
   const qr = { errorCorrectionLevel: "M", margin: 4 };
   await import_qrcode.default.toFile(`${base}.png`, payload, { ...qr, type: "png", width: 600 });
   const svg = await import_qrcode.default.toString(payload, { ...qr, type: "svg" });
@@ -267570,7 +267766,7 @@ ${opts.warnings.map((w) => `<div class="warn">${escapeHtml2(w)}</div>`).join("\n
 <p class="note">Scan this code in your banking app (N26: Transfer \u2192 scan the code; most German banking apps: "GiroCode" or "Foto-\xDCberweisung").
 Check payee, IBAN, amount and reference against the invoice before you confirm. The bank then checks the payee's name against the IBAN.</p>
 </body></html>`;
-  writeFileSync13(`${base}.html`, html);
+  writeFileSync14(`${base}.html`, html);
   return { png: `${base}.png`, page: `${base}.html`, payload, remittance };
 }
 function normRef(s) {
@@ -267714,14 +267910,14 @@ function payeeHistory(iban3, payee, txs) {
     otherIbansForThisName: [...new Set(sameNameOtherIban.map((t) => formatIban(t.counterpartyIban)))]
   };
 }
-var LEDGER_FILE = join14(PAYMENTS_DIR, "payments.json");
+var LEDGER_FILE = join15(PAYMENTS_DIR, "payments.json");
 function readLedger() {
-  if (!existsSync14(LEDGER_FILE)) return [];
-  return JSON.parse(readFileSync14(LEDGER_FILE, "utf8"));
+  if (!existsSync15(LEDGER_FILE)) return [];
+  return JSON.parse(readFileSync15(LEDGER_FILE, "utf8"));
 }
 function writeLedger(list) {
-  mkdirSync11(PAYMENTS_DIR, { recursive: true, mode: 448 });
-  writeFileSync13(LEDGER_FILE, JSON.stringify(list, null, 2), { mode: 384 });
+  mkdirSync12(PAYMENTS_DIR, { recursive: true, mode: 448 });
+  writeFileSync14(LEDGER_FILE, JSON.stringify(list, null, 2), { mode: 384 });
   chmodSync5(LEDGER_FILE, 384);
 }
 function recordPayment(p4) {
@@ -267768,10 +267964,75 @@ function noteLine(rec) {
   return `- ${rec.paid?.date ?? (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)} Paid ${amt} EUR to ${rec.payee}, "${rec.reference}"${rec.bill ? ` (${rec.bill})` : ""}: ${how}.`;
 }
 
+// tools/server/src/storage.ts
+import { mkdirSync as mkdirSync13 } from "node:fs";
+import { basename as basename7, dirname as dirname9, join as join16 } from "node:path";
+function storageStatus() {
+  const k4 = chosenKnowledge();
+  const folder = localDrive()?.assistant ?? null;
+  const main = signedInEmail();
+  return {
+    chosenByUser: !!k4,
+    knowledge: k4 ? { ...k4, name: serviceOf(k4.root).name } : main ? { service: "google_drive", account: main, name: `Google Drive of ${main} (default)` } : null,
+    folderOnThisMac: folder,
+    documents: readPlaces().documents ?? { structure: "canonical", note: "not asked yet" },
+    mailThroughClaudeConnector: connectorAccounts(),
+    ...localDriveProblem() ? { problem: localDriveProblem() } : {},
+    ...k4 && !folder && !localDriveProblem() ? { problem: `The folder ${join16(k4.root, ASSISTANT)} can't be found right now. Is its cloud app running and signed in?` } : {}
+  };
+}
+function storageOptions() {
+  const places = findPlaces();
+  return { claudePlan: claudePlan(), now: storageStatus(), places, ...places.length ? {} : { note: "No cloud folder is synced to this Mac. The knowledge can still go into the main Google account's Drive over the internet (assistant_setup)." } };
+}
+function storageSetup(c2) {
+  if (!c2.knowledgeIn && !c2.documents) throw new Error("Nothing to set: give knowledgeIn, documents, or both.");
+  const patch = {};
+  const warnings = [];
+  const next = [];
+  const before = localDrive()?.assistant;
+  let root = chosenKnowledge()?.root;
+  if (c2.knowledgeIn) {
+    root = existingFolder(c2.knowledgeIn);
+    if (basename7(root) === ASSISTANT) root = dirname9(root);
+    const target = join16(root, ASSISTANT);
+    const { service, account } = serviceOf(root);
+    const choice = { root, service, ...account ? { account } : {} };
+    const samePlace = before === target || !onlyOnDisk() && isMainDrive(choice);
+    if (!samePlace && (before ? hasKnowledge(dirname9(before)) : !!readConfig().assistantFolderId || !!onlyOnDisk())) {
+      if (!hasKnowledge(root) && !c2.startEmpty)
+        throw new Error(
+          `The assistant already has notes in ${before ?? "another place (Google Drive, not synced to this Mac, or a folder that can't be found right now)"}, and ${target} has none, so nothing was changed. With the user's yes, copy the folder there first (rsync -a --ignore-existing; the old one stays) and call this again. startEmpty: true only if the user wants to begin without the old notes.`
+        );
+      if (before && before !== target) next.push(`The old folder ${before} is no longer used and stays as it is. Suggest renaming it (e.g. "${ASSISTANT} (old)"), so nobody files into it by mistake.`);
+    }
+    patch.knowledge = choice;
+    if (service === "local") warnings.push(`${root} is not in a cloud folder I know, so the notes may exist on this Mac only: no backup, no other device. Tell the user, and prefer a synced folder.`);
+    if (service !== "google_drive") next.push("Searching inside documents and Google's text recognition only work for documents in the main Google account's Drive. Notes, matters, letters and filing work here too.");
+  }
+  if (c2.documents === "own") {
+    if (!c2.documentsFolder) throw new Error("For the user's own structure give documentsFolder, the top folder of it. Nothing was changed.");
+    const docs = existingFolder(c2.documentsFolder);
+    const assistant = root ? join16(root, ASSISTANT) : before;
+    if (assistant && isWithin(docs, assistant)) throw new Error(`${docs} is inside the assistant's own folder. Choose the user's folder, or the canonical structure. Nothing was changed.`);
+    if (serviceOf(docs).service === "local") warnings.push(`${docs} is not in a cloud folder I know, so the documents may exist on this Mac only.`);
+    patch.documents = { structure: "own", root: docs };
+    next.push("Look at the folders there (names only), propose how entities and kinds of documents map to them, and write what the user agrees to into filing.md (notes_write).");
+  } else if (c2.documents) patch.documents = { structure: "canonical" };
+  updatePlaces(patch);
+  resetLocalDrive();
+  if (patch.knowledge) {
+    if (onlyOnDisk()) mkdirSync13(join16(root, ASSISTANT, "Entities"), { recursive: true });
+    else next.unshift("Call assistant_setup: it finds or creates the folder in Drive.");
+    resetLocalDrive();
+  }
+  return { ...storageStatus(), ...warnings.length ? { warnings } : {}, ...next.length ? { next } : {} };
+}
+
 // tools/server/src/feedback.ts
 import { execFile as execFile2 } from "node:child_process";
-import { existsSync as existsSync15 } from "node:fs";
-import { delimiter, join as join15 } from "node:path";
+import { existsSync as existsSync16 } from "node:fs";
+import { delimiter, join as join17 } from "node:path";
 import { promisify as promisify2 } from "node:util";
 var run = promisify2(execFile2);
 var REPO = "olgen/scaryletters";
@@ -267779,7 +268040,7 @@ var ISSUES_NEW = `https://github.com/${REPO}/issues/new`;
 function findBinary(name) {
   const dirs = [...(process.env.PATH ?? "").split(delimiter), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"];
   for (const d of dirs) {
-    if (d && existsSync15(join15(d, name))) return join15(d, name);
+    if (d && existsSync16(join17(d, name))) return join17(d, name);
   }
   return null;
 }
@@ -267927,11 +268188,11 @@ async function createEvent(e4) {
 }
 
 // tools/server/src/mail-cleanup.ts
-import { existsSync as existsSync16, mkdirSync as mkdirSync12, readFileSync as readFileSync15, writeFileSync as writeFileSync14 } from "node:fs";
-import { join as join16 } from "node:path";
+import { existsSync as existsSync17, mkdirSync as mkdirSync14, readFileSync as readFileSync16, writeFileSync as writeFileSync15 } from "node:fs";
+import { join as join18 } from "node:path";
 import { lookup as lookup3 } from "node:dns/promises";
 import { isIP } from "node:net";
-var RUNS_DIR = join16(STATE_DIR, "mail-cleanup");
+var RUNS_DIR = join18(STATE_DIR, "mail-cleanup");
 var MAX_MESSAGES = 25e3;
 var BATCH = 1e3;
 async function mapLimit(items, limit, fn5) {
@@ -268039,14 +268300,14 @@ async function cleanupPreview(o) {
   };
 }
 function saveRun(run3) {
-  mkdirSync12(RUNS_DIR, { recursive: true, mode: 448 });
-  writeFileSync14(join16(RUNS_DIR, `${run3.runId}.json`), JSON.stringify(run3), { mode: 384 });
+  mkdirSync14(RUNS_DIR, { recursive: true, mode: 448 });
+  writeFileSync15(join18(RUNS_DIR, `${run3.runId}.json`), JSON.stringify(run3), { mode: 384 });
 }
 function loadRun(runId) {
   if (!/^[\w-]+$/.test(runId)) throw new Error("Invalid run id.");
-  const f3 = join16(RUNS_DIR, `${runId}.json`);
-  if (!existsSync16(f3)) throw new Error(`No cleanup run "${runId}" on this computer.`);
-  return JSON.parse(readFileSync15(f3, "utf8"));
+  const f3 = join18(RUNS_DIR, `${runId}.json`);
+  if (!existsSync17(f3)) throw new Error(`No cleanup run "${runId}" on this computer.`);
+  return JSON.parse(readFileSync16(f3, "utf8"));
 }
 function changes(action, labelIdValue, inverse) {
   const pair = {
@@ -268247,12 +268508,13 @@ async function filterCreate(o) {
 }
 
 // tools/server/src/matters-tools.ts
-import { existsSync as existsSync22, readdirSync as readdirSync5, statSync as statSync8 } from "node:fs";
-import { join as join21 } from "node:path";
+import { existsSync as existsSync23, readdirSync as readdirSync6, statSync as statSync9 } from "node:fs";
+import { basename as basename9, dirname as dirname13, join as join23, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 
 // tools/server/src/index-check.ts
-import { closeSync, existsSync as existsSync17, openSync, readFileSync as readFileSync16, unlinkSync, writeFileSync as writeFileSync15 } from "node:fs";
-import { dirname as dirname8, join as join17 } from "node:path";
+import { closeSync, existsSync as existsSync18, openSync, readFileSync as readFileSync17, unlinkSync, writeFileSync as writeFileSync16 } from "node:fs";
+import { dirname as dirname10, join as join19 } from "node:path";
 async function checkIndex(store) {
   const s = await sync(store);
   const open3 = missing(store);
@@ -268260,7 +268522,7 @@ async function checkIndex(store) {
 }
 async function indexNote() {
   const store = liveStore();
-  if (!store || !existsSync17(store.db)) return void 0;
+  if (!store || !existsSync18(store.db)) return void 0;
   const c2 = await checkIndex(store);
   if (!c2.missing.length) return void 0;
   const failed = c2.missing.filter((m) => m.state === "failed").length;
@@ -268268,8 +268530,8 @@ async function indexNote() {
 }
 var PER_RUN = 25;
 async function alone(lock, fn5) {
-  if (existsSync17(lock)) {
-    const pid = Number(readFileSync16(lock, "utf8"));
+  if (existsSync18(lock)) {
+    const pid = Number(readFileSync17(lock, "utf8"));
     try {
       if (pid) process.kill(pid, 0);
       return void 0;
@@ -268283,7 +268545,7 @@ async function alone(lock, fn5) {
   } catch {
     return void 0;
   }
-  writeFileSync15(file2, String(process.pid));
+  writeFileSync16(file2, String(process.pid));
   closeSync(file2);
   try {
     return await fn5();
@@ -268293,16 +268555,16 @@ async function alone(lock, fn5) {
 }
 async function indexInBackground() {
   const store = liveStore();
-  if (!store || !existsSync17(store.db)) return;
-  const dir = dirname8(store.db);
-  await alone(join17(dir, "update.lock"), async () => {
+  if (!store || !existsSync18(store.db)) return;
+  const dir = dirname10(store.db);
+  await alone(join19(dir, "update.lock"), async () => {
     let result;
     try {
       result = await update(store, textSource, { limit: PER_RUN, maxMs: 12e4 });
     } catch (e4) {
       result = { error: e4.message };
     }
-    writeFileSync15(join17(dir, "last-run.json"), JSON.stringify({ at: (/* @__PURE__ */ new Date()).toISOString(), ...result }, null, 2), { mode: 384 });
+    writeFileSync16(join19(dir, "last-run.json"), JSON.stringify({ at: (/* @__PURE__ */ new Date()).toISOString(), ...result }, null, 2), { mode: 384 });
   });
 }
 
@@ -268412,13 +268674,13 @@ function today(now = /* @__PURE__ */ new Date()) {
 }
 
 // tools/server/src/not-recorded.ts
-import { existsSync as existsSync21, mkdirSync as mkdirSync14, readFileSync as readFileSync19, renameSync as renameSync4, writeFileSync as writeFileSync16 } from "node:fs";
-import { basename as basename7, dirname as dirname10, join as join20 } from "node:path";
+import { existsSync as existsSync22, mkdirSync as mkdirSync16, readFileSync as readFileSync20, renameSync as renameSync4, writeFileSync as writeFileSync17 } from "node:fs";
+import { basename as basename8, dirname as dirname12, join as join22 } from "node:path";
 
 // tools/graph/build.ts
 import { randomUUID } from "node:crypto";
-import { chmodSync as chmodSync6, existsSync as existsSync19, mkdirSync as mkdirSync13, readFileSync as readFileSync18, readdirSync as readdirSync4, renameSync as renameSync3, rmSync as rmSync3, statSync as statSync7 } from "node:fs";
-import { dirname as dirname9, join as join18, posix } from "node:path";
+import { chmodSync as chmodSync6, existsSync as existsSync20, mkdirSync as mkdirSync15, readFileSync as readFileSync19, readdirSync as readdirSync5, renameSync as renameSync3, rmSync as rmSync3, statSync as statSync8 } from "node:fs";
+import { dirname as dirname11, join as join20, posix } from "node:path";
 
 // tools/server/src/relations.ts
 var RELATIONS_KEY = "x-aa-relations";
@@ -268512,12 +268774,12 @@ var spellings = (title) => [...new Set([title, title.replace(/ \(haftungsbeschr�
 
 // tools/graph/relations.ts
 var import_yaml3 = __toESM(require_dist2(), 1);
-import { existsSync as existsSync18, readFileSync as readFileSync17 } from "node:fs";
+import { existsSync as existsSync19, readFileSync as readFileSync18 } from "node:fs";
 function readProposals(file2) {
-  if (!file2 || !existsSync18(file2)) return { parties: [], relations: [] };
+  if (!file2 || !existsSync19(file2)) return { parties: [], relations: [] };
   let data;
   try {
-    data = (0, import_yaml3.parse)(readFileSync17(file2, "utf8")) ?? {};
+    data = (0, import_yaml3.parse)(readFileSync18(file2, "utf8")) ?? {};
   } catch (e4) {
     throw new Error(`${file2} can't be read: ${e4.message}`);
   }
@@ -268574,20 +268836,20 @@ var SYSTEM = /* @__PURE__ */ new Set(["index.md", "session-layout.md", "inbox-st
 var isBackup = (path) => /^Archive\/notes-before-migration/.test(path);
 function walk2(root) {
   const files = [];
-  const folders = /* @__PURE__ */ new Set();
+  const folders2 = /* @__PURE__ */ new Set();
   const visit2 = (rel2) => {
-    for (const e4 of readdirSync4(join18(root, rel2), { withFileTypes: true })) {
+    for (const e4 of readdirSync5(join20(root, rel2), { withFileTypes: true })) {
       if (e4.name.startsWith(".") || e4.name === "Icon\r" || e4.name.endsWith(".tmp")) continue;
       const path = rel2 ? `${rel2}/${e4.name}` : e4.name;
       if (isBackup(path)) continue;
       if (e4.isDirectory()) {
-        folders.add(nfc(path));
+        folders2.add(nfc(path));
         visit2(path);
-      } else if (e4.isFile()) files.push({ path: nfc(path), name: nfc(e4.name), size: statSync7(join18(root, path)).size });
+      } else if (e4.isFile()) files.push({ path: nfc(path), name: nfc(e4.name), size: statSync8(join20(root, path)).size });
     }
   };
   visit2("");
-  return { files, folders };
+  return { files, folders: folders2 };
 }
 var str = (v) => v === void 0 || v === null || v === "" ? null : typeof v === "string" ? v : typeof v === "number" ? String(v) : JSON.stringify(v);
 var safeDecode3 = (s) => {
@@ -268600,15 +268862,15 @@ var safeDecode3 = (s) => {
 var folderOf = (path) => path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
 function build(opts) {
   const started = performance.now();
-  if (!existsSync19(join18(opts.root, "Entities"))) throw new Error(`No "Entities" folder in ${opts.root}.`);
-  const { files, folders } = walk2(opts.root);
+  if (!existsSync20(join20(opts.root, "Entities"))) throw new Error(`No "Entities" folder in ${opts.root}.`);
+  const { files, folders: folders2 } = walk2(opts.root);
   const relations = readProposals(opts.relationsFile);
-  mkdirSync13(dirname9(opts.db), { recursive: true, mode: 448 });
+  mkdirSync15(dirname11(opts.db), { recursive: true, mode: 448 });
   const tmp = `${opts.db}.${randomUUID()}.new`;
   const db = openDatabase(tmp);
   try {
     db.exec("pragma journal_mode = off; pragma synchronous = off;" + SCHEMA2 + "begin");
-    fill2(db, opts, files, folders, relations);
+    fill2(db, opts, files, folders2, relations);
     db.prepare("insert into meta values (?, ?)").run("builtAt", (/* @__PURE__ */ new Date()).toISOString());
     db.exec("commit");
     const count = (t) => Number(db.prepare(`select count(*) n from ${t}`).get().n);
@@ -268623,7 +268885,7 @@ function build(opts) {
     throw e4;
   }
 }
-function fill2(db, opts, files, folders, proposals) {
+function fill2(db, opts, files, folders2, proposals) {
   const addNode = db.prepare("insert into nodes values (?, ?, ?, ?, ?, ?, ?)");
   const addEdge = db.prepare("insert into edges values (?, ?, ?, ?, ?, ?, ?, ?, ?) on conflict do nothing");
   const addSearch = db.prepare("insert into search values (?, ?, ?)");
@@ -268637,8 +268899,8 @@ function fill2(db, opts, files, folders, proposals) {
   const edge = (src, type, dst, origin, status2 = "fact", source, evidence, o = {}) => {
     if (src !== dst) addEdge.run(src, type, dst, origin, status2, source ?? null, evidence ?? null, o.until ?? null, o.ref ? JSON.stringify(o.ref) : null);
   };
-  const texts = new Map(files.filter((f3) => f3.name.endsWith(".md")).map((f3) => [f3.path, nfc(readFileSync18(join18(opts.root, f3.path), "utf8"))]));
-  const entities = [...folders].filter((p4) => /^Entities\/[^/]+$/.test(p4)).map((p4) => p4.slice(9)).sort();
+  const texts = new Map(files.filter((f3) => f3.name.endsWith(".md")).map((f3) => [f3.path, nfc(readFileSync19(join20(opts.root, f3.path), "utf8"))]));
+  const entities = [...folders2].filter((p4) => /^Entities\/[^/]+$/.test(p4)).map((p4) => p4.slice(9)).sort();
   const byName = /* @__PURE__ */ new Map();
   const names = /* @__PURE__ */ new Map();
   const name = (id, ...all) => {
@@ -268657,7 +268919,7 @@ function fill2(db, opts, files, folders, proposals) {
     const legal = /Legal name: ([^\n(]+)/.exec(profile.body)?.[1].replace(/ i\.L\./, "").trim();
     name(`entity:${e4}`, e4, ...spellings(title), legal);
   }
-  const matters = [...folders].map((p4) => /^Entities\/([^/]+)\/Matters\/([^/]+)$/.exec(p4)).filter((m) => m !== null).map((m) => ({ id: `matter:${m[1]}/${m[2]}`, entity: m[1], folder: m[0], name: m[2] }));
+  const matters = [...folders2].map((p4) => /^Entities\/([^/]+)\/Matters\/([^/]+)$/.exec(p4)).filter((m) => m !== null).map((m) => ({ id: `matter:${m[1]}/${m[2]}`, entity: m[1], folder: m[0], name: m[2] }));
   const addMatter = db.prepare("insert into matters values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
   const addTodo = db.prepare("insert into todos values (?, ?, ?, ?, ?, ?, ?, ?)");
   const addBill = db.prepare("insert into bills values (?, ?, ?, ?, ?, ?, ?, ?)");
@@ -268765,7 +269027,7 @@ ${texts.get(`${m.folder}/log.md`) ?? ""}`);
     }
   }
   const documents = files.filter((f3) => !f3.name.endsWith(".md"));
-  const paths = /* @__PURE__ */ new Set([...files.map((f3) => f3.path), ...folders]);
+  const paths = /* @__PURE__ */ new Set([...files.map((f3) => f3.path), ...folders2]);
   const resolvePath = (target, from) => {
     const entity = place(from).entity;
     const t = target.replace(/\/+$/, "");
@@ -268840,6 +269102,8 @@ ${texts.get(`${m.folder}/log.md`) ?? ""}`);
     if (source && target) {
       const own2 = target.startsWith("doc:") && place(r.path).parent === source;
       if (!own2) edge(source, "REFERS_TO", target, "link", "fact", r.from, r.target);
+    } else if (r.link && posix.join(folderOf(r.from), r.target).startsWith("../")) {
+      continue;
     } else if (!r.path && (r.link || r.target.startsWith("Entities/"))) addProblem.run("broken reference", r.from, r.target);
   }
   const matterText = new Map(matters.map((m) => [m.id, `${texts.get(`${m.folder}/notes.md`) ?? ""}
@@ -268878,20 +269142,20 @@ ${texts.get(`${m.folder}/log.md`) ?? ""}`]));
 }
 
 // tools/graph/live.ts
-import { join as join19 } from "node:path";
+import { join as join21 } from "node:path";
 function liveOptions() {
   const drive = localDrive();
   if (!drive) {
-    throw new Error(localDriveProblem() ?? 'The graph needs the "Admin Assistant" folder on this Mac, synced by Google Drive for desktop. It was not found.');
+    throw new Error(localDriveProblem() ?? 'The graph needs the "Admin Assistant" folder on this Mac, synced by its cloud app (e.g. Google Drive for desktop). It was not found.');
   }
-  const dir = join19(STATE_DIR, "graph");
-  return { root: drive.assistant, db: join19(dir, "graph.db"), relationsFile: join19(dir, "relations.yaml"), ledger: readLedger() };
+  const dir = join21(STATE_DIR, "graph");
+  return { root: drive.assistant, db: join21(dir, "graph.db"), relationsFile: join21(dir, "relations.yaml"), ledger: readLedger() };
 }
 
 // tools/graph/queries.ts
-import { existsSync as existsSync20 } from "node:fs";
+import { existsSync as existsSync21 } from "node:fs";
 function withDb(file2, fn5) {
-  if (!existsSync20(file2)) throw new Error("There is no index yet. Build it first: npm run graph -- build");
+  if (!existsSync21(file2)) throw new Error("There is no index yet. Build it first: npm run graph -- build");
   const db = openDatabase(file2, { readOnly: true });
   try {
     return fn5(db);
@@ -268977,11 +269241,11 @@ function gaps(db, entity) {
   const own2 = (path) => !only || `${path}/`.startsWith(`Entities/${only}/`);
   const problems = db.prepare("select kind, path, detail from problems order by kind, path").all();
   const documents = db.prepare("select noted, count(*) as n from documents where ? is null or entity = ? group by noted").all(only ?? null, only ?? null);
-  const folders = db.prepare(`select folder, count(*) as files, sum(noted = 'no') as unnoted, min(case when noted = 'no' then name end) as example
+  const folders2 = db.prepare(`select folder, count(*) as files, sum(noted = 'no') as unnoted, min(case when noted = 'no' then name end) as example
               from documents group by folder having unnoted > 0 order by unnoted desc, folder`).all();
   return {
     documents: Object.fromEntries(["by name", "by folder", "no"].map((k4) => [k4, Number(documents.find((d) => d.noted === k4)?.n ?? 0)])),
-    folders: folders.filter((f3) => own2(f3.folder)).map((f3) => ({ ...f3 })),
+    folders: folders2.filter((f3) => own2(f3.folder)).map((f3) => ({ ...f3 })),
     problems: problems.filter((p4) => own2(p4.path)).map((p4) => ({ ...p4 }))
   };
 }
@@ -268990,12 +269254,12 @@ function entityDocuments(db) {
 }
 
 // tools/server/src/not-recorded.ts
-var isDocument = (path) => /\.(pdf|docx?|jpe?g|png|heic|xlsx?|eml)$/i.test(path) && !basename7(path).startsWith("~$");
+var isDocument = (path) => /\.(pdf|docx?|jpe?g|png|heic|xlsx?|eml)$/i.test(path) && !basename8(path).startsWith("~$");
 var SHOWN = 20;
 function readBefore(file2) {
-  if (!existsSync21(file2)) return {};
+  if (!existsSync22(file2)) return {};
   try {
-    return JSON.parse(readFileSync19(file2, "utf8"));
+    return JSON.parse(readFileSync20(file2, "utf8"));
   } catch (e4) {
     throw new Error(`${file2} can't be read (${e4.message}). If it is deleted, the check starts over with what is there then.`);
   }
@@ -269008,9 +269272,9 @@ async function checkRecorded(opts, entity) {
   if (!before) {
     const ids2 = await opts.ids(all.map((d) => d.path));
     lists[opts.graph.root] = { since: today(), documents: Object.fromEntries(all.map((d) => [d.path, ids2.get(d.path) ?? null])) };
-    mkdirSync14(dirname10(opts.file), { recursive: true, mode: 448 });
+    mkdirSync16(dirname12(opts.file), { recursive: true, mode: 448 });
     const tmp = `${opts.file}.${process.pid}.tmp`;
-    writeFileSync16(tmp, JSON.stringify(lists), { mode: 384 });
+    writeFileSync17(tmp, JSON.stringify(lists), { mode: 384 });
     renameSync4(tmp, opts.file);
     return void 0;
   }
@@ -269031,7 +269295,7 @@ async function notRecorded(entity) {
   const drive = localDrive();
   if (!drive) return void 0;
   const ids = (paths) => driveIds({ myDrive: drive.assistant }, paths.map((p4) => ({ path: p4, real: p4 })));
-  return checkRecorded({ graph: liveOptions(), file: join20(STATE_DIR, "documents-before.json"), ids }, entity);
+  return checkRecorded({ graph: liveOptions(), file: join22(STATE_DIR, "documents-before.json"), ids }, entity);
 }
 
 // tools/server/src/recording.ts
@@ -269072,7 +269336,7 @@ function onDisk(fn5) {
 async function readMaybe(path) {
   const hit = onDisk((root) => {
     const p4 = inside(root, ...path.split("/"));
-    return existsSync22(p4) ? readText(p4).content : void 0;
+    return existsSync23(p4) ? readText(p4).content : void 0;
   });
   if (hit) return hit.value;
   try {
@@ -269085,18 +269349,18 @@ async function readMaybe(path) {
 var wanted = (name, only) => !only || name.toLowerCase() === only.toLowerCase();
 function scanDisk(root, only) {
   const out = { entities: [], notes: [], withoutNote: [], failed: [] };
-  const base = join21(root, "Entities");
-  if (!existsSync22(base)) return out;
-  const folders = (dir) => listDir(dir).filter((e4) => e4.kind === "folder").map((e4) => e4.name);
-  for (const entity of folders(base)) {
+  const base = join23(root, "Entities");
+  if (!existsSync23(base)) return out;
+  const folders2 = (dir) => listDir(dir).filter((e4) => e4.kind === "folder").map((e4) => e4.name);
+  for (const entity of folders2(base)) {
     out.entities.push(entity);
     if (!wanted(entity, only)) continue;
     try {
-      const matters = join21(base, entity, "Matters");
-      if (!existsSync22(matters)) continue;
-      for (const matter of folders(matters)) {
-        const file2 = join21(matters, matter, "notes.md");
-        if (existsSync22(file2)) out.notes.push({ ref: { entity, matter }, modified: today(statSync8(file2).mtime), read: async () => readText(file2).content });
+      const matters = join23(base, entity, "Matters");
+      if (!existsSync23(matters)) continue;
+      for (const matter of folders2(matters)) {
+        const file2 = join23(matters, matter, "notes.md");
+        if (existsSync23(file2)) out.notes.push({ ref: { entity, matter }, modified: today(statSync9(file2).mtime), read: async () => readText(file2).content });
         else out.withoutNote.push(matterFolder({ entity, matter }));
       }
     } catch (e4) {
@@ -269342,7 +269606,7 @@ async function appendLog(ref, date5, text3) {
 async function entityExists(entity) {
   const hit = onDisk((root) => {
     const dir = inside(root, "Entities", entity);
-    return existsSync22(dir) && statSync8(dir).isDirectory();
+    return existsSync23(dir) && statSync9(dir).isDirectory();
   });
   if (hit) return hit.value;
   try {
@@ -269354,15 +269618,33 @@ async function entityExists(entity) {
   }
 }
 var FIELD_ORDER = ["type", "title", "description", "entity", "matter_status", "next_action", "turn", "due", "deadline", "amount", "payment", "question", "checked", "tags", "verified"];
+function ownDocument(ref, given) {
+  const file2 = documentsPath(given);
+  if (!file2) return void 0;
+  const name = basename9(file2);
+  const there = existsSync23(file2) && statSync9(file2).isFile() && readdirSync6(dirname13(file2)).some((n) => n.normalize() === name.normalize());
+  if (!there) throw new Error(`There is no file ${file2} ("${given}"). File it there first. Nothing was written.`);
+  const ld = localDrive();
+  const folder = "folder" in ref ? ref.folder : matterFolder(ref);
+  const target = ld && isWithin(file2, ld.myDrive) ? linkTarget(...relative(join23(ld.assistant, folder), file2).split("/")) : pathToFileURL(file2).href.replace(/\(/g, "%28").replace(/\)/g, "%29");
+  return { name, target };
+}
 async function checkDocuments(ref, documents, amount) {
   const folder = matterFolder(ref);
   const links = [];
   const texts = [];
   const notChecked = [];
+  const notStored = [];
   const wrong = [];
   const store = documents.length ? liveStore() : null;
   if (store) await sync(store);
   for (const d of documents) {
+    const outside = ownDocument(ref, d.file);
+    if (outside) {
+      links.push({ name: outside.name, link: `[${linkText(outside.name)}](${outside.target})` });
+      if (d.quotes?.length || typeof amount === "number") notStored.push(outside.name);
+      continue;
+    }
     const parts = await fileIn(folder, d.file.startsWith(`${folder}/`) ? d.file.slice(folder.length + 1) : d.file);
     if (!parts) throw new Error(`There is no file "${d.file}" in ${folder}. File it there first, then give its name as it is in that folder. Nothing was written.`);
     const name = parts.at(-1);
@@ -269383,11 +269665,12 @@ async function checkDocuments(ref, documents, amount) {
 - ${wrong.join("\n- ")}
 Read the document again (drive_read_text) and correct the quote and the value taken from it. Don't just leave the quote out.`);
   }
-  const amountMissing = typeof amount === "number" && texts.length > 0 && !notChecked.length && !texts.some((t) => amountIn(t, amount));
+  const amountMissing = typeof amount === "number" && texts.length > 0 && !notChecked.length && !notStored.length && !texts.some((t) => amountIn(t, amount));
   return {
     links,
     report: {
       ...notChecked.length ? { notChecked: `No stored text yet, so quotes and amount were not checked: ${notChecked.join(", ")}` } : {},
+      ...notStored.length ? { compareYourself: `In the user's own folders, so quotes and amount were not checked. Compare them with the document yourself: ${notStored.join(", ")}` } : {},
       ...amountMissing ? { warning: `The amount ${amount.toFixed(2)} is not in the text of the given documents. Check it against the document; if it is right (a sum, or misread text), leave it and say where it comes from in the log.` } : {}
     }
   };
@@ -269398,10 +269681,10 @@ async function namedNotes() {
     return { path, names: [name, ...spellings(str2(data.title) ?? name), ...Array.isArray(data.aliases) ? data.aliases.map(String) : []] };
   };
   const hit = onDisk((root) => {
-    const list2 = (dir) => existsSync22(join21(root, dir)) ? listDir(join21(root, dir)) : [];
+    const list2 = (dir) => existsSync23(join23(root, dir)) ? listDir(join23(root, dir)) : [];
     const entities = list2("Entities").filter((e4) => e4.kind === "folder").map((e4) => ({ path: `Entities/${e4.name}/profile.md`, name: e4.name }));
     const parties = list2("Parties").filter((e4) => e4.name.endsWith(".md") && e4.name !== "index.md").map((e4) => ({ path: `Parties/${e4.name}`, name: e4.name.slice(0, -3) }));
-    return [...entities, ...parties].filter((n) => existsSync22(join21(root, n.path))).map((n) => fromText(n.path, n.name, readText(join21(root, n.path)).content));
+    return [...entities, ...parties].filter((n) => existsSync23(join23(root, n.path))).map((n) => fromText(n.path, n.name, readText(join23(root, n.path)).content));
   });
   if (hit) return hit.value;
   const list = async (dir) => {
@@ -269458,7 +269741,11 @@ async function prepareRelations(path, inputs, onlyDocument) {
     let source;
     const file2 = r.file ?? (r.quote ? onlyDocument : void 0);
     if (r.quote && !file2) throw new Error(`${what}: say in \`file\` which document the quote is from. Nothing was written.`);
-    if (file2) {
+    const outside = file2 ? ownDocument({ folder }, file2) : void 0;
+    if (outside) {
+      source = outside.target;
+      if (r.quote) notChecked.push(what);
+    } else if (file2) {
       const own2 = !file2.startsWith("Entities/") || file2.startsWith(`${folder}/`);
       const at = own2 ? folder : file2.slice(0, file2.lastIndexOf("/"));
       const parts = await fileIn(at, own2 && file2.startsWith(`${folder}/`) ? file2.slice(folder.length + 1) : own2 ? file2 : file2.slice(at.length + 1));
@@ -269566,7 +269853,7 @@ async function fileIn(folder, detail) {
   if (!name || parts.some((p4) => p4 === "." || p4 === "..") || /^(notes|log|index)\.md$/i.test(name)) return null;
   const hit = onDisk((root) => {
     const file2 = inside(root, ...folder.split("/"), ...parts);
-    return existsSync22(file2) && statSync8(file2).isFile() && readdirSync5(join21(file2, "..")).some((n) => n.normalize() === name.normalize());
+    return existsSync23(file2) && statSync9(file2).isFile() && readdirSync6(join23(file2, "..")).some((n) => n.normalize() === name.normalize());
   });
   let found = hit?.value;
   if (!hit) {
@@ -269580,6 +269867,7 @@ async function fileIn(folder, detail) {
   return found ? parts : null;
 }
 async function evidenceFile(ref, detail) {
+  if (ownDocument(ref, detail)) return detail;
   const parts = await fileIn(matterFolder(ref), detail);
   if (!parts) throw new Error(`There is no file "${detail}" in ${matterFolder(ref)}, so the matter was not closed. Give the file's name as it is in that folder.`);
   return parts.join("/");
@@ -269715,7 +270003,7 @@ function registerMatterTools(server2, run3) {
             file: external_exports.string().describe("File name as it is in the matter folder (or 'Subfolder/name.pdf')."),
             quotes: external_exports.array(external_exports.string()).optional().describe("The exact words the reference numbers, amounts and dates were taken from, one line each. Checked against the document's text; a quote that isn't there stops the update.")
           })
-        ).optional().describe("The documents this update is about, already filed in the matter folder. They are linked in the log entry."),
+        ).optional().describe("The documents this update is about, already filed in the matter folder (or in the user's own folders: 'Documents/\u2026'). They are linked in the log entry."),
         relations: external_exports.array(
           external_exports.object({
             type: external_exports.enum(TYPE_NAMES).describe(`Read as "this matter \u2026 to": ${TYPE_NAMES.map((t) => `${t} (${RELATION_TYPES[t]})`).join(", ")}.`),
@@ -269787,8 +270075,8 @@ function dated(first) {
     const date5 = iso[2];
     if (!isDate(date5)) return null;
     const rest = first.slice(iso[0].length);
-    const sep2 = /^(?:[ \t]*[:—–][ \t]+|[ \t]+[-—–:][ \t]+|[ \t]+)/.exec(rest);
-    const text3 = sep2 && !iso[1] && !iso[3] ? rest.slice(sep2[0].length) : "";
+    const sep4 = /^(?:[ \t]*[:—–][ \t]+|[ \t]+[-—–:][ \t]+|[ \t]+)/.exec(rest);
+    const text3 = sep4 && !iso[1] && !iso[3] ? rest.slice(sep4[0].length) : "";
     const continuesDate = !text3 || /^(?:[-–—+.…,/&]|(?:to|bis|and|und)\b)/i.test(text3);
     return { date: date5, text: continuesDate ? whole : text3 };
   }
@@ -270115,6 +270403,7 @@ function registerMigrationTools(server2, run3) {
 }
 
 // tools/server/src/graph-tools.ts
+var NO_TEXT = "The text inside documents can't be searched where the notes are kept now: it comes from Google, for the main account's Drive only. Notes and file names are searched.";
 var MAX_CONNECTIONS = 150;
 var MAX_FOLDERS = 25;
 function fresh(fn5) {
@@ -270144,7 +270433,7 @@ function graphRelated(a) {
 var inAssistant = (path, roots) => path.replace(`${roots[0].replace(/\/Entities$/, "")}/`, "");
 async function inDocuments(a) {
   const store = liveStore();
-  if (!store) return {};
+  if (!store) return googleReadsDocuments() ? {} : { notSearched: NO_TEXT };
   await sync(store);
   const r = searchTexts(store, a.text, { limit: a.limit, under: a.entity && `${store.roots[0]}/${a.entity}` });
   return {
@@ -270158,7 +270447,10 @@ async function graphSearch(a) {
 }
 async function indexUpdate(a = {}) {
   const store = liveStore();
-  if (!store) liveOptions();
+  if (!store) {
+    if (!googleReadsDocuments()) throw new Error(NO_TEXT);
+    liveOptions();
+  }
   const { stopped, failed, ...r } = await update(store, textSource, { limit: a.limit ?? 100, maxMs: 45e3 });
   return {
     ...r,
@@ -270244,7 +270536,7 @@ if (process.argv[2] === "index-documents") {
   await indexInBackground();
   process.exit(0);
 }
-var VERSION = "0.29.0";
+var VERSION = "0.30.0";
 function text2(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -270258,7 +270550,7 @@ async function run2(fn5) {
 }
 function canRead(path) {
   try {
-    readdirSync6(path);
+    readdirSync7(path);
     return true;
   } catch (err2) {
     return err2.code ?? "error";
@@ -270273,12 +270565,12 @@ server.registerTool(
   "assistant_diagnostics",
   {
     title: "Assistant diagnostics",
-    description: "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most every six hours, silent offline) with the commands to install it, whether Claude Code installs new versions by itself (autoUpdate), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+    description: "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most every six hours, silent offline) with the commands to install it, whether Claude Code installs new versions by itself (autoUpdate), where this tool server runs, which Google account is connected, where the notes are kept and whose folder structure documents follow (storage), the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
   async () => {
-    const cloudStorage = join22(homedir5(), "Library", "CloudStorage");
+    const cloudStorage2 = join24(homedir6(), "Library", "CloudStorage");
     return text2({
       server: { name: "scaryletters", version: VERSION },
       whatsNew: whatsNew(VERSION),
@@ -270288,20 +270580,21 @@ server.registerTool(
       platform: platform(),
       osRelease: release(),
       user: userInfo().username,
-      home: homedir5(),
+      home: homedir6(),
       node: process.version,
       cwd: process.cwd(),
       pluginRoot: process.env.CLAUDE_PLUGIN_ROOT ?? null,
       stateDir: STATE_DIR,
-      canReadHome: canRead(homedir5()),
+      canReadHome: canRead(homedir6()),
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared scaryletters client" },
+      storage: storageStatus(),
       config: readConfig(),
-      signatureSetUp: existsSync23(SIGNATURE_FILE),
+      signatureSetUp: existsSync24(SIGNATURE_FILE),
       letterPosting: isConfigured() ? "emailbrief.de set up" : { status: `emailbrief.de not set up (${CREDENTIALS_FILE})`, saveCredentialsCommand: setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
       bank: status(),
       githubCli: await githubCliStatus(),
       filesDir: FILES_DIR,
-      googleDriveFolders: canRead(cloudStorage) === true ? readdirSync6(cloudStorage).filter((d) => d.startsWith("GoogleDrive-")) : canRead(cloudStorage),
+      googleDriveFolders: canRead(cloudStorage2) === true ? readdirSync7(cloudStorage2).filter((d) => d.startsWith("GoogleDrive-")) : canRead(cloudStorage2),
       localDrive: (() => {
         const ld = localDrive();
         return { assistantFolder: ld?.assistant ?? null, problem: localDriveProblem() };
@@ -270477,7 +270770,7 @@ server.registerTool(
 );
 var PREVIEW_VALID_MS = 6 * 60 * 60 * 1e3;
 var previewSteps = /* @__PURE__ */ new Map();
-var pdfHash = (file2) => createHash5("sha256").update(readFileSync20(file2)).digest("hex");
+var pdfHash = (file2) => createHash5("sha256").update(readFileSync21(file2)).digest("hex");
 function noteStep(file2, step) {
   const h = pdfHash(file2);
   previewSteps.set(h, { ...previewSteps.get(h), [step]: Date.now() });
@@ -270540,7 +270833,7 @@ server.registerTool(
           note: "Do these for this exact PDF, show the results to the user, get their yes, then post. If the PDF changed since, start again at letter_check."
         };
     }
-    const pdf = readFileSync20(check2.pdf);
+    const pdf = readFileSync21(check2.pdf);
     const filename = jobFilename(check2.pdf);
     const pre = await precheck(pdf, filename);
     const problems = precheckProblems(pre, check2.pages ?? 0);
@@ -270645,14 +270938,22 @@ server.registerTool(
   "google_accounts",
   {
     title: "Google accounts",
-    description: "List the signed-in Google accounts, choose the main account (Drive, notes, entities and settings belong to it, and new mail goes out from it by default), or remove an account's sign-in from this computer. Mail tools work with every account. Add an account with google_sign_in.",
+    description: "List the signed-in Google accounts, choose the main account (Drive, notes, entities and settings belong to it, and new mail goes out from it by default), remove an account's sign-in from this computer, or choose how an account's mail is read (set_mail_route). Mail tools work with every signed-in account. Add an account with google_sign_in. mailThroughClaudeConnector lists addresses whose mail goes through Claude's own Gmail connector; they need no sign-in here, and mail_search leaves them out.",
     inputSchema: {
-      action: external_exports.enum(["list", "set_main", "remove"]).optional().describe("Default: list."),
-      account: external_exports.string().optional().describe("The account's address, for set_main and remove.")
+      action: external_exports.enum(["list", "set_main", "remove", "set_mail_route"]).optional().describe("Default: list."),
+      account: external_exports.string().optional().describe("The account's address, for every action but list."),
+      via: external_exports.enum(["assistant", "claude_connector"]).optional().describe("For set_mail_route: 'claude_connector' only after the user agreed and Claude's Gmail connector was seen to reach exactly this address; 'assistant' goes back to our own sign-in.")
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
   },
-  async ({ action, account }) => run2(async () => {
+  async ({ action, account, via }) => run2(async () => {
+    if (action === "set_mail_route") {
+      const address2 = account?.trim() ?? "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address2) || !via) throw new Error("set_mail_route needs account (a mail address) and via.");
+      setMailVia(address2, via);
+      logAction({ action: "mail_route", account: address2, via });
+      return { status: "mail route set", account: address2, via, ...googleStatus(), mailThroughClaudeConnector: connectorAccounts() };
+    }
     if (action === "set_main") {
       const email3 = resolveAccount(account ?? "");
       setMainAccount(email3);
@@ -270672,7 +270973,7 @@ server.registerTool(
         note: "Google still lists the app for that account until the user removes it at https://myaccount.google.com/permissions."
       };
     }
-    return googleStatus();
+    return { ...googleStatus(), mailThroughClaudeConnector: connectorAccounts() };
   })
 );
 server.registerTool(
@@ -270687,7 +270988,36 @@ server.registerTool(
   },
   async ({ scanFolderName }) => run2(() => setupDrive(scanFolderName))
 );
-var NOTES_HELP = `Notes are the assistant's long-term memory: markdown files in the user's Drive folder "${ASSISTANT_FOLDER}". Paths are relative to it, e.g. 'entities.md', 'Entities/Anna Muster/profile.md', 'Entities/Anna Muster/Matters/AOK/notes.md'. Layout: Entities/<entity>/profile.md and Entities/<entity>/Matters/<matter>/notes.md. If Google Drive for desktop has this folder on the computer, notes are read and written there (and synced); otherwise through the Drive connector.`;
+server.registerTool(
+  "storage_options",
+  {
+    title: "Where the notes can be kept",
+    description: "Find what is on this Mac for the setup: the Claude plan, every synced cloud folder (each Google Drive account, iCloud Drive, others), whether the assistant's folder is already in one of them, the names of the top folders there (does the user have a structure of their own?), and what is chosen now. Reads folder names only and changes nothing.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true, openWorldHint: false }
+  },
+  async () => run2(async () => storageOptions())
+);
+server.registerTool(
+  "storage_setup",
+  {
+    title: "Choose where notes and documents are kept",
+    description: `Record what the user decided: which synced folder holds "${ASSISTANT_FOLDER}" with all notes (knowledgeIn), and whether documents go into the assistant's own structure ('canonical': Entities/<entity>/Matters/<matter>) or into the user's existing folders ('own'); the notes always stay together in the assistant's folder. Ask the user first, never choose for them. It moves, copies and deletes nothing, and refuses to leave existing notes behind.`,
+    inputSchema: {
+      knowledgeIn: external_exports.string().optional().describe("Full path of the folder that holds (or will hold) the assistant's folder: a `root` from storage_options, or another folder the user names."),
+      documents: external_exports.enum(["canonical", "own"]).optional(),
+      documentsFolder: external_exports.string().optional().describe("For 'own': full path of the top folder of the user's structure. Tools then reach it as 'Documents/\u2026'."),
+      startEmpty: external_exports.boolean().optional().describe("Begin without the existing notes. Only if the user says so.")
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+  },
+  async (choice) => run2(async () => {
+    const result = storageSetup(choice);
+    logAction({ action: "storage_setup", ...choice });
+    return result;
+  })
+);
+var NOTES_HELP = `Notes are the assistant's long-term memory: markdown files in the folder "${ASSISTANT_FOLDER}" (in the main account's Google Drive, or where the user chose). Paths are relative to it, e.g. 'entities.md', 'Entities/Anna Muster/profile.md', 'Entities/Anna Muster/Matters/AOK/notes.md'. Layout: Entities/<entity>/profile.md and Entities/<entity>/Matters/<matter>/notes.md. If the folder is synced to this computer, notes are read and written there; otherwise through the Drive connector.`;
 server.registerTool(
   "notes_list",
   {
@@ -270746,7 +271076,7 @@ server.registerTool(
   "mail_search",
   {
     title: "Search mail",
-    description: "Search the user's Gmail with Gmail search syntax (from:, to:, subject:, has:attachment, filename:pdf, after:2026/01/01, newer_than:7d, in:inbox, is:unread, quotes for phrases). Searches all signed-in Google accounts unless `account` is given, newest first; each hit names its `account`. Read one with mail_read_thread, passing that account.",
+    description: "Search the user's Gmail with Gmail search syntax (from:, to:, subject:, has:attachment, filename:pdf, after:2026/01/01, newer_than:7d, in:inbox, is:unread, quotes for phrases). Searches all signed-in Google accounts unless `account` is given, newest first; each hit names its `account`. Read one with mail_read_thread, passing that account. `alsoSearch` names accounts read through Claude's own Gmail connector: search those there, or the result is incomplete.",
     inputSchema: {
       query: external_exports.string().describe("Gmail search query, e.g. 'from:aok.de newer_than:3m'."),
       pageSize: external_exports.number().int().min(1).max(50).optional().describe("Default 20."),
@@ -271069,13 +271399,13 @@ server.registerTool(
 var fileItem = external_exports.object({
   fileId: external_exports.string(),
   newTitle: external_exports.string().optional(),
-  folderPath: external_exports.string().optional().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/AOK'.")
+  folderPath: external_exports.string().optional().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/AOK', or 'Documents/\u2026' for the user's own structure if they chose it.")
 });
 server.registerTool(
   "drive_file",
   {
     title: "Rename or file Drive files",
-    description: `Rename Drive files and/or move them into folders inside "${ASSISTANT_FOLDER}", e.g. scans into 'Entities/Anna Muster/Matters/AOK'. Missing folders are created. Scans that are on this computer (seen by an earlier scans_list) are moved locally and synced by the Drive app; others go through Drive. Pass all files of a batch in one call. Good names start with the letter's date: '2026-12-18 AOK Beitragsbescheid.pdf'.`,
+    description: `Rename Drive files and/or move them into folders inside "${ASSISTANT_FOLDER}", e.g. scans into 'Entities/Anna Muster/Matters/AOK'. Missing folders are created. Scans that are on this computer (seen by an earlier scans_list) are moved locally and synced by the Drive app; others go through Drive. If the target is not in this Drive (notes kept elsewhere, the user's own folders), a copy is filed there and the original moves to 'Filed' in the scan folder. Pass all files of a batch in one call. Good names start with the letter's date: '2026-12-18 AOK Beitragsbescheid.pdf'.`,
     inputSchema: {
       items: external_exports.array(fileItem).min(1).max(100).describe("One entry per file: id, new title, target folder (either or both).")
     },
@@ -271091,10 +271421,10 @@ server.registerTool(
   "drive_upload",
   {
     title: "Upload a file to Drive",
-    description: `Put a file from this computer into a folder inside "${ASSISTANT_FOLDER}", e.g. a signed letter into 'Entities/Anna Muster/Matters/Heimstaden'. With Google Drive for desktop it is copied into the synced folder (any size, never overwrites); otherwise uploaded through the Drive connector (up to about 8 MB).`,
+    description: `Put a file from this computer into a folder inside "${ASSISTANT_FOLDER}", e.g. a signed letter into 'Entities/Anna Muster/Matters/Heimstaden'. If the folder is synced to this computer, it is copied there (any size, never overwrites); otherwise uploaded through the Drive connector (up to about 8 MB).`,
     inputSchema: {
       localPath: external_exports.string().describe("Absolute path of the local file."),
-      folderPath: external_exports.string().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/Heimstaden'."),
+      folderPath: external_exports.string().describe("Folder inside the assistant folder, e.g. 'Entities/Anna Muster/Matters/Heimstaden', or 'Documents/\u2026' for the user's own structure if they chose it."),
       title: external_exports.string().optional().describe("Name in Drive. Default: the file's name.")
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
