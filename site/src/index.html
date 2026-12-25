@@ -6,6 +6,7 @@
 <title>{{name}}: been naughty with your mail this year?</title>
 <meta name="description" content="For everyone who is scared of official letters, above all expats in Germany. A free plugin for Claude Code that explains your post, gets bills paid, sends real letters, and prepares ELSTER forms and doctor’s appointments.">
 <link rel="canonical" href="{{url}}">
+<link rel="alternate" type="text/markdown" href="agents.md" title="Install instructions for Claude Code">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{name}}: let Claude handle your German paperwork">
 <meta property="og:description" content="Letters, bills, ELSTER, doctor’s appointments: it does the paperwork, you say yes. Nothing goes out without you.">
@@ -179,9 +180,11 @@
   <h2>Give it a try</h2>
   <p class="big">{{name}} is a Claude Code plugin. It works best with Google Drive and Gmail, on a Mac.</p>
   <ol class="setup">
-    <li><h3>Run this in a terminal</h3>
+    <li><h3>Say this to Claude Code</h3>
+      <div class="code wrap"><pre><code>Install {{name}} for me: {{url}}agents.md</code></pre><button type="button" id="copy">Copy</button></div>
+      <p class="fine">Claude reads <a href="agents.md">the instructions</a> and installs it. Rather do it yourself? Run this in a terminal:</p>
       <div class="code"><pre><code>claude plugin marketplace add {{slug}}
-claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="button" id="copy">Copy</button></div>
+claude plugin install {{plugin}}@{{marketplace}}</code></pre></div>
       <p class="fine"><code>{{marketplace}}</code> is the project’s old name.</p></li>
     <li><h3>Open a new session in Claude Code and say</h3>
       <p class="say">Set up {{name}}</p></li>
