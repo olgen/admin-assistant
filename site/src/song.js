@@ -2,25 +2,25 @@
 // The words are in lyrics.txt. This takes a browser half a minute, so
 // it runs only for "npm run site:media -- song", which writes assets/media/song.mp3 and song.json.
 window.song = (() => {
-  const BPM = 124, E8 = 60 / BPM / 2, BAR = 8 * E8; // times are in eighths, 8 to a bar
+  const BPM = 104, E8 = 60 / BPM / 2, BAR = 8 * E8; // times are in eighths, 8 to a bar
   const NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const midi = (n) => NAMES[n[0]] + (n.includes("#") ? 1 : 0) + 12 * (Number(n.at(-1)) + 1);
   const hz = (m) => 440 * 2 ** ((m - 69) / 12);
   const CHORD = { G: ["G2", "B3", "D4", "G4"], C: ["C2", "C4", "E4", "G4"], D: ["D2", "A3", "D4", "F#4"], Em: ["E2", "B3", "E4", "G4"], Bm: ["B1", "B3", "D4", "F#4"], Am: ["A1", "A3", "C4", "E4"] };
 
-  // Every line is two bars. A note is start, length (in eighths) and pitch.
+  // A note is start, length (in eighths) and pitch. Lines are two bars long, in the chorus four, with room for the choir to answer.
   const PARTS = {
-    Chorus: { chords: "C D Bm Em C D G G", big: true, lines: [
-      "0 3 D5,3 3 G5,6 1 F#5,7 1 E5,8 2 D5,10 2 E5,12 4 F#5", "0 3 F#5,3 3 D5,6 2 B4,8 1 B4,9 2 G5,11 1 F#5,12 4 E5",
-      "0 3 E5,3 3 G5,6 1 A5,7 1 G5,8 2 F#5,10 2 G5,12 4 A5", "0 3 B5,3 1 A5,4 2 G5,6 1 E5,7 1 G5,8 2 A5,10 6 G5"] },
+    Chorus: { chords: "C D Bm Em C D G D C D Bm Em C D G G", big: true, bars: 4, answer: "27 1 G5,28 1 G5,29 3 B5", lines: [
+      "0 6 E5,6 5 G5,11 1 F#5,12 2 E5,14 6 F#5,20 2 D5,22 5 E5", "0 5 G5,5 1 F#5,6 6 E5,12 2 D5,14 6 F#5,20 2 A5,22 5 B5",
+      "0 4 E5,4 2 G5,6 5 B5,11 1 A5,12 8 A5,20 2 F#5,22 5 G5", "0 4 B5,4 2 A5,6 5 G5,11 1 E5,12 6 F#5,18 4 A5,22 5 G5"] },
     Verse: { chords: "Em C G D Em C G D", lines: [
       "0 2 B4,2 1 B4,3 3 G4,6 1 A4,7 1 B4,8 2 G4,10 5 E4", "0 2 B4,2 1 B4,3 3 D5,6 1 B4,7 1 A4,8 2 G4,10 5 A4",
       "0 2 B4,2 1 B4,3 3 E5,6 1 D5,7 1 B4,8 2 G4,10 5 E4", "0 2 D5,2 1 D5,3 3 B4,6 1 G4,7 1 A4,8 2 B4,10 5 A4"] },
     Build: { chords: "C D Em D", build: true, lines: [
       "0 2 G4,2 2 C5,4 3 E5,8 1 D5,9 1 D5,10 2 E5,12 4 F#5", "0 2 E5,2 1 D5,3 4 B4,8 1 D5,9 1 E5,10 2 F#5,12 4 A5"] },
   };
-  // Two bars of train, then round and round from the first chorus.
-  const ORDER = [["Chorus", "Chorus"], ["Verse", "Verse 1"], ["Build", "Build-up"], ["Chorus", "Chorus"], ["Verse", "Verse 2"], ["Build", "Build-up"]];
+  // Two bars of train and a chorus, then round and round from the first verse. The last chorus is a tone higher, because of course it is.
+  const ORDER = [["Chorus", "Chorus"], ["Verse", "Verse 1"], ["Build", "Build-up"], ["Chorus", "Chorus"], ["Verse", "Verse 2"], ["Build", "Build-up"], ["Chorus", "Chorus", 2]];
   const INTRO = 2;
 
   function words(text) {
@@ -41,17 +41,19 @@ window.song = (() => {
   /** The plan of the song: which syllable is sung when. */
   function plan(text) {
     const W = words(text), lines = [], parts = []; let bar = INTRO;
-    for (const [kind, name] of ORDER) {
-      const p = PARTS[kind]; parts.push({ ...p, kind, bar });
+    const split = (t) => t.trim().split(/\s+/).flatMap((w) => w.split("-").map((x, k, all) => ({ s: x, end: k === all.length - 1 })));
+    for (const [kind, name, up = 0] of ORDER) {
+      const p = PARTS[kind], size = p.bars ?? 2; parts.push({ ...p, kind, bar, up, calm: name === "Verse 1" });
       p.lines.forEach((tune, i) => {
         const full = W[name]?.[i]; if (!full) return;
-        const syl = full.split(/\s+/).flatMap((w) => w.split("-").map((s, k, all) => ({ s, end: k === all.length - 1 })));
-        const notes = fit(tune, syl.length), t0 = (bar + i * 2) * BAR;
-        lines.push({ t: t0, end: t0 + 2 * BAR, big: p.big, notes: notes.map((n, k) => ({ ...n, t: t0 + n.at * E8, d: n.len * E8, text: syl[k].s + (syl[k].end ? " " : ""), s: syl[k].s })) });
+        // Words in brackets at the end of a line are for the choir.
+        const [, solo, choir] = /^(.*?)(\(.+\))?$/.exec(full), t0 = (bar + i * size) * BAR;
+        const set = (words, notes, answer) => fit(notes, split(words).length).map((n, k) => { const y = split(words)[k]; return { ...n, t: t0 + n.at * E8, d: n.len * E8, text: y.s + (y.end ? " " : ""), s: y.s, answer }; });
+        lines.push({ t: t0, end: t0 + size * BAR, big: p.big, up, notes: [...set(solo, tune, false), ...(choir && p.answer ? set(choir, p.answer, true) : [])] });
       });
-      bar += p.lines.length * 2;
+      bar += p.lines.length * size;
     }
-    return { lines, parts, bars: bar, loopStart: INTRO * BAR, length: bar * BAR, beat: E8 * 2 };
+    return { lines, parts, bars: bar, loopStart: parts[1].bar * BAR, length: bar * BAR, beat: E8 * 2 };
   }
 
   // Three resonances make a vowel.
@@ -69,21 +71,24 @@ window.song = (() => {
     const m = /[aeiouäö]/.exec(s)?.[0]; return [{ u: "a", ä: "e", ö: "er" }[m] ?? m ?? "er"];
   }
 
-  async function render(text, only) { // only: "voice" or "band", to compare their levels
-    const P = plan(text), rate = 44100, tail = 2;
-    const ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, Math.ceil((P.length + tail) * rate), rate);
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext, RATE = 44100;
+  const finish = (ac) => new Promise((ok, no) => { ac.oncomplete = (e) => ok(e.renderedBuffer); ac.startRendering()?.catch?.(no); });
+
+  // One section, without the final compressor. It starts one bar into its buffer and rings out at the end.
+  function section(P, only) { // only: "voice" or "band", to compare their levels
+    const rate = RATE, tail = 3.2;
+    const ac = new Offline(2, Math.ceil((P.length + tail) * rate), rate);
     const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
     const filter = (type, f, q, to) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
     const pan = (v, to) => { const p = ac.createStereoPanner(); p.pan.value = v; p.connect(to); return p; };
     let seed = 7; const noiseSample = () => ((seed = (seed * 16807) % 2147483647) / 1073741823.5) - 1;
     const noise = ac.createBuffer(1, rate, rate); noise.getChannelData(0).forEach((_, i, d) => (d[i] = noiseSample()));
 
-    const glue = ac.createDynamicsCompressor(); glue.threshold.value = -9; glue.ratio.value = 2.5; glue.attack.value = 0.005; glue.release.value = 0.16;
-    glue.connect(gain(0.55, ac.destination));
+    const glue = gain(0.25, ac.destination); // quiet, so nothing clips before the end
     const nowhere = gain(0, ac.destination), stage = only === "voice" ? nowhere : glue, booth = only === "band" ? nowhere : glue;
-    const hall = ac.createConvolver(), room = ac.createBuffer(2, rate * 1.8, rate);
+    const hall = ac.createConvolver(), room = ac.createBuffer(2, rate * 2.8, rate);
     for (const c of [0, 1]) room.getChannelData(c).forEach((_, i, d) => (d[i] = noiseSample() * (1 - i / d.length) ** 3.2));
-    hall.buffer = room; hall.connect(gain(0.55, glue));
+    hall.buffer = room; hall.connect(gain(0.6, glue));
     const echo = ac.createDelay(1); echo.delayTime.value = E8 * 1.5; const back = gain(0.34, echo); echo.connect(back); echo.connect(gain(0.5, glue));
     // The band ducks a little under every kick, that is the pumping.
     const band = gain(1, stage), drums = gain(0.9, stage);
@@ -101,17 +106,25 @@ window.song = (() => {
 
     const padF = filter("lowpass", 1500, 0.4, band); padF.connect(gain(0.35, hall));
     const chordAt = (bar, name, how) => {
-      const t = bar * BAR, [root, ...tones] = CHORD[name], low = hz(midi(root));
-      for (const n of tones) for (const d of [-9, 8]) osc("sawtooth", hz(midi(n)), t, BAR + 0.12, env(t, BAR + 0.12, how.big ? 0.042 : 0.02, padF, 0.06, 0.12), d);
+      const up = how.up ?? 0, t = bar * BAR, [root, ...tones] = CHORD[name], low = hz(midi(root) + up), hz2 = (n) => hz(midi(n) + up);
+      if (how.big) for (const n of tones) for (const d of [-14, 13]) osc("sawtooth", hz2(n) * 2, t, BAR + 0.2, env(t, BAR + 0.2, 0.013, padF, 0.12, 0.2), d);
+      if (how.calm) { // only pads, a long low note and slow bells
+        for (const n of tones) for (const d of [-9, 8]) osc("sawtooth", hz2(n), t, BAR + 0.3, env(t, BAR + 0.3, 0.024, padF, 0.25, 0.3), d);
+        osc("triangle", low, t, BAR, env(t, BAR, 0.2, band, 0.03, 0.2));
+        for (let i = 0; i < 4; i++) { const at = t + i * 2 * E8, f = hz2(tones[[0, 2, 1, 2][i]]) * 2; osc("sine", f, at, 1.1, pluck(at, 1.1, 0.06, hall)); osc("sine", f, at, 0.9, pluck(at, 0.9, 0.045, band)); }
+        return;
+      }
+      for (const n of tones) for (const d of [-9, 8]) osc("sawtooth", hz2(n), t, BAR + 0.12, env(t, BAR + 0.12, how.big ? 0.042 : 0.02, padF, 0.06, 0.12), d);
       const bf = filter("lowpass", how.big ? 720 : 480, 3, band);
       for (let i = 0; i < 8; i++) { const f = i % 2 ? low * 2 : low, bt = t + i * E8; osc("sawtooth", f, bt, E8 * 0.9, env(bt, E8 * 0.85, how.big ? 0.22 : 0.14, bf, 0.004, 0.05)); osc("sine", f, bt, E8 * 0.9, env(bt, E8 * 0.85, how.big ? 0.17 : 0.11, band, 0.004, 0.05)); }
       const send = gain(1, band); send.connect(gain(0.3, echo));
       const run = [0, 1, 2, 1, 2, 0, 1, 2];
-      for (let i = 0; i < 16; i++) { if (!how.big && i % 2) continue; const m = midi(tones[run[(i + bar * 3) % 8]]) + (i % 8 > 4 ? 24 : 12), at = t + i * E8 / 2; osc("square", hz(m), at, 0.2, pluck(at, 0.2, 0.03, send)); }
+      for (let i = 0; i < 16; i++) { if (!how.big && i % 2) continue; const m = up + midi(tones[run[(i + bar * 3) % 8]]) + (i % 8 > 4 ? 24 : 12), at = t + i * E8 / 2; osc("square", hz(m), at, 0.2, pluck(at, 0.2, 0.03, send)); }
     };
 
     // The singer: one voice that glides from note to note through three resonances.
     function sing(line, shift, level, side) {
+      if (!line.notes.length) return;
       const main = pan(side, gain(level, booth)); main.connect(gain(0.5, hall)); main.connect(gain(0.2, echo));
       const T0 = line.notes[0].t, end = line.notes.at(-1).t + line.notes.at(-1).d;
       const throat = gain(0, main), bands = [0, 1, 2].map((k) => { const g = gain([1, 0.75, 0.4][k], throat); return filter("bandpass", 500, [6, 9, 10][k], g); });
@@ -133,23 +146,45 @@ window.song = (() => {
     }
     const SCALE = [0, 2, 4, 6, 7, 9, 11]; // G major
     const third = (m) => { let n = m - 3; while (!SCALE.includes(n % 12)) n--; return n; };
-    for (const l of P.lines) { sing(l, (m) => m - 12, l.big ? 1.25 : 1.1, 0); if (l.big) { sing(l, (m) => third(m) - 12, 0.6, -0.5); sing(l, (m) => m, 0.42, 0.5); } }
+    for (const l of P.lines) {
+      const solo = { notes: l.notes.filter((n) => !n.answer) }, choir = { notes: l.notes.filter((n) => n.answer) }, up = l.up;
+      sing(solo, (m) => m - 12 + up, l.big ? 1.25 : 1, 0);
+      if (l.big) { sing(solo, (m) => third(m) - 12 + up, 0.6, -0.5); sing(solo, (m) => m + up, 0.42, 0.5); }
+      for (const [f, v, side] of [[(m) => m - 12, 0.75, -0.7], [(m) => third(m) - 12, 0.75, 0.7], [(m) => third(third(m)) - 12, 0.6, -0.3], [(m) => m, 0.35, 0.3]]) sing(choir, (m) => f(m) + up, v, side);
+    }
     // Bells double the tune of the chorus.
-    for (const l of P.lines.filter((x) => x.big)) for (const n of l.notes) for (const [k, v] of [[2, 0.05], [5.4, 0.018]]) osc("sine", hz(n.m) * k, n.t, 0.7, pluck(n.t, 0.7, v, hall));
+    for (const l of P.lines.filter((x) => x.big)) for (const n of l.notes) for (const [k, v] of [[2, 0.05], [5.4, 0.018]]) osc("sine", hz(n.m + l.up) * k, n.t, 0.9, pluck(n.t, 0.9, v, hall));
 
     const whistle = (t, v) => { for (const n of ["D5", "F#5", "A5", "B5"]) { const g = env(t, 0.9, v, hall, 0.05, 0.4), o = osc("triangle", hz(midi(n)), t, 0.9, g); o.frequency.setValueAtTime(hz(midi(n)) * 0.94, t); o.frequency.linearRampToValueAtTime(hz(midi(n)), t + 0.09); o.frequency.setValueAtTime(hz(midi(n)), t + 0.6); o.frequency.linearRampToValueAtTime(hz(midi(n)) * 0.92, t + 0.9); } };
-    for (let b = 0; b < INTRO; b++) { chugga(b, 0.2 + b * 0.05); chordAt(b, b ? "D" : "G", {}); } whistle(BAR, 0.1); for (let i = 0; i < 4; i++) snare(BAR + (4 + i) * E8, 0.16 + i * 0.07);
+    if (P.intro) { for (let b = 0; b < INTRO; b++) { chugga(b, 0.2 + b * 0.05); chordAt(b, b ? "D" : "G", {}); } whistle(BAR, 0.1); for (let i = 0; i < 4; i++) snare(BAR + (4 + i) * E8, 0.16 + i * 0.07); }
     for (const p of P.parts) {
       p.chords.split(" ").forEach((c, i) => {
         const bar = p.bar + i, t = bar * BAR, last = i === p.chords.split(" ").length - 1;
-        chordAt(bar, c, p); chugga(bar, p.big ? 0.2 : 0.24); if (p.big) bells(bar, 0.3);
-        if (!p.build) { for (const b of [0, 2, 4, 6]) kick(t + b * E8, p.big ? 0.85 : 0.6); for (const b of [2, 6]) snare(t + b * E8, p.big ? 0.42 : 0.24); }
+        chordAt(bar, c, p); chugga(bar, p.big ? 0.2 : p.calm ? 0.09 : 0.18); if (p.big) bells(bar, 0.3);
+        if (p.calm) { if (last) for (let k = 0; k < 4; k++) snare(t + (4 + k) * E8, 0.08 + k * 0.05); }
+        else if (!p.build) { for (const b of [0, 2, 4, 6]) kick(t + b * E8, p.big ? 0.85 : 0.6); for (const b of [2, 6]) snare(t + b * E8, p.big ? 0.42 : 0.24); }
         else { for (const b of i < 2 ? [0, 4] : [0, 2, 4, 6]) kick(t + b * E8); const n = [4, 4, 8, 16][i]; for (let k = 0; k < n; k++) snare(t + k * 8 * E8 / n, 0.1 + 0.06 * i + 0.1 * k / n); }
         if (p.build && last) whistle(t + 4 * E8, 0.09);
       });
       if (p.big) hiss(p.bar * BAR, 1.8, 0.24, "highpass", 4200, 0.4, drums);
     }
-    const buffer = await new Promise((ok, no) => { ac.oncomplete = (e) => ok(e.renderedBuffer); ac.startRendering()?.catch?.(no); });
+    return finish(ac);
+  }
+
+  /** The whole song. The sections are made on their own (a browser gets very slow with all notes at once), laid over each other, then compressed. */
+  async function render(text, only) { // only: "voice" or "band", to compare their levels
+    const P = plan(text), rate = RATE, n = Math.ceil((P.length + 4) * rate), mix = new Offline(2, n, rate), sum = mix.createBuffer(2, n, rate);
+    const jobs = [{ at: 0, plan: { parts: [], lines: [], length: INTRO * BAR, intro: true } }, ...P.parts.map((p) => {
+      const at = (p.bar - 1) * BAR, end = (p.bar + p.chords.split(" ").length) * BAR;
+      const lines = P.lines.filter((l) => l.t >= p.bar * BAR - 0.01 && l.t < end - 0.01).map((l) => ({ ...l, notes: l.notes.map((x) => ({ ...x, t: x.t - at })) }));
+      return { at, plan: { parts: [{ ...p, bar: 1 }], lines, length: end - at } };
+    })];
+    const next = async () => { for (let j; (j = jobs.shift()); ) { const b = await section(j.plan, only), from = Math.round(j.at * rate); for (const c of [0, 1]) { const d = b.getChannelData(c), o = sum.getChannelData(c); for (let i = 0; i < d.length && from + i < n; i++) o[from + i] += d[i]; } } };
+    await Promise.all([next(), next(), next(), next()]);
+    const src = mix.createBufferSource(), up = mix.createGain(), glue = mix.createDynamicsCompressor(), out = mix.createGain();
+    up.gain.value = 4; glue.threshold.value = -9; glue.ratio.value = 2.5; glue.attack.value = 0.005; glue.release.value = 0.16; out.gain.value = 0.55;
+    src.buffer = sum; src.connect(up).connect(glue).connect(out).connect(mix.destination); src.start();
+    const buffer = await finish(mix);
     // What still rings after the last bar belongs over the start of the loop.
     const from = Math.floor(P.length * rate), into = Math.floor(P.loopStart * rate);
     for (const c of [0, 1]) { const d = buffer.getChannelData(c); for (let i = 0; from + i < d.length; i++) d[into + i] += d[from + i] * Math.min(1, i / 400); }

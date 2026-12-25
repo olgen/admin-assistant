@@ -213,7 +213,7 @@ try {
       return { pcm: btoa(bin), loopStart, length, beat, lines: lines.map((l) => ({ t: l.t, end: l.end, notes: l.notes.map((x) => [Number(x.t.toFixed(3)), x.text]) })) };
     }, text);
     await page.close();
-    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "s16le", "-ar", "44100", "-ac", "2", "-i", "-", "-b:a", "128k", join(MEDIA, "song.mp3")], { input: Buffer.from(pcm, "base64"), maxBuffer: 1 << 28 });
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "s16le", "-ar", "44100", "-ac", "2", "-i", "-", "-b:a", "112k", join(MEDIA, "song.mp3")], { input: Buffer.from(pcm, "base64"), maxBuffer: 1 << 28 });
     writeFileSync(join(MEDIA, "song.json"), JSON.stringify({ words: text, ...plan }));
     console.log("  song.mp3, song.json");
   }

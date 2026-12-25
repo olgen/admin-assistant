@@ -1,26 +1,27 @@
 # The words of the game's song. Change them as you like, then rebuild.
 # One line here is one line in the song. Split words into syllables with "-":
 # every syllable gets a note. About 7 per line fit best; 4 to 12 work.
+# Words in (brackets) at the end of a chorus line are for the choir, best 3 syllables.
 # Keep the headings and four lines (two in the build-up) under each.
 
 [Chorus]
-Choo choo! I will read for you,
-sort the pile and file it too.
-What re-lief, the box is clear:
-all in or-der, all this year!
+Choo choo! I will read for you (read for you!)
+sort the pile and file it too (file it too!)
+What re-lief, the box is clear (so, so clear!)
+all in or-der, all this year! (Choo choo choo!)
 
 [Verse 1]
-O-pen up your mail to-day,
-let the angst just drive a-way.
-Not one let-ter bites, you'll see:
-leave the scar-y ones to me.
+O-pen up your mail, don't run,
+have no angst, there's on-ly one.
+Come on out, the light is on:
+half the scar-y pile is gone.
 
 [Build-up]
 Snow is fall-ing on the line,
 climb a-board, you'll be just fine!
 
 [Verse 2]
-Scan the mail and watch it go
-to its fold-er, row by row.
+Scan-ning mail at half past ten,
+file it, nev-er look a-gain.
 Hold the pile back, hold it tight:
 Deal-e-feld is near to-night.
