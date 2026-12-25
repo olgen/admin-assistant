@@ -68,6 +68,17 @@ export function elfPictures() {
   };
 }
 
+/** Herr Stift, the office pencil who signs the letter: green, moustache, reading glasses. He stands on his tip, at (75, 238). */
+export function stift() {
+  return `<svg viewBox="0 0 150 240" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+<path d="M49 122Q20 128 24 154Q30 166 46 152" fill="none"/><g class="wave"><path d="M101 122Q130 116 132 86" fill="none"/><circle cx="132" cy="80" r="8" fill="#fffdf6"/></g>
+<path d="M47 60H103V180L75 238L47 180z" fill="#f3dfb4"/><path d="M64 215H86L75 238z" fill="#2c4a9e"/>
+<path d="M47 60H103V180Q94 190 84.500 180Q75 190 65.500 180Q56 190 47 180z" fill="#3f8a62"/><path d="M50 64H61V178Q55 184 50 179z" fill="#66b088" stroke="none"/><path d="M91 64H100V179Q95 184 91 179z" fill="#2f6b4b" stroke="none"/>
+<path d="M75 132Q62 122 50 137Q58 148 75 139Q92 148 100 137Q88 122 75 132z" fill="#5f3c24"/><path d="M68 149Q75 156 82 149" fill="none"/>
+<circle cx="63" cy="108" r="12.500" fill="#fffdf6"/><circle cx="88" cy="108" r="12.500" fill="#fffdf6"/><path d="M75 107H76" fill="none"/><g class="eyes" fill="${INK}" stroke="none"><circle cx="64" cy="112" r="4.500"/><circle cx="87" cy="112" r="4.500"/></g><path d="M52 91L68 87M98 91L82 87" fill="none"/>
+<path d="M46 66Q48 18 92 12Q124 14 126 44Q112 34 102 38L104 66z" fill="#c8321f"/><circle cx="126" cy="48" r="8.500" fill="#fffdf6"/><rect x="39" y="58" width="72" height="17" rx="8.500" fill="#fffdf6"/></svg>`;
+}
+
 /** Santa with his mail done: eyes closed, one hand up, an empty letter tray. */
 export function santa() {
   const RED = "#c8321f", SKIN = "#f2c9a4", WHITE = "#fffdf6";

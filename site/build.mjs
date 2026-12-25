@@ -122,7 +122,7 @@ export async function build() {
   const { letters, payment, reply } = await fresh("demo/letters.mjs");
   const { icon } = await fresh("src/film.mjs");
   const { NAME, REPO, SITE_URL, CONTACT_EMAIL } = await fresh("config.mjs");
-  const { elves, elfPictures, floorPictures, floorTile, gift, litter, santa } = await fresh("src/drawings.mjs");
+  const { elves, elfPictures, floorPictures, floorTile, gift, litter, santa, stift } = await fresh("src/drawings.mjs");
   const { cases, period } = await fresh("cases.mjs");
   const start = "Entities/Anna Muster/Matters/Kasse Nord/notes.md";
   const files = demoFiles(letters, reply);
@@ -135,6 +135,7 @@ export async function build() {
     period,
     elves: elves(),
     santa: santa(),
+    stift: stift(),
     gift: gift(),
     litter_more: litter([["sock", 8, 70, 104, -28], ["cookie", 24, 118, 74, 20], ["bauble", 33, 60, 46, 0]]),
     litter_nerds: litter([["cane", 78, 24, 84, 40], ["star", 12, 36, 70, 12]]),
