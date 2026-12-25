@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/require-approval.mjs\""
+            "command": "/bin/sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/require-approval.sh\""
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-signature.mjs\""
+            "command": "/bin/sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-signature.sh\""
           }
         ]
       }

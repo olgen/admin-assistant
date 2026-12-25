@@ -235090,7 +235090,7 @@ function localPathOf(id) {
 }
 
 // tools/server/src/index.ts
-import { homedir as homedir4, hostname as hostname3, platform, release, userInfo } from "node:os";
+import { homedir as homedir5, hostname as hostname3, platform, release, userInfo } from "node:os";
 import { join as join21 } from "node:path";
 
 // node_modules/culori/src/rgb/parseNumber.js
@@ -266325,6 +266325,7 @@ function jobFilename(pdfPath) {
 
 // tools/server/src/changelog.ts
 import { existsSync as existsSync12, mkdirSync as mkdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync11 } from "node:fs";
+import { homedir as homedir4 } from "node:os";
 import { join as join11 } from "node:path";
 var SEEN_FILE = join11(STATE_DIR, "seen-version.json");
 function changelogText() {
@@ -266333,6 +266334,12 @@ function changelogText() {
 What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.27.0 (2026-12-25)
+
+- Fixed: on Macs without Node.js installed, sending, signing and posting did not always ask first if you had allowed the tool before. Now they always ask, on every Mac. The protection of your signature image had the same gap and is fixed too.
+- New: the setup offers to turn on automatic updates, which Claude Code leaves off for plugins like this one. Already using ScaryLetters? Say "check my ScaryLetters setup" once to see whether yours are on.
+- Changed: the setup is much shorter. It asks for your Google sign-in, name and address, and then goes through a first letter or your recent mail with you. Signature, bank, letter posting and problem reports are set up when you first need them.
 
 ## 0.26.0 (2026-12-24)
 
@@ -266525,6 +266532,12 @@ The first version shared with others.
 What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.27.0 (2026-12-25)
+
+- Fixed: on Macs without Node.js installed, sending, signing and posting did not always ask first if you had allowed the tool before. Now they always ask, on every Mac. The protection of your signature image had the same gap and is fixed too.
+- New: the setup offers to turn on automatic updates, which Claude Code leaves off for plugins like this one. Already using ScaryLetters? Say "check my ScaryLetters setup" once to see whether yours are on.
+- Changed: the setup is much shorter. It asks for your Google sign-in, name and address, and then goes through a first letter or your recent mail with you. Signature, bank, letter posting and problem reports are set up when you first need them.
 
 ## 0.26.0 (2026-12-24)
 
@@ -266736,7 +266749,7 @@ function whatsNew(current) {
     lastSeen = null;
   }
   const all = sections().filter((s) => compareVersions(s.version, current) <= 0);
-  const fresh2 = lastSeen ? all.filter((s) => compareVersions(s.version, lastSeen) > 0) : all.slice(0, 1);
+  const fresh2 = lastSeen ? all.filter((s) => compareVersions(s.version, lastSeen) > 0) : [];
   if (lastSeen !== current) {
     try {
       mkdirSync9(STATE_DIR, { recursive: true, mode: 448 });
@@ -266746,8 +266759,34 @@ function whatsNew(current) {
   }
   return {
     lastSeenVersion: lastSeen,
-    changes: fresh2.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
+    changes: !lastSeen ? "New install: nothing to report, don't mention changes." : fresh2.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
     changelog: "https://github.com/olgen/scaryletters/blob/main/CHANGELOG.md"
+  };
+}
+var MARKETPLACE = "admin-assistant";
+function autoUpdateStatus(configDir = process.env.CLAUDE_CONFIG_DIR ?? join11(homedir4(), ".claude")) {
+  const settingsFile = join11(configDir, "settings.json");
+  const entry2 = (file2, pick2) => {
+    try {
+      return pick2(JSON.parse(readFileSync11(file2, "utf8")));
+    } catch {
+      return void 0;
+    }
+  };
+  const declared = entry2(settingsFile, (j) => j.extraKnownMarketplaces?.[MARKETPLACE]);
+  const known = entry2(join11(configDir, "plugins", "known_marketplaces.json"), (j) => j[MARKETPLACE]);
+  if (!declared && !known) return { installedFromMarketplace: false, on: null };
+  const on = (declared?.autoUpdate ?? known?.autoUpdate) === true;
+  return {
+    installedFromMarketplace: true,
+    on,
+    ...on ? {} : {
+      turnOn: {
+        file: settingsFile,
+        // Merge into extraKnownMarketplaces, keep everything else in the file.
+        entry: { [MARKETPLACE]: { source: declared?.source ?? known?.source, autoUpdate: true } }
+      }
+    }
   };
 }
 var UPDATE_FILE = join11(STATE_DIR, "update-check.json");
@@ -269957,7 +269996,7 @@ if (process.argv[2] === "index-documents") {
   await indexInBackground();
   process.exit(0);
 }
-var VERSION = "0.26.0";
+var VERSION = "0.27.0";
 function text2(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -269986,26 +270025,27 @@ server.registerTool(
   "assistant_diagnostics",
   {
     title: "Assistant diagnostics",
-    description: "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+    description: "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, whether Claude Code installs new versions by itself (autoUpdate), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
   async () => {
-    const cloudStorage = join21(homedir4(), "Library", "CloudStorage");
+    const cloudStorage = join21(homedir5(), "Library", "CloudStorage");
     return text2({
       server: { name: "scaryletters", version: VERSION },
       whatsNew: whatsNew(VERSION),
       update: await updateStatus(VERSION),
+      autoUpdate: autoUpdateStatus(),
       host: hostname3(),
       platform: platform(),
       osRelease: release(),
       user: userInfo().username,
-      home: homedir4(),
+      home: homedir5(),
       node: process.version,
       cwd: process.cwd(),
       pluginRoot: process.env.CLAUDE_PLUGIN_ROOT ?? null,
       stateDir: STATE_DIR,
-      canReadHome: canRead(homedir4()),
+      canReadHome: canRead(homedir5()),
       google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared scaryletters client" },
       config: readConfig(),
       signatureSetUp: existsSync23(SIGNATURE_FILE),
@@ -270025,7 +270065,7 @@ server.registerTool(
   "signature_setup",
   {
     title: "Create the user's signature image from a page they signed",
-    description: "Turn the PDF or image the user made in Preview (their signature on a blank page) into the stored signature image used by sign_pdf: cuts out the ink, makes the background transparent and colours it pen-like blue. Without inputPath it only creates a blank A4 page on the Desktop and opens it in Preview. Replaces an existing signature (the old one is kept as signature.previous.png). Mac only. It reads only the one file given and writes only the signature file; the image is never returned to you, and you must not look for or open it. The user must have made the page themselves (see the setup-check skill, step 6); never build a signature from anything else. Check the result by rendering a letter and signing it with sign_pdf.",
+    description: "Turn the PDF or image the user made in Preview (their signature on a blank page) into the stored signature image used by sign_pdf: cuts out the ink, makes the background transparent and colours it pen-like blue. Without inputPath it only creates a blank A4 page on the Desktop and opens it in Preview. Replaces an existing signature (the old one is kept as signature.previous.png). Mac only. It reads only the one file given and writes only the signature file; the image is never returned to you, and you must not look for or open it. The user must have made the page themselves (see 'Signature' in the setup-check skill); never build a signature from anything else. Check the result by rendering a letter and signing it with sign_pdf.",
     inputSchema: {
       inputPath: external_exports.string().optional().describe("Absolute path of the PDF or image (PNG, JPEG, HEIC) with the signature on it, saved outside ~/.admin-assistant (e.g. Desktop). Leave out to first create a blank page 'Signature page.pdf' on the Desktop and open it in Preview, for the user to sign on."),
       colour: external_exports.string().optional().describe(`Ink colour as #rrggbb. Default ${DEFAULT_INK} (document-ink blue), which prints like a pen.`)

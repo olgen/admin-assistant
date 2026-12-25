@@ -4,16 +4,16 @@
     "PreToolUse": [
       {
         "matcher": "mcp__.*(scaryletters|admin-assistant).*__((send_|sign_|post_|fax_|calendar_create_).*|mail_cleanup_apply|mail_unsubscribe|mail_filter_create)$",
-        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/require-approval.mjs\"" }]
+        "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/require-approval.sh\"" }]
       },
       {
         "matcher": "Bash|Read|Write|Edit|MultiEdit|NotebookEdit|Glob|Grep",
-        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-signature.mjs\"" }]
+        "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-signature.sh\"" }]
       }
     ],
-    "SessionStart": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/index-documents.mjs\"" }] }],
-    "PostToolUse": [{ "matcher": "Bash|mcp__.*(scaryletters|admin-assistant).*__drive_(file|upload)$", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/record-filed.mjs\"" }] }],
-    "Stop": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/record-filed.mjs\"" }, { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/index-documents.mjs\"" }] }],
-    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/index-documents.mjs\"" }] }]
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" index-documents.mjs" }] }],
+    "PostToolUse": [{ "matcher": "Bash|mcp__.*(scaryletters|admin-assistant).*__drive_(file|upload)$", "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" record-filed.mjs" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" record-filed.mjs" }, { "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" index-documents.mjs" }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" index-documents.mjs" }] }]
   }
 }

@@ -1,22 +1,14 @@
 #!/bin/sh
-# Start the bundled tool server with Node. Apps started from the Dock may lack
-# Homebrew's PATH, so look in the usual places too. If there is no Node at all,
-# fetch the official build from nodejs.org once (pinned version, checked
+# Start the bundled tool server with Node. If there is no Node at all, fetch the
+# official build from nodejs.org once (pinned version in find-node.sh, checked
 # against its SHA-256) into ~/.admin-assistant/node: no Homebrew, no admin
 # password.
 DIR="$(cd "$(dirname "$0")" && pwd)"
+. "$DIR/find-node.sh"
 
-NODE_VERSION=v26.15.1
+# Checksums of the NODE_VERSION in find-node.sh.
 SHA_ARM64=6c0bb15defe2f5ce840456c1fbb47a9e53a5783ae6a6da0014b73bb81f0d2d20
 SHA_X64=ebe87985d5839d0a8e44eadaab59b7beb8c06e5f76edd492c3f00c4859311fc9
-OWN_DIR="$HOME/.admin-assistant/node/$NODE_VERSION"
-
-NODE="$(command -v node 2>/dev/null)"
-if [ -z "$NODE" ]; then
-  for c in /opt/homebrew/bin/node /opt/homebrew/opt/node*/bin/node /usr/local/bin/node "$HOME"/.nvm/versions/node/*/bin/node "$HOME"/.volta/bin/node "$OWN_DIR/node"; do
-    if [ -x "$c" ]; then NODE="$c"; break; fi
-  done
-fi
 
 if [ -z "$NODE" ]; then
   case "$(uname -m)" in

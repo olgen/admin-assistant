@@ -57,7 +57,7 @@ Google asks for your confirmation on some actions (for example trashing a file).
 - **You approve everything that leaves your computer.** Sending mail, signing, posting a letter, sending a fax and adding a calendar event always stop for your OK.
 - **Your data stays yours.** This repo holds only the tools and skills. Your memory, dossiers and documents live in your own Google Drive.
 - **Works for non-technical people.** Install the plugin, run the setup, talk to it.
-- **Approval works in both apps.** Claude Code: a hook forces the approval prompt for send/sign/post, even if the tool was allowed before. Cowork runs no plugin hooks, but asks before every call of a tool marked destructive, which all outbound tools are.
+- **Approval works in both apps.** Claude Code: a hook forces the approval prompt for send/sign/post, even if the tool was allowed before. It is plain shell, so it also works on a Mac without Node. Cowork runs no plugin hooks, but asks before every call of a tool marked destructive, which all outbound tools are.
 
 ## Layout
 
@@ -92,16 +92,16 @@ claude plugin marketplace add olgen/scaryletters
 claude plugin install scaryletters@admin-assistant
 ```
 
-The marketplace keeps its old name, `admin-assistant`, so that existing installs go on working. Turn on auto-update for it under `/plugin` → Marketplaces (or `"autoUpdate": true` on its entry under `extraKnownMarketplaces` in `~/.claude/settings.json`).
+The marketplace keeps its old name, `admin-assistant`, so that existing installs go on working. Claude Code leaves automatic updates off for marketplaces other than its own, and a marketplace can't change that; the setup offers to turn them on. By hand: `/plugin` → Marketplaces (or `"autoUpdate": true` on its entry under `extraKnownMarketplaces` in `~/.claude/settings.json`).
 
 **Cowork (experimental, not supported).** Works, but has known limits: its update button is hard to find (if updating doesn't help, you must remove the marketplace and add it again); Google's approval question (company accounts) may not show up; the Google sign-in page may not open. Use Claude Code if you hit any of these.
 1. In the sidebar, **Plugins** → **Add** → **Add marketplace**. Enter `olgen/scaryletters`, leave **Sync automatically** on, click **Sync**.
 2. Under **From your marketplaces**, click **+** on **scaryletters**.
 3. If the app offers **Grant access** for the Claude GitHub App, accept it for this repository: that is what lets automatic sync see new versions. Otherwise use **Check for updates** in the marketplace's menu now and then.
 
-**Then**, in a new task or session (outside a project, running on your Mac): "set up ScaryLetters". The `setup-check` skill signs you in to Google, creates the Drive folders and your profile. Use a personal Google account: a Google Workspace (company) account may block the assistant's access to mail through its data protection settings. Optional: Google Drive for desktop (`brew install --cask google-drive`) for the local folder, and a signature.
+**Then**, in a new task or session (outside a project, running on your Mac): "set up ScaryLetters". The `setup-check` skill turns on automatic updates, signs you in to Google, creates the Drive folders and your profile, and then goes through a first letter or your recent mail with you. Signature, bank, letter posting and the GitHub CLI are set up later, when you first need them. Use a personal Google account: a Google Workspace (company) account may block the assistant's access to mail through its data protection settings. Google shows "hasn't verified this app" on the way: click **Advanced**, then **Go to admin-assistant (unsafe)**. Optional: Google Drive for desktop (`brew install --cask google-drive`) for the local folder, and a signature.
 
-Updates arrive with every commit to `main`. The assistant checks once a day (in `assistant_diagnostics`) whether a newer version exists and tells you at the start of a session. To update in Claude Code, run:
+Updates arrive with every new version on `main`. With automatic updates on, Claude Code fetches them in the background during a session, and the next new session uses them. The assistant checks once a day (in `assistant_diagnostics`) whether a newer version exists and tells you at the start of a session. To update by hand in Claude Code, run:
 
 ```
 claude plugin marketplace update admin-assistant
@@ -112,7 +112,7 @@ Then start a **new session** (or restart Claude Code): a running session keeps t
 
 ## Reporting problems and ideas
 
-Say **"report a problem"** in a session. Claude writes a short report without personal details, shows it to you, and after your yes files it as an issue in this repository with the GitHub CLI (`gh`, set up in the setup check; needs a free GitHub account). Without `gh` you get a link to GitHub's "new issue" page with the report filled in. The developer approves each issue before work starts; fixes arrive with the next update.
+Say **"report a problem"** in a session. Claude writes a short report without personal details, shows it to you, and after your yes files it as an issue in this repository with the GitHub CLI (`gh`, set up with your first report; needs a free GitHub account). Without `gh` you get a link to GitHub's "new issue" page with the report filled in. The developer approves each issue before work starts; fixes arrive with the next update.
 
 ## Run from a checkout (development)
 

@@ -4,6 +4,12 @@ What changed in ScaryLetters (called "admin assistant" until 0.25), newest first
 
 ## Unreleased
 
+## 0.27.0 (2026-12-25)
+
+- Fixed: on Macs without Node.js installed, sending, signing and posting did not always ask first if you had allowed the tool before. Now they always ask, on every Mac. The protection of your signature image had the same gap and is fixed too.
+- New: the setup offers to turn on automatic updates, which Claude Code leaves off for plugins like this one. Already using ScaryLetters? Say "check my ScaryLetters setup" once to see whether yours are on.
+- Changed: the setup is much shorter. It asks for your Google sign-in, name and address, and then goes through a first letter or your recent mail with you. Signature, bank, letter posting and problem reports are set up when you first need them.
+
 ## 0.26.0 (2026-12-24)
 
 - Changed: the admin assistant is now called ScaryLetters. Nothing happens to your papers: your "Admin Assistant" folder in Drive, your sign-ins and your notes stay where they are, and everything works as before.
