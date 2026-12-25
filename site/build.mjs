@@ -185,11 +185,13 @@ export async function build() {
   const html = fill("src/index.html");
   for (const [, file] of html.matchAll(/"(assets\/[^"]+)"/g)) if (!existsSync(join(SITE, file))) throw new Error(`Missing ${file}. Run: npm run site:media`);
 
+  if (JSON.parse(read(SITE, "assets/media/song.json")).words !== read(SITE, "src/lyrics.txt")) console.warn("The song still has the old words. Run: npm run site:media -- song");
+
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "index.html"), html);
   writeFileSync(join(OUT, "style.css"), read(SITE, "src/tokens.css") + read(SITE, "src/style.css"));
-  for (const f of ["app.js", "express.js"]) cpSync(join(SITE, "src", f), join(OUT, f));
+  for (const f of ["app.js", "express.js", "game.js"]) cpSync(join(SITE, "src", f), join(OUT, f));
   cpSync(join(SITE, "assets"), join(OUT, "assets"), { recursive: true });
   // Pictures for the toy world. A canvas needs their size in the file; Firefox draws nothing without it.
   for (const [k, svg] of Object.entries(elfPictures())) writeFileSync(join(OUT, `assets/elf-${k}.svg`), svg);
@@ -198,7 +200,7 @@ export async function build() {
 }
 
 function serve(port) {
-  const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".woff2": "font/woff2" };
+  const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".json": "application/json", ".woff2": "font/woff2" };
   createServer({ maxHeaderSize: 262144 }, (req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, "http://localhost").pathname)).replace(/\/$/, "/index.html");
     const file = join(OUT, path);

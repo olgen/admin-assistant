@@ -20,13 +20,13 @@
 (() => { let t; try { t = localStorage.getItem("theme"); } catch {} if (t) document.documentElement.dataset.theme = t; document.documentElement.classList.add("js"); })();
 </script>
 <link rel="stylesheet" href="style.css">
-<noscript><style>.drawer { display: block; position: static; height: auto; max-height: none; } .drawer .blue, .drawer .shut, .drawer .again, .pills { display: none; } .drawer .red { display: block; }</style></noscript>
+<noscript><style>.play { display: none; } .drawer { display: block; position: static; height: auto; max-height: none; } .drawer .blue, .drawer .shut, .drawer .again, .pills { display: none; } .drawer .red { display: block; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="name" href="#main"><img src="assets/logo.svg" width="34" height="34" alt=""><span>{{name}}</span></a>
-  <nav aria-label="Page"><a href="#box">The train ride</a><a href="#letters">Letters</a><a href="#more">What else</a><a href="#nerds">How it works</a><a href="#install">Give it a try</a></nav>
+  <nav aria-label="Page"><a href="#box">The train ride</a><a href="#letters">Letters</a><a href="#more">What else</a><a href="#play">Play</a><a href="#nerds">How it works</a><a href="#install">Give it a try</a></nav>
   <a class="gh" href="{{repo}}">GitHub</a>
   <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </header>
@@ -143,6 +143,27 @@
     <div><dt>“Fill in this PDF and sign it.”</dt><dd>Fills it in, shows you, signs after your yes.</dd></div>
     <div><dt>“Collect my company’s receipts.”</dt><dd>Files them by year for your tax advisor.</dd></div>
   </dl>
+</section>
+
+<section id="play" class="play">
+  <h2>Dash to Dealefeld</h2>
+  <p class="intro">Jump the gaps. Dash through the scary letters. Mind the yellow ones.</p>
+  <div class="game" id="game">
+    <canvas width="1280" height="640" tabindex="-1" role="img" aria-label="A game: a toy train jumps between piles of presents in the night sky and dashes through angry letters, with rainbow steam behind it."></canvas>
+    <div class="panel" id="game-title">
+      <p class="shout">All aboard?</p>
+      <p class="buttons"><button type="button" class="button" id="game-play">Play with music</button><button type="button" class="button quiet" id="game-quiet">Play quietly</button></p>
+      <p class="keys"><span class="mouse"><kbd>Space</kbd> jump, again in the air for a second jump<br><kbd>X</kbd> or <kbd>→</kbd> dash. Chooo!</span><span class="touch">Tap left to jump, twice for higher.<br>Tap right to dash. Chooo!</span></p>
+    </div>
+    <div class="panel" id="game-over" hidden>
+      <p class="shout" id="game-verdict">Train cancelled</p><p id="game-reason"></p>
+      <p class="score"><b id="game-score">0</b><span id="game-best"></span></p>
+      <p class="buttons"><button type="button" class="button" id="game-again">Take the next train</button></p>
+      <p id="game-fact"></p>
+    </div>
+    <div class="panel" id="game-paused" hidden><p class="shout">Short stop</p><p>We’ll be moving again shortly. Thank you for travelling with us.</p><p class="buttons"><button type="button" class="button" id="game-resume">Go on</button></p></div>
+    <button type="button" class="sound" id="game-sound" aria-pressed="false">Sound: off</button>
+  </div>
 </section>
 
 <section id="nerds" class="nerds">
@@ -472,5 +493,6 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
 </dialog>
 <script src="app.js"></script>
 <script src="express.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
