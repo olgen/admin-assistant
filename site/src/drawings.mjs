@@ -101,7 +101,7 @@ export function gift() {
   return `<dialog class="gift" id="gift" aria-labelledby="gift-title" style="--paper: url(&quot;data:image/svg+xml,${encodeURIComponent(tile).replace(/'/g, "%27")}&quot;)">
   <div class="floor">${twig("a")}${twig("b")}</div>
   <div class="box"><div class="under"></div>${["w", "e", "n", "s"].map((s) => `<div class="flap ${s}"><b></b></div>`).join("")}<div class="ribbons">${["w", "e", "n", "s"].map((s) => `<div class="ribbon ${s}"></div>`).join("")}</div>${bow}
-    <div class="tag"><h2 id="gift-title" tabindex="-1" autofocus>I’ve got a little gift for you.</h2><p>Just for you!</p><button type="button" class="button open">Open it, choo choo!</button><button type="button" class="quiet">Open it quietly</button></div>
+    <div class="tag"><h2 id="gift-title" tabindex="-1" autofocus>I’ve got a little gift for you.</h2><p>Just for you!</p><p class="psst">Pls don’t share it with others (yet).</p><button type="button" class="button open">Open it, choo choo!</button><button type="button" class="quiet">Open it quietly</button></div>
   </div>
 </dialog>`;
 }

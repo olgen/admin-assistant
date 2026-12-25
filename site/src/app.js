@@ -12,7 +12,7 @@ function filmTheme() {
 }
 $("#theme").addEventListener("click", () => {
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-  try { localStorage.setItem("theme", root.dataset.theme); } catch { /* private window: lasts for this visit */ }
+  try { localStorage.setItem("look", root.dataset.theme); } catch { /* private window: lasts for this visit */ }
   filmTheme();
 });
 filmTheme();

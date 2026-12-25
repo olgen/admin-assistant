@@ -38,11 +38,14 @@ window.music = (() => {
 
   // The open drawer makes everything outside it unreachable, so the switch moves in.
   const drawer = document.querySelector("#drawer"), home = bar.parentElement;
-  new MutationObserver(() => (drawer.open ? drawer : home).append(bar)).observe(drawer, { attributeFilter: ["open"] });
+  const dock = (place) => (place ?? home).append(bar);
+  new MutationObserver(() => dock(drawer.open ? drawer : null)).observe(drawer, { attributeFilter: ["open"] });
 
   bar.hidden = false; paint(); play();
   return {
     get on() { return on; }, get waiting() { return waiting; }, get time() { return audio.paused ? null : audio.currentTime; }, audio, turn,
+    /** The game in full screen hides the rest of the page, so it takes the switch along. */
+    dock,
     /** The present is open: on, from the first "Choo-oo", as the song fades in very slowly. */
     begin() { audio.currentTime = Math.max(0, (song?.lines[0].t ?? 7) - 0.6); turn(true); },
     /** For the game: music on, and if the song has only just begun, straight to the chorus. */

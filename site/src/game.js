@@ -230,8 +230,29 @@
   function start(sound) {
     if (sound === true) music.chorus(); else if (sound === false) music.turn(false);
     ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); reset(); mode = "play"; show(); cv.focus({ preventScroll: true });
-    const r = stage.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) stage.scrollIntoView({ block: "center", behavior: "instant" });
+    full(true);
   }
+
+  // Playing fills the window, and the whole screen where the browser can do that (iPhones can't).
+  let big = false, since = 0, away = [];
+  function full(want) {
+    if (want === big) return;
+    big = want; const room = stage.parentElement, root = document.documentElement;
+    if (big) {
+      since = performance.now(); room.style.minHeight = `${room.offsetHeight}px`; // the page keeps its length
+      for (let e = stage; e !== document.body; e = e.parentElement) away.push(...[...e.parentElement.children].filter((x) => x !== e && !x.inert && x.tagName !== "SCRIPT"));
+      music.dock(stage); away = away.filter((x) => !stage.contains(x)); away.forEach((x) => (x.inert = true));
+      stage.classList.add("full"); root.classList.add("gaming");
+      stage.requestFullscreen?.({ navigationUI: "hide" }).then(() => big || document.exitFullscreen(), () => {});
+    } else {
+      away.forEach((x) => (x.inert = false)); away = [];
+      stage.classList.remove("full"); root.classList.remove("gaming"); room.style.minHeight = ""; music.dock(null);
+      if (document.fullscreenElement) document.exitFullscreen(); stage.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }
+  function leave() { pause(true); full(false); }
+  document.addEventListener("fullscreenchange", () => { if (big && !document.fullscreenElement) leave(); });
+  $("#game-exit").onclick = leave;
   function end() {
     mode = "over"; const n = Math.floor(s.score), record = n > best, great = n > 12000; if (record) { best = n; try { localStorage.setItem("dealefeld", n); } catch { /* lasts for this visit */ } }
     $("#game-verdict").textContent = great ? "On time!" : "Train cancelled"; $("#game-reason").textContent = great ? "Nobody at the station believed it." : pick(REASONS[s.why]);
@@ -239,11 +260,12 @@
   }
   function pause(on) {
     if (on && mode === "play") { mode = "paused"; s.held = false; show("paused"); }
-    else if (!on && mode === "paused") { mode = "play"; show(); cv.focus({ preventScroll: true }); }
+    else if (!on && mode === "paused") { mode = "play"; show(); full(true); cv.focus({ preventScroll: true }); }
   }
   $("#game-play").onclick = () => start(true); $("#game-quiet").onclick = () => start(false); $("#game-again").onclick = () => start(); $("#game-resume").onclick = () => pause(false);
   const JUMP = ["Space", "ArrowUp", "KeyW", "KeyZ", "KeyY"], DASH = ["KeyX", "ArrowRight", "KeyD", "ShiftLeft", "ShiftRight"];
   addEventListener("keydown", (e) => {
+    if (e.code === "Escape" && big) return leave();
     if (e.metaKey || e.ctrlKey || e.altKey || mode === "demo" || mode === "over" || $("dialog[open]")) return;
     if (e.code === "Escape" || e.code === "KeyP") return pause(mode === "play");
     if (mode !== "play" || (e.target !== cv && e.target !== document.body) || !(JUMP.includes(e.code) || DASH.includes(e.code))) return;
@@ -252,7 +274,7 @@
   addEventListener("keyup", (e) => { if (JUMP.includes(e.code)) s.held = false; });
   cv.addEventListener("pointerdown", (e) => { if (mode !== "play") return; e.preventDefault(); cv.focus({ preventScroll: true }); const r = cv.getBoundingClientRect(); (e.pointerType !== "mouse" ? e.clientX > r.left + r.width / 2 : e.button === 2) ? dash() : jump(); });
   for (const k of ["pointerup", "pointercancel"]) addEventListener(k, () => (s.held = false)); cv.addEventListener("contextmenu", (e) => mode === "play" && e.preventDefault());
-  document.addEventListener("visibilitychange", () => document.hidden && pause(true)); addEventListener("blur", () => pause(true));
+  document.addEventListener("visibilitychange", () => document.hidden && pause(true)); addEventListener("blur", () => performance.now() - since > 800 && pause(true)); // going full screen can blur the window for a moment
 
   function fit() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return; cv.width = r.width * d; cv.height = r.height * d; unit = Math.min(cv.height / H, cv.width / 760); W = cv.width / unit; sky0 = cv.height / unit - H; PX = W < 900 ? 210 : 330; }
   let seen = false, looping = false, last = 0, rest = 0;
@@ -262,7 +284,7 @@
     if (mode === "paused" || (mode === "demo" && calm)) return;
     rest += dt; while (rest >= 1 / 120) { mode === "over" ? decay(1 / 120) : step(1 / 120); rest -= 1 / 120; } draw();
   }
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (e.intersectionRatio < 0.3) pause(true); if (seen && !looping) { looping = true; last = performance.now(); requestAnimationFrame(frame); } }, { threshold: [0, 0.3] }).observe(cv);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (e.intersectionRatio < 0.3 && !big) pause(true); if (seen && !looping) { looping = true; last = performance.now(); requestAnimationFrame(frame); } }, { threshold: [0, 0.3] }).observe(cv);
   fit(); reset(); for (let i = 0; i < 90; i++) step(1 / 120);
   new ResizeObserver(() => { fit(); draw(); }).observe(cv); elf.onload = () => calm && draw();
   window.game = { get s() { return s; }, get mode() { return mode; }, set mode(m) { mode = m; }, reset, step, robot, draw, jump, dash, start, whistle() { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); chooo(0.05); chooo(0.6); }, set seen(v) { seen = v; } }; // for checks
