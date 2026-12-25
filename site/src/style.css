@@ -163,6 +163,7 @@ main > section { position: relative; } .litter { position: absolute; inset: 0; p
 .fine { max-width: 75ch; color: var(--ink2); margin: 0; }
 
 .code { position: relative; max-width: 780px; margin: 22px 0; border-radius: 12px; background: var(--sunk); border: 1px solid var(--line); }
+.byhand { margin-top: 12px; color: var(--ink2); } .byhand summary { font-size: 16px; } .byhand .fine { margin: 12px 0; }
 .code pre { margin: 0; padding: 20px 100px 20px 22px; overflow-x: auto; font: 15px/1.8 var(--mono); } .code code { font: inherit; } .code.wrap pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 #copy { position: absolute; right: 12px; top: 12px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; }
 .say { width: fit-content; padding: 11px 20px; border-radius: 14px; background: var(--mark); font: 20px/1.4 var(--serif); }
