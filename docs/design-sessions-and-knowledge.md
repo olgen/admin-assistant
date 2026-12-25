@@ -109,7 +109,7 @@ Field rules:
 | `matters_overview` | Scans all matter notes, returns open and waiting matters sorted by due date, the list of questions, and notes with missing or invalid fields. Can write `index.md`. |
 | `matter_update` | Sets single front-matter fields and appends a `log.md` entry in one call. Replaces whole-file writes for state, so two sessions no longer overwrite each other. |
 | `matter_close` | Sets `closed` only with evidence: a bank transaction id, a document, or `verified: human:<user>`. |
-| `notes_read` / `notes_write` | Stay for the body text. |
+| `notes_read` / `notes_edit` / `notes_write` | For the body text; `notes_edit` changes single passages. |
 
 The existing payment tools already know whether a bill is paid; `payment_check` would update the matter's `payment` field directly.
 

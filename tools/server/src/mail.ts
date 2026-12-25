@@ -5,7 +5,8 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { call, gmailAttachment } from "./google.ts";
-import { listAccounts, resolveAccount } from "./store.ts";
+import { draftDifferences, type ShownMail } from "./draft-check.ts";
+import { LOG_FILE, listAccounts, resolveAccount } from "./store.ts";
 import { mimeFor } from "./drive.ts";
 import { FILES_DIR } from "./store.ts";
 
@@ -188,18 +189,39 @@ export async function mailCreateDraft(d: DraftInput) {
   };
 }
 
-/** Recipients and subject of a draft, for the log. (Google's draft lookup doesn't list attachments.) */
-export async function mailDraftSummary(draftId: string, account?: string) {
+/** File names attached when this draft was created, from our log: Google's draft lookup doesn't list them. */
+function loggedAttachments(draftId: string): string[] | undefined {
+  if (!existsSync(LOG_FILE)) return undefined;
+  for (const line of readFileSync(LOG_FILE, "utf8").split("\n").reverse()) {
+    if (!line.includes(draftId)) continue;
+    try {
+      const e = JSON.parse(line);
+      if (e.action === "mail_create_draft" && e.draftId === draftId) return e.attachments ?? [];
+    } catch {}
+  }
+  return undefined;
+}
+
+/** Make sure the draft is the mail the user was shown; returns its recipients and subject for the log. */
+export async function mailCheckDraft(draftId: string, shown: ShownMail, account?: string) {
   account = resolveAccount(account);
   const res = await call("gmail", "get_draft", { draftId }, account);
   const m = res?.message ?? res ?? {};
-  return {
-    from: account,
+  const attachments = loggedAttachments(draftId);
+  const differences = draftDifferences(shown, {
     to: m.toRecipients,
     cc: m.ccRecipients,
     bcc: m.bccRecipients,
     subject: m.subject,
-  };
+    body: String(m.plaintextBody ?? ""),
+    attachments,
+  });
+  if (differences.length)
+    throw new Error(
+      `Not sent: the draft is not the mail that was shown for approval.\n- ${differences.join("\n- ")}\n` +
+        "If the draft is right (e.g. the user edited it in Gmail), show it to the user and call again with exactly that after their yes. If not, create a new draft.",
+    );
+  return { from: account, to: m.toRecipients, cc: m.ccRecipients, bcc: m.bccRecipients, subject: m.subject, ...(attachments ? {} : { attachmentsNotChecked: true }) };
 }
 
 /** Send a draft, then read back the sent message to report what actually went out. */
