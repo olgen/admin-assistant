@@ -234867,7 +234867,7 @@ var StdioServerTransport = class {
 };
 
 // tools/server/src/index.ts
-import { existsSync as existsSync23, readFileSync as readFileSync19, readdirSync as readdirSync6, unlinkSync as unlinkSync2 } from "node:fs";
+import { existsSync as existsSync22, readFileSync as readFileSync19, readdirSync as readdirSync6, unlinkSync as unlinkSync2 } from "node:fs";
 import { createHash as createHash5 } from "node:crypto";
 
 // tools/server/src/local.ts
@@ -235090,7 +235090,7 @@ function localPathOf(id) {
 }
 
 // tools/server/src/index.ts
-import { homedir as homedir4, hostname as hostname3, platform, release, userInfo } from "node:os";
+import { homedir as homedir5, hostname as hostname3, platform, release, userInfo } from "node:os";
 import { join as join21 } from "node:path";
 
 // node_modules/culori/src/rgb/parseNumber.js
@@ -264840,7 +264840,7 @@ async function startSignIn() {
       chmodSync2(file2, 384);
       if (first) setMainAccount(email3);
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      res.end("<h2>admin-assistant is signed in.</h2><p>You can close this window and go back to Claude.</p>");
+      res.end("<h2>ScaryLetters is signed in.</h2><p>You can close this window and go back to Claude.</p>");
       finish({ ok: true, email: email3, scopes: tok.scope });
     } catch (err2) {
       res.writeHead(500).end("Sign-in failed. Go back to Claude for details.");
@@ -265979,7 +265979,7 @@ async function renderLetter(src, folder, signatureAspect) {
     pageSize: "A4",
     pageMargins: [mm(LAYOUT.left), mm(LAYOUT.top), mm(LAYOUT.right), mm(LAYOUT.bottom)],
     defaultStyle: { font: "Roboto", fontSize: 11, lineHeight: 1.2 },
-    info: { title: meta3.subject, author: meta3.from[0], creator: "admin-assistant", keywords: HASH_PREFIX + sourceHash(src.raw) },
+    info: { title: meta3.subject, author: meta3.from[0], creator: "scaryletters", keywords: HASH_PREFIX + sourceHash(src.raw) },
     content,
     footer: (page, count) => count > 1 ? { text: L.page(page, count), alignment: "right", fontSize: 8.5, color: "#444", margin: [mm(LAYOUT.left), mm(8), mm(LAYOUT.right), 0] } : null,
     background: (page) => meta3.foldMarks && page === 1 ? {
@@ -266324,15 +266324,35 @@ function jobFilename(pdfPath) {
 }
 
 // tools/server/src/changelog.ts
-import { existsSync as existsSync12, mkdirSync as mkdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync11 } from "node:fs";
+import { mkdirSync as mkdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync11 } from "node:fs";
+import { homedir as homedir4 } from "node:os";
 import { join as join11 } from "node:path";
 var SEEN_FILE = join11(STATE_DIR, "seen-version.json");
 function changelogText() {
   if (`# Changelog
 
-What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
+What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.28.0 (2026-12-25)
+
+- New: ScaryLetters tells you when there is a new version, what it brings, and offers to install it for you. It does so while you use it, also in a session that has been open for days, and stays quiet in your other sessions. After an update that came by itself, it tells you once what is new. For this, Claude Code asks GitHub every few hours for the newest version number; nothing about you is sent.
+- Fixed: if your Mac has an old version of Node.js, ScaryLetters no longer tries to run with it and fails. It uses a newer one, or fetches its own copy.
+
+## 0.27.0 (2026-12-25)
+
+- Fixed: on Macs without Node.js installed, sending, signing and posting did not always ask first if you had allowed the tool before. Now they always ask, on every Mac. The protection of your signature image had the same gap and is fixed too.
+- New: the setup offers to turn on automatic updates, which Claude Code leaves off for plugins like this one. Already using ScaryLetters? Say "check my ScaryLetters setup" once to see whether yours are on.
+- Changed: the setup is much shorter. It asks for your Google sign-in, name and address, and then goes through a first letter or your recent mail with you. Signature, bank, letter posting and problem reports are set up when you first need them.
+
+## 0.26.0 (2026-12-24)
+
+- Changed: the admin assistant is now called ScaryLetters. Nothing happens to your papers: your "Admin Assistant" folder in Drive, your sign-ins and your notes stay where they are, and everything works as before.
+- Claude Code moves the plugin to its new name by itself. This happens in the background, so the tools can be missing in the first session or two after the update: start another new session. The old update command may say the plugin was "not found"; you can ignore that.
+- Still missing? Run \`claude plugin install scaryletters@admin-assistant\` in a terminal. In Cowork, remove the old plugin and add ScaryLetters from the same marketplace.
+- Claude may ask once more for permissions you had already given, because the tools have a new name. Google may still show the old name when you sign in.
+- New: ScaryLetters has a website with a short film: https://olgen.github.io/scaryletters/
 
 ## 0.25.0 (2026-12-24)
 
@@ -266514,9 +266534,28 @@ The first version shared with others.
 - If your Google account is a company (Workspace) account whose admin keeps your mail from the assistant, it now says so instead of showing an empty inbox.
 `) return `# Changelog
 
-What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
+What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.28.0 (2026-12-25)
+
+- New: ScaryLetters tells you when there is a new version, what it brings, and offers to install it for you. It does so while you use it, also in a session that has been open for days, and stays quiet in your other sessions. After an update that came by itself, it tells you once what is new. For this, Claude Code asks GitHub every few hours for the newest version number; nothing about you is sent.
+- Fixed: if your Mac has an old version of Node.js, ScaryLetters no longer tries to run with it and fails. It uses a newer one, or fetches its own copy.
+
+## 0.27.0 (2026-12-25)
+
+- Fixed: on Macs without Node.js installed, sending, signing and posting did not always ask first if you had allowed the tool before. Now they always ask, on every Mac. The protection of your signature image had the same gap and is fixed too.
+- New: the setup offers to turn on automatic updates, which Claude Code leaves off for plugins like this one. Already using ScaryLetters? Say "check my ScaryLetters setup" once to see whether yours are on.
+- Changed: the setup is much shorter. It asks for your Google sign-in, name and address, and then goes through a first letter or your recent mail with you. Signature, bank, letter posting and problem reports are set up when you first need them.
+
+## 0.26.0 (2026-12-24)
+
+- Changed: the admin assistant is now called ScaryLetters. Nothing happens to your papers: your "Admin Assistant" folder in Drive, your sign-ins and your notes stay where they are, and everything works as before.
+- Claude Code moves the plugin to its new name by itself. This happens in the background, so the tools can be missing in the first session or two after the update: start another new session. The old update command may say the plugin was "not found"; you can ignore that.
+- Still missing? Run \`claude plugin install scaryletters@admin-assistant\` in a terminal. In Cowork, remove the old plugin and add ScaryLetters from the same marketplace.
+- Claude may ask once more for permissions you had already given, because the tools have a new name. Google may still show the old name when you sign in.
+- New: ScaryLetters has a website with a short film: https://olgen.github.io/scaryletters/
 
 ## 0.25.0 (2026-12-24)
 
@@ -266703,6 +266742,7 @@ The first version shared with others.
     return "";
   }
 }
+var VERSION_RE = /^\d+\.\d+\.\d+$/;
 function compareVersions(a, b) {
   const pa = a.split(".").map(Number);
   const pb = b.split(".").map(Number);
@@ -266710,59 +266750,107 @@ function compareVersions(a, b) {
   return 0;
 }
 function sections(source = changelogText()) {
-  return source.split(/^## /m).slice(1).map((s) => ({ version: s.split(/[\s(]/, 1)[0], text: "## " + s.trim() })).filter((s) => /^\d+\.\d+\.\d+$/.test(s.version));
+  return source.split(/^## /m).slice(1).map((s) => ({ version: s.split(/[\s(]/, 1)[0], text: "## " + s.trim() })).filter((s) => VERSION_RE.test(s.version));
+}
+function lastSeenVersion() {
+  try {
+    const v = JSON.parse(readFileSync11(SEEN_FILE, "utf8")).version;
+    return VERSION_RE.test(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+function markSeen(version2) {
+  const before = lastSeenVersion();
+  if (before && compareVersions(before, version2) >= 0) return;
+  try {
+    mkdirSync9(STATE_DIR, { recursive: true, mode: 448 });
+    writeFileSync11(SEEN_FILE, JSON.stringify({ version: version2 }) + "\n", { mode: 384 });
+  } catch {
+  }
 }
 function whatsNew(current) {
-  let lastSeen = null;
-  try {
-    if (existsSync12(SEEN_FILE)) lastSeen = JSON.parse(readFileSync11(SEEN_FILE, "utf8")).version ?? null;
-  } catch {
-    lastSeen = null;
-  }
+  const lastSeen = lastSeenVersion();
   const all = sections().filter((s) => compareVersions(s.version, current) <= 0);
-  const fresh2 = lastSeen ? all.filter((s) => compareVersions(s.version, lastSeen) > 0) : all.slice(0, 1);
-  if (lastSeen !== current) {
-    try {
-      mkdirSync9(STATE_DIR, { recursive: true, mode: 448 });
-      writeFileSync11(SEEN_FILE, JSON.stringify({ version: current }) + "\n", { mode: 384 });
-    } catch {
-    }
-  }
+  const fresh2 = lastSeen ? all.filter((s) => compareVersions(s.version, lastSeen) > 0) : [];
+  markSeen(current);
   return {
     lastSeenVersion: lastSeen,
-    changes: fresh2.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
-    changelog: "https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md"
+    changes: !lastSeen ? "New install: nothing to report, don't mention changes." : fresh2.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
+    changelog: "https://github.com/olgen/scaryletters/blob/main/CHANGELOG.md"
   };
 }
-var UPDATE_FILE = join11(STATE_DIR, "update-check.json");
-var LATEST_URL = "https://raw.githubusercontent.com/olgen/admin-assistant/main/package.json";
-var DAY_MS = 24 * 60 * 60 * 1e3;
-async function latestVersion() {
-  try {
-    if (existsSync12(UPDATE_FILE)) {
-      const c2 = JSON.parse(readFileSync11(UPDATE_FILE, "utf8"));
-      if (typeof c2.latest === "string" && Date.now() - Date.parse(c2.checkedAt) < DAY_MS) return c2.latest;
+var MARKETPLACE = "admin-assistant";
+function autoUpdateStatus(configDir = process.env.CLAUDE_CONFIG_DIR ?? join11(homedir4(), ".claude")) {
+  const settingsFile = join11(configDir, "settings.json");
+  const entry2 = (file2, pick2) => {
+    try {
+      return pick2(JSON.parse(readFileSync11(file2, "utf8")));
+    } catch {
+      return void 0;
     }
-  } catch {
-  }
+  };
+  const declared = entry2(settingsFile, (j) => j.extraKnownMarketplaces?.[MARKETPLACE]);
+  const known = entry2(join11(configDir, "plugins", "known_marketplaces.json"), (j) => j[MARKETPLACE]);
+  if (!declared && !known) return { installedFromMarketplace: false, on: null };
+  const on = (declared?.autoUpdate ?? known?.autoUpdate) === true;
+  return {
+    installedFromMarketplace: true,
+    on,
+    ...on ? {} : {
+      turnOn: {
+        file: settingsFile,
+        // Merge into extraKnownMarketplaces, keep everything else in the file.
+        entry: { [MARKETPLACE]: { source: declared?.source ?? known?.source, autoUpdate: true } }
+      }
+    }
+  };
+}
+var UPDATE_COMMANDS = `"\${CLAUDE_CODE_EXECPATH:-claude}" plugin marketplace update ${MARKETPLACE} && "\${CLAUDE_CODE_EXECPATH:-claude}" plugin update scaryletters@${MARKETPLACE}`;
+var UPDATE_FILE = join11(STATE_DIR, "update-check.json");
+var LATEST_URL = "https://raw.githubusercontent.com/olgen/scaryletters/main/package.json";
+var CHECK_EVERY_MS = 6 * 60 * 60 * 1e3;
+function cachedUpdate() {
   try {
-    const res = await fetch(LATEST_URL, { signal: AbortSignal.timeout(4e3) });
-    if (!res.ok) return null;
-    const latest = (await res.json()).version;
-    if (typeof latest !== "string" || !/^\d+\.\d+\.\d+$/.test(latest)) return null;
+    const c2 = JSON.parse(readFileSync11(UPDATE_FILE, "utf8"));
+    if (!VERSION_RE.test(c2.latest)) return null;
+    return { ...c2, stale: !(Date.now() - Date.parse(c2.checkedAt) < CHECK_EVERY_MS) };
+  } catch {
+    return null;
+  }
+}
+async function checkForUpdate() {
+  try {
+    const get = async (url2) => {
+      const res = await fetch(url2, { signal: AbortSignal.timeout(4e3) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.text();
+    };
+    const latest = JSON.parse(await get(LATEST_URL)).version;
+    if (!VERSION_RE.test(latest)) return null;
+    const before = cachedUpdate();
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const known = before?.latest === latest ? before : null;
+    const changelog = known?.changelog ?? await get(LATEST_URL.replace("package.json", "CHANGELOG.md")).then(
+      (t) => sections(t).slice(0, 15).map((s) => s.text).join("\n\n"),
+      () => void 0
+    );
+    const found = { latest, checkedAt: now, since: known?.since ?? now, changelog };
     try {
       mkdirSync9(STATE_DIR, { recursive: true, mode: 448 });
-      writeFileSync11(UPDATE_FILE, JSON.stringify({ latest, checkedAt: (/* @__PURE__ */ new Date()).toISOString() }) + "\n", { mode: 384 });
+      writeFileSync11(UPDATE_FILE, JSON.stringify(found) + "\n", { mode: 384 });
     } catch {
     }
-    return latest;
+    return found;
   } catch {
     return null;
   }
 }
 async function updateStatus(current) {
-  const latest = await latestVersion();
-  if (!latest) return { checked: false, available: false, current };
+  const cached4 = cachedUpdate();
+  const found = cached4 && !cached4.stale ? cached4 : await checkForUpdate();
+  if (!found) return { checked: false, available: false, current };
+  const latest = found.latest;
   if (compareVersions(latest, current) <= 0) return { checked: true, available: false, current, latest };
   return {
     checked: true,
@@ -266771,27 +266859,21 @@ async function updateStatus(current) {
     latest,
     commandsClaudeCode: [
       "claude plugin marketplace update admin-assistant",
-      "claude plugin update admin-assistant@admin-assistant"
+      "claude plugin update scaryletters@admin-assistant"
     ],
-    note: "Run both commands in a terminal (or let the assistant run them, with the user's yes). The update only takes effect in a NEW session: start a new session or restart Claude Code afterwards. In Cowork, use the marketplace's update button instead (hard to find; if it doesn't help, remove and re-add the marketplace).",
-    changesSinceCurrent: await changesAfter(current, latest)
+    commandsForBash: UPDATE_COMMANDS,
+    note: "The user runs commandsClaudeCode in a terminal, or the assistant runs commandsForBash with the user's yes (they also work where only the Claude app is installed). The update only takes effect in a NEW session: start a new session or restart Claude Code afterwards. In Cowork, use the marketplace's update button instead (hard to find; if it doesn't help, remove and re-add the marketplace).",
+    changesSinceCurrent: changesBetween(found.changelog, current, latest)
   };
 }
-async function changesAfter(current, latest) {
-  const fallback = "See the changelog: https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md";
-  try {
-    const res = await fetch(LATEST_URL.replace("package.json", "CHANGELOG.md"), { signal: AbortSignal.timeout(4e3) });
-    if (!res.ok) return fallback;
-    return sections(await res.text()).filter((s) => compareVersions(s.version, current) > 0 && compareVersions(s.version, latest) <= 0).map((s) => s.text).join("\n\n") || fallback;
-  } catch {
-    return fallback;
-  }
+function changesBetween(source, after, upTo) {
+  return sections(source).filter((s) => compareVersions(s.version, after) > 0 && compareVersions(s.version, upTo) <= 0).map((s) => s.text).join("\n\n") || "See the changelog: https://github.com/olgen/scaryletters/blob/main/CHANGELOG.md";
 }
 
 // tools/server/src/bank.ts
 import { createHash as createHash4, createSign, randomBytes as randomBytes2 } from "node:crypto";
 import { createServer as createServer2 } from "node:http";
-import { chmodSync as chmodSync4, existsSync as existsSync13, mkdirSync as mkdirSync10, readFileSync as readFileSync12, rmSync as rmSync2, writeFileSync as writeFileSync12 } from "node:fs";
+import { chmodSync as chmodSync4, existsSync as existsSync12, mkdirSync as mkdirSync10, readFileSync as readFileSync12, rmSync as rmSync2, writeFileSync as writeFileSync12 } from "node:fs";
 import { join as join12 } from "node:path";
 import { networkInterfaces } from "node:os";
 var BANK_DIR = join12(STATE_DIR, "bank");
@@ -266811,12 +266893,12 @@ function writePrivate(file2, data) {
   chmodSync4(file2, 384);
 }
 function readJson(file2, fallback) {
-  if (!existsSync13(file2)) return fallback;
+  if (!existsSync12(file2)) return fallback;
   return JSON.parse(readFileSync12(file2, "utf8"));
 }
 function readBankConfig() {
   const c2 = readJson(CONFIG_FILE2, null);
-  return c2?.applicationId && existsSync13(KEY_FILE) ? c2 : null;
+  return c2?.applicationId && existsSync12(KEY_FILE) ? c2 : null;
 }
 function b64url(data) {
   return Buffer.from(data).toString("base64url");
@@ -266858,7 +266940,7 @@ async function configure(opts) {
     if (!/-----BEGIN (RSA )?PRIVATE KEY-----/.test(key)) throw new Error(`${opts.privateKeyPath} isn't a PEM private key.`);
     writePrivate(KEY_FILE, key);
   }
-  if (!existsSync13(KEY_FILE)) throw new Error("No private key yet: pass privateKeyPath (the .pem file Enable Banking's control panel downloaded).");
+  if (!existsSync12(KEY_FILE)) throw new Error("No private key yet: pass privateKeyPath (the .pem file Enable Banking's control panel downloaded).");
   const prev = readJson(CONFIG_FILE2, {});
   writePrivate(CONFIG_FILE2, JSON.stringify({ ...prev, applicationId: opts.applicationId, redirectUrl: opts.redirectUrl ?? prev.redirectUrl }, null, 2));
   const app = await api("GET", "/application");
@@ -267071,7 +267153,7 @@ function normalize(t, acc) {
 }
 function psuHeaders() {
   const ip = Object.values(networkInterfaces()).flat().find((i2) => i2 && i2.family === "IPv4" && !i2.internal)?.address ?? "127.0.0.1";
-  return { "psu-ip-address": ip, "psu-user-agent": "admin-assistant (Claude)" };
+  return { "psu-ip-address": ip, "psu-user-agent": "scaryletters (Claude)" };
 }
 async function fetchAccount(acc, from) {
   const out = [];
@@ -267134,7 +267216,7 @@ function daysAgo(n) {
 }
 
 // tools/server/src/bank-export.ts
-import { existsSync as existsSync14, readFileSync as readFileSync13 } from "node:fs";
+import { existsSync as existsSync13, readFileSync as readFileSync13 } from "node:fs";
 import { join as join13 } from "node:path";
 var FIRST_RUN_FROM = "2023-01-01";
 var OVERLAP_DAYS = 21;
@@ -267168,7 +267250,7 @@ function parseCsv(text3) {
   return rows;
 }
 function readRows(file2) {
-  if (!existsSync14(file2)) return [];
+  if (!existsSync13(file2)) return [];
   const [head, ...body] = parseCsv(readFileSync13(file2, "utf8"));
   if (!head || head.join(",") !== COLUMNS.join(",")) throw new Error(`${file2} has unexpected columns; not touching it.`);
   return body.map((r) => Object.fromEntries(COLUMNS.map((c2, i2) => [c2, r[i2] ?? ""])));
@@ -267276,7 +267358,7 @@ async function exportCsv(opts) {
 
 // tools/server/src/payments.ts
 var import_qrcode = __toESM(require_lib3(), 1);
-import { chmodSync as chmodSync5, existsSync as existsSync15, mkdirSync as mkdirSync11, readFileSync as readFileSync14, writeFileSync as writeFileSync13 } from "node:fs";
+import { chmodSync as chmodSync5, existsSync as existsSync14, mkdirSync as mkdirSync11, readFileSync as readFileSync14, writeFileSync as writeFileSync13 } from "node:fs";
 import { randomBytes as randomBytes3 } from "node:crypto";
 import { join as join14 } from "node:path";
 var PAYMENTS_DIR = join14(FILES_DIR, "payments");
@@ -267504,7 +267586,7 @@ function payeeHistory(iban3, payee, txs) {
 }
 var LEDGER_FILE = join14(PAYMENTS_DIR, "payments.json");
 function readLedger() {
-  if (!existsSync15(LEDGER_FILE)) return [];
+  if (!existsSync14(LEDGER_FILE)) return [];
   return JSON.parse(readFileSync14(LEDGER_FILE, "utf8"));
 }
 function writeLedger(list) {
@@ -267558,16 +267640,16 @@ function noteLine(rec) {
 
 // tools/server/src/feedback.ts
 import { execFile as execFile2 } from "node:child_process";
-import { existsSync as existsSync16 } from "node:fs";
+import { existsSync as existsSync15 } from "node:fs";
 import { delimiter, join as join15 } from "node:path";
 import { promisify as promisify2 } from "node:util";
 var run = promisify2(execFile2);
-var REPO = "olgen/admin-assistant";
+var REPO = "olgen/scaryletters";
 var ISSUES_NEW = `https://github.com/${REPO}/issues/new`;
 function findBinary(name) {
   const dirs = [...(process.env.PATH ?? "").split(delimiter), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"];
   for (const d of dirs) {
-    if (d && existsSync16(join15(d, name))) return join15(d, name);
+    if (d && existsSync15(join15(d, name))) return join15(d, name);
   }
   return null;
 }
@@ -267592,7 +267674,7 @@ function fullBody(r) {
 
 ---
 ${footer}
-_Filed from the admin assistant (report-problem)._`;
+_Filed from ScaryLetters (report-problem)._`;
 }
 function prefilledIssueUrl(r) {
   const url2 = `${ISSUES_NEW}?${new URLSearchParams({ title: r.title, body: fullBody(r) })}`;
@@ -267715,7 +267797,7 @@ async function createEvent(e4) {
 }
 
 // tools/server/src/mail-cleanup.ts
-import { existsSync as existsSync17, mkdirSync as mkdirSync12, readFileSync as readFileSync15, writeFileSync as writeFileSync14 } from "node:fs";
+import { existsSync as existsSync16, mkdirSync as mkdirSync12, readFileSync as readFileSync15, writeFileSync as writeFileSync14 } from "node:fs";
 import { join as join16 } from "node:path";
 import { lookup as lookup3 } from "node:dns/promises";
 import { isIP } from "node:net";
@@ -267833,7 +267915,7 @@ function saveRun(run3) {
 function loadRun(runId) {
   if (!/^[\w-]+$/.test(runId)) throw new Error("Invalid run id.");
   const f3 = join16(RUNS_DIR, `${runId}.json`);
-  if (!existsSync17(f3)) throw new Error(`No cleanup run "${runId}" on this computer.`);
+  if (!existsSync16(f3)) throw new Error(`No cleanup run "${runId}" on this computer.`);
   return JSON.parse(readFileSync15(f3, "utf8"));
 }
 function changes(action, labelIdValue, inverse) {
@@ -267981,7 +268063,7 @@ async function unsubscribe(o) {
     const r = await fetch(u.https.url, {
       method: "POST",
       redirect: "manual",
-      headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "admin-assistant" },
+      headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "scaryletters" },
       body: "List-Unsubscribe=One-Click",
       signal: AbortSignal.timeout(15e3)
     });
@@ -268035,11 +268117,11 @@ async function filterCreate(o) {
 }
 
 // tools/server/src/matters-tools.ts
-import { existsSync as existsSync19, readdirSync as readdirSync4, statSync as statSync7 } from "node:fs";
+import { existsSync as existsSync18, readdirSync as readdirSync4, statSync as statSync7 } from "node:fs";
 import { join as join18 } from "node:path";
 
 // tools/server/src/index-check.ts
-import { closeSync, existsSync as existsSync18, openSync, readFileSync as readFileSync16, unlinkSync, writeFileSync as writeFileSync15 } from "node:fs";
+import { closeSync, existsSync as existsSync17, openSync, readFileSync as readFileSync16, unlinkSync, writeFileSync as writeFileSync15 } from "node:fs";
 import { dirname as dirname8, join as join17 } from "node:path";
 async function checkIndex(store) {
   const s = await sync(store);
@@ -268048,7 +268130,7 @@ async function checkIndex(store) {
 }
 async function indexNote() {
   const store = liveStore();
-  if (!store || !existsSync18(store.db)) return void 0;
+  if (!store || !existsSync17(store.db)) return void 0;
   const c2 = await checkIndex(store);
   if (!c2.missing.length) return void 0;
   const failed = c2.missing.filter((m) => m.state === "failed").length;
@@ -268056,7 +268138,7 @@ async function indexNote() {
 }
 var PER_RUN = 25;
 async function alone(lock, fn5) {
-  if (existsSync18(lock)) {
+  if (existsSync17(lock)) {
     const pid = Number(readFileSync16(lock, "utf8"));
     try {
       if (pid) process.kill(pid, 0);
@@ -268081,7 +268163,7 @@ async function alone(lock, fn5) {
 }
 async function indexInBackground() {
   const store = liveStore();
-  if (!store || !existsSync18(store.db)) return;
+  if (!store || !existsSync17(store.db)) return;
   const dir = dirname8(store.db);
   await alone(join17(dir, "update.lock"), async () => {
     let result;
@@ -268326,7 +268408,7 @@ function onDisk(fn5) {
 async function readMaybe(path) {
   const hit = onDisk((root) => {
     const p4 = inside(root, ...path.split("/"));
-    return existsSync19(p4) ? readText(p4).content : void 0;
+    return existsSync18(p4) ? readText(p4).content : void 0;
   });
   if (hit) return hit.value;
   try {
@@ -268340,17 +268422,17 @@ var wanted = (name, only) => !only || name.toLowerCase() === only.toLowerCase();
 function scanDisk(root, only) {
   const out = { entities: [], notes: [], withoutNote: [], failed: [] };
   const base = join18(root, "Entities");
-  if (!existsSync19(base)) return out;
+  if (!existsSync18(base)) return out;
   const folders = (dir) => listDir(dir).filter((e4) => e4.kind === "folder").map((e4) => e4.name);
   for (const entity of folders(base)) {
     out.entities.push(entity);
     if (!wanted(entity, only)) continue;
     try {
       const matters = join18(base, entity, "Matters");
-      if (!existsSync19(matters)) continue;
+      if (!existsSync18(matters)) continue;
       for (const matter of folders(matters)) {
         const file2 = join18(matters, matter, "notes.md");
-        if (existsSync19(file2)) out.notes.push({ ref: { entity, matter }, modified: today(statSync7(file2).mtime), read: async () => readText(file2).content });
+        if (existsSync18(file2)) out.notes.push({ ref: { entity, matter }, modified: today(statSync7(file2).mtime), read: async () => readText(file2).content });
         else out.withoutNote.push(matterFolder({ entity, matter }));
       }
     } catch (e4) {
@@ -268574,7 +268656,7 @@ async function appendLog(ref, date5, text3) {
 async function entityExists(entity) {
   const hit = onDisk((root) => {
     const dir = inside(root, "Entities", entity);
-    return existsSync19(dir) && statSync7(dir).isDirectory();
+    return existsSync18(dir) && statSync7(dir).isDirectory();
   });
   if (hit) return hit.value;
   try {
@@ -268630,10 +268712,10 @@ async function namedNotes() {
     return { path, names: [name, ...spellings(str(data.title) ?? name), ...Array.isArray(data.aliases) ? data.aliases.map(String) : []] };
   };
   const hit = onDisk((root) => {
-    const list2 = (dir) => existsSync19(join18(root, dir)) ? listDir(join18(root, dir)) : [];
+    const list2 = (dir) => existsSync18(join18(root, dir)) ? listDir(join18(root, dir)) : [];
     const entities = list2("Entities").filter((e4) => e4.kind === "folder").map((e4) => ({ path: `Entities/${e4.name}/profile.md`, name: e4.name }));
     const parties = list2("Parties").filter((e4) => e4.name.endsWith(".md") && e4.name !== "index.md").map((e4) => ({ path: `Parties/${e4.name}`, name: e4.name.slice(0, -3) }));
-    return [...entities, ...parties].filter((n) => existsSync19(join18(root, n.path))).map((n) => fromText(n.path, n.name, readText(join18(root, n.path)).content));
+    return [...entities, ...parties].filter((n) => existsSync18(join18(root, n.path))).map((n) => fromText(n.path, n.name, readText(join18(root, n.path)).content));
   });
   if (hit) return hit.value;
   const list = async (dir) => {
@@ -268798,7 +268880,7 @@ async function fileIn(folder, detail) {
   if (!name || parts.some((p4) => p4 === "." || p4 === "..") || /^(notes|log|index)\.md$/i.test(name)) return null;
   const hit = onDisk((root) => {
     const file2 = inside(root, ...folder.split("/"), ...parts);
-    return existsSync19(file2) && statSync7(file2).isFile() && readdirSync4(join18(file2, "..")).some((n) => n.normalize() === name.normalize());
+    return existsSync18(file2) && statSync7(file2).isFile() && readdirSync4(join18(file2, "..")).some((n) => n.normalize() === name.normalize());
   });
   let found = hit?.value;
   if (!hit) {
@@ -269347,14 +269429,14 @@ function registerMigrationTools(server2, run3) {
 
 // tools/graph/build.ts
 import { randomUUID } from "node:crypto";
-import { chmodSync as chmodSync6, existsSync as existsSync21, mkdirSync as mkdirSync13, readFileSync as readFileSync18, readdirSync as readdirSync5, renameSync as renameSync3, rmSync as rmSync3, statSync as statSync8 } from "node:fs";
+import { chmodSync as chmodSync6, existsSync as existsSync20, mkdirSync as mkdirSync13, readFileSync as readFileSync18, readdirSync as readdirSync5, renameSync as renameSync3, rmSync as rmSync3, statSync as statSync8 } from "node:fs";
 import { dirname as dirname9, join as join19, posix } from "node:path";
 
 // tools/graph/relations.ts
 var import_yaml3 = __toESM(require_dist2(), 1);
-import { existsSync as existsSync20, readFileSync as readFileSync17 } from "node:fs";
+import { existsSync as existsSync19, readFileSync as readFileSync17 } from "node:fs";
 function readProposals(file2) {
-  if (!file2 || !existsSync20(file2)) return { parties: [], relations: [] };
+  if (!file2 || !existsSync19(file2)) return { parties: [], relations: [] };
   let data;
   try {
     data = (0, import_yaml3.parse)(readFileSync17(file2, "utf8")) ?? {};
@@ -269440,7 +269522,7 @@ var safeDecode3 = (s) => {
 var folderOf = (path) => path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
 function build(opts) {
   const started = performance.now();
-  if (!existsSync21(join19(opts.root, "Entities"))) throw new Error(`No "Entities" folder in ${opts.root}.`);
+  if (!existsSync20(join19(opts.root, "Entities"))) throw new Error(`No "Entities" folder in ${opts.root}.`);
   const { files, folders } = walk2(opts.root);
   const relations = readProposals(opts.relationsFile);
   mkdirSync13(dirname9(opts.db), { recursive: true, mode: 448 });
@@ -269714,9 +269796,9 @@ function liveOptions() {
 }
 
 // tools/graph/queries.ts
-import { existsSync as existsSync22 } from "node:fs";
+import { existsSync as existsSync21 } from "node:fs";
 function withDb(file2, fn5) {
-  if (!existsSync22(file2)) throw new Error("There is no index yet. Build it first: npm run graph -- build");
+  if (!existsSync21(file2)) throw new Error("There is no index yet. Build it first: npm run graph -- build");
   const db = openDatabase(file2, { readOnly: true });
   try {
     return fn5(db);
@@ -269941,7 +270023,7 @@ if (process.argv[2] === "index-documents") {
   await indexInBackground();
   process.exit(0);
 }
-var VERSION = "0.25.0";
+var VERSION = "0.28.0";
 function text2(value) {
   const body = typeof value === "string" ? value : JSON.stringify(value, null, 2);
   return { content: [{ type: "text", text: body }] };
@@ -269961,7 +270043,7 @@ function canRead(path) {
     return err2.code ?? "error";
   }
 }
-var server = new McpServer({ name: "admin-assistant", version: VERSION });
+var server = new McpServer({ name: "scaryletters", version: VERSION });
 setElicitHandler(
   (params) => server.server.elicitInput(params),
   () => !!server.server.getClientCapabilities()?.elicitation
@@ -269970,29 +270052,30 @@ server.registerTool(
   "assistant_diagnostics",
   {
     title: "Assistant diagnostics",
-    description: "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+    description: "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most every six hours, silent offline) with the commands to install it, whether Claude Code installs new versions by itself (autoUpdate), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false }
   },
   async () => {
-    const cloudStorage = join21(homedir4(), "Library", "CloudStorage");
+    const cloudStorage = join21(homedir5(), "Library", "CloudStorage");
     return text2({
-      server: { name: "admin-assistant", version: VERSION },
+      server: { name: "scaryletters", version: VERSION },
       whatsNew: whatsNew(VERSION),
       update: await updateStatus(VERSION),
+      autoUpdate: autoUpdateStatus(),
       host: hostname3(),
       platform: platform(),
       osRelease: release(),
       user: userInfo().username,
-      home: homedir4(),
+      home: homedir5(),
       node: process.version,
       cwd: process.cwd(),
       pluginRoot: process.env.CLAUDE_PLUGIN_ROOT ?? null,
       stateDir: STATE_DIR,
-      canReadHome: canRead(homedir4()),
-      google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
+      canReadHome: canRead(homedir5()),
+      google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared scaryletters client" },
       config: readConfig(),
-      signatureSetUp: existsSync23(SIGNATURE_FILE),
+      signatureSetUp: existsSync22(SIGNATURE_FILE),
       letterPosting: isConfigured() ? "emailbrief.de set up" : { status: `emailbrief.de not set up (${CREDENTIALS_FILE})`, saveCredentialsCommand: setupCommand(), guide: "letters skill: 'Setting up emailbrief.de'" },
       bank: status(),
       githubCli: await githubCliStatus(),
@@ -270009,7 +270092,7 @@ server.registerTool(
   "signature_setup",
   {
     title: "Create the user's signature image from a page they signed",
-    description: "Turn the PDF or image the user made in Preview (their signature on a blank page) into the stored signature image used by sign_pdf: cuts out the ink, makes the background transparent and colours it pen-like blue. Without inputPath it only creates a blank A4 page on the Desktop and opens it in Preview. Replaces an existing signature (the old one is kept as signature.previous.png). Mac only. It reads only the one file given and writes only the signature file; the image is never returned to you, and you must not look for or open it. The user must have made the page themselves (see the setup-check skill, step 6); never build a signature from anything else. Check the result by rendering a letter and signing it with sign_pdf.",
+    description: "Turn the PDF or image the user made in Preview (their signature on a blank page) into the stored signature image used by sign_pdf: cuts out the ink, makes the background transparent and colours it pen-like blue. Without inputPath it only creates a blank A4 page on the Desktop and opens it in Preview. Replaces an existing signature (the old one is kept as signature.previous.png). Mac only. It reads only the one file given and writes only the signature file; the image is never returned to you, and you must not look for or open it. The user must have made the page themselves (see 'Signature' in the setup-check skill); never build a signature from anything else. Check the result by rendering a letter and signing it with sign_pdf.",
     inputSchema: {
       inputPath: external_exports.string().optional().describe("Absolute path of the PDF or image (PNG, JPEG, HEIC) with the signature on it, saved outside ~/.admin-assistant (e.g. Desktop). Leave out to first create a blank page 'Signature page.pdf' on the Desktop and open it in Preview, for the user to sign on."),
       colour: external_exports.string().optional().describe(`Ink colour as #rrggbb. Default ${DEFAULT_INK} (document-ink blue), which prints like a pen.`)

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}}: been naughty with your mail this year?</title>
+<meta name="description" content="For everyone who is scared of official letters, above all expats in Germany. A free plugin for Claude Code that explains your post, gets bills paid, sends real letters, and prepares ELSTER forms and doctor’s appointments.">
+<link rel="canonical" href="{{url}}">
+<link rel="alternate" type="text/markdown" href="agents.md" title="Install instructions for Claude Code">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{name}}: let Claude handle your German paperwork">
+<meta property="og:description" content="Letters, bills, ELSTER, doctor’s appointments: it does the paperwork, you say yes. Nothing goes out without you.">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{url}}assets/media/card-dark.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="apple-touch-icon" href="assets/media/logo.png">
+<link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Dark unless you chose light. Before the first paint, so nothing flashes.
+(() => { let t; try { t = localStorage.getItem("look"); } catch {} if (t) document.documentElement.dataset.theme = t; document.documentElement.classList.add("js");
+  // The present: on a first visit, unless the address leads to a place on the page. ?gift shows it again.
+  try { if (/[?&]gift\b/.test(location.search) || (!localStorage.getItem("opened") && !location.hash)) document.documentElement.classList.add("gift"); } catch {} })();
+</script>
+<link rel="stylesheet" href="style.css">
+<noscript><style>.play { display: none; } .drawer { display: block; position: static; height: auto; max-height: none; } .drawer .blue, .drawer .shut, .drawer .again, .pills { display: none; } .drawer .red { display: block; }</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="name" href="#main"><img src="assets/logo.svg" width="34" height="34" alt=""><span>{{name}}</span></a>
+  <nav aria-label="Page"><a href="#box">The train ride</a><a href="#letters">Letters</a><a href="#more">What else</a><a href="#nerds">How it works</a><a href="#install">Give it a try</a><a href="#play">Play</a></nav>
+  <a class="gh" href="{{repo}}">GitHub</a>
+  <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+</header>
+
+<main id="main">
+<div class="journey">
+  <div class="rail"><div class="stage" id="stage">
+    <canvas role="img" aria-label="A toy world on the living room floor. Unopened letters lie under a Christmas tree. As you scroll, they jump into a present box, get scanned, and ride a toy train to an elf with reading glasses, past big folders, to the last station with a payment code and a to-do list."></canvas>
+    <button type="button" hidden>Pause</button>
+  </div></div>
+
+  <section class="stop hero"><div>
+    <h1>Been naughty this&nbsp;year?</h1>
+    <p class="lead">You’ve opened all your presents, but not your mail?<br>Then {{name}} is for&nbsp;you.</p>
+    <p class="actions"><a class="button" href="#install">Give it a try</a><a class="button quiet" href="#box">All aboard</a></p>
+    <p class="free">Free and open source. Merry&nbsp;Xmas! <span aria-hidden="true">🎄</span></p>
+    <p class="psst">Psst! Pls don’t share it with others (yet).</p>
+  </div></section>
+
+  <section class="stop" id="box"><div>
+    <h2>Get it together</h2>
+    <p class="big">Get your <s>shit</s> mail together.</p>
+    <p class="big">Put it in a box, so it’s together.</p>
+    <p class="big">Get your mail together!</p>
+  </div></section>
+
+  <section class="stop" id="scan"><div>
+    <h2>Scan it</h2>
+    <p class="big">You scan, {{name}} does the rest.</p>
+    <p>Just use the Google Drive app on your phone to scan everything.</p>
+  </div></section>
+
+  <section class="stop" id="express"><div>
+    <h2>From here, {{name}} takes over</h2>
+    <p class="big">All aboard the {{name}} Express!</p>
+    <p>Unlike other German trains, it leaves on time.</p>
+  </div></section>
+
+  <section class="stop" id="check"><div>
+    <h2>Check it</h2>
+    <p class="big">It reads, analyzes and processes your mail.</p>
+    <p>Who wants what, how much, and by when? You get the answer in your language.</p>
+  </div></section>
+
+  <section class="stop" id="file"><div>
+    <h2>Sort and file it</h2>
+    <p class="big">It puts everything where it belongs.</p>
+    <p>In a nice folder structure on your Google Drive. You, your company, your grandma: everyone gets their own line.</p>
+  </div></section>
+
+  <section class="stop" id="deal"><div>
+    <h2>Deal with it</h2>
+    <ul class="big">
+      <li>Bills get checked against your bank account. Not paid yet? Here’s a QR code.</li>
+      <li>Requests become open to-dos.</li>
+      <li>Everything else just gets filed for later.</li>
+    </ul>
+  </div></section>
+</div>
+
+<section class="platforms" aria-label="What you get at the last station">
+  <article>
+    <h3>To pay</h3>
+    <p>Ho-ho-hopefully that’s paid already. If not, scan this with your banking app.</p>
+    <div class="transfer"><img src="assets/media/girocode.svg" width="220" height="220" loading="lazy" alt="Payment code (GiroCode) for the transfer to {{payee}}.">
+      <dl><div><dt>Payee</dt><dd>{{payee}}</dd></div><div><dt>IBAN</dt><dd>{{iban}}</dd></div><div><dt>Amount</dt><dd>{{amount}} EUR</dd></div><div><dt>Reference</dt><dd>{{reference}}</dd></div></dl></div>
+    <p class="fine">A real code for a bank that doesn’t exist. Try it.</p>
+  </article>
+  <article>
+    <h3>To do</h3>
+    <p>Like Santa’s list, but with deadlines. Tick something off, it feels great.</p>
+    <ul class="todos">
+      <li><label><input type="checkbox"><span><b>Pay Stadtstrom, 84.20 EUR</b><small>You, by 20 January</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>Object to the Kasse Nord notice?</b><small>You, by 12 February</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>Extend the office lease?</b><small>You</small></span></label></li>
+      <li><label><input type="checkbox" checked><span><b>Dentist, 40.00 EUR</b><small>Paid, seen in the bank</small></span></label></li>
+    </ul>
+    <p class="fine" id="todo-left" aria-live="polite">3 things left.</p>
+  </article>
+  <article>
+    <h3>Filed</h3>
+    <p>With a proper name, in the right folder. Find any text in any scan later.</p>
+    <ul class="filed">
+{{filed}}
+    </ul>
+  </article>
+</section>
+
+<section id="letters" class="letters">
+  <div>
+    <h2>It can write letters&nbsp;too</h2>
+    <p class="big">Yes, actual letters. Like, on paper.</p>
+    <ol>
+      <li><h3>Say what you want</h3><p>In your language. “They used my old income. Object!”</p></li>
+      <li><h3>It writes the German</h3><p>With reference numbers and the right address. It fits the envelope window: of course there is a DIN for this.</p></li>
+      <li><h3>You read it and say yes</h3><p>Then it puts your signature under it.</p></li>
+      <li><h3>Off it goes</h3><p>Print it yourself, or let it go out by real post through <a href="https://www.emailbrief.de">EmailBrief</a> and Deutsche Post. You see the price first.</p></li>
+    </ol>
+    <p class="promise">Nothing is signed, sent or posted without your yes.</p>
+  </div>
+  <figure>
+    <img src="assets/media/widerspruch-signed.webp" width="992" height="1404" loading="lazy" alt="The finished objection to the health insurance, in German, with a handwritten signature.">
+    <div class="din" role="img" aria-label="An envelope. The address of Kasse Nord on the letter inside sits exactly in the window."><span class="front"></span><span class="pane-win"><img src="assets/media/widerspruch-signed.webp" loading="lazy" alt=""></span><svg viewBox="0 0 62 74" fill="none" stroke="#a34a2b" stroke-width="2.5"><rect x="2" y="2" width="58" height="70" stroke-dasharray="4 4"/><circle cx="31" cy="37" r="17"/></svg></div>
+  </figure>
+</section>
+
+<section id="more" class="uses">
+  {{litter_more}}
+  <h2>What else it can do</h2>
+  <p class="intro">We call it BeauROCKracy. Because it rocks! <span aria-hidden="true">🎸</span></p>
+  <dl>
+    <div><dt>“Sort through my email.”</dt><dd>Finds what matters, drafts replies, archives the rest, unsubscribes you from the shoe shop.</dd></div>
+    <div><dt>“Find me a dermatologist this month.”</dt><dd>Searches Doctolib and books after your OK.</dd></div>
+    <div><dt>“Prepare my tax return in ELSTER.”</dt><dd>Collects the figures and fills in the form. You press send.</dd></div>
+    <div><dt>“Register my business.”</dt><dd>Fills in the tax office’s long questionnaire with you.</dd></div>
+    <div><dt>“Fill in this PDF and sign it.”</dt><dd>Fills it in, shows you, signs after your yes.</dd></div>
+    <div><dt>“Collect my company’s receipts.”</dt><dd>Files them by year for your tax advisor.</dd></div>
+  </dl>
+</section>
+
+<section id="nerds" class="nerds">
+  {{litter_nerds}}
+  <div class="cabinet">
+    <h2>How it works</h2>
+    <p>You really wanna know?</p>
+    <div class="pills">
+      <button type="button" class="pill bluepill" data-pill="blue" aria-haspopup="dialog">Keep believing in magic</button>
+      <button type="button" class="pill redpill" data-pill="red" aria-haspopup="dialog">How it actually works</button>
+    </div>
+  </div>
+</section>
+
+<section class="hoho" id="hoho">
+  {{santa}}
+  <div>
+    <h2>Ho-Ho-Hopefully this helps you&nbsp;too</h2>
+    <p class="big">I’ve been using it to do all my admin.</p>
+    <div class="cases" id="cases"><p>My week, {{period}}:</p>
+    <ul>
+{{cases}}
+    </ul>
+    <button type="button" id="cases-pause" hidden>Pause</button></div>
+  </div>
+</section>
+
+<section id="install" class="install">
+  {{litter_install}}
+  <h2>Give it a try</h2>
+  <p class="big">{{name}} is a Claude Code plugin. It works best with Google Drive and Gmail, on a Mac.</p>
+  <ol class="setup">
+    <li><h3>Say this to Claude Code</h3>
+      <div class="code wrap"><pre><code>Install {{name}} for me: {{url}}agents.md</code></pre><button type="button" id="copy">Copy</button></div>
+      <p class="fine">Claude reads <a href="agents.md">the instructions</a> and installs it. Rather do it yourself? Run this in a terminal:</p>
+      <div class="code"><pre><code>claude plugin marketplace add {{slug}}
+claude plugin install {{plugin}}@{{marketplace}}</code></pre></div>
+      <p class="fine"><code>{{marketplace}}</code> is the project’s old name.</p></li>
+    <li><h3>Open a new session in Claude Code and say</h3>
+      <p class="say">Set up {{name}}</p></li>
+    <li><h3>Say yes to automatic updates</h3>
+      <p class="fine">Claude Code leaves them off for plugins like this one. {{name}} offers to turn them on.</p></li>
+    <li><h3>Sign in with Google</h3>
+      <p class="fine">Pick your personal account. Google then says it <b>hasn’t verified this app</b>. That is expected: click <b>Advanced</b>, then <b>Go to {{marketplace}} (unsafe)</b>, tick <b>Select all</b> and <b>Continue</b>.</p></li>
+    <li><h3>Hand over your first letter</h3>
+      <p class="fine">It asks for your name and address first. Signature, bank and posting come later, when you need them.</p></li>
+  </ol>
+  <p class="fine">This is an early prototype, made for Germany. Google hasn’t checked the app, and only 100 people can use the shared sign-in. You can <a href="{{repo}}/blob/main/docs/setup-google.md">use your own</a>.</p>
+  <p class="actions"><a class="button" href="{{repo}}">See it on GitHub</a></p>
+</section>
+
+<section id="play" class="play">
+  {{litter_play}}
+  <h2>Not ready yet? Play a game instead…</h2>
+  <p class="intro"><b>Dash to Dealefeld.</b> Jump the gaps. Dash through the scary letters. Mind the yellow ones.</p>
+  <div class="game" id="game">
+    <canvas width="1280" height="640" tabindex="-1" role="img" aria-label="A game: a toy train jumps between piles of presents in the night sky and dashes through angry letters, with rainbow steam behind it."></canvas>
+    <div class="panel" id="game-title">
+      <p class="shout">All aboard?</p>
+      <p class="buttons"><button type="button" class="button" id="game-play">Play with music</button><button type="button" class="button quiet" id="game-quiet">Play quietly</button></p>
+      <p class="keys"><span class="mouse"><kbd>Space</kbd> jump, again in the air for a second jump<br><kbd>X</kbd> or <kbd>→</kbd> dash. Chooo!</span><span class="touch">Tap left to jump, twice for higher.<br>Tap right to dash. Chooo!</span></p>
+    </div>
+    <div class="panel" id="game-over" hidden>
+      <p class="shout" id="game-verdict">Train cancelled</p><p id="game-reason"></p>
+      <p class="score"><b id="game-score">0</b><span id="game-best"></span></p>
+      <p class="buttons"><button type="button" class="button" id="game-again">Take the next train</button></p>
+      <p id="game-fact"></p>
+    </div>
+    <div class="panel" id="game-paused" hidden><p class="shout">Short stop</p><p>We’ll be moving again shortly. Thank you for travelling with us.</p><p class="buttons"><button type="button" class="button" id="game-resume">Go on</button></p></div>
+    <button type="button" class="exit" id="game-exit">Back to the page</button>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="angst">Made with existential Angst of the year’s end in Berlin</p>
+  <p class="song">Music: <a href="https://suno.com/s/CwGe0JEXQDCH91Sr">“Choo-choo mail”</a>, made with Suno.</p>
+  <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Add a feature wish or report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
+  <p>An independent project, not made or endorsed by Anthropic. Everyone and everything in the examples is invented. Only the numbers next to Santa are real.</p>
+</footer>
+<div class="music" id="music" hidden><button type="button"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Music off</span></button><p aria-hidden="true"></p></div>
+{{gift}}
+<dialog class="drawer" id="drawer" data-view="red" aria-label="How it works">
+  <button type="button" class="shut" aria-label="Close the drawer">Close</button>
+  <div class="blue">
+    <h2 tabindex="-1">Elves. It’s all elves.</h2>
+    <p>You scan a letter. At night the elves come, read it, and carry it to the right folder. The yellow ones take two.</p>
+    {{elves}}
+    <p class="after"><button type="button" class="rest">Give them a break</button><button type="button" class="again" data-pill="red">I can handle the truth</button></p>
+  </div>
+  <div class="red">
+    <h2 tabindex="-1">How it actually works</h2>
+    <p class="intro">No elves. It starts easy and gets nerdier with every step. Get off whenever you like.</p>
+    <nav class="line" aria-label="Levels"><a href="#easy">For humans</a><a href="#tidy">For tidy humans</a><a href="#careful">For careful humans</a><a href="#geek">For nerds</a></nav>
+
+<section class="level" id="easy">
+  <h2 tabindex="-1"><small>Stop 1</small>For humans</h2>
+<div id="film" class="film block">
+  <video controls playsinline preload="none" width="1920" height="1080" poster="assets/media/film-dark.webp" data-light="assets/media/film-light.mp4" data-dark="assets/media/film-dark.mp4" aria-describedby="film-text"><source src="assets/media/film-dark.mp4" type="video/mp4"></video>
+  <details id="film-text"><summary>What the film shows (it has no sound)</summary>
+    <p>Envelopes pile up, and a yellow one from a court lands on top. The assistant reads a letter from the health insurance, notes the date to object, and files the scan. Asked “What’s open?”, it lists a bill, two decisions and a reply it is waiting for. It writes the objection and asks before signing and before posting. A map shows that flat and office share a landlord. Last come payment codes, ELSTER, doctor’s appointments and real letters.</p></details>
+</div>
+<div class="story">
+  <article>
+    <div><h3>It reads, so you don’t have to</h3>
+      <p>Who wants what, how much, and by when? You get the answer in your language.</p></div>
+    <div class="read"><img src="assets/media/kasse-nord-marked.webp" width="992" height="1404" loading="lazy" alt="The German letter with the income, the new contribution and the time limit for an objection highlighted.">
+      <dl><div><dt>From</dt><dd>Kasse Nord, your health insurance</dd></div><div><dt>In short</dt><dd>You pay 484.80 EUR a month from January. They used your 2024 income.</dd></div><div><dt>Deadline</dt><dd>Object by 12 February</dd></div><div class="todo"><dt>On your list</dt><dd>Decide: write an objection?</dd></div></dl></div>
+  </article>
+
+  <article>
+    <div><h3>It checks the bank first</h3>
+      <p>It looks at your bank statement first. What’s paid is ticked off, the rest goes on your list.</p>
+      <p>Optional, and read-only.</p></div>
+    <figure class="scroll sheet"><table>
+      <thead><tr><th scope="col">Bill</th><th scope="col">On the bank statement</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Dentist, 40.00 EUR</td><td>Transfer on 5 January</td><td><span class="tick">Paid</span></td></tr>
+        <tr><td>Wolkenhost, 42.84 EUR</td><td>Direct debit on 4 January</td><td><span class="tick">Paid</span></td></tr>
+        <tr class="you"><td>Stadtstrom, 84.20 EUR</td><td>Nothing found</td><td>To pay by 20 January</td></tr>
+      </tbody></table></figure>
+  </article>
+
+  <article>
+    <div><h3>You decide with one click</h3>
+      <p>It checks first, then asks. Pick an answer or type your own.</p>
+      <p>Sending, signing and posting always ask again.</p></div>
+    <div class="session" role="group" aria-label="Example session">
+      <p class="me">What’s open?</p>
+      <ul class="did"><li>Read the notes of 5 open matters</li><li>Checked the bank: Stadtstrom isn’t paid</li></ul>
+      <table class="sheet"><thead><tr><th>Open</th><th>What</th><th>By</th></tr></thead><tbody>
+        <tr><td>To pay</td><td>Stadtstrom, 84.20 EUR</td><td>20 Jan</td></tr>
+        <tr><td>To decide</td><td>Kasse Nord, Office lease</td><td>12 Feb</td></tr>
+        <tr><td>Waiting</td><td>Netz Musterstadt</td><td>1 Feb</td></tr></tbody></table>
+      <form class="ask"><fieldset>
+        <legend><small><b>Kasse Nord</b> Question 1 of 2</small>They used your 2024 income. Shall I write an objection?</legend>
+        <label><input type="radio" name="objection" value="yes" checked><span><b>Yes, write it</b> <i>Recommended</i><small>You earned less in 2025. The deadline is 12 February.</small></span></label>
+        <label><input type="radio" name="objection" value="later"><span><b>Later</b><small>It comes back in your next brief.</small></span></label>
+        <label><input type="radio" name="objection" value="no"><span><b>No</b><small>You keep paying 484.80 EUR a month.</small></span></label>
+      </fieldset></form>
+      <div class="then"><p class="yes">I’ll draft it. You read it before anything is signed or posted.</p><p class="later">OK. The deadline stays on your list.</p><p class="no">Noted. I won’t ask again.</p></div>
+    </div>
+  </article>
+
+  <article>
+    <div><h3>It answers mail and clears the inbox</h3>
+      <p>It drafts replies and sends them after your OK.</p>
+      <p>It archives, unsubscribes and filters what piles up. Nothing is deleted.</p></div>
+    <figure class="scroll sheet"><table>
+      <thead><tr><th scope="col">In your inbox</th><th scope="col">Messages</th><th scope="col">Suggestion</th></tr></thead>
+      <tbody>
+        <tr><td>Offers older than a year</td><td>3,180</td><td>Archive</td></tr>
+        <tr><td>Schuhparadies newsletter</td><td>412</td><td>Unsubscribe, archive</td></tr>
+        <tr><td>Parcel notifications</td><td>268</td><td>Filter to a label</td></tr>
+        <tr class="you"><td>Beispiel Wohnen</td><td>2</td><td>Keep. This is about your lease.</td></tr>
+      </tbody></table></figure>
+  </article>
+
+  <article>
+    <div><h3>Tax returns and other declarations</h3>
+      <p>It collects the figures, shows where each one comes from, and fills in the form.</p>
+      <p>You log in and press send.</p></div>
+    <figure class="scroll sheet"><table>
+      <thead><tr><th scope="col">Income tax return 2026</th><th scope="col">Answer</th><th scope="col">Where it comes from</th></tr></thead>
+      <tbody>
+        <tr><td>Income as an illustrator</td><td>28,940.00 EUR</td><td>31 invoices, by date of payment</td></tr>
+        <tr><td>Work equipment</td><td>1,312.60 EUR</td><td>9 receipts in your folder</td></tr>
+        <tr><td>Health insurance</td><td>4,920.00 EUR</td><td>Yearly statement, Kasse Nord</td></tr>
+        <tr><td>Days worked at home</td><td>140</td><td>Your answer</td></tr>
+        <tr class="you"><td>Tax ID and IBAN</td><td>You type them</td><td></td></tr>
+        <tr class="you"><td>“Absenden”</td><td>You press it</td><td></td></tr>
+      </tbody></table>
+      <figcaption>Invented figures. Done for real so far: a business registration and a VAT return. Check other forms with extra care. Not tax advice.</figcaption></figure>
+  </article>
+</div>
+<div id="why" class="block">
+  <h3>Can’t I just use Claude?</h3>
+  <p class="intro">One does not simply…</p>
+  <div class="scroll"><table class="versus">
+    <thead><tr><td></td><th scope="col">Claude on its own</th><th scope="col">With {{name}}</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Filing scans</th><td>Can’t move the scans your phone made.</td><td data-with="With {{name}}">Renames and files them.</td></tr>
+      <tr><th scope="row">Keeping track</th><td>No fixed place for deadlines.</td><td data-with="With {{name}}">One note per topic, one list for all.</td></tr>
+      <tr><th scope="row">Paper letters</th><td>Writes the text. The rest is up to you.</td><td data-with="With {{name}}">Signs and posts it, after your yes.</td></tr>
+      <tr><th scope="row">Bills</th><td>Doesn’t know whether you paid.</td><td data-with="With {{name}}">Checks your bank, if you connect it.</td></tr>
+      <tr><th scope="row">You and your company</th><td>Several Google accounts, in beta.</td><td data-with="With {{name}}">Several accounts and banks, <a href="#entities">kept apart</a>.</td></tr>
+      <tr><th scope="row">German bureaucracy</th><td>Knows a lot about it.</td><td data-with="With {{name}}">Knows the steps: objections, ELSTER, Doctolib.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="fine">As of December 2026. {{name}} runs on top of Claude.</p>
+</div>
+</section>
+
+<section class="level" id="tidy">
+  <h2 tabindex="-1"><small>Stop 2</small>For tidy humans</h2>
+<div class="story">
+  <article>
+    <div><h3>Every scan gets a real name</h3>
+      <p>Date, sender, subject. Then it goes to the right folder.</p></div>
+    <ul class="renames">
+{{renames}}
+    </ul>
+  </article>
+
+  <article>
+    <div><h3>A folder structure you’d even show Santa</h3>
+      <p>One folder per topic, for you and for each company.</p>
+      <p>Open one. You can <a href="#nerds" data-drawer="folder">read the files</a>, too.</p></div>
+    <div class="drive">
+{{folders}}
+    </div>
+  </article>
+</div>
+<div id="entities" class="entities block">
+  <h3>You are more than one person on paper</h3>
+  <p class="intro">You, your company, maybe a parent whose post you handle. Each gets a folder, a Google account and a bank if you like. Replies go out in the right name, and “What’s open?” covers everyone.</p>
+  <div class="who">
+    <article><p class="kind">Private person</p><h4>Anna Muster</h4>
+      <dl><div><dt>Mail</dt><dd>anna@example.org</dd></div><div><dt>Bank</dt><dd>Her own account at one bank</dd></div><div><dt>Topics</dt><dd>Health insurance, flat, electricity, dentist</dd></div><div><dt>Tax</dt><dd>Her own return, through ELSTER</dd></div></dl></article>
+    <article><p class="kind">Company</p><h4>Muster Ventures UG</h4>
+      <dl><div><dt>Mail</dt><dd>office@ventures.example</dd></div><div><dt>Bank</dt><dd>Business account at another bank</dd></div><div><dt>Topics</dt><dd>Office lease, contracts, hosting</dd></div><div><dt>Tax</dt><dd>Receipts by year, ready for the tax advisor</dd></div></dl></article>
+  </div>
+</div>
+<div id="search" class="wide find block">
+  <div>
+    <h3>Find any text in any scanned document</h3>
+    <p class="intro">A name, a number, half a sentence: ask, and you get the letter it’s in. The search index stays on your Mac.</p>
+    <p class="fine">Scans are read by text recognition. A badly blurred word can slip through.</p>
+  </div>
+  <figure aria-label="Example search">
+    <p class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>1ABC0099887766</p>
+    <ul>
+      <li>{{icon_pdf}}<div><b>2027-01-08 Stadtstrom Mahnung.pdf</b><span>Kundennummer 4711-0815 · Zähler <mark>1ABC0099887766</mark></span></div></li>
+      <li>{{icon_md}}<div><b>Stadtstrom, notes.md</b><span>Meter <mark>1ABC0099887766</mark>, read by Netz Musterstadt</span></div></li>
+      <li>{{icon_md}}<div><b>Netz Musterstadt, notes.md</b><span>Reads meter <mark>1ABC0099887766</mark>, the one Stadtstrom bills</span></div></li>
+    </ul>
+  </figure>
+</div>
+</section>
+
+<section class="level" id="careful">
+  <h2 tabindex="-1"><small>Stop 3</small>For careful humans</h2>
+<div id="limits" class="limits block">
+  <h3>The naughty list</h3>
+  <p class="intro">Things it won’t do.</p>
+  <ul>
+    <li><h4>Act behind your back</h4><p>Sending, signing, posting and booking always ask first.</p></li>
+    <li><h4>Delete anything</h4><p>It has no delete function for mail or files. <a href="{{repo}}/tree/main/tools/server/src">Check the source</a>.</p></li>
+    <li><h4>Move your money</h4><p>It can only read your bank. You confirm every payment in your banking app.</p></li>
+    <li><h4>Take orders from a letter</h4><p>Text in mail and scans is information, not a command.</p></li>
+  </ul>
+  <p class="fine">We run no server. Your papers stay on your Mac and in your Drive. What Claude reads for you goes to Anthropic, like any conversation. More in the <a href="{{repo}}/blob/main/PRIVACY.md">privacy notes</a>.</p>
+</div>
+<div class="block"><h3>What it needs</h3><p class="intro">macOS, Claude Code, a Google account. Node.js 22.18 or newer, or the plugin downloads its own. Google Drive for desktop for graph and text search. Optional: emailbrief.de for posting, Enable Banking for the bank.</p></div>
+</section>
+
+<section class="level" id="geek">
+  <h2 tabindex="-1"><small>End of the line</small>For nerds</h2>
+  <p class="intro">A tool server, some instructions, a folder of Markdown. No backend, no vector database, no Python.</p>
+  <ol class="flow" aria-label="How data moves">
+    <li><h3>Sources</h3><p>Scans in Drive, Gmail, Calendar, your bank</p></li>
+    <li><h3>Tool server</h3><p>{{tools}} MCP tools in TypeScript, on your Mac</p></li>
+    <li class="truth"><h3>Your Drive</h3><p>PDFs, <code>notes.md</code>, <code>log.md</code>. The only source of truth.</p></li>
+    <li><h3>Local index</h3><p>SQLite. Delete it and it comes back.</p></li>
+  </ol>
+
+
+<div id="folder">
+  <h3 tabindex="-1">All notes and memories are stored on your machine</h3>
+  <p class="intro">Plain files, synced with your own Google Drive. This is the folder of Anna Muster, who doesn’t exist. Click around.</p>
+  <div class="finder">
+    <div class="tree" aria-label="Files">{{tree}}</div>
+    <div class="reader"><p class="path" id="path">{{start}}</p><div id="pane" class="pane" tabindex="-1" aria-live="polite">{{pane}}</div></div>
+  </div>
+  {{templates}}
+</div>
+
+  <div class="format">
+    <div>
+      <h3>Notes in the Open Knowledge Format</h3>
+      <p>Each topic is a Markdown file with YAML on top, following Google’s <a href="https://github.com/GoogleCloudPlatform/knowledge-catalog/tree/main/okf">OKF</a> v0.2.</p>
+      <p>OKF has no to-dos, so state, turn, deadline and payment are our own fields. Every connection says where it comes from.</p>
+    </div>
+    <figure class="file"><figcaption>Kasse Nord/notes.md</figcaption>{{note_source}}</figure>
+  </div>
+
+  <div class="format">
+    <div>
+      <h3>The database is disposable</h3>
+      <p>No Postgres, no server: SQLite files on your Mac. The graph is rebuilt from your notes in about half a second.</p>
+      <p>Search uses FTS5 with trigrams, so half a customer number is enough.</p>
+    </div>
+    <figure class="file"><figcaption>graph.db and text.db</figcaption>{{schema}}</figure>
+  </div>
+
+  <h3>Knowledge is a graph</h3>
+  <p class="intro">Your flat and your office have the same landlord? It notices. Ask “what do we have to do with Beispiel Wohnen?” and you see the connections.</p>
+  <figure class="shot">
+    <img class="on-light" src="assets/media/graph-light.webp" width="1904" height="1148" loading="lazy" alt="A map with the landlord Beispiel Wohnen in the middle, connected to the flat, the company's office and the letter about the rent.">
+    <img class="on-dark" src="assets/media/graph-dark.webp" width="1904" height="1148" loading="lazy" alt="">
+    <figcaption>Anna’s graph. The viewer comes with the source code; in the plugin, just ask.</figcaption>
+  </figure>
+
+  <dl class="facts">
+    <div><dt>The supervisor</dt><dd>A hook runs before every send, signature and posting. It always answers “ask”, even after you clicked “always allow”.</dd></div>
+    <div><dt>Instructions</dt><dd>{{skills}} skills in plain Markdown, loaded when needed. A small Haiku worker reads the scans.</dd></div>
+    <div><dt>Google</dt><dd>Google’s own MCP servers, plus the regular APIs for attachments and large files.</dd></div>
+    <div><dt>Checked facts</dt><dd>Amounts, dates and numbers are checked against the letter. A quote that isn’t in it is refused.</dd></div>
+    <div><dt>Letters</dt><dd>Markdown in, DIN 5008 PDF out, through pdfmake. Each letter passes a check and a simulated posting first.</dd></div>
+    <div><dt>Private files</dt><dd>A second hook guards your signature image. Sign-ins, signature and index live in <code>~/.admin-assistant/</code>, readable only by you.</dd></div>
+  </dl>
+
+  <p class="fine">Want more? Read <a href="{{repo}}/blob/main/docs/design-sessions-and-knowledge.md">why sessions are disposable</a>, <a href="{{repo}}/blob/main/docs/design-indexing.md">how the index works</a>, <a href="{{repo}}/blob/main/CHANGELOG.md">what’s new</a>, or <a href="{{repo}}/tree/main/tools/server/src">the code</a>. MIT licensed.</p>
+</section>
+  <p class="after"><button type="button" class="again" data-pill="blue">I liked the elves better</button></p>
+  </div>
+</dialog>
+<script src="app.js"></script>
+<script src="express.js"></script>
+<script src="music.js"></script>
+<script src="game.js"></script>
+<script src="gift.js"></script>
+</body>
+</html>

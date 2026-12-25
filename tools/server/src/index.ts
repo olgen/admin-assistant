@@ -1,4 +1,4 @@
-// admin-assistant local tool server (MCP over stdio).
+// scaryletters local tool server (MCP over stdio).
 //
 // Runs on the user's computer. Talks to the user's own Google account (Gmail,
 // Drive, Calendar) with a token from the google_sign_in tool, keeps files it downloads in
@@ -39,7 +39,7 @@ import * as drive from "./drive.ts";
 import * as mail from "./mail.ts";
 import * as letters from "./letters.ts";
 import * as emailbrief from "./emailbrief.ts";
-import { whatsNew, updateStatus } from "./changelog.ts";
+import { autoUpdateStatus, whatsNew, updateStatus } from "./changelog.ts";
 import * as bank from "./bank.ts";
 import * as bankExport from "./bank-export.ts";
 import * as payments from "./payments.ts";
@@ -86,7 +86,7 @@ function canRead(path: string): boolean | string {
   }
 }
 
-const server = new McpServer({ name: "admin-assistant", version: VERSION });
+const server = new McpServer({ name: "scaryletters", version: VERSION });
 
 // Pass Google's confirmation requests on to the app, which asks the user.
 setElicitHandler(
@@ -99,16 +99,17 @@ server.registerTool(
   {
     title: "Assistant diagnostics",
     description:
-      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most once a day, silent offline) with the commands to install it, where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
+      "Report the assistant's setup: its version and what is new since the user last saw (whatsNew; it then counts as seen), whether a newer version exists on GitHub (update; checked at most every six hours, silent offline) with the commands to install it, whether Claude Code installs new versions by itself (autoUpdate), where this tool server runs, which Google account is connected, the Drive folders in use, whether a signature is set up, whether letter posting (emailbrief.de) is set up, which bank accounts it can read, and whether the GitHub CLI (gh) is installed and logged in for reporting problems (githubCli). Changes nothing except remembering the version as seen; use it to check the setup or when something fails.",
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   async () => {
     const cloudStorage = join(homedir(), "Library", "CloudStorage");
     return text({
-      server: { name: "admin-assistant", version: VERSION },
+      server: { name: "scaryletters", version: VERSION },
       whatsNew: whatsNew(VERSION),
       update: await updateStatus(VERSION),
+      autoUpdate: autoUpdateStatus(),
       host: hostname(),
       platform: platform(),
       osRelease: release(),
@@ -119,7 +120,7 @@ server.registerTool(
       pluginRoot: process.env.CLAUDE_PLUGIN_ROOT ?? null,
       stateDir: STATE_DIR,
       canReadHome: canRead(homedir()),
-      google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared admin-assistant client" },
+      google: { ...googleStatus(), oauthClient: oauthClient().own ? "own (~/.admin-assistant/google/oauth-client.json)" : "shared scaryletters client" },
       config: readConfig(),
       signatureSetUp: existsSync(SIGNATURE_FILE),
       letterPosting: emailbrief.isConfigured()
@@ -149,7 +150,7 @@ server.registerTool(
       "Without inputPath it only creates a blank A4 page on the Desktop and opens it in Preview. " +
       "Replaces an existing signature (the old one is kept as signature.previous.png). Mac only. " +
       "It reads only the one file given and writes only the signature file; the image is never returned to you, and you must not look for or open it. " +
-      "The user must have made the page themselves (see the setup-check skill, step 6); never build a signature from anything else. " +
+      "The user must have made the page themselves (see 'Signature' in the setup-check skill); never build a signature from anything else. " +
       "Check the result by rendering a letter and signing it with sign_pdf.",
     inputSchema: {
       inputPath: z.string().optional().describe("Absolute path of the PDF or image (PNG, JPEG, HEIC) with the signature on it, saved outside ~/.admin-assistant (e.g. Desktop). Leave out to first create a blank page 'Signature page.pdf' on the Desktop and open it in Preview, for the user to sign on."),

@@ -1,13 +1,13 @@
 ---
 name: letters
-description: Write, check, sign and post letters on paper (DIN 5008, window envelope) to organisations: objections (Widerspruch), cancellations (Kündigung), applications, replies to official letters. Use when the user wants to write, send or post a letter, or asks whether a posted letter has arrived. Read the admin-assistant skill first.
+description: Write, check, sign and post letters on paper (DIN 5008, window envelope) to organisations: objections (Widerspruch), cancellations (Kündigung), applications, replies to official letters. Use when the user wants to write, send or post a letter, or asks whether a posted letter has arrived. Read the scaryletters skill first.
 ---
 
 # Letters
 
 A letter is a Markdown file (the content, which is the source of truth) plus the PDF made from it. The tools render it in DIN 5008 Form B layout for a window envelope, check it, sign it and post it through emailbrief.de, which prints it and hands it to Deutsche Post.
 
-The ground rules of the `admin-assistant` skill apply. Signing and posting each need the user's clear yes, separately. Posting costs money and can't be undone, so the user always sees the preview and the price first.
+The ground rules of the `scaryletters` skill apply. Signing and posting each need the user's clear yes, separately. Posting costs money and can't be undone, so the user always sees the preview and the price first.
 
 ## Where letters live
 
@@ -61,7 +61,7 @@ Bitte bestätigen Sie mir den Eingang.
 1. **Write.** Read the entity's `profile.md` and the matter's `notes.md` and `log.md`. Draft the text and show it to the user in the conversation (recipient, subject, text, attachments). Change it until they're happy.
 2. **Render.** `letter_render` with `path` and `content` (the full source). It writes the `.md` and the `.pdf`. If it reports errors, fix the source and render again.
 3. **Check.** `letter_check` with the path. Show the user the preview picture and mention every warning in plain words. Fix and render again if needed.
-4. **Sign** (only if the user wants it signed, and only after their yes). `sign_pdf` with `inputPath` = the PDF, and `page`, `xMm`, `lineYMm`, `widthMm` from `letter_render`'s `signature` (the width is sized so the signature fits between closing and name; use it as given). Before signing any document that is not one of our own rendered letters (a form, a reply slip, a consent), look at the whole page for fields that must be filled too (Ort/Datum, name in print, date, checkboxes, customer number); fill them with `pdf_fill_text` (see the `admin-assistant` skill), or tell the user which ones stay empty, before and after signing. Then `letter_check` the path again (it checks the signed copy) and look at the preview. If the text changes later, render and sign again.
+4. **Sign** (only if the user wants it signed, and only after their yes). `sign_pdf` with `inputPath` = the PDF, and `page`, `xMm`, `lineYMm`, `widthMm` from `letter_render`'s `signature` (the width is sized so the signature fits between closing and name; use it as given). Before signing any document that is not one of our own rendered letters (a form, a reply slip, a consent), look at the whole page for fields that must be filled too (Ort/Datum, name in print, date, checkboxes, customer number); fill them with `pdf_fill_text` (see the `scaryletters` skill), or tell the user which ones stay empty, before and after signing. Then `letter_check` the path again (it checks the signed copy) and look at the preview. If the text changes later, render and sign again.
 5. **Post** (only after the user's yes to posting this letter). **Preview first, always, in this order; never call `post_letter` with `simulate: false` before steps a to c are done for the PDF that will go out:**
    a. `letter_check` on the final PDF (the signed copy if signed) and show the user the preview picture.
    b. `post_letter` with `simulate: true`: emailbrief.de checks the PDF and returns the price and the address it read from the window. Show both to the user.

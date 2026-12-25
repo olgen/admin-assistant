@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "admin-assistant": {
+    "scaryletters": {
       "command": "node",
       "args": ["tools/server/src/index.ts"]
     }

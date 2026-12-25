@@ -5,7 +5,8 @@
 // user has seen is kept on this computer, so the setup check can say what is new
 // since then.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { STATE_DIR } from "./store.ts";
 
@@ -20,8 +21,10 @@ function changelogText(): string {
   }
 }
 
+const VERSION_RE = /^\d+\.\d+\.\d+$/;
+
 /** Compare "1.2.3" versions: negative if a < b. */
-function compareVersions(a: string, b: string): number {
+export function compareVersions(a: string, b: string): number {
   const pa = a.split(".").map(Number);
   const pb = b.split(".").map(Number);
   for (let i = 0; i < 3; i++) if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) - (pb[i] ?? 0);
@@ -34,63 +37,145 @@ function sections(source: string = changelogText()): { version: string; text: st
     .split(/^## /m)
     .slice(1)
     .map((s) => ({ version: s.split(/[\s(]/, 1)[0], text: "## " + s.trim() }))
-    .filter((s) => /^\d+\.\d+\.\d+$/.test(s.version));
+    .filter((s) => VERSION_RE.test(s.version));
+}
+
+export function lastSeenVersion(): string | null {
+  try {
+    const v = JSON.parse(readFileSync(SEEN_FILE, "utf8")).version;
+    return VERSION_RE.test(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remember that the user was told about the changes up to `version`. Never goes back. */
+export function markSeen(version: string) {
+  const before = lastSeenVersion();
+  if (before && compareVersions(before, version) >= 0) return;
+  try {
+    mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
+    writeFileSync(SEEN_FILE, JSON.stringify({ version }) + "\n", { mode: 0o600 });
+  } catch {
+    // Not remembered; the user hears about the same changes again.
+  }
 }
 
 /**
- * What changed since the version the user last saw (only the current version's
- * section the first time), and remember the current version as seen.
+ * What changed since the version the user last saw (nothing on a new install: there
+ * is no old version to compare with), and remember the current version as seen.
  */
 export function whatsNew(current: string) {
-  let lastSeen: string | null = null;
-  try {
-    if (existsSync(SEEN_FILE)) lastSeen = JSON.parse(readFileSync(SEEN_FILE, "utf8")).version ?? null;
-  } catch {
-    lastSeen = null;
-  }
+  const lastSeen = lastSeenVersion();
   const all = sections().filter((s) => compareVersions(s.version, current) <= 0);
-  const fresh = lastSeen ? all.filter((s) => compareVersions(s.version, lastSeen!) > 0) : all.slice(0, 1);
-  if (lastSeen !== current) {
-    try {
-      mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
-      writeFileSync(SEEN_FILE, JSON.stringify({ version: current }) + "\n", { mode: 0o600 });
-    } catch {
-      // Not remembered; the next check shows the same changes again.
-    }
-  }
+  const fresh = lastSeen ? all.filter((s) => compareVersions(s.version, lastSeen!) > 0) : [];
+  markSeen(current);
   return {
     lastSeenVersion: lastSeen,
-    changes: fresh.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
-    changelog: "https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md",
+    changes: !lastSeen
+      ? "New install: nothing to report, don't mention changes."
+      : fresh.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
+    changelog: "https://github.com/olgen/scaryletters/blob/main/CHANGELOG.md",
   };
 }
 
-const UPDATE_FILE = join(STATE_DIR, "update-check.json");
-const LATEST_URL = "https://raw.githubusercontent.com/olgen/admin-assistant/main/package.json";
-const DAY_MS = 24 * 60 * 60 * 1000;
+const MARKETPLACE = "admin-assistant";
 
-/** The newest version on GitHub (cached for a day); null when offline or unreadable. */
-async function latestVersion(): Promise<string | null> {
-  try {
-    if (existsSync(UPDATE_FILE)) {
-      const c = JSON.parse(readFileSync(UPDATE_FILE, "utf8"));
-      if (typeof c.latest === "string" && Date.now() - Date.parse(c.checkedAt) < DAY_MS) return c.latest;
+/**
+ * Whether Claude Code installs new versions by itself. It is off for marketplaces like
+ * ours until the user turns it on, and a marketplace can't turn it on for them. The
+ * entry in settings.json wins over the one the /plugin screen writes.
+ */
+export function autoUpdateStatus(configDir = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude")) {
+  const settingsFile = join(configDir, "settings.json");
+  const entry = (file: string, pick: (json: any) => any) => {
+    try {
+      return pick(JSON.parse(readFileSync(file, "utf8")));
+    } catch {
+      return undefined;
     }
-  } catch {
-    // Unreadable cache: ask again.
-  }
+  };
+  const declared = entry(settingsFile, (j) => j.extraKnownMarketplaces?.[MARKETPLACE]);
+  const known = entry(join(configDir, "plugins", "known_marketplaces.json"), (j) => j[MARKETPLACE]);
+  if (!declared && !known) return { installedFromMarketplace: false, on: null };
+  const on = (declared?.autoUpdate ?? known?.autoUpdate) === true;
+  return {
+    installedFromMarketplace: true,
+    on,
+    ...(on
+      ? {}
+      : {
+          turnOn: {
+            file: settingsFile,
+            // Merge into extraKnownMarketplaces, keep everything else in the file.
+            entry: { [MARKETPLACE]: { source: declared?.source ?? known?.source, autoUpdate: true } },
+          },
+        }),
+  };
+}
+
+/** The version Claude Code has on disk for this plugin; a running session may still use an older one. */
+export function installedVersion(configDir = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude")): string | null {
   try {
-    const res = await fetch(LATEST_URL, { signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return null;
-    const latest = (await res.json()).version;
-    if (typeof latest !== "string" || !/^\d+\.\d+\.\d+$/.test(latest)) return null;
+    const file = JSON.parse(readFileSync(join(configDir, "plugins", "installed_plugins.json"), "utf8"));
+    const versions = (file.plugins?.[`scaryletters@${MARKETPLACE}`] ?? []).map((p: any) => p.version).filter((v: unknown) => VERSION_RE.test(String(v)));
+    return versions.sort(compareVersions).at(-1) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * For the assistant's Bash tool: Claude Code names its own program there, so this also
+ * works on a Mac with only the desktop app, where there is no `claude` command.
+ */
+export const UPDATE_COMMANDS =
+  `"\${CLAUDE_CODE_EXECPATH:-claude}" plugin marketplace update ${MARKETPLACE} && ` + `"\${CLAUDE_CODE_EXECPATH:-claude}" plugin update scaryletters@${MARKETPLACE}`;
+
+const UPDATE_FILE = join(STATE_DIR, "update-check.json");
+const LATEST_URL = "https://raw.githubusercontent.com/olgen/scaryletters/main/package.json";
+const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
+
+/** What GitHub said last: the newest version, since when we know it, and the newest changelog sections. */
+type UpdateCheck = { latest: string; checkedAt: string; since?: string; changelog?: string };
+
+export function cachedUpdate(): (UpdateCheck & { stale: boolean }) | null {
+  try {
+    const c = JSON.parse(readFileSync(UPDATE_FILE, "utf8"));
+    if (!VERSION_RE.test(c.latest)) return null;
+    return { ...c, stale: !(Date.now() - Date.parse(c.checkedAt) < CHECK_EVERY_MS) };
+  } catch {
+    return null;
+  }
+}
+
+/** Ask GitHub for the newest version and its changelog and remember both; null when offline. */
+export async function checkForUpdate(): Promise<UpdateCheck | null> {
+  try {
+    const get = async (url: string) => {
+      const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.text();
+    };
+    const latest = JSON.parse(await get(LATEST_URL)).version;
+    if (!VERSION_RE.test(latest)) return null;
+    const before = cachedUpdate();
+    const now = new Date().toISOString();
+    const known = before?.latest === latest ? before : null;
+    const changelog =
+      known?.changelog ??
+      (await get(LATEST_URL.replace("package.json", "CHANGELOG.md")).then(
+        (t) => sections(t).slice(0, 15).map((s) => s.text).join("\n\n"),
+        () => undefined,
+      ));
+    const found: UpdateCheck = { latest, checkedAt: now, since: known?.since ?? now, changelog };
     try {
       mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
-      writeFileSync(UPDATE_FILE, JSON.stringify({ latest, checkedAt: new Date().toISOString() }) + "\n", { mode: 0o600 });
+      writeFileSync(UPDATE_FILE, JSON.stringify(found) + "\n", { mode: 0o600 });
     } catch {
-      // Not cached; the next call asks again.
+      // Not remembered; the next call asks again.
     }
-    return latest;
+    return found;
   } catch {
     return null; // offline: say nothing
   }
@@ -101,8 +186,10 @@ async function latestVersion(): Promise<string | null> {
  * nothing about the user is sent), with the commands to update in Claude Code.
  */
 export async function updateStatus(current: string) {
-  const latest = await latestVersion();
-  if (!latest) return { checked: false, available: false, current };
+  const cached = cachedUpdate();
+  const found = cached && !cached.stale ? cached : await checkForUpdate();
+  if (!found) return { checked: false, available: false, current };
+  const latest = found.latest;
   if (compareVersions(latest, current) <= 0) return { checked: true, available: false, current, latest };
   return {
     checked: true,
@@ -111,26 +198,20 @@ export async function updateStatus(current: string) {
     latest,
     commandsClaudeCode: [
       "claude plugin marketplace update admin-assistant",
-      "claude plugin update admin-assistant@admin-assistant",
+      "claude plugin update scaryletters@admin-assistant",
     ],
-    note: "Run both commands in a terminal (or let the assistant run them, with the user's yes). The update only takes effect in a NEW session: start a new session or restart Claude Code afterwards. In Cowork, use the marketplace's update button instead (hard to find; if it doesn't help, remove and re-add the marketplace).",
-    changesSinceCurrent: await changesAfter(current, latest),
+    commandsForBash: UPDATE_COMMANDS,
+    note: "The user runs commandsClaudeCode in a terminal, or the assistant runs commandsForBash with the user's yes (they also work where only the Claude app is installed). The update only takes effect in a NEW session: start a new session or restart Claude Code afterwards. In Cowork, use the marketplace's update button instead (hard to find; if it doesn't help, remove and re-add the marketplace).",
+    changesSinceCurrent: changesBetween(found.changelog, current, latest),
   };
 }
 
-/** Changelog lines of the versions after `current`, from the public changelog on GitHub. */
-async function changesAfter(current: string, latest: string): Promise<string> {
-  const fallback = "See the changelog: https://github.com/olgen/admin-assistant/blob/main/CHANGELOG.md";
-  try {
-    const res = await fetch(LATEST_URL.replace("package.json", "CHANGELOG.md"), { signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return fallback;
-    return (
-      sections(await res.text())
-        .filter((s) => compareVersions(s.version, current) > 0 && compareVersions(s.version, latest) <= 0)
-        .map((s) => s.text)
-        .join("\n\n") || fallback
-    );
-  } catch {
-    return fallback;
-  }
+/** Changelog lines of the versions after `after`, up to `upTo`. */
+export function changesBetween(source: string | undefined, after: string, upTo: string): string {
+  return (
+    sections(source)
+      .filter((s) => compareVersions(s.version, after) > 0 && compareVersions(s.version, upTo) <= 0)
+      .map((s) => s.text)
+      .join("\n\n") || "See the changelog: https://github.com/olgen/scaryletters/blob/main/CHANGELOG.md"
+  );
 }

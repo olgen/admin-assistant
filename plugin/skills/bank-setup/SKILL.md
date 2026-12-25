@@ -1,6 +1,6 @@
 ---
 name: bank-setup
-description: Connect the user's bank account (N26, Revolut or another European bank) to the admin assistant so it can read transactions and check whether bills are paid, renew the bank's consent, or fix the bank connection. Read-only; the assistant never pays. Use when the user says "connect my bank", "set up banking", when bank_* or bill_status report that no account is connected or the consent expired, or from the setup-check skill. Read the admin-assistant skill first.
+description: Connect the user's bank account (N26, Revolut or another European bank) to the admin assistant so it can read transactions and check whether bills are paid, renew the bank's consent, or fix the bank connection. Read-only; the assistant never pays. Use when the user says "connect my bank", "set up banking", when bank_* or bill_status report that no account is connected or the consent expired, or from the setup-check skill. Read the scaryletters skill first.
 ---
 
 # Connecting a bank account
@@ -19,7 +19,7 @@ Give the user one step at a time and wait for "done".
 2. **Application.** Tab **API applications** → add a new application.
    - Environment: **Production** (Sandbox has only test banks).
    - Key: **Generate in the browser** (use Chrome; in Safari the registration failed with "Cannot read properties of undefined"). The browser downloads `<application id>.pem` after registering. The application id is the long id shown for the application (also the file name).
-   - Name `admin-assistant`, a short description, the user's email. Privacy and Terms URL may be `https://github.com/olgen/admin-assistant`.
+   - Name `scaryletters`, a short description, the user's email. Privacy and Terms URL may be `https://github.com/olgen/scaryletters`.
    - Redirect URL: **`https://localhost/bank-callback`** exactly. Enable Banking only accepts https ("uses unsupported scheme" for `http://127.0.0.1…`). Nothing listens at that address, so after the bank's confirmation the browser shows "This site can't be reached": expected. The address bar then holds the one-time code; the user copies the whole address and gives it to you (it never leaves the Mac, and without the application's key it is useless).
    - Register.
 3. **Link your accounts.** The new application shows as **Inactive**. Choose **Activate by linking accounts** (not "Request activation", which is for apps offered to others), pick the country and bank (e.g. Germany, N26) and confirm in the bank's app. Repeat for other banks (Revolut). Afterwards the application shows as restricted and active.

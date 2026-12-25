@@ -1,6 +1,6 @@
 ---
 name: online-forms
-description: Fill in official forms on websites in a browser - above all ELSTER, the German tax office's portal (registering freelance work or a business with the "Fragebogen zur steuerlichen Erfassung", tax returns, messages to the Finanzamt), and the online forms of other authorities, insurers and funds. The assistant prepares and checks the form; the user types the secret numbers and sends it. Use when the user wants to register, apply for, declare or report something online, mentions ELSTER or a Finanzamt form, or asks how a form gets filled in and sent. Read the admin-assistant skill first.
+description: Fill in official forms on websites in a browser - above all ELSTER, the German tax office's portal (registering freelance work or a business with the "Fragebogen zur steuerlichen Erfassung", tax returns, messages to the Finanzamt), and the online forms of other authorities, insurers and funds. The assistant prepares and checks the form; the user types the secret numbers and sends it. Use when the user wants to register, apply for, declare or report something online, mentions ELSTER or a Finanzamt form, or asks how a form gets filled in and sent. Read the scaryletters skill first.
 ---
 
 # Online forms (ELSTER and others)

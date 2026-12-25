@@ -7,7 +7,7 @@ description: Process the scan inbox: go through scanned letters newest first, wo
 
 Goal: every scan in the inbox ends up with a clear name in the right `Entities/<Entity>/Matters/<Matter>` folder, and the matter shows what it means: deadline, amount, next step. This skill **files and records**; replies and other work on the content come after.
 
-Read the `admin-assistant` skill first (entities, matters, ground rules).
+Read the `scaryletters` skill first (entities, matters, ground rules).
 
 Work token-efficiently: each step of this conversation re-reads everything loaded in it. Let the `scan-reader` worker (small model) read letters; don't read letter texts here.
 

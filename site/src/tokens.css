@@ -1,0 +1,17 @@
+/* The look of the site and the film: warm paper, ink, one clay accent. */
+@font-face { font-family: "Source Serif 4 Site"; src: url("assets/fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+:root {
+  color-scheme: light;
+  --page: #faf9f5; --surface: #ffffff; --sunk: #f0eee6; --ink: #1f1e1d; --ink2: #5f5d55; --line: #dedbd0; --plank: #f1ebdc; --seam: #ddd0b4;
+  --accent: #c6613f; --accent-ink: #a34a2b; --on-accent: #ffffff; --button: #b3532f; --mark: #ffe0a0; --ok: #3f7354;
+  --shadow: 0 1px 2px rgb(60 50 30 / .08), 0 12px 32px rgb(60 50 30 / .13);
+  --serif: "Source Serif 4 Site", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #262624; --surface: #30302e; --sunk: #1f1e1d; --ink: #faf9f5; --ink2: #b9b6ab; --line: #48473f; --plank: #302c28; --seam: #4b433a;
+  --accent: #d97757; --accent-ink: #eb9a7e; --on-accent: #1f1e1d; --button: #e08a6c; --mark: #6b4f1d; --ok: #8fc3a2;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 14px 36px rgb(0 0 0 / .38);
+}

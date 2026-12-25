@@ -24,7 +24,7 @@ const json = flag("json");
 const opts = { mentions: flag("mentions"), documents: flag("documents"), throughEntities: flag("through-entities") };
 const [command = "help", ...rest] = args;
 
-const options = (): BuildOptions => (demo ? writeDemo(join(tmpdir(), "admin-assistant-graph-demo")) : liveOptions());
+const options = (): BuildOptions => (demo ? writeDemo(join(tmpdir(), "scaryletters-graph-demo")) : liveOptions());
 
 function table(rows: Row[]) {
   if (json) return console.log(JSON.stringify(rows, null, 2));

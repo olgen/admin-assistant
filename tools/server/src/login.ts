@@ -1,4 +1,4 @@
-// Google sign-in for admin-assistant: the loopback flow for desktop apps, with
+// Google sign-in for scaryletters: the loopback flow for desktop apps, with
 // PKCE. startSignIn() opens a one-time local web server, returns the link to
 // Google's consent page, and saves the account's sign-in to
 // ~/.admin-assistant/google/accounts/<address>.json (mode 600) when Google
@@ -98,7 +98,7 @@ export async function startSignIn(): Promise<{ url: string; done: Promise<SignIn
       chmodSync(file, 0o600);
       if (first) setMainAccount(email);
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      res.end("<h2>admin-assistant is signed in.</h2><p>You can close this window and go back to Claude.</p>");
+      res.end("<h2>ScaryLetters is signed in.</h2><p>You can close this window and go back to Claude.</p>");
       finish({ ok: true, email, scopes: tok.scope });
     } catch (err) {
       res.writeHead(500).end("Sign-in failed. Go back to Claude for details.");

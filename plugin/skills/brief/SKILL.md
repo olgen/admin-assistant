@@ -1,6 +1,6 @@
 ---
 name: brief
-description: The user's brief of what is open - urgent things, bills to pay, numbered decisions, what others still owe an answer, and new post. Use when the user asks "what's open?", "what do I need to do?", "anything urgent?", for a daily or morning summary, when they answer a brief ("1 yes, 2 later"), and for a scheduled morning run. Read the admin-assistant skill first.
+description: The user's brief of what is open - urgent things, bills to pay, numbered decisions, what others still owe an answer, and new post. Use when the user asks "what's open?", "what do I need to do?", "anything urgent?", for a daily or morning summary, when they answer a brief ("1 yes, 2 later"), and for a scheduled morning run. Read the scaryletters skill first.
 ---
 
 # Brief
@@ -56,13 +56,13 @@ Map the numbers to the list the user saw (in this conversation, else `brief-stat
 
 For each answer, **write it into the files first** (`matter_update`): a log line with what the user said, `question` removed (or replaced by the next one), and `next_action`, `turn`, `due` as they now are.
 
-- **yes / no:** record it and do the next step, or start a work session if it takes several (see `admin-assistant`). Message an existing work session.
+- **yes / no:** record it and do the next step, or start a work session if it takes several (see `scaryletters`). Message an existing work session.
 - **A relation:** `matter_update` with `relations` and `answer` (`path` is the note named in the finding). A no is kept, so it isn't asked again.
 - **later:** leave it as it is; it comes back next time. A date ("after the 10th") goes into the log and the question, not over a real deadline.
 - **"paid", "done":** check the bank or the document; without proof, close on the user's word (`matter_close`, `user`).
 - **Unclear:** a "yes" to an either/or question, a number that isn't on the list, a bare "yes" with several questions, an answer that contradicts the files, or a question that changed since the brief. Carry out the clear ones, then ask once about the rest, naming them by matter rather than number. What isn't answered stays open.
 
-A yes to a brief is never the approval to send, sign or post: prepare it, show it, and get a yes to exactly that (ground rule 1 of `admin-assistant`). For bills, one yes may cover the listed payment codes once you have shown payee, IBAN, amount and reference of each; the user still confirms every payment in their bank app.
+A yes to a brief is never the approval to send, sign or post: prepare it, show it, and get a yes to exactly that (ground rule 1 of `scaryletters`). For bills, one yes may cover the listed payment codes once you have shown payee, IBAN, amount and reference of each; the user still confirms every payment in their bank app.
 
 Finish with what was recorded, in a line or two, and any question still open.
 

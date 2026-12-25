@@ -50,6 +50,12 @@ const inlineDataFiles = {
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, ".claude-plugin"), { recursive: true });
 
+// Version and changelog, for both bundles.
+const define = {
+  "process.env.ADMIN_ASSISTANT_VERSION": JSON.stringify(VERSION),
+  "process.env.ADMIN_ASSISTANT_CHANGELOG": JSON.stringify(CHANGELOG),
+};
+
 await build({
   entryPoints: ["tools/server/src/index.ts"],
   bundle: true,
@@ -60,10 +66,7 @@ await build({
   banner: { js: "import{createRequire as __cr}from'module';const require=__cr(import.meta.url);" },
   logLevel: "warning",
   plugins: [inlineDataFiles],
-  define: {
-    "process.env.ADMIN_ASSISTANT_VERSION": JSON.stringify(VERSION),
-    "process.env.ADMIN_ASSISTANT_CHANGELOG": JSON.stringify(CHANGELOG),
-  },
+  define,
 });
 
 // Every data file must have been inlined; a leftover read would crash the server.
@@ -74,10 +77,22 @@ cpSync(".claude/skills", join(OUT, "skills"), { recursive: true });
 cpSync(".claude/agents", join(OUT, "agents"), { recursive: true });
 cpSync(".claude/hooks", join(OUT, "hooks"), { recursive: true });
 cpSync("tools/plugin-files", OUT, { recursive: true });
+// The update notice shares its code with the server, but runs after every one of our
+// tools: a small file of its own starts much faster than the whole server.
+await build({
+  entryPoints: ["tools/server/src/update-notice-hook.ts"],
+  bundle: true,
+  platform: "node",
+  target: "node22",
+  format: "esm",
+  outfile: join(OUT, "hooks", "update-notice.mjs"),
+  logLevel: "warning",
+  define,
+});
 cpSync("CHANGELOG.md", join(OUT, "CHANGELOG.md"));
 
 // Workers: drop the `tools:` allowlist. A plugin's tool names differ by client
-// (mcp__plugin_admin-assistant_admin-assistant__x in Claude Code, with an extra
+// (mcp__plugin_scaryletters_scaryletters__x in Claude Code, with an extra
 // prefix in Cowork), and a list that matches nothing stops the worker from
 // starting. The allowed tools become an instruction instead.
 for (const f of readdirSync(join(OUT, "agents"))) {
@@ -85,9 +100,9 @@ for (const f of readdirSync(join(OUT, "agents"))) {
   const text = readFileSync(p, "utf8");
   const m = text.match(/^tools:\s*(.+)\n/m);
   if (!m) continue;
-  const names = m[1].split(",").map((t) => t.trim().replace(/^mcp__admin-assistant__/, ""));
+  const names = m[1].split(",").map((t) => t.trim().replace(/^mcp__scaryletters__/, ""));
   const rule =
-    `\nUse only these admin-assistant tools: ${names.map((n) => "`" + n + "`").join(", ")}. ` +
+    `\nUse only these scaryletters tools: ${names.map((n) => "`" + n + "`").join(", ")}. ` +
     "Don't use any other tool, and never other mail or Drive connectors.\n";
   writeFileSync(p, text.replace(m[0], "").replace(/^(---\n[\s\S]*?\n---\n)/, `$1${rule}`));
 }
@@ -97,10 +112,11 @@ writeFileSync(
   join(OUT, ".claude-plugin", "plugin.json"),
   JSON.stringify(
     {
-      name: "admin-assistant",
+      name: "scaryletters",
+      displayName: "ScaryLetters",
       version: VERSION,
       description: "Personal admin assistant: mail, scans, filing, notes, signing and letters. Every outbound action asks first.",
-      author: { name: "admin-assistant contributors" },
+      author: { name: "ScaryLetters contributors" },
       license: "MIT",
     },
     null,

@@ -1,6 +1,15 @@
-# admin-assistant
+# <img src="site/assets/logo.svg" width="44" height="44" alt=""> ScaryLetters
 
-A personal admin assistant for Claude (on a Mac; **Claude Code is the supported app**, Cowork is experimental): it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), writes and signs letters and posts them through emailbrief.de, and later sends faxes.
+<a href="https://olgen.github.io/scaryletters/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/assets/media/card-dark.png">
+    <img src="site/assets/media/card-light.png" alt="ScaryLetters: you know the feeling of Briefangst? Let ScaryLetters handle it." width="720">
+  </picture>
+</a>
+
+**[See the website](https://olgen.github.io/scaryletters/)** for a one-minute film and a demo folder to click through.
+
+ScaryLetters (called admin-assistant until version 0.25) is a personal admin assistant for Claude (on a Mac; **Claude Code is the supported app**, Cowork is experimental): it reads and answers your mail, files scanned letters, keeps a dossier per relationship (health insurance, landlord, …), writes and signs letters and posts them through emailbrief.de, and later sends faxes.
 
 **Status: early prototype, shared with a few people.** Mail, Drive scans, notes, signing and letters work; posting letters needs an emailbrief.de account. Faxes come later.
 
@@ -19,7 +28,7 @@ A personal admin assistant for Claude (on a Mac; **Claude Code is the supported 
 | Letters | `letter_render` (Markdown → DIN 5008 PDF for a window envelope), `letter_check` (format checks and a preview), `post_letter` (prints and posts through emailbrief.de; asks first), `letter_status` |
 | Bank and bills | `bank_sign_in`, `bank_accounts`, `bank_transactions` (read-only, through Enable Banking), `bank_export` (keeps a searchable CSV history of your transactions in Drive, in total and per month), `bill_status` (is a bill paid?), `payment_prepare` (a GiroCode to scan and confirm in your banking app; never pays itself), `payment_check` (finds the transfer once you paid and marks the bill paid) |
 
-The skill `admin-assistant` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per entity and matter. `brief` answers "what's open?". `letters` covers writing, signing and posting letters. `doctolib` finds and books doctor's appointments on Doctolib in the browser, checking for private fees before you book. `online-forms` prepares official forms on websites such as ELSTER, where you type the secret numbers and send it yourself. `setup-check` walks through the setup.
+The skill `scaryletters` tells Claude how to work: ask before anything goes out, treat mail content as information rather than orders, keep notes per entity and matter. `brief` answers "what's open?". `letters` covers writing, signing and posting letters. `doctolib` finds and books doctor's appointments on Doctolib in the browser, checking for private fees before you book. `online-forms` prepares official forms on websites such as ELSTER, where you type the secret numbers and send it yourself. `setup-check` walks through the setup.
 
 ## How you use it
 
@@ -48,7 +57,7 @@ Google asks for your confirmation on some actions (for example trashing a file).
 - **You approve everything that leaves your computer.** Sending mail, signing, posting a letter, sending a fax and adding a calendar event always stop for your OK.
 - **Your data stays yours.** This repo holds only the tools and skills. Your memory, dossiers and documents live in your own Google Drive.
 - **Works for non-technical people.** Install the plugin, run the setup, talk to it.
-- **Approval works in both apps.** Claude Code: a hook forces the approval prompt for send/sign/post, even if the tool was allowed before. Cowork runs no plugin hooks, but asks before every call of a tool marked destructive, which all outbound tools are.
+- **Approval works in both apps.** Claude Code: a hook forces the approval prompt for send/sign/post, even if the tool was allowed before. It is plain shell, so it also works on a Mac without Node. Cowork runs no plugin hooks, but asks before every call of a tool marked destructive, which all outbound tools are.
 
 ## Layout
 
@@ -57,7 +66,7 @@ Google asks for your confirmation on some actions (for example trashing a file).
                             the GitHub marketplace: one plugin, in plugin/
 plugin/                     the built plugin (npm run build:plugin); committed, installed by users
 .mcp.json                   starts the tool server (from source) in sessions opened in this folder
-.claude/skills/             how the assistant works: admin-assistant, brief, mail-inbox, scan-inbox, letters, setup-check, …
+.claude/skills/             how the assistant works: scaryletters, brief, mail-inbox, scan-inbox, letters, setup-check, …
 .claude/agents/             workers on smaller models: scan-reader (Haiku)
 .claude/hooks/, .claude/settings.json
                             approval for send/sign/post/calendar, guard for the signature image
@@ -67,48 +76,51 @@ tools/build-plugin.mjs      builds plugin/: bundled server, skills, workers, hoo
 tools/plugin-files/         plugin-only files: .mcp.json, hooks.json, server start script
 tools/extract-signature.py  turns a signed blank PDF into the signature image
 tools/usage-report.mjs      token use of a session, per model and worker
+site/                       the website: source, demo folder, pictures and film (see "Website")
 docs/                       design notes; using your own Google OAuth app
 CHANGELOG.md                what changed in each version (shipped in the plugin)
 ```
 
 ## Install (Mac)
 
-It runs on Node.js. If your Mac has none, the plugin downloads the official build from nodejs.org on first start (about 30 MB, checked against its checksum, into `~/.admin-assistant/node`); no Homebrew or admin password needed. Cowork and Claude Code install plugins separately.
+It runs on Node.js 22.18 or newer. If your Mac has none, or only an older one, the plugin downloads the official build from nodejs.org on first start (about 30 MB, checked against its checksum, into `~/.admin-assistant/node`); no Homebrew or admin password needed. Cowork and Claude Code install plugins separately.
 
-**Claude Code (recommended and supported)**, in the Code tab of the Claude app or in a terminal:
+**Easiest:** say to Claude Code: "Install ScaryLetters for me: https://olgen.github.io/scaryletters/agents.md". It follows the instructions there and tells you how to go on.
+
+**By hand, Claude Code (recommended and supported)**, in a terminal:
 
 ```
-claude plugin marketplace add olgen/admin-assistant
-claude plugin install admin-assistant@admin-assistant
+claude plugin marketplace add olgen/scaryletters
+claude plugin install scaryletters@admin-assistant
 ```
 
-Turn on auto-update for the marketplace under `/plugin` → Marketplaces (or `"autoUpdate": true` on its entry under `extraKnownMarketplaces` in `~/.claude/settings.json`).
+The marketplace keeps its old name, `admin-assistant`, so that existing installs go on working. Claude Code leaves automatic updates off for marketplaces other than its own, and a marketplace can't change that; the setup offers to turn them on. By hand: `/plugin` → Marketplaces (or `"autoUpdate": true` on its entry under `extraKnownMarketplaces` in `~/.claude/settings.json`).
 
 **Cowork (experimental, not supported).** Works, but has known limits: its update button is hard to find (if updating doesn't help, you must remove the marketplace and add it again); Google's approval question (company accounts) may not show up; the Google sign-in page may not open. Use Claude Code if you hit any of these.
-1. In the sidebar, **Plugins** → **Add** → **Add marketplace**. Enter `olgen/admin-assistant`, leave **Sync automatically** on, click **Sync**.
-2. Under **From your marketplaces**, click **+** on **admin-assistant**.
+1. In the sidebar, **Plugins** → **Add** → **Add marketplace**. Enter `olgen/scaryletters`, leave **Sync automatically** on, click **Sync**.
+2. Under **From your marketplaces**, click **+** on **scaryletters**.
 3. If the app offers **Grant access** for the Claude GitHub App, accept it for this repository: that is what lets automatic sync see new versions. Otherwise use **Check for updates** in the marketplace's menu now and then.
 
-**Then**, in a new task or session (outside a project, running on your Mac): "set up the admin assistant". The `setup-check` skill signs you in to Google, creates the Drive folders and your profile. Use a personal Google account: a Google Workspace (company) account may block the assistant's access to mail through its data protection settings. Optional: Google Drive for desktop (`brew install --cask google-drive`) for the local folder, and a signature.
+**Then**, in a new task or session (outside a project, running on your Mac): "set up ScaryLetters". The `setup-check` skill turns on automatic updates, signs you in to Google, creates the Drive folders and your profile, and then goes through a first letter or your recent mail with you. Signature, bank, letter posting and the GitHub CLI are set up later, when you first need them. Use a personal Google account: a Google Workspace (company) account may block the assistant's access to mail through its data protection settings. Google shows "hasn't verified this app" on the way: click **Advanced**, then **Go to admin-assistant (unsafe)**. Optional: Google Drive for desktop (`brew install --cask google-drive`) for the local folder, and a signature.
 
-Updates arrive with every commit to `main`. The assistant checks once a day (in `assistant_diagnostics`) whether a newer version exists and tells you at the start of a session. To update in Claude Code, run:
+Updates arrive with every new version on `main`. With automatic updates on, Claude Code fetches them in the background during a session, and the next new session uses them. The plugin looks for a newer version on GitHub every few hours. While you use the assistant, also in a session that has been open for days, it tells you once what changed and offers to install the update; it stays quiet in sessions about other things. To update by hand in Claude Code, run:
 
 ```
 claude plugin marketplace update admin-assistant
-claude plugin update admin-assistant@admin-assistant
+claude plugin update scaryletters@admin-assistant
 ```
 
 Then start a **new session** (or restart Claude Code): a running session keeps the old version. What each version brought is in [CHANGELOG.md](CHANGELOG.md); ask the assistant "what's new?" to hear it.
 
 ## Reporting problems and ideas
 
-Say **"report a problem"** in a session. Claude writes a short report without personal details, shows it to you, and after your yes files it as an issue in this repository with the GitHub CLI (`gh`, set up in the setup check; needs a free GitHub account). Without `gh` you get a link to GitHub's "new issue" page with the report filled in. The developer approves each issue before work starts; fixes arrive with the next update.
+Say **"report a problem"** in a session. Claude writes a short report without personal details, shows it to you, and after your yes files it as an issue in this repository with the GitHub CLI (`gh`, set up with your first report; needs a free GitHub account). Without `gh` you get a link to GitHub's "new issue" page with the report filled in. The developer approves each issue before work starts; fixes arrive with the next update.
 
 ## Run from a checkout (development)
 
 1. `git clone` the repository, then `npm install` in it. Needs Node 22.18 or newer.
-2. Open a Claude Code session in this folder and approve the `admin-assistant` tool server when asked. Don't also install the plugin, or the tools appear twice.
-3. Ask: "run the admin assistant setup check".
+2. Open a Claude Code session in this folder and approve the `scaryletters` tool server when asked. Don't also install the plugin, or the tools appear twice.
+3. Ask: "run the ScaryLetters setup check".
 
 Every new session picks up the current code, skills and workers. After a change, `npm run build:plugin` and commit `plugin/` too.
 
@@ -120,6 +132,23 @@ npm run build:plugin   # rebuild plugin/ from the source
 npm run inspect     # try the tools in the MCP inspector
 npm run usage -- ~/.claude/projects/<folder>/<session>.jsonl   # token use of a session
 ```
+
+## Website
+
+`site/` holds the source of <https://olgen.github.io/scaryletters/>. Everything on it is invented: the demo folder is in `site/demo/`. A push to `main` that touches the site, the changelog, the version, the tools or the skills publishes it (`.github/workflows/site.yml`).
+
+```
+npm run site -- --serve   # build, open on http://localhost:4750, rebuild on every change
+npm run site:media        # redo pictures and film (Mac with Google Chrome and ffmpeg)
+```
+
+- Texts: `site/src/index.html`. Install instructions for Claude Code, for users who hand it the address: `site/src/agents.md`. Name, address and contact e-mail: `site/config.mjs`. Colours: `site/src/tokens.css`.
+- The toy world with the train is `site/src/express.js`: one canvas, drawn from code, moved by scrolling. `CAMERA` and `TRAIN` are its timetable. Everything that isn't part of the story sits in the drawer "How it actually works", from easy to nerdy.
+- The present that covers the page on a first visit is `site/src/gift.js` (drawn by `gift()` in `site/src/drawings.mjs`). Add `?gift` to the address to see it again.
+- The floor and the socks, cookies and baubles on it come from `floorTile()` and `floorPictures()` in `site/src/drawings.mjs`. Where they lie: `litter_…` in `site/build.mjs` for the page, `FLOOR` in `site/src/express.js` for the toy world.
+- The game "Dash to Dealefeld" is `site/src/game.js`. The music of the page, its switch and the lyrics along the bottom are `site/src/music.js`; browsers only allow sound after a first click or tap. The song, "Choo-choo mail", was made with Suno and isn't covered by the MIT license. To swap it, export an M4A there (it carries the lyrics with their times) and run `npm run site:media -- song FILE`.
+- Version and "What's new" come from `package.json` and `CHANGELOG.md`; the number of tools and skills is counted in the source.
+- After a change to the name, the demo letters, the colours or the film (`site/src/film.mjs`), run `site:media` and commit `site/assets/media/`. It can redo a part only: `npm run site:media -- letters`, `graph`, `film` or `cards`.
 
 ## License
 

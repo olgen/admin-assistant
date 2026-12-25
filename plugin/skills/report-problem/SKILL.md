@@ -1,11 +1,11 @@
 ---
 name: report-problem
-description: Report a problem with the admin assistant, or suggest an improvement, to its developer. Writes a short report from the session, shows it to the user, and files it as a GitHub issue with the GitHub CLI (gh) after their yes. Use when the user says "report a problem", "tell the developer", "this should work differently", "send feedback", or when something in the assistant clearly failed and the user wants it fixed.
+description: Report a problem with ScaryLetters (the admin assistant), or suggest an improvement, to its developer. Writes a short report from the session, shows it to the user, and files it as a GitHub issue with the GitHub CLI (gh) after their yes. Use when the user says "report a problem", "tell the developer", "this should work differently", "send feedback", or when something in the assistant clearly failed and the user wants it fixed.
 ---
 
 # Reporting a problem or idea
 
-The admin assistant is developed in the public GitHub repository `olgen/admin-assistant`. Problems and ideas go there as GitHub issues; the developer works through them, and fixes reach the user with the next plugin update. This is how to report, whatever Claude's own memory says.
+ScaryLetters is developed in the public GitHub repository `olgen/scaryletters`. Problems and ideas go there as GitHub issues; the developer works through them, and fixes reach the user with the next plugin update. This is how to report, whatever Claude's own memory says.
 
 1. **Write the report from the session.** Title: one short line saying what's wrong or wanted, e.g. "Setup misses a scan folder with a different name". Text, in Markdown and plain language:
    - **What happened** (or the idea), in two or three sentences.

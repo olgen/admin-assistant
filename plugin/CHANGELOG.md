@@ -1,8 +1,27 @@
 # Changelog
 
-What changed in the admin assistant, newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up the admin assistant" or "what's new in the admin assistant?" shows you what the new version brought.
+What changed in ScaryLetters (called "admin assistant" until 0.25), newest first. Your Claude app installs new versions by itself (see "Install" in the README); "set up ScaryLetters" or "what's new in ScaryLetters?" shows you what the new version brought.
 
 ## Unreleased
+
+## 0.28.0 (2026-12-25)
+
+- New: ScaryLetters tells you when there is a new version, what it brings, and offers to install it for you. It does so while you use it, also in a session that has been open for days, and stays quiet in your other sessions. After an update that came by itself, it tells you once what is new. For this, Claude Code asks GitHub every few hours for the newest version number; nothing about you is sent.
+- Fixed: if your Mac has an old version of Node.js, ScaryLetters no longer tries to run with it and fails. It uses a newer one, or fetches its own copy.
+
+## 0.27.0 (2026-12-25)
+
+- Fixed: on Macs without Node.js installed, sending, signing and posting did not always ask first if you had allowed the tool before. Now they always ask, on every Mac. The protection of your signature image had the same gap and is fixed too.
+- New: the setup offers to turn on automatic updates, which Claude Code leaves off for plugins like this one. Already using ScaryLetters? Say "check my ScaryLetters setup" once to see whether yours are on.
+- Changed: the setup is much shorter. It asks for your Google sign-in, name and address, and then goes through a first letter or your recent mail with you. Signature, bank, letter posting and problem reports are set up when you first need them.
+
+## 0.26.0 (2026-12-24)
+
+- Changed: the admin assistant is now called ScaryLetters. Nothing happens to your papers: your "Admin Assistant" folder in Drive, your sign-ins and your notes stay where they are, and everything works as before.
+- Claude Code moves the plugin to its new name by itself. This happens in the background, so the tools can be missing in the first session or two after the update: start another new session. The old update command may say the plugin was "not found"; you can ignore that.
+- Still missing? Run `claude plugin install scaryletters@admin-assistant` in a terminal. In Cowork, remove the old plugin and add ScaryLetters from the same marketplace.
+- Claude may ask once more for permissions you had already given, because the tools have a new name. Google may still show the old name when you sign in.
+- New: ScaryLetters has a website with a short film: https://olgen.github.io/scaryletters/
 
 ## 0.25.0 (2026-12-24)
 
