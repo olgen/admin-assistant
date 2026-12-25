@@ -85,7 +85,15 @@ CHANGELOG.md                what changed in each version (shipped in the plugin)
 
 It runs on Node.js 22.18 or newer. If your Mac has none, or only an older one, the plugin downloads the official build from nodejs.org on first start (about 30 MB, checked against its checksum, into `~/.admin-assistant/node`); no Homebrew or admin password needed. Cowork and Claude Code install plugins separately.
 
-**Easiest:** say to Claude Code: "Install ScaryLetters for me: https://olgen.github.io/scaryletters/agents.md". It follows the instructions there and tells you how to go on.
+**Easiest:** paste this into Claude Code. It installs the plugin and starts the setup.
+
+```
+Install this plugin and set it up: https://github.com/olgen/scaryletters
+```
+
+**For Claude, when a user asks you to install this plugin:** run the two commands under "By hand". The plugin's tools don't work in the session that installed it, so start the setup like this instead of leaving it to the user:
+- *Claude app (Code tab):* if you have a tool that starts a new session on this Mac, and the user asked for the setup, start one with the prompt "Set up ScaryLetters" and tell the user to continue there. No such tool: ask the user to open a new session and say "Set up ScaryLetters".
+- *Terminal:* ask the user to type `/reload-plugins --force` and then "Set up ScaryLetters". If the tools are still missing after that, a new session helps.
 
 **By hand, Claude Code (recommended and supported)**, in a terminal:
 

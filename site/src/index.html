@@ -180,16 +180,14 @@
   <h2>Give it a try</h2>
   <p class="big">{{name}} is a Claude Code plugin. It works best with Google Drive and Gmail, on a Mac.</p>
   <ol class="setup">
-    <li><h3>Say this to Claude Code</h3>
-      <div class="code wrap"><pre><code>Install {{name}} for me: {{url}}agents.md</code></pre><button type="button" id="copy">Copy</button></div>
-      <p class="fine">Claude reads <a href="agents.md">the instructions</a> and installs it. Rather do it yourself? Run this in a terminal:</p>
-      <div class="code"><pre><code>claude plugin marketplace add {{slug}}
+    <li><h3>Paste this into Claude Code</h3>
+      <div class="code wrap"><pre><code>Install this plugin and set it up: {{repo}}</code></pre><button type="button" id="copy">Copy</button></div>
+      <p class="fine">Claude installs it and starts the setup. In the Claude app that opens a new session; in a terminal it tells you what to type. Say yes to automatic updates.</p>
+      <details class="byhand"><summary>Rather do it yourself?</summary>
+        <p class="fine">Run this in a terminal. <code>{{marketplace}}</code> is the project’s old name.</p>
+        <div class="code"><pre><code>claude plugin marketplace add {{slug}}
 claude plugin install {{plugin}}@{{marketplace}}</code></pre></div>
-      <p class="fine"><code>{{marketplace}}</code> is the project’s old name.</p></li>
-    <li><h3>Open a new session in Claude Code and say</h3>
-      <p class="say">Set up {{name}}</p></li>
-    <li><h3>Say yes to automatic updates</h3>
-      <p class="fine">Claude Code leaves them off for plugins like this one. {{name}} offers to turn them on.</p></li>
+        <p class="fine">Then open a new session in Claude Code and say “Set up {{name}}”.</p></details></li>
     <li><h3>Sign in with Google</h3>
       <p class="fine">Pick your personal account. Google then says it <b>hasn’t verified this app</b>. That is expected: click <b>Advanced</b>, then <b>Go to {{marketplace}} (unsafe)</b>, tick <b>Select all</b> and <b>Continue</b>.</p></li>
     <li><h3>Hand over your first letter</h3>

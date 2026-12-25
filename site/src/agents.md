@@ -32,10 +32,12 @@ If one fails, show the user the error and stop. Don't work around it by copying 
 
 ## After the install
 
-The plugin only works in a **new session**; this one can't use it. Don't try to do the setup here. Tell the user to:
+The plugin's tools don't work in the session that installed it, so don't do the setup by hand here. Start it for the user instead, if they asked for the setup:
 
-1. Open a new Claude Code session on this Mac, best in a folder of its own (for example `~/Admin`).
-2. Say: **Set up {{name}}**
+- **Claude app (Code tab):** if you have a tool that starts a new session on this Mac, start one with the prompt "Set up {{name}}", and tell the user to continue there. If you have no such tool, ask them to open a new session and say: **Set up {{name}}**
+- **Terminal:** ask the user to type `/reload-plugins --force` and then **Set up {{name}}**. If the tools are still missing after that, a new session helps.
+
+If they only asked for the install, offer the setup and wait for their yes.
 
 Also tell them what comes next, so nothing is a surprise:
 
