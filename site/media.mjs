@@ -3,7 +3,8 @@
 // the assistant's own code. Run on a Mac with Google Chrome and ffmpeg:
 //
 //   npm run site:media                all of it
-//   npm run site:media -- letters     only some: pile, code, letters, graph, film, cards, song
+//   npm run site:media -- letters     only some: pile, code, letters, graph, film, cards
+//   npm run site:media -- song FILE   the song of the game, from a Suno export
 //
 // The results are committed (site/assets/media), so building the site needs none of this.
 
@@ -198,23 +199,19 @@ try {
   if (doing("film")) await Promise.all(["light", "dark"].map(makeFilm)); // side by side: half the time
   if (doing("cards")) await makeCards();
 
-  // ---- The song of the game ----
-  if (doing("song")) {
-    const text = readFileSync(join(SITE, "src/lyrics.txt"), "utf8"), page = await browser.newPage();
-    await page.addScriptTag({ content: readFileSync(join(SITE, "src/song.js"), "utf8") });
-    const { pcm, ...plan } = await page.evaluate(async (t) => {
-      const { buffer, lines, loopStart, length, beat } = await window.song.render(t), rate = buffer.sampleRate;
-      // A little of the loop's start follows its end, so the padding an MP3 adds is never heard.
-      const n = Math.floor(length * rate), more = Math.floor(0.4 * rate), from = Math.floor(loopStart * rate);
-      const out = new Int16Array((n + more) * 2);
-      for (const c of [0, 1]) { const d = buffer.getChannelData(c); for (let i = 0; i < n + more; i++) out[i * 2 + c] = Math.max(-1, Math.min(1, d[i < n ? i : from + i - n])) * 32767; }
-      const u = new Uint8Array(out.buffer); let bin = "";
-      for (let i = 0; i < u.length; i += 32768) bin += String.fromCharCode(...u.subarray(i, i + 32768));
-      return { pcm: btoa(bin), loopStart, length, beat, lines: lines.map((l) => ({ t: l.t, end: l.end, notes: l.notes.map((x) => [Number(x.t.toFixed(3)), x.text]) })) };
-    }, text);
-    await page.close();
-    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "s16le", "-ar", "44100", "-ac", "2", "-i", "-", "-b:a", "112k", join(MEDIA, "song.mp3")], { input: Buffer.from(pcm, "base64"), maxBuffer: 1 << 28 });
-    writeFileSync(join(MEDIA, "song.json"), JSON.stringify({ words: text, ...plan }));
+  // ---- The song of the game: npm run site:media -- song "Choo-choo mail.m4a" ----
+  // Suno's M4A export carries the lyrics with the time of every line. `start` is where a round begins: the first chorus.
+  const songFile = wanted[wanted.indexOf("song") + 1];
+  if (wanted.includes("song")) {
+    if (!songFile) throw new Error("Which file? npm run site:media -- song <the M4A from Suno>");
+    const run = (cmd, args) => execFileSync(cmd, args, { encoding: "utf8" });
+    run("ffmpeg", ["-y", "-loglevel", "error", "-i", songFile, "-map", "0:a:0", "-map_metadata", "-1", "-ar", "44100", "-b:a", "112k", join(MEDIA, "song.mp3")]);
+    const length = Number(run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", join(MEDIA, "song.mp3")]));
+    const sec = (t) => { const [h, m, s] = t.replace(",", ".").split(":").map(Number); return Number((h * 3600 + m * 60 + s).toFixed(2)); };
+    const lines = run("ffmpeg", ["-loglevel", "error", "-i", songFile, "-map", "0:s:0", "-f", "srt", "-"]).trim().split(/\n\s*\n/)
+      .map((c) => { const [, time, ...text] = c.split("\n"), [t, end] = time.split(" --> ").map(sec); return { t, end, text: text.join(" ").trim() }; });
+    const chorus = lines.find((l) => l.text === "[Chorus]");
+    writeFileSync(join(MEDIA, "song.json"), JSON.stringify({ length, start: chorus ? Number((chorus.t - 0.53).toFixed(2)) : 0, lines: lines.filter((l) => !/^\[.*\]$/.test(l.text)) }));
     console.log("  song.mp3, song.json");
   }
 } finally {

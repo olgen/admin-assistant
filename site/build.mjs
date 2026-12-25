@@ -185,13 +185,11 @@ export async function build() {
   const html = fill("src/index.html");
   for (const [, file] of html.matchAll(/"(assets\/[^"]+)"/g)) if (!existsSync(join(SITE, file))) throw new Error(`Missing ${file}. Run: npm run site:media`);
 
-  if (JSON.parse(read(SITE, "assets/media/song.json")).words !== read(SITE, "src/lyrics.txt")) console.warn("The song still has the old words. Run: npm run site:media -- song");
-
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "index.html"), html);
   writeFileSync(join(OUT, "style.css"), read(SITE, "src/tokens.css") + read(SITE, "src/style.css"));
-  for (const f of ["app.js", "express.js", "game.js"]) cpSync(join(SITE, "src", f), join(OUT, f));
+  for (const f of ["app.js", "express.js", "music.js", "game.js"]) cpSync(join(SITE, "src", f), join(OUT, f));
   cpSync(join(SITE, "assets"), join(OUT, "assets"), { recursive: true });
   // Pictures for the toy world. A canvas needs their size in the file; Firefox draws nothing without it.
   for (const [k, svg] of Object.entries(elfPictures())) writeFileSync(join(OUT, `assets/elf-${k}.svg`), svg);
