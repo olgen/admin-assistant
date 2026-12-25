@@ -228,6 +228,7 @@ footer p:nth-child(2) { display: flex; flex-wrap: wrap; gap: 8px 26px; } footer 
 .panel .shout { font: 700 clamp(44px, 7vw, 88px)/1.05 var(--serif); } .panel .score b { display: block; font: 700 clamp(38px, 5vw, 60px)/1.1 var(--serif); color: #ffe66d; }
 .panel .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 6px 0; } .panel .button { font-size: 17px; background: #ffe66d; border-color: #ffe66d; color: #2b2420; } .panel .button.quiet { background: none; border-color: #fff; color: #fff; } .panel .button.quiet:hover { background: rgb(255 255 255 / .14); }
 .panel kbd { padding: 2px 9px; border-radius: 5px; background: #fff; color: #2b2420; font: 600 15px var(--sans); } .panel .keys { line-height: 1.9; } .panel .touch { display: none; }
+.fullsong { margin: 18px 0 0; color: var(--ink2); }
 .sound { position: absolute; right: 14px; top: 14px; padding: 7px 14px; border: 0; border-radius: 8px; background: #17204f; color: #fff; font-size: 14px; } .game :focus-visible { outline: 3px solid #fff; outline-offset: 3px; } .game canvas:focus-visible { outline: none; }
 @media (hover: none) { .panel .mouse { display: none; } .panel .touch { display: inline; } }
 
