@@ -27,7 +27,7 @@
   let s; // the state of one run
   function reset() {
     s = { t: 0, x: 0, speed: 400, score: 0, combo: 0, lives: 3, y: 300, vy: 0, jumps: 0, held: false, ground: false, dash: 0, cool: 0, safe: 0, shake: 0, stop: 0, plats: [], foes: [], stamps: [], bits: [], pops: [], trail: [], puff: 0, made: 0, why: "fall", fact: "" };
-    s.plats.push({ x: -400, w: 1748, y: 450, hue: 0, sign: "Scannefeld" });
+    s.plats.push({ x: -400, w: 1748, y: 450, hue: 0, sign: "Scandau" });
     while (s.plats.at(-1).x < 3200) grow();
   }
   function grow() {
