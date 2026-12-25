@@ -14,7 +14,7 @@ window.music = (() => {
     button.setAttribute("aria-pressed", on && !waiting);
   }
   async function play() {
-    if (!on || document.hidden) return;
+    if (!on || document.hidden || document.documentElement.classList.contains("gift")) return; // wrapped presents are silent
     try { await audio.play(); waiting = false; } catch (e) { if (e.name === "NotAllowedError") waiting = true; }
     paint();
   }
@@ -42,6 +42,8 @@ window.music = (() => {
   bar.hidden = false; paint(); play();
   return {
     get on() { return on; }, get waiting() { return waiting; }, get time() { return audio.paused ? null : audio.currentTime; }, audio, turn,
+    /** The present is open: on, from the first "Choo-oo", as the song fades in very slowly. */
+    begin() { audio.currentTime = Math.max(0, (song?.lines[0].t ?? 7) - 0.6); turn(true); },
     /** For the game: music on, and if the song has only just begun, straight to the chorus. */
     chorus() { if (audio.currentTime < 3 && song) audio.currentTime = song.start; turn(true); },
   };

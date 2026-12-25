@@ -17,7 +17,9 @@
 <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // Dark unless you chose light. Before the first paint, so nothing flashes.
-(() => { let t; try { t = localStorage.getItem("theme"); } catch {} if (t) document.documentElement.dataset.theme = t; document.documentElement.classList.add("js"); })();
+(() => { let t; try { t = localStorage.getItem("theme"); } catch {} if (t) document.documentElement.dataset.theme = t; document.documentElement.classList.add("js");
+  // The present: on a first visit, unless the address leads to a place on the page. ?gift shows it again.
+  try { if (/[?&]gift\b/.test(location.search) || (!localStorage.getItem("opened") && !location.hash)) document.documentElement.classList.add("gift"); } catch {} })();
 </script>
 <link rel="stylesheet" href="style.css">
 <noscript><style>.play { display: none; } .drawer { display: block; position: static; height: auto; max-height: none; } .drawer .blue, .drawer .shut, .drawer .again, .pills { display: none; } .drawer .red { display: block; }</style></noscript>
@@ -218,6 +220,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
   <p>An independent project, not made or endorsed by Anthropic. Everyone and everything in the examples is invented. Only the numbers next to Santa are real.</p>
 </footer>
 <div class="music" id="music" hidden><button type="button"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Music off</span></button><p aria-hidden="true"></p></div>
+{{gift}}
 <dialog class="drawer" id="drawer" data-view="red" aria-label="How it works">
   <button type="button" class="shut" aria-label="Close the drawer">Close</button>
   <div class="blue">
@@ -496,5 +499,6 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
 <script src="express.js"></script>
 <script src="music.js"></script>
 <script src="game.js"></script>
+<script src="gift.js"></script>
 </body>
 </html>
