@@ -6,6 +6,7 @@
 // since then.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { STATE_DIR } from "./store.ts";
 
@@ -38,8 +39,8 @@ function sections(source: string = changelogText()): { version: string; text: st
 }
 
 /**
- * What changed since the version the user last saw (only the current version's
- * section the first time), and remember the current version as seen.
+ * What changed since the version the user last saw (nothing on a new install: there
+ * is no old version to compare with), and remember the current version as seen.
  */
 export function whatsNew(current: string) {
   let lastSeen: string | null = null;
@@ -49,7 +50,7 @@ export function whatsNew(current: string) {
     lastSeen = null;
   }
   const all = sections().filter((s) => compareVersions(s.version, current) <= 0);
-  const fresh = lastSeen ? all.filter((s) => compareVersions(s.version, lastSeen!) > 0) : all.slice(0, 1);
+  const fresh = lastSeen ? all.filter((s) => compareVersions(s.version, lastSeen!) > 0) : [];
   if (lastSeen !== current) {
     try {
       mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
@@ -60,8 +61,45 @@ export function whatsNew(current: string) {
   }
   return {
     lastSeenVersion: lastSeen,
-    changes: fresh.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
+    changes: !lastSeen
+      ? "New install: nothing to report, don't mention changes."
+      : fresh.map((s) => s.text).join("\n\n") || "No changes since the version the user last saw.",
     changelog: "https://github.com/olgen/scaryletters/blob/main/CHANGELOG.md",
+  };
+}
+
+const MARKETPLACE = "admin-assistant";
+
+/**
+ * Whether Claude Code installs new versions by itself. It is off for marketplaces like
+ * ours until the user turns it on, and a marketplace can't turn it on for them. The
+ * entry in settings.json wins over the one the /plugin screen writes.
+ */
+export function autoUpdateStatus(configDir = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude")) {
+  const settingsFile = join(configDir, "settings.json");
+  const entry = (file: string, pick: (json: any) => any) => {
+    try {
+      return pick(JSON.parse(readFileSync(file, "utf8")));
+    } catch {
+      return undefined;
+    }
+  };
+  const declared = entry(settingsFile, (j) => j.extraKnownMarketplaces?.[MARKETPLACE]);
+  const known = entry(join(configDir, "plugins", "known_marketplaces.json"), (j) => j[MARKETPLACE]);
+  if (!declared && !known) return { installedFromMarketplace: false, on: null };
+  const on = (declared?.autoUpdate ?? known?.autoUpdate) === true;
+  return {
+    installedFromMarketplace: true,
+    on,
+    ...(on
+      ? {}
+      : {
+          turnOn: {
+            file: settingsFile,
+            // Merge into extraKnownMarketplaces, keep everything else in the file.
+            entry: { [MARKETPLACE]: { source: declared?.source ?? known?.source, autoUpdate: true } },
+          },
+        }),
   };
 }
 

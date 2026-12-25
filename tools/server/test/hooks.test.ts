@@ -2,6 +2,7 @@
 // and the matchers are not, sending, signing and posting would go through without it.
 
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -31,4 +32,35 @@ for (const c of cases) {
 
 test("the old plugin name leads to the current one", () => {
   assert.equal(json(".claude-plugin/marketplace.json").renames["admin-assistant"], plugin);
+});
+
+// A hook that can't start stops nothing: the approval and the signature guard must run
+// on a Mac without Node, so only /bin and /usr/bin are on the PATH here.
+const hook = (name: string, input: unknown) => {
+  const out = execFileSync("/bin/sh", [join(root, ".claude/hooks", name)], { input: JSON.stringify(input), encoding: "utf8", env: { PATH: "/usr/bin:/bin" } });
+  return out ? JSON.parse(out).hookSpecificOutput : null;
+};
+
+for (const c of cases) {
+  test(`${c.name}: approval and signature guard don't need Node`, () => {
+    const commands = json(c.hooks).hooks.PreToolUse.flatMap((h: any) => h.hooks.map((x: any) => x.command));
+    assert.equal(commands.length, 2);
+    for (const command of commands) assert.match(command, /^\/bin\/sh "[^"]+\.sh"$/);
+  });
+}
+
+test("the approval hook asks, whatever the input", () => {
+  const out = hook("require-approval.sh", { tool_name: "mcp__x__send_mail_draft", tool_input: { text: 'a "quote" \\ and\nä line' } });
+  assert.equal(out.permissionDecision, "ask");
+  assert.match(out.permissionDecisionReason, /mcp__x__send_mail_draft/);
+  assert.equal(hook("require-approval.sh", "").permissionDecision, "ask");
+});
+
+// Sample paths are put together from parts: the guard also reads commands that edit this file.
+test("the signature guard blocks the image and nothing else", () => {
+  const dir = ".admin-assistant";
+  const bash = (command: string) => hook("guard-signature.sh", { tool_name: "Bash", tool_input: { command } });
+  assert.equal(bash(`cp "/Users/a/${dir}/signature.png" .`).permissionDecision, "deny");
+  assert.equal(bash(`open ~/${dir.toUpperCase()}//Signature.png`).permissionDecision, "deny");
+  assert.equal(bash(`ls ~/${dir}/files`), null);
 });
