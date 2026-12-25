@@ -162,7 +162,6 @@
       <p id="game-fact"></p>
     </div>
     <div class="panel" id="game-paused" hidden><p class="shout">Short stop</p><p>We’ll be moving again shortly. Thank you for travelling with us.</p><p class="buttons"><button type="button" class="button" id="game-resume">Go on</button></p></div>
-    <button type="button" class="sound" id="game-sound" aria-pressed="false">Sound: off</button>
   </div>
   <p class="fullsong">Music: “Choo-choo mail”, made with Suno. <a href="https://suno.com/song/7418e932-fa89-4743-b456-fae22922730b" target="_blank" rel="noopener">Hear the whole song</a></p>
 </section>
@@ -218,6 +217,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
   <p><a href="{{repo}}">Source on GitHub</a><a href="{{repo}}/issues">Add a feature wish or report a problem</a>{{contact}}<a href="{{repo}}/blob/main/LICENSE">MIT License</a><span>Version {{version}}</span></p>
   <p>An independent project, not made or endorsed by Anthropic. Everyone and everything in the examples is invented. Only the numbers next to Santa are real.</p>
 </footer>
+<div class="music" id="music" hidden><button type="button"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Music off</span></button><p aria-hidden="true"></p></div>
 <dialog class="drawer" id="drawer" data-view="red" aria-label="How it works">
   <button type="button" class="shut" aria-label="Close the drawer">Close</button>
   <div class="blue">
@@ -494,6 +494,7 @@ claude plugin install {{plugin}}@{{marketplace}}</code></pre><button type="butto
 </dialog>
 <script src="app.js"></script>
 <script src="express.js"></script>
+<script src="music.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
