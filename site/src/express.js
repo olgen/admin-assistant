@@ -126,6 +126,7 @@
   const picture = (src) => { const i = new Image(); i.src = src; i.addEventListener("load", () => (dirty = true)); return i; };
   let dirty = true;
   const pics = Object.fromEntries(["read", "open", "wave"].map((k) => [k, picture(`assets/elf-${k}.svg`)]));
+  for (const k of ["sock", "sock2", "bauble", "bauble2", "cookie", "ginger", "cane", "star"]) pics[k] = picture(`assets/floor-${k}.svg`);
   pics.monster = picture("assets/logo-express.svg"); pics.code = picture("assets/girocode-express.svg");
 
   // ---- Letters ----
@@ -385,6 +386,33 @@
     const c = Array.from({ length: 16 }, (_, i) => o(w / 2 + 10 * Math.cos(i / 8 * Math.PI), 128 + 10 * Math.sin(i / 8 * Math.PI))); patch(c, "#ffffff", INK, 1.5);
   }
 
+  /** Planks, 70 wide and 420 long. The page has the same ones (floorTile in drawings.mjs). */
+  function floor(cx, cy, reach, k) {
+    const css = getComputedStyle(document.documentElement), tones = [null, new Path2D(), new Path2D()], seams = new Path2D(), m = (a, b) => ((a % b) + b) % b;
+    const line = (path, ...pts) => pts.forEach((p, i) => path[i ? "lineTo" : "moveTo"](...flat(p)));
+    for (let r = Math.floor((cy - reach) / 70); r * 70 < cy + reach; r++) {
+      const row = m(r, 12), off = (row * 137) % 420, y = r * 70;
+      for (let n = Math.floor((cx - reach - off) / 420); n * 420 + off < cx + reach; n++) {
+        const x = n * 420 + off, [sx, sy] = flat([x + 210, y + 35]), [fx, fy] = flat([cx, cy]);
+        if (Math.abs(sx - fx) > reach + 220 || Math.abs(sy - fy) > reach + 130) continue;
+        const tone = tones[(row * 7 + m(n, 2) * 5) % 3];
+        if (tone) line(tone, [x, y], [x + 420, y], [x + 420, y + 70], [x, y + 70]);
+        line(seams, [x + 420, y], [x, y], [x, y + 70]);
+      }
+    }
+    ctx.strokeStyle = css.getPropertyValue("--seam"); ctx.lineWidth = 1.3 / k; ctx.stroke(seams);
+    ctx.fillStyle = css.getPropertyValue("--plank"); ctx.fill(tones[2]); ctx.globalAlpha = 0.5; ctx.fill(tones[1]); ctx.globalAlpha = 1;
+  }
+  /** What was left lying around: [picture, x, y, turn, size] */
+  const FLOOR = [
+    ["sock2", -125, -540, 0.3, 96], ["cookie", -370, -753, 1.6, 66], ["star", -660, -390, 0.8, 62], ["bauble", -240, -640, 0, 44],
+    ["sock", 262, -398, 0.5, 84], ["cookie", 60, -470, 1, 52], ["bauble", 330, -250, 0, 36], ["ginger", 160, 262, 2.6, 78], ["star", 300, 120, 0.4, 48],
+    ["sock2", 420, 130, -0.8, 66], ["cookie", 700, 480, 2, 38], ["bauble2", 430, 520, 0, 26], ["cane", 480, 590, 0.6, 48],
+    ["cookie", 830, 760, 0, 40], ["star", 960, 1010, 1, 38], ["sock", 1190, 1000, 2.2, 56], ["bauble", 900, 940, 0, 24],
+    ["ginger", 1300, 1440, 0.4, 70], ["sock2", 1660, 1330, 1.4, 70], ["bauble2", 1420, 1880, 0, 32], ["cane", 1740, 1720, 2, 60],
+    ["cookie", 1600, 2290, 1.2, 44], ["sock", 1800, 2360, -0.6, 62], ["star", 2020, 2060, 2, 42], ["bauble", 2080, 2180, 0, 28],
+  ];
+
   // ---- The picture at time t ----
   let W = 0, H = 0, dpr = 1, wide = true;
   function draw(t, now) {
@@ -396,15 +424,7 @@
     ctx.lineJoin = ctx.lineCap = "round"; ctx.imageSmoothingQuality = "high";
     const seen = (x, y, r) => { const [sx, sy] = flat([x, y, 0]), px = midX + (sx - fx) * k, py = midY + (sy - fy) * k, q = r * k; return px > -q && px < W + q && py > -q && py < H + q; };
 
-    // The floor
-    const css = getComputedStyle(document.documentElement);
-    ctx.strokeStyle = css.getPropertyValue("--line"); ctx.lineWidth = 1.2 / k; ctx.globalAlpha = 0.55; ctx.beginPath();
-    const reach = Math.hypot(W, H) / k, y0 = Math.floor((cy - reach) / 70) * 70;
-    for (let y = y0; y < cy + reach; y += 70) {
-      ctx.moveTo(...flat([cx - reach, y])); ctx.lineTo(...flat([cx + reach, y]));
-      const o = (Math.abs(y / 70) * 137) % 420; for (let x = Math.floor((cx - reach) / 420) * 420 + o; x < cx + reach; x += 420) { ctx.moveTo(...flat([x, y])); ctx.lineTo(...flat([x, y + 70])); }
-    }
-    ctx.stroke(); ctx.globalAlpha = 1;
+    FLOOR.forEach(([k, x, y, yaw, size]) => { if (!seen(x, y, 90)) return; if (k.startsWith("bauble")) { shadow(x, y, size * 0.42, size * 0.2); stand(pics[k], [x, y, -2], size); } else sheetAt(pics[k], [x, y, 1], yaw, 0, size); });
     const rug = room(105, 105);
     if (seen(...rug, 420)) { patch(ring(...rug, 0, 285, 56), "#a8382a", INK, 2.4); patch(ring(...rug, 0, 268, 56), null, "#f0d9a8", 5); patch(ring(...rug, 0, 242, 56), null, "#f0d9a8", 2); }
 
@@ -494,6 +514,12 @@
     if (Math.abs(speed) > 4) for (let j = 0; j < 6; j++) { const u = ((calm.matches ? 0 : now * 0.8) + j / 6) % 1, b = on(s + 17 - u * 70); put(b.x + 3, b.y + 3, () => { const [sx, sy] = flat([b.x, b.y, 62 + u * 46]); ctx.beginPath(); ctx.arc(sx + Math.sin(j * 3 + u * 4) * 5, sy, 5 + u * 13, 0, 7); ctx.fillStyle = `rgb(255 255 255 / ${0.85 * (1 - u)})`; ctx.fill(); ctx.strokeStyle = `rgb(43 36 32 / ${0.5 * (1 - u)})`; ctx.lineWidth = 1.2; ctx.stroke(); }); }
 
     things.sort((a, b) => a.d - b.d).forEach((o) => o.fn());
+
+    // Behind the text the toys fade out. The floor goes on, painted last and underneath.
+    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (wide) { ctx.globalCompositeOperation = "destination-out"; const g = ctx.createLinearGradient(W * 0.39, 0, W * 0.51, 0); g.addColorStop(0, "#000"); g.addColorStop(1, "transparent"); ctx.fillStyle = g; ctx.fillRect(0, 0, W * 0.51, H); }
+    ctx.restore(); ctx.globalCompositeOperation = "destination-over";
+    floor(cx, cy, Math.hypot(W, H) / k, k); ctx.globalCompositeOperation = "source-over";
   }
   const todo = sheet(432, 352, (c, W, H) => {
     c.fillStyle = "#24493a"; c.fillRect(0, 0, W, H); c.fillStyle = PAPER; c.font = `700 44px "Helvetica Neue", Arial, sans-serif`; c.fillText("To do", 32, 66);

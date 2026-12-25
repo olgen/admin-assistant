@@ -26,7 +26,8 @@ window.music = (() => {
   button.addEventListener("click", () => turn(!on || waiting));
   // These buttons decide for themselves.
   for (const kind of ["pointerup", "keydown"]) addEventListener(kind, (e) => { if (waiting && !e.target.closest?.("#music button, #game-quiet, #game-play")) play(); }, true);
-  document.addEventListener("visibilitychange", () => (document.hidden ? audio.pause() : play()));
+  // It plays on in a hidden tab, but never starts in one. Phones may stop it themselves; coming back starts it again.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && audio.paused) play(); });
 
   let shown = "";
   setInterval(() => {

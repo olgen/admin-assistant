@@ -105,3 +105,46 @@ export function gift() {
   </div>
 </dialog>`;
 }
+
+// ---- The living room floor: planks for the page behind the text, and what was left lying on them ----
+
+/** A repeating picture of the floor, with the same planks as the toy world (express.js): 70 wide, 420 long, tones by row and plank. */
+export function floorTile(seam, plank) {
+  const P = 840, COS = Math.cos(Math.PI / 6), W = 2 * P * COS, tones = ["", "", ""], seams = [];
+  const flat = (x, y) => `${((x - y) * COS).toFixed(1)} ${((x + y) / 2).toFixed(1)}`;
+  for (let r = -13; r < 25; r++) for (let n = -4; n < 8; n++) {
+    const row = ((r % 12) + 12) % 12, x = n * 420 + (row * 137) % 420, y = r * 70, tone = (row * 7 + (((n % 2) + 2) % 2) * 5) % 3;
+    const sx = [(x - y - 70) * COS, (x + 420 - y) * COS], sy = [(x + y) / 2, (x + y + 490) / 2];
+    if (sx[1] < -2 || sx[0] > W + 2 || sy[1] < -2 || sy[0] > P + 2) continue;
+    tones[tone] += `M${flat(x, y)}L${flat(x + 420, y)}L${flat(x + 420, y + 70)}L${flat(x, y + 70)}Z`;
+    seams.push(`M${flat(x + 420, y)}L${flat(x, y)}L${flat(x, y + 70)}`);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(2)}" height="${P}" viewBox="0 0 ${W.toFixed(2)} ${P}"><g fill="${plank}"><path d="${tones[1]}" opacity=".5"/><path d="${tones[2]}"/></g><path d="${seams.join("")}" fill="none" stroke="${seam}" stroke-width="1.6"/></svg>`;
+}
+
+/** Seen from straight above (the page and the toy world lay them down), except the baubles, which are round from everywhere. */
+export function floorPictures() {
+  const line = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  const svg = (what, w = 120, h = 120) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}">${what}</svg>`;
+  const sock = (color, stripe) => {
+    const d = "M34 8H74V66Q74 74 82 78L104 90Q116 98 109 109Q103 117 88 114L48 102Q34 97 34 80Z";
+    return svg(`<defs><clipPath id="s"><path d="${d}"/></clipPath></defs><path d="${d}" fill="${color}"/><g clip-path="url(#s)"><path d="M30 34H80M30 52H80M30 70H78" stroke="${stripe}" stroke-width="8"/><path d="M96 80L84 122H124V80Z" fill="${stripe}"/><path d="M28 104L56 78L62 112Z" fill="${stripe}"/></g><path d="${d}" fill="none" ${line}/><rect x="29" y="6" width="50" height="17" rx="6" fill="#fffdf6" ${line}/>`);
+  };
+  const bauble = (color, light) => svg(`<path d="M50 16Q50 5 60 5T70 16" fill="none" ${line}/><circle cx="60" cy="68" r="44" fill="${color}"/><path d="M17 60Q60 84 103 60V76Q60 100 17 76Z" fill="${light}"/><circle cx="60" cy="68" r="44" fill="none" ${line}/><rect x="47" y="14" width="26" height="14" rx="3" fill="#f5c51f" ${line}/><path d="M31 53Q36 40 48 36" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/>`);
+  const crumbs = `<g fill="#c98f4e" stroke="${INK}" stroke-width="2.5"><circle cx="104" cy="22" r="4.5"/><circle cx="92" cy="9" r="3"/><circle cx="114" cy="37" r="3"/></g>`;
+  const cookie = "M104.4 48.1A46 46 0 1 1 71.9 15.6A13 13 0 0 0 76 38A12 12 0 0 0 90 47A10 10 0 0 0 104.4 48.1Z";
+  const man = `M60 50V84M60 60L26 52M60 60L94 52M60 84L42 108M60 84L78 108`, head = "M80 28A22 22 0 1 1 57 10A9 9 0 0 0 66 21A9 9 0 0 0 80 28Z";
+  return {
+    sock: sock("#c8321f", "#fffdf6"), sock2: sock("#3f7354", "#f5c51f"),
+    bauble: bauble("#2f6fb0", "#8fb7dd"), bauble2: bauble("#c8321f", "#f5c51f"),
+    cookie: svg(`${crumbs}<path d="${cookie}" fill="#d9a05b" ${line}/><g fill="#5a3420"><circle cx="42" cy="44" r="7"/><circle cx="66" cy="62" r="7"/><circle cx="38" cy="76" r="6"/><circle cx="82" cy="78" r="7"/><circle cx="60" cy="92" r="5.5"/><circle cx="58" cy="30" r="4.5"/></g>`),
+    ginger: svg(`<path d="${man}" fill="none" stroke="${INK}" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/><path d="${head}" fill="#b8713a" ${line}/><path d="${man}" fill="none" stroke="#b8713a" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 44L19 58M98 44L101 58M36 102L50 112M84 102L70 112" stroke="#fffdf6" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="62" r="4" fill="#c8321f"/><circle cx="60" cy="78" r="4" fill="#3f7354"/><circle cx="51" cy="29" r="2.8" fill="${INK}"/><circle cx="66" cy="31" r="2.8" fill="${INK}"/><path d="M50 38Q58 43 66 39" fill="none" stroke="#fffdf6" stroke-width="3" stroke-linecap="round"/><g fill="#b8713a" stroke="${INK}" stroke-width="2.5"><circle cx="84" cy="11" r="4"/><circle cx="96" cy="22" r="3"/></g>`),
+    cane: svg(`<path d="M46 110V38Q46 14 66 14T86 38V46" fill="none" stroke="${INK}" stroke-width="24" stroke-linecap="round"/><path d="M46 110V38Q46 14 66 14T86 38V46" fill="none" stroke="#fffdf6" stroke-width="16" stroke-linecap="round"/><path d="M46 110V38Q46 14 66 14T86 38V46" fill="none" stroke="#c8321f" stroke-width="16" stroke-dasharray="11 13"/>`),
+    star: svg(`<path d="M60 20V8" ${line}/><path d="M60 20L72 47L102 50L80 70L86 99L60 84L34 99L40 70L18 50L48 47Z" fill="#f5c51f" ${line}/><path d="M60 34V66M60 66L84 56M60 66L74 86M60 66L46 86M60 66L36 56" fill="none" stroke="#c9930b" stroke-width="3" stroke-linecap="round"/>`),
+  };
+}
+
+/** Things on the floor of the page. Each: [picture, right, top, width, turn]; `right` in % of the section, the rest in px. */
+export function litter(things) {
+  return `<div class="litter" aria-hidden="true">${things.map(([k, right, top, w, turn]) => `<img src="assets/floor-${k}.svg" alt="" width="${w}" height="${w}" style="right:${right}%;top:${top}px;--turn:${turn}deg"${k.startsWith("bauble") ? ` class="round"` : ""}>`).join("")}</div>`;
+}
