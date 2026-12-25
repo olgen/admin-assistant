@@ -221,6 +221,16 @@ footer p:nth-child(2) { display: flex; flex-wrap: wrap; gap: 8px 26px; } footer 
 
 
 
+/* The game */
+.play { padding-top: clamp(72px, 10vw, 140px); }
+.game { position: relative; height: min(640px, 74vh); min-height: 420px; margin-top: 34px; border-radius: 14px; overflow: hidden; background: #4b3d8f; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; } .game canvas { display: block; width: 100%; height: 100%; outline: none; }
+.panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 48px 20px 20px; text-align: center; color: #fff; background: rgb(23 32 79 / .62); } .panel[hidden] { display: none; } .panel p { margin: 0; max-width: 46ch; font-size: 18px; line-height: 1.5; }
+.panel .shout { font: 700 clamp(44px, 7vw, 88px)/1.05 var(--serif); } .panel .score b { display: block; font: 700 clamp(38px, 5vw, 60px)/1.1 var(--serif); color: #ffe66d; }
+.panel .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 6px 0; } .panel .button { font-size: 17px; background: #ffe66d; border-color: #ffe66d; color: #2b2420; } .panel .button.quiet { background: none; border-color: #fff; color: #fff; } .panel .button.quiet:hover { background: rgb(255 255 255 / .14); }
+.panel kbd { padding: 2px 9px; border-radius: 5px; background: #fff; color: #2b2420; font: 600 15px var(--sans); } .panel .keys { line-height: 1.9; } .panel .touch { display: none; }
+.sound { position: absolute; right: 14px; top: 14px; padding: 7px 14px; border: 0; border-radius: 8px; background: #17204f; color: #fff; font-size: 14px; } .game :focus-visible { outline: 3px solid #fff; outline-offset: 3px; } .game canvas:focus-visible { outline: none; }
+@media (hover: none) { .panel .mouse { display: none; } .panel .touch { display: inline; } }
+
 @media (max-width: 960px) {
   .top nav { display: none; }
   .platforms, .letters, .hoho { grid-template-columns: minmax(0, 1fr); } .platforms article > p:not(.fine) { min-height: 0; } .santa, .letters figure { max-width: 460px; margin: 0 auto; }
@@ -232,6 +242,7 @@ footer p:nth-child(2) { display: flex; flex-wrap: wrap; gap: 8px 26px; } footer 
   .flow { grid-template-columns: 1fr; } .flow li + li::before, .flow .truth::before { left: 50%; top: -20px; transform: translate(-50%, -50%) rotate(90deg); } .format { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
+  .game { height: 70svh; margin-inline: -20px; border-radius: 0; }
   .top { gap: 18px; }
   .finder { display: block; height: auto; } .tree { max-height: 340px; border-right: 0; border-bottom: 1px solid var(--line); } .reader { scroll-margin-top: 70px; } .pane { max-height: 560px; padding: 18px; } .path { padding: 12px 18px; }
   .versus, .versus tbody, .versus tr, .versus td, .versus tbody th { display: block; width: auto !important; } .versus thead { display: none; } .versus tr { padding: 20px 0; border-top: 1px solid var(--line); }

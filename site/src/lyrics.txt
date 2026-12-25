@@ -1,0 +1,26 @@
+# The words of the game's song. Change them as you like, then rebuild.
+# One line here is one line in the song. Split words into syllables with "-":
+# every syllable gets a note. About 7 per line fit best; 4 to 12 work.
+# Keep the headings and four lines (two in the build-up) under each.
+
+[Chorus]
+Choo choo! Through the pa-per snow,
+stamp by stamp, we're let-ting go.
+Ev-ery bill and ev-ery fright
+rides to Deal-e-feld to-night!
+
+[Verse 1]
+Let-ters wait be-hind the door,
+yel-low ones I can't ig-nore.
+Then a whis-tle, far a-way:
+some-one comes for them to-day.
+
+[Build-up]
+One more jump, and then we climb:
+all a-board, it's Christ-mas time!
+
+[Verse 2]
+Elves are sort-ing through the night,
+dead-lines glow-ing in the light.
+Tax-es hum-ming down the line,
+tick-et stamped, and I feel fine.
